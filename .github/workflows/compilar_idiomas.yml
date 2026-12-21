@@ -71,7 +71,7 @@ jobs:
 
     steps:
       - name: Obtener código fuente
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Instalar dependencias
         run: |

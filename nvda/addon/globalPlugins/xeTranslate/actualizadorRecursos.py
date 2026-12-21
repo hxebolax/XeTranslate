@@ -524,7 +524,9 @@ class ActualizadorRecursos:
 				copiados += 1
 				procesados += 1
 				
-				if codigo_idioma not in idiomas:
+				# Solo las carpetas son idiomas (doc/style.css no lo es).
+				es_carpeta = len(ruta_rel.replace(os.sep, "/").split("/")) > 1
+				if es_carpeta and codigo_idioma not in idiomas:
 					idiomas.append(codigo_idioma)
 				
 				# Progreso de instalación
