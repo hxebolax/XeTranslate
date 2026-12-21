@@ -55,6 +55,8 @@ ESPECIFICACION = {
 	"pivote": "boolean(default=True)",
 	"familia": "option('firefox', 'opusmt', 'argos', default='firefox')",
 	"red": "boolean(default=True)",
+	"buscarActualizaciones": "boolean(default=True)",
+	"actualizarRecursos": "boolean(default=True)",
 	"descargasParalelas": "integer(default=2, min=1, max=4)",
 	"avisosDescarga": "option('ninguno', 'fases', 'hitos', default='fases')",
 	"perfiles": "string(default='{}')",

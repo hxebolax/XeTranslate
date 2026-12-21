@@ -22,16 +22,13 @@ ejecutados localmente por un núcleo nativo de 64 bits (XeTranslate.dll). Incluy
 modelos con descargas por lotes que se pueden pausar, reanudar y cancelar, perfiles por aplicación, glosario y
 ayuda Control+H en todas las opciones. Traduce también archivos completos (EPUB, Word, OpenDocument, subtítulos y muchos
 más) conservando su formato. El texto nunca sale del equipo."""),
-	addon_version="1.0.2",
+	addon_version="1.0.3",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Nuevo: «Traducir un archivo», con progreso y cancelación, conservando el formato: EPUB, FB2, Word,
-OpenDocument, RTF, PowerPoint, Excel, HTML, subtítulos, archivos de localización y más de 60 extensiones, sin programas externos.
-Nuevo: «Traducir un texto largo», para escribir, pegar o abrir un texto, traducirlo y guardarlo con formato (Word,
-OpenDocument, RTF, HTML, EPUB, Markdown o texto).
-Nuevo: las traducciones largas van de una en una, y la voz simultánea sigue funcionando mientras se traduce un archivo.
-Nuevo: la ayuda de la capa de órdenes muestra una tecla por línea; letras F (archivo) y X (texto largo).
-Mejorado: menú del complemento ordenado, con «Invítame a un café si te gusta mi trabajo».
-Mejorado: en «Escribir traducido», «Ver traducción» vacía antes la vista previa."""),
+	addon_changelog=_("""Nuevo: actualizador del complemento. Al encontrar una versión nueva muestra sus novedades y la instala
+con un clic; cada versión va firmada digitalmente y se comprueban su tamaño y su SHA-256 antes de instalarla.
+Nuevo: «Buscar actualizaciones» en el menú del complemento y opción para buscarlas automáticamente (opciones avanzadas).
+Nuevo: las traducciones y los manuales se actualizan solos desde GitHub en cuanto se publican, sin esperar a una
+versión nueva (por ejemplo, cuando alguien añade un idioma), con el sistema Actualizador-Recursos-NVDA."""),
 	addon_author="Héctor J. Benítez Corredera <xebolax@gmail.com>",
 	addon_url="https://github.com/hxebolax/XeTranslate",
 	addon_sourceURL="https://github.com/hxebolax/XeTranslate",

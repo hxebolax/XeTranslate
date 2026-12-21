@@ -49,6 +49,7 @@ NVDA menu (NVDA+N), Tools, XeTranslate:
 * **Model manager...**
 * **Options...**: opens the XeTranslate category in NVDA settings.
 * **Assign keys (input gestures)...**: opens NVDA's Input gestures dialog.
+* **Check for updates...**: checks whether there is a new version of the add-on and new translations or manuals (“Updates” section).
 * **Documentation**: this manual.
 * **Buy me a coffee if you like my work**: opens the author's donation page in the browser.
 * **About XeTranslate...**: version, author, license, components and model licenses.
@@ -194,6 +195,28 @@ The translations you request (file, long text, selection, clipboard, write trans
 
 This way part of the translator is always free for simultaneous speech translation, which keeps working normally in any window while a file is being translated. Measured with a 468,000-character document: during its whole translation, simultaneous speech took 51 milliseconds per sentence on average and 86 at most. If you lower “Simultaneous translations” to 1 in Advanced options, speech may be delayed while a file is being translated; 2 is recommended.
 
+## Updates
+
+XeTranslate keeps itself up to date in two ways, both configurable in Options, “Advanced options”.
+
+### New versions of the add-on
+
+* With **Check for add-on updates automatically** enabled (it is by default), XeTranslate checks GitHub a few seconds after NVDA starts and then once a day for a new version. If there is no connection or nothing new, it says nothing.
+* You can also check whenever you want with Tools, XeTranslate, **Check for updates...**, which always reports the result.
+* If there is a new version, a window opens with the new and installed **version**, the download size and the **What's new** of that version in your language, which you can read with the arrow keys. Its buttons:
+  * **Download and install** (Alt+D): downloads the version, checks that it is authentic and complete, installs it and offers to restart NVDA. Models and settings are kept.
+  * **Remind me later** (Alt+R or Escape): does not install now; you will be told again at the next check.
+  * **Skip this version** (Alt+S): does not tell you about that version again (you can install it later with Check for updates).
+* Security: every published version includes a manifest digitally signed by the author (3072-bit RSA). XeTranslate only installs a package if the signature is valid, its size and SHA-256 match the signed ones, and it really is XeTranslate in the announced version. An altered or replaced package is not installed. Everything goes over HTTPS.
+
+### Translations and manuals
+
+With **Update languages and documentation automatically** enabled (it is by default), XeTranslate downloads, at most once a day, new or corrected interface translations and manuals as soon as they are published in the repository, without waiting for a new version of the add-on. For example, if someone translates XeTranslate into another language, you will get it without reinstalling anything. When they are updated, NVDA tells you and the changes appear after restarting NVDA.
+
+It uses the author's Actualizador-Recursos-NVDA system: <https://github.com/hxebolax/Actualizador-Recursos-NVDA>. To translate XeTranslate into another language, see the “Interface language” section.
+
+If you disable **Allow Internet connection to download models**, XeTranslate does not check for updates either.
+
 ## Control+H help
 
 In any add-on window (manager, options, advanced options, profiles, glossary, list configuration), **Control+H** says the name of the focused control, what it is for, what changes if you modify it and which value is recommended.
@@ -294,6 +317,7 @@ The sections “Translating the selection and the clipboard” and “Write tran
 * **Allow pivot routes**: chain two models when there is no direct one.
 * **Preferred family when there are several**: Firefox (recommended), OPUS-MT or Argos.
 * **Simultaneous downloads** (2).
+* **Check for add-on updates automatically** and **Update languages and documentation automatically**: see the “Updates” section.
 * **Download notifications**: none, when finished or failed, or also every 25 %.
 
 ### Per-application profiles

@@ -52,6 +52,7 @@ XeTranslate traduce en tiempo real todo lo que NVDA dice (menús, diálogos, pá
 * **Traducir un archivo**: libros EPUB y FB2, Word, OpenDocument, RTF, PowerPoint, Excel, HTML, subtítulos (SRT, VTT, ASS...), archivos de localización (PO, XLIFF, JSON...) y más de 60 extensiones, con progreso y cancelación, conservando el formato y sin programas externos. La voz simultánea sigue funcionando mientras tanto.
 * **Traducir un texto largo**: escribir, pegar o abrir un texto, traducirlo con progreso y guardarlo con formato (Word, OpenDocument, RTF, HTML, EPUB, Markdown o texto).
 * Las traducciones largas se hacen de una en una, para no frenar nunca la voz.
+* **Actualizaciones**: avisa de cada versión nueva con sus novedades y la instala con un clic; las versiones van firmadas digitalmente (RSA-3072) y se comprueban su tamaño y su SHA-256. Las traducciones y los manuales se actualizan solos desde GitHub con [Actualizador-Recursos-NVDA](https://github.com/hxebolax/Actualizador-Recursos-NVDA). Las dos cosas se pueden desactivar.
 * Perfiles por aplicación: traducir siempre, nunca o según la configuración general, con idiomas propios.
 * Glosario de términos fijos (por ejemplo, «Home» se dirá siempre «Inicio»).
 * Interfaz y manual en español e inglés, traducible a otros idiomas.
@@ -92,6 +93,13 @@ Motores dentro de la DLL:
 * **Red**: WinHTTP (HTTPS, dominios permitidos, reanudación con ETag); ZIP con miniz y zstd para los adjuntos de Firefox.
 
 La DLL solo depende de `KERNEL32`, `WINHTTP` y `bcrypt`, todas incluidas en Windows. API documentada en [docs/API.md](docs/API.md) y arquitectura en [docs/Arquitectura.md](docs/Arquitectura.md).
+
+### Publicar una versión
+
+1. Suba la versión en `nvda/buildVars.py` (y sus novedades en `addon_changelog`) y genere el paquete con `scripts\Empaquetar.ps1`.
+2. Firme el manifiesto de actualización: `python scripts/firma.py manifiesto dist/xeTranslate-X.Y.Z.nvda-addon` crea `dist/xeTranslate-actualizacion.json` con la versión, la URL, el tamaño, el SHA-256 y las novedades en español e inglés, firmado con la clave privada de `%USERPROFILE%\.xetranslate\clave_firma.json` (nunca en el repositorio; haga copia de seguridad).
+3. Publique la versión `vX.Y.Z` en GitHub con los dos archivos: el paquete y el manifiesto. Las versiones instaladas solo aceptan un manifiesto firmado con esa clave.
+4. Las traducciones y los manuales se publican solos: el workflow `.github/workflows/compilar_idiomas.yml` (de Actualizador-Recursos-NVDA) compila los `.po`, genera los manifiestos traducidos y el HTML, y publica la versión de recursos `recursos_X.Y` cada vez que cambian `nvda/addon/locale`, `nvda/addon/doc` o `nvda/readme.md`.
 
 ### Requisitos de compilación
 

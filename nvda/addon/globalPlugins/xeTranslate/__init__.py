@@ -95,6 +95,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._panel = PanelAjustes
 		NVDASettingsDialog.categoryClasses.append(PanelAjustes)
 		self._crearMenu()
+		self._iniciarActualizadores()
 		if configuracion.conf()["activarAlIniciar"] and self.nucleo.disponible():
 			self._fijarActivo(True, anunciar=False)
 
@@ -201,6 +202,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.interceptor.limpiarCache()
 		if self.activo:
 			self._precargar(anunciar=False)
+		if getattr(self, "actualizador", None):
+			self.actualizador.alCambiarConfiguracion()
+		c = configuracion.conf()
+		if getattr(self, "_recursos", None) and c["actualizarRecursos"] and c["red"]:
+			self._recursos.comprobarActualizacion()  # respeta el intervalo de 24 horas
 
 	def alCambiarModelos(self) -> None:
 		self.interceptor.limpiarCache()
@@ -279,6 +285,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		mOpciones = menu.Append(wx.ID_ANY, _("&Opciones..."))
 		mTeclas = menu.Append(wx.ID_ANY, _("Asignar &teclas (gestos de entrada)..."))
 		menu.AppendSeparator()
+		mBuscar = menu.Append(wx.ID_ANY, _("B&uscar actualizaciones..."))
 		mDoc = menu.Append(wx.ID_ANY, _("&Documentación"))
 		mCafe = menu.Append(wx.ID_ANY, _("&Invítame a un café si te gusta mi trabajo"))
 		mAcerca = menu.Append(wx.ID_ANY, _("A&cerca de XeTranslate..."))
@@ -294,9 +301,59 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		enlazar(wx.EVT_MENU, lambda e: self.abrirGestor(), mGestor)
 		enlazar(wx.EVT_MENU, lambda e: self.abrirOpciones(), mOpciones)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(gui.mainFrame.onInputGesturesCommand, None), mTeclas)
+		enlazar(wx.EVT_MENU, lambda e: self.buscarActualizaciones(), mBuscar)
 		enlazar(wx.EVT_MENU, lambda e: self._abrirDocumentacion(), mDoc)
 		enlazar(wx.EVT_MENU, lambda e: self._invitarCafe(), mCafe)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.acercaDe), mAcerca)
+
+	# ------------------------------------------------------------ actualizaciones
+	def _iniciarActualizadores(self) -> None:
+		"""Actualizador del complemento (versiones firmadas) y de recursos (idiomas y documentación).
+
+		Los recursos se actualizan con el método de Actualizador-Recursos-NVDA: el workflow del
+		repositorio publica un paquete con las traducciones y los manuales cada vez que cambian, sin
+		necesidad de publicar una versión nueva del complemento."""
+		self.actualizador = None
+		self._recursos = None
+		if globalVars.appArgs.secure:
+			return
+		try:
+			from .actualizador import Actualizador
+			self.actualizador = Actualizador(self)
+			self.actualizador.iniciar()
+		except Exception:
+			log.error("XeTranslate: no se pudo iniciar el actualizador", exc_info=True)
+		try:
+			from .actualizadorRecursos import ActualizadorRecursos
+			c = configuracion.conf()
+			addon = addonHandler.getCodeAddon()
+			# La primera comprobación tras instalar trae los mismos recursos que el paquete: no se anuncia.
+			self._recursosPrevios = bool(addon and os.path.exists(os.path.join(addon.path, "recursos_estado.json")))
+			self._recursos = ActualizadorRecursos(
+				"hxebolax", "XeTranslate",
+				modo_comprobacion="inicio" if (c["actualizarRecursos"] and c["red"]) else "manual",
+				intervalo_horas=24, notificar_usuario=False,
+				callback_finalizado=lambda exito, r: wx.CallAfter(self._alActualizarRecursos, exito, r),
+			)
+		except Exception:
+			log.error("XeTranslate: no se pudo iniciar el actualizador de recursos", exc_info=True)
+
+	def _alActualizarRecursos(self, exito, resultado) -> None:
+		manual = getattr(self, "_recursosManual", False)
+		self._recursosManual = False
+		if exito and resultado.get("instalados", 0) > 0 and (self._recursosPrevios or manual):
+			# Translators: Announced when translations or documentation were updated from GitHub.
+			self.interceptor.anunciar(_("Se han actualizado las traducciones o la documentación de XeTranslate. "
+				"Reinicie NVDA para verlas."))
+		self._recursosPrevios = True
+
+	def buscarActualizaciones(self) -> None:
+		"""Menú «Buscar actualizaciones»: versión nueva del complemento y, además, idiomas y documentación."""
+		if self.actualizador:
+			self.actualizador.comprobar(manual=True)
+		if self._recursos and configuracion.conf()["red"]:
+			self._recursosManual = True
+			self._recursos.forzarActualizacion()
 
 	def _invitarCafe(self) -> None:
 		"""Abre la página de donaciones del autor en el navegador predeterminado."""
@@ -779,6 +836,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	# ------------------------------------------------------------ cierre
 	def terminate(self):
+		try:
+			if getattr(self, "actualizador", None):
+				self.actualizador.detener()
+			if getattr(self, "_recursos", None):
+				self._recursos.detener()
+		except Exception:
+			log.debugWarning("XeTranslate: error al detener los actualizadores", exc_info=True)
 		try:
 			self.aviso.parar()
 			if self.archivoEnCurso():

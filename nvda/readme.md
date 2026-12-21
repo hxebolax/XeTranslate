@@ -49,6 +49,7 @@ Menú de NVDA (NVDA+N), Herramientas, XeTranslate:
 * **Gestor de modelos...**
 * **Opciones...**: abre la categoría de XeTranslate en las opciones de NVDA.
 * **Asignar teclas (gestos de entrada)...**: abre el diálogo Gestos de entrada de NVDA.
+* **Buscar actualizaciones...**: comprueba si hay una versión nueva del complemento y si hay traducciones o manuales nuevos (apartado «Actualizaciones»).
 * **Documentación**: este manual.
 * **Invítame a un café si te gusta mi trabajo**: abre en el navegador la página de donaciones del autor.
 * **Acerca de XeTranslate...**: versión, autor, licencia, componentes y licencias de los modelos.
@@ -194,6 +195,28 @@ Las traducciones que usted pide (archivo, texto largo, selección, portapapeles,
 
 Así siempre queda libre una parte del traductor para la traducción simultánea de la voz, que sigue funcionando con normalidad en cualquier ventana mientras se traduce un archivo. Medido con un documento de 468.000 caracteres: durante toda su traducción, la voz simultánea tardó de media 51 milésimas por frase y como mucho 86. Si en Opciones avanzadas reduce «Traducciones simultáneas» a 1, la voz puede retrasarse mientras se traduce un archivo; se aconseja 2.
 
+## Actualizaciones
+
+XeTranslate se mantiene al día de dos formas, las dos configurables en Opciones, «Opciones avanzadas».
+
+### Versiones nuevas del complemento
+
+* Con **Buscar actualizaciones del complemento automáticamente** activado (lo está por defecto), XeTranslate comprueba en GitHub, unos segundos después de arrancar NVDA y luego una vez al día, si hay una versión nueva. Si no hay conexión o no hay novedades, no dice nada.
+* También puede comprobarlo cuando quiera con Herramientas, XeTranslate, **Buscar actualizaciones...**, que siempre informa del resultado.
+* Si hay una versión nueva, se abre una ventana con la **versión** nueva y la instalada, el tamaño de la descarga y las **novedades** de esa versión en su idioma, que puede leer con las flechas. Sus botones:
+  * **Descargar e instalar** (Alt+D): descarga la versión, comprueba que es auténtica y está completa, la instala y le ofrece reiniciar NVDA. Se conservan los modelos y la configuración.
+  * **Recordar más tarde** (Alt+R o Escape): no instala ahora; se volverá a avisar en la próxima comprobación.
+  * **Omitir esta versión** (Alt+O): no vuelve a avisar de esa versión (puede instalarla después con Buscar actualizaciones).
+* Seguridad: cada versión publicada lleva un manifiesto firmado digitalmente por el autor (RSA de 3072 bits). XeTranslate solo instala un paquete si la firma es válida y su tamaño y su SHA-256 coinciden con los firmados, y si es de verdad XeTranslate en la versión anunciada. Un paquete alterado o sustituido no se instala. Todo va por HTTPS.
+
+### Traducciones y manuales
+
+Con **Actualizar idiomas y documentación automáticamente** activado (lo está por defecto), XeTranslate descarga, como mucho una vez al día, las traducciones de la interfaz y los manuales nuevos o corregidos en cuanto se publican en el repositorio, sin esperar a una versión nueva del complemento. Por ejemplo, si alguien traduce XeTranslate a otro idioma, lo recibirá sin reinstalar nada. Cuando se actualizan, NVDA lo avisa y los cambios se ven al reiniciar NVDA.
+
+Usa el sistema Actualizador-Recursos-NVDA del autor: <https://github.com/hxebolax/Actualizador-Recursos-NVDA>. Para traducir XeTranslate a otro idioma, consulte el apartado «Idioma de la interfaz».
+
+Si desactiva **Permitir conexión a Internet para descargar modelos**, XeTranslate tampoco busca actualizaciones.
+
 ## Ayuda con Control+H
 
 En cualquier ventana del complemento (gestor, opciones, opciones avanzadas, perfiles, glosario, configuración de listas), **Control+H** dice el nombre del control enfocado, para qué sirve, qué cambia si lo modifica y qué valor se aconseja.
@@ -294,6 +317,7 @@ El apartado «Traducir la selección y el portapapeles» y el apartado «Escribi
 * **Permitir rutas con idioma pivote**: encadenar dos modelos si no hay uno directo.
 * **Familia preferida si hay varias**: Firefox (aconsejada), OPUS-MT o Argos.
 * **Descargas simultáneas** (2).
+* **Buscar actualizaciones del complemento automáticamente** y **Actualizar idiomas y documentación automáticamente**: ver el apartado «Actualizaciones».
 * **Avisos de las descargas**: ninguno, al terminar o fallar, o también cada 25 %.
 
 ### Perfiles por aplicación

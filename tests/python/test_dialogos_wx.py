@@ -63,6 +63,7 @@ def _instalarGui():
 	sys.modules.setdefault("core", types.SimpleNamespace(callLater=lambda ms, f, *a: None))
 	sys.modules.setdefault("winUser", types.SimpleNamespace(setForegroundWindow=lambda h: None))
 	sys.modules.setdefault("nvwave", types.SimpleNamespace(playWaveFile=lambda *a, **k: None))
+	sys.modules.setdefault("systemUtils", types.SimpleNamespace(ExecAndPump=None))
 
 
 @unittest.skipIf(wx is None, "wxPython no disponible")
@@ -84,7 +85,7 @@ class PruebasDialogos(unittest.TestCase):
 			builtins._ = gettext.translation("nvda", ruta, languages=[idioma]).gettext
 		cls.idioma = idioma
 		pkg = "xeTranslate"
-		for m in ("controles", "gui_gestor", "gui_ajustes", "gui_texto", "gui_archivo", "gui_textolargo"):
+		for m in ("controles", "gui_gestor", "gui_ajustes", "gui_texto", "gui_archivo", "gui_textolargo", "actualizador"):
 			sys.modules.pop(f"{pkg}.{m}", None)
 		cls.controles = importlib.import_module(f"{pkg}.controles")
 		cls.gestor = importlib.import_module(f"{pkg}.gui_gestor")
@@ -92,6 +93,7 @@ class PruebasDialogos(unittest.TestCase):
 		cls.texto = importlib.import_module(f"{pkg}.gui_texto")
 		cls.archivo = importlib.import_module(f"{pkg}.gui_archivo")
 		cls.textolargo = importlib.import_module(f"{pkg}.gui_textolargo")
+		cls.act = importlib.import_module(f"{pkg}.actualizador")
 		cls.dichos = []
 		cls.controles.configurarVoz(lambda t, i=False: cls.dichos.append(t))
 		conf = sys.modules["config"].conf["xeTranslate"]
@@ -260,6 +262,77 @@ class PruebasDialogos(unittest.TestCase):
 			self.assertFalse(d.bAbrir.IsEnabled())
 		finally:
 			d.Destroy()
+
+	def test_ventana_nueva_version(self):
+		info = {"version": "9.9.9", "tamano": 5 * 1048576, "novedades": {"es": "Nuevo: algo.", "en": "New: something."}}
+		d = self.act.DialogoNuevaVersion(self.frame, types.SimpleNamespace(), info, "1.0.2")
+		try:
+			self._revisar(d, teclas=())
+			self._ayudas(d)
+			self._nombresCtrlH(d)
+			self.assertIn("9.9.9", d.resumen.GetValue())
+			self.assertIn("1.0.2", d.resumen.GetValue())
+			# Las novedades siguen el idioma de NVDA (en el arnés, español), no el de la traducción de la interfaz.
+			esperado = info["novedades"].get(sys.modules["xeTranslate.configuracion"].idiomaNVDA(), info["novedades"]["en"])
+			self.assertEqual(d.novedades.GetValue(), esperado)
+		finally:
+			d.Destroy()
+
+	def test_actualizador_firma_y_descarga(self):
+		import hashlib
+		import tempfile
+		import threading
+		sys.path.insert(0, os.path.join(comun.RAIZ, "scripts"))
+		import firma
+		clave = firma.generarClaves(1024)  # clave pequeña solo para la prueba
+		publica = firma.clavePublicaB64(clave["n"])
+		af = importlib.import_module("xeTranslate.actualizador_firma")
+		original = self.act.firmaValida
+		self.act.firmaValida = lambda info: af.firmaValida(info, publica)
+		try:
+			base = {"addon": "xeTranslate", "version": "1.2.3", "tamano": 10, "sha256": "a" * 64,
+				"url": "https://github.com/hxebolax/XeTranslate/releases/download/v1.2.3/xeTranslate-1.2.3.nvda-addon"}
+			bueno = dict(base, firma=firma.firmar(base, clave))
+			self.assertEqual(self.act.validarManifiesto(dict(bueno), "v1.2.3")["version"], "1.2.3")
+			malos = [
+				dict(bueno, version="1.2.4"),                        # alterado tras firmar
+				dict(bueno, firma="AAAA"),                            # firma basura
+				{k: v for k, v in bueno.items() if k != "firma"},     # sin firma
+			]
+			for m in malos:
+				with self.assertRaises(self.act.ErrorActualizacion):
+					self.act.validarManifiesto(m, "v1.2.3")
+			for cambio, etiqueta in (({"addon": "otro"}, "v1.2.3"), ({}, "v1.2.4"),
+					({"url": "https://ejemplo.org/x.nvda-addon"}, "v1.2.3"), ({"tamano": 0}, "v1.2.3"), ({"sha256": "XYZ"}, "v1.2.3")):
+				info = dict(base, **cambio)
+				info["firma"] = firma.firmar(info, clave)  # bien firmado, pero con contenido inválido
+				with self.assertRaises(self.act.ErrorActualizacion, msg=str(cambio)):
+					self.act.validarManifiesto(info, etiqueta)
+			# El manifiesto firmado con otra clave no vale con la clave real del complemento.
+			self.assertFalse(af.firmaValida(bueno))
+		finally:
+			self.act.firmaValida = original
+		self.assertGreater(self.act.versionTupla("1.0.10"), self.act.versionTupla("1.0.9"))
+		self.assertEqual(self.act.versionTupla("v1.0"), self.act.versionTupla("1.0.0"))
+		# Descarga verificada por tamaño y SHA-256 (con una URL file://), y cancelación.
+		carpeta = tempfile.mkdtemp()
+		origen = os.path.join(carpeta, "paquete.nvda-addon")
+		datos = os.urandom(300000)
+		with open(origen, "wb") as f:
+			f.write(datos)
+		url = "file:///" + origen.replace("\\", "/")
+		info = {"url": url, "tamano": len(datos), "sha256": hashlib.sha256(datos).hexdigest()}
+		destino = os.path.join(carpeta, "bajado")
+		progreso = []
+		self.assertTrue(self.act.descargar(info, destino, progreso.append, threading.Event()))
+		self.assertEqual(progreso[-1], 100)
+		with self.assertRaises(self.act.ErrorActualizacion):
+			self.act.descargar(dict(info, sha256="b" * 64), destino, lambda p: None, threading.Event())
+		with self.assertRaises(self.act.ErrorActualizacion):
+			self.act.descargar(dict(info, tamano=1000), destino, lambda p: None, threading.Event())
+		cancelado = threading.Event()
+		cancelado.set()
+		self.assertFalse(self.act.descargar(info, destino, lambda p: None, cancelado))
 
 	def test_sonidos_existen(self):
 		sonidos = importlib.import_module("xeTranslate.sonidos")

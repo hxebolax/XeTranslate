@@ -274,6 +274,11 @@ class DialogoAvanzado(wx.Dialog):
 		self.avisos = sh.addLabeledControl(_("A&visos de las descargas:"), wx.Choice,
 			choices=[_("Ninguno"), _("Al terminar o fallar"), _("Cada 25 % y al terminar")])
 		self.avisos.SetSelection(self._avisos.index(c["avisosDescarga"]) if c["avisosDescarga"] in self._avisos else 1)
+		# Translators: Update options in the advanced options dialog.
+		self.actualizaciones = sh.addItem(wx.CheckBox(self, label=_("Buscar act&ualizaciones del complemento automáticamente")))
+		self.actualizaciones.SetValue(bool(c["buscarActualizaciones"]))
+		self.recursos = sh.addItem(wx.CheckBox(self, label=_("Actualizar &idiomas y documentación automáticamente")))
+		self.recursos.SetValue(bool(c["actualizarRecursos"]))
 		A = ponerAyuda
 		A(self.haz, _("Cuántas alternativas explora el traductor. 1 es lo más rápido y permite cancelar al instante; 2 o más "
 			"puede mejorar un poco la calidad a costa de rapidez. Aconsejado para traducción simultánea: 1."))
@@ -289,6 +294,12 @@ class DialogoAvanzado(wx.Dialog):
 			"aconsejada. OPUS-MT y Argos: alternativas."))
 		A(self.descargas, _("Cuántos modelos se descargan a la vez. Aconsejado: 2."))
 		A(self.avisos, _("Qué avisos por voz da NVDA sobre las descargas: ninguno, al terminar o fallar, o también cada 25 %."))
+		A(self.actualizaciones, _("Si está marcado, XeTranslate comprueba una vez al día (y al poco de arrancar NVDA) si hay una "
+			"versión nueva en GitHub y, si la hay, muestra sus novedades y ofrece instalarla. Si lo desmarca, solo se busca cuando "
+			"use «Buscar actualizaciones» en el menú del complemento. Aconsejado: activado."))
+		A(self.recursos, _("Descarga automáticamente las traducciones de la interfaz y los manuales nuevos o corregidos en cuanto se "
+			"publican, sin esperar a una versión nueva del complemento (por ejemplo, cuando alguien añade un idioma). Se comprueba "
+			"como mucho una vez al día. Aconsejado: activado."))
 		sh.addDialogDismissButtons(botonesAceptarCancelar(self), separated=True)
 		caja = wx.BoxSizer(wx.VERTICAL)
 		caja.Add(sh.sizer, border=guiHelper.BORDER_FOR_DIALOGS, flag=wx.ALL)
@@ -310,6 +321,8 @@ class DialogoAvanzado(wx.Dialog):
 		c["familia"] = self._familias[max(0, self.familia.GetSelection())]
 		c["descargasParalelas"] = self.descargas.GetValue()
 		c["avisosDescarga"] = self._avisos[max(0, self.avisos.GetSelection())]
+		c["buscarActualizaciones"] = self.actualizaciones.GetValue()
+		c["actualizarRecursos"] = self.recursos.GetValue()
 		self.plugin.alCambiarConfiguracion()
 		self.EndModal(wx.ID_OK)
 
