@@ -45,10 +45,10 @@ XeTranslate traduce en tiempo real todo lo que NVDA dice (menús, diálogos, pá
 
 * Todas las listas se recorren también por columnas (flechas izquierda y derecha, o Control+1 a 9). Usted elige qué se dice: número de fila, nombre de la columna y contenido. Las columnas visibles del gestor y su orden se configuran y se guardan.
 * **Control+H** en cualquier opción explica para qué sirve, qué cambia y qué se aconseja.
-* Capa de órdenes (NVDA+Control+Mayúsculas+X) con letras para cambiar idiomas, repetir el original, traducir la selección o el portapapeles, consultar el estado y más.
+* Sin teclas asignadas de fábrica: cada usuario elige las suyas en Gestos de entrada (el menú del complemento tiene un acceso directo). Una capa de órdenes con letras permite cambiar idiomas, repetir el original, traducir la selección o el portapapeles, consultar el estado y más con una sola tecla asignada.
 * Perfiles por aplicación: traducir siempre, nunca o según la configuración general, con idiomas propios.
 * Glosario de términos fijos (por ejemplo, «Home» se dirá siempre «Inicio»).
-* Interfaz en español, traducible a otros idiomas.
+* Interfaz y manual en español e inglés, traducible a otros idiomas.
 
 **Privacidad**
 
@@ -61,7 +61,7 @@ XeTranslate traduce en tiempo real todo lo que NVDA dice (menús, diálogos, pá
 1. Descargue `xeTranslate-x.y.z.nvda-addon` desde la sección de publicaciones y ábralo; NVDA pedirá confirmación y reiniciará.
 2. Abra el gestor de modelos: menú de NVDA, Herramientas, XeTranslate, Gestor de modelos.
 3. Marque con Espacio los modelos que quiera (por ejemplo, «inglés → español» de Firefox) y pulse Descargar marcados.
-4. Active la traducción con **NVDA+Control+Mayúsculas+T**.
+4. Asigne sus teclas en Herramientas, XeTranslate, «Asignar teclas (gestos de entrada)» (categoría «XeTranslate») y active la traducción con la tecla elegida o desde ese mismo menú.
 
 El manual completo está en el propio complemento (Herramientas, XeTranslate, Documentación) y en [nvda/readme.md](nvda/readme.md).
 
@@ -154,7 +154,7 @@ powershell -ExecutionPolicy Bypass -File scripts\Todo.ps1 -SinRed
 
 ### Traducir la interfaz
 
-Las cadenas originales están en español. `scripts\Empaquetar.ps1` genera `dist/xeTranslate.pot`; cree `nvda/addon/locale/<idioma>/LC_MESSAGES/nvda.po` con Poedit y vuelva a empaquetar. Detalles en [docs/Traducciones.md](docs/Traducciones.md).
+Las cadenas originales están en español y ya hay traducción al inglés (`nvda/addon/locale/en/LC_MESSAGES/nvda.po` y manual en `nvda/addon/doc/en/readme.md`). `scripts\Empaquetar.ps1` genera `dist/xeTranslate.pot`; cree `nvda/addon/locale/<idioma>/LC_MESSAGES/nvda.po` con Poedit y vuelva a empaquetar. Detalles en [docs/Traducciones.md](docs/Traducciones.md).
 
 ### Añadir un proveedor o un motor
 

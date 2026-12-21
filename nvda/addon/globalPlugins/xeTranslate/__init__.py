@@ -43,7 +43,8 @@ addonHandler.initTranslation()
 # Translators: Category of the add-on commands in the Input Gestures dialog.
 CATEGORIA = _("XeTranslate (traductor simultáneo)")
 
-TECLA_CAPA = "kb:NVDA+control+shift+x"
+# El complemento no asigna teclas: cada usuario elige las suyas en Preferencias, Gestos de entrada,
+# categoría «XeTranslate (traductor simultáneo)», para no chocar con NVDA ni con otros complementos.
 
 
 def _desactivadoEnModoSeguro(cls):
@@ -257,6 +258,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		mGestor = menu.Append(wx.ID_ANY, _("&Gestor de modelos..."))
 		mOpciones = menu.Append(wx.ID_ANY, _("&Opciones..."))
 		mDoc = menu.Append(wx.ID_ANY, _("&Documentación"))
+		mTeclas = menu.Append(wx.ID_ANY, _("Asignar &teclas (gestos de entrada)..."))
 		mAcerca = menu.Append(wx.ID_ANY, _("A&cerca de XeTranslate..."))
 		herramientas = gui.mainFrame.sysTrayIcon.toolsMenu
 		self._menu = menu
@@ -266,6 +268,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self.abrirOpciones(), mOpciones)
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self._abrirDocumentacion(), mDoc)
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(self.acercaDe), mAcerca)
+		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(gui.mainFrame.onInputGesturesCommand, None), mTeclas)
 
 	def acercaDe(self) -> None:
 		"""Diálogo «Acerca de»: autoría, licencia, componentes y licencias de los modelos."""
@@ -280,7 +283,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				version_dll = ""
 		texto = "\n".join([
 			_("XeTranslate {v}: traductor simultáneo offline para NVDA.").format(v=version),
-			_("Autor: Héctor J. Benítez Corredera <xebolax@gmail.com>."),
+			_("Autor: {autor}.").format(autor="Héctor J. Benítez Corredera <xebolax@gmail.com>"),
 			_("Copyright (C) 2026 Héctor J. Benítez Corredera."),
 			_("Página del proyecto y código fuente: {url}").format(url="https://github.com/hxebolax/XeTranslate"),
 			"",
@@ -338,6 +341,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not self._enCapa:
 			return globalPluginHandler.GlobalPlugin.getScript(self, gesture)
 		s = globalPluginHandler.GlobalPlugin.getScript(self, gesture)
+		if s and getattr(s, "__name__", "") == "script_capa":
+			# Pulsar otra vez la tecla de la capa la cierra (sin volver a abrirla).
+			return lambda gesture: (self._salirCapa(), tones.beep(330, 40))
 		if not s:
 			s = self.script_teclaNoValida
 		return self._envolverCapa(s)
@@ -359,7 +365,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@script(
 		# Translators: Description of the command that enters the command layer.
 		description=_("Capa de órdenes de XeTranslate; después pulse una letra (H muestra la ayuda)"),
-		gesture=TECLA_CAPA,
 	)
 	def script_capa(self, gesture):
 		if self._enCapa:
@@ -379,7 +384,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@script(
 		# Translators: Description of the toggle command.
 		description=_("Activa o desactiva la traducción simultánea"),
-		gesture="kb:NVDA+control+shift+t",
 	)
 	def script_alternar(self, gesture):
 		if not self.nucleo.disponible():
@@ -549,7 +553,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@script(description=_("Muestra las teclas de la capa de órdenes"))
 	def script_ayudaCapa(self, gesture):
 		texto = _(
-			"Capa de XeTranslate (NVDA+Control+Mayúsculas+X y después): "
+			"Capa de XeTranslate (pulse la tecla que haya asignado a la capa y después): "
 			"T activar o desactivar; O origen; D destino; I intercambiar idiomas; R repetir original; "
 			"U repetir traducción; S traducir selección; C traducir portapapeles; M gestor de modelos; "
 			"A opciones; E estado; P modo para esta aplicación; L detectar idioma; H esta ayuda."

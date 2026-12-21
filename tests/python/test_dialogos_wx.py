@@ -73,6 +73,13 @@ class PruebasDialogos(unittest.TestCase):
 		cls.app = sys.modules["wx"].App(False)
 		import builtins
 		builtins._ = lambda s: s
+		# XT_IDIOMA=en ejecuta las mismas comprobaciones con la traducción inglesa (letras de acceso incluidas).
+		idioma = os.environ.get("XT_IDIOMA", "")
+		if idioma:
+			import gettext
+			ruta = os.path.join(comun.RAIZ, "nvda", "addon", "locale")
+			builtins._ = gettext.translation("nvda", ruta, languages=[idioma]).gettext
+		cls.idioma = idioma
 		pkg = "xeTranslate"
 		for m in ("controles", "gui_gestor", "gui_ajustes"):
 			sys.modules.pop(f"{pkg}.{m}", None)
@@ -116,8 +123,8 @@ class PruebasDialogos(unittest.TestCase):
 				continue
 			self.controles.describirControlEnfocado(c)
 			dicho = self.dichos[-1]
-			nombre = dicho.split(":", 1)[0].replace("Ayuda sobre ", "")
-			if self.controles._generico(nombre) or "labelStr" in dicho or nombre == "este control":
+			nombre = dicho.split(":", 1)[0].replace("Ayuda sobre ", "").replace("Help for ", "")
+			if self.controles._generico(nombre) or "labelStr" in dicho or nombre in ("este control", "this control"):
 				malos.append(f"{type(c).__name__} -> {dicho[:60]}")
 		self.assertEqual(malos, [], "Nombres internos en Ctrl+H: " + "; ".join(malos))
 
@@ -157,10 +164,10 @@ class PruebasDialogos(unittest.TestCase):
 			ev2 = sys.modules["wx"].KeyEvent(sys.modules["wx"].wxEVT_KEY_DOWN)
 			ev2.SetKeyCode(sys.modules["wx"].WXK_RIGHT)
 			d.lista._alTecla(ev2)
-			self.assertTrue(self.dichos[-1].startswith("Fila 1, Proveedor"), self.dichos[-1])
+			self.assertTrue(self.dichos[-1].startswith("Row 1, Provider" if self.idioma == "en" else "Fila 1, Proveedor"), self.dichos[-1])
 			# Ctrl+H en la lista.
 			self.controles.describirControlEnfocado(d.lista)
-			self.assertIn("Espacio marca", self.dichos[-1])
+			self.assertIn("Space checks" if self.idioma == "en" else "Espacio marca", self.dichos[-1])
 		finally:
 			d.Destroy()
 
@@ -170,7 +177,7 @@ class PruebasDialogos(unittest.TestCase):
 		try:
 			d.temporizador.Stop()
 			self.assertEqual(d.lista.GetColumnCount(), 2)
-			self.assertEqual(d.lista.GetColumn(1).GetText(), "Estado")
+			self.assertEqual(d.lista.GetColumn(1).GetText(), "State" if self.idioma == "en" else "Estado")
 		finally:
 			d.Destroy()
 			sys.modules["config"].conf["xeTranslate"]["columnasGestor"] = "par,proveedor,version,tamano,estado,calidad"
@@ -183,7 +190,8 @@ class PruebasDialogos(unittest.TestCase):
 			self._nombresCtrlH(panel)
 			# El caso concreto del umbral (SpinCtrl de NVDA llamado «labelStr»).
 			self.controles.describirControlEnfocado(panel.umbral)
-			self.assertTrue(self.dichos[-1].startswith("Ayuda sobre Umbral de confianza de la detección (%)"), self.dichos[-1])
+			esperado = "Help for Detection confidence threshold (%)" if self.idioma == "en" else "Ayuda sobre Umbral de confianza de la detección (%)"
+			self.assertTrue(self.dichos[-1].startswith(esperado), self.dichos[-1])
 		finally:
 			panel.Destroy()
 		for clase in (self.ajustes.DialogoAvanzado, self.ajustes.DialogoPerfiles, self.ajustes.DialogoGlosario):

@@ -128,7 +128,7 @@ class PanelAjustes(SettingsPanel):
 		A(self.reserva, _("Qué idioma suponer cuando la detección no está segura, por ejemplo con palabras sueltas como "
 			"«OK». «Conservar el original» deja ese texto sin traducir. Aconsejado: el idioma que más lee, normalmente inglés."))
 		A(self.alIniciar, _("Si se marca, la traducción simultánea queda activa cada vez que arranca NVDA. Si no, se activa "
-			"con NVDA+Control+Mayúsculas+T."))
+			"desde el menú Herramientas, XeTranslate, o con la tecla que usted asigne en Gestos de entrada."))
 		A(self.mezcla, _("Detecta el idioma de cada frase por separado, para textos que mezclan idiomas. Aconsejado: activado."))
 		A(self.conservar, _("No traduce lo que ya está en el idioma destino, aunque haya elegido un idioma de origen fijo. "
 			"Aconsejado: activado."))

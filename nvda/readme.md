@@ -5,77 +5,150 @@ Página del proyecto y código fuente: <https://github.com/hxebolax/XeTranslate>
 
 XeTranslate traduce en tiempo real, y sin conexión a Internet, todo lo que NVDA verbaliza: menús, diálogos, páginas web, documentos, mensajes de juegos o de cualquier aplicación. La traducción la hace un núcleo nativo de 64 bits (XeTranslate.dll) con modelos neuronales que se ejecutan en su propio equipo. **El texto nunca sale del ordenador.**
 
-* Versiones de NVDA: 2026.1 y 2027.1 (solo 64 bits).
-* Tres familias de modelos, que se pueden combinar:
-  * **Firefox Translations** (Mozilla): unos 120 modelos, todos con el inglés. Son los más rápidos y ligeros, y los aconsejados para la traducción simultánea.
+## Requisitos
+
+* Windows 10 u 11 de 64 bits.
+* NVDA 2026.1 o 2027.1 de 64 bits.
+* Espacio en disco para los modelos: entre 22 y 300 MB por modelo según la familia (los de Firefox ocupan unos 35 MB).
+* Memoria: unos 40 MB por cada modelo de Firefox cargado; unos 100 MB por cada modelo de OPUS-MT o Argos.
+* Conexión a Internet solo para descargar los modelos.
+
+## Qué incluye
+
+* Traducción simultánea de la voz de NVDA, sin bloquear NVDA.
+* Tres familias de modelos que se pueden combinar:
+  * **Firefox Translations** (Mozilla): unos 120 modelos, todos con el inglés. Los más rápidos y ligeros; aconsejados para la traducción simultánea.
   * **OPUS-MT** (Universidad de Helsinki): más de 900 pares de idiomas.
   * **Argos Translate**: 100 pares, todos con el inglés.
-* Si no hay un modelo directo, XeTranslate encadena dos a través del inglés (por ejemplo francés → inglés → español).
-* Detección automática de idioma integrada, que mejora instalando el detector opcional fastText (176 idiomas, 1 MB).
+* Rutas encadenadas: si no hay un modelo directo, se traduce a través del inglés (por ejemplo francés → inglés → español).
+* Detección automática del idioma, también frase a frase en textos mixtos, con un detector opcional de 176 idiomas.
+* Gestor de modelos con casillas, filtros, descargas por lotes que se pueden pausar, reanudar y cancelar, verificación, exportación e importación.
+* Traducción de la selección y del portapapeles.
+* Perfiles por aplicación, glosario de términos fijos y configuración de las listas.
+* Ayuda con **Control+H** en todas las opciones.
+* Interfaz en español e inglés, traducible a otros idiomas.
 
 ## Primeros pasos
 
-1. Abra el gestor de modelos: menú de NVDA, Herramientas, XeTranslate, Gestor de modelos (o NVDA+Control+Mayúsculas+X y después M).
-2. En la lista **Modelos** verá los modelos recomendados para traducir a su idioma. Muévase con las flechas y marque con **Espacio** los que quiera, por ejemplo «inglés → español» de Firefox. Marque también «Detección de idioma (176 idiomas)».
-3. Pulse **Descargar marcados** (Alt+G). Puede seguir trabajando: NVDA le avisará cuando cada modelo quede instalado.
-4. Active la traducción con **NVDA+Control+Mayúsculas+T**. Oirá un pitido agudo y «Traducción simultánea activada». Vuelva a pulsarlo para desactivarla.
+1. **Asigne sus teclas.** XeTranslate no trae ninguna tecla asignada, para no chocar con NVDA ni con otros complementos. Vaya a menú de NVDA, Herramientas, XeTranslate, «Asignar teclas (gestos de entrada)» y asigne al menos «Activa o desactiva la traducción simultánea» y «Capa de órdenes de XeTranslate». El apartado «Asignar teclas» explica cómo. Mientras tanto, todo se puede hacer desde el menú.
+2. **Descargue un modelo.** Menú de NVDA, Herramientas, XeTranslate, Gestor de modelos. Marque con **Espacio** «inglés → español» de Firefox (o el par que necesite) y «Detección de idioma (176 idiomas)», y pulse **Descargar marcados** (Alt+G). Puede seguir trabajando: NVDA avisará cuando termine.
+3. **Active la traducción** con la tecla que haya asignado, o desde el menú Herramientas, XeTranslate, «Activar o desactivar la traducción simultánea». Oirá un pitido agudo y «Traducción simultánea activada».
 
-En cualquier ventana del complemento, **Control+H** explica para qué sirve el control enfocado, qué cambia si lo modifica y qué valor se aconseja.
+## Menú del complemento
 
-## Teclas
+Menú de NVDA (NVDA+N), Herramientas, XeTranslate:
 
-Teclas directas (se pueden cambiar en Preferencias, Gestos de entrada, categoría «XeTranslate»):
+* **Activar o desactivar la traducción simultánea.**
+* **Gestor de modelos...**
+* **Opciones...**: abre la categoría de XeTranslate en las opciones de NVDA.
+* **Documentación**: este manual.
+* **Asignar teclas (gestos de entrada)...**: abre el diálogo Gestos de entrada de NVDA.
+* **Acerca de XeTranslate...**: versión, autor, licencia, componentes y licencias de los modelos.
 
-* **NVDA+Control+Mayúsculas+T**: activar o desactivar la traducción simultánea.
-* **NVDA+Control+Mayúsculas+X**: capa de órdenes. Tras el pitido corto, pulse una letra:
-  * **T**: activar o desactivar la traducción.
-  * **O**: siguiente idioma de origen instalado (incluye «Automático»).
-  * **D**: siguiente idioma de destino instalado.
-  * **I**: intercambiar origen y destino.
-  * **R**: repetir el último texto original. **U**: repetir la última traducción.
-  * **S**: traducir el texto seleccionado. **C**: traducir el portapapeles.
-  * **M**: gestor de modelos. **A**: opciones.
-  * **E**: estado, idiomas y modelo en uso.
-  * **P**: modo de la aplicación actual (general, siempre traducir o nunca traducir).
-  * **L**: detectar el idioma del último texto original.
-  * **H**: lista de estas teclas.
+## Asignar teclas
 
-Cualquier otra tecla sale de la capa con un pitido grave.
+1. Abra Herramientas, XeTranslate, «Asignar teclas (gestos de entrada)», o menú de NVDA, Preferencias, Gestos de entrada.
+2. En el campo **Filtrar por**, escriba «XeTranslate». Aparece la categoría «XeTranslate (traductor simultáneo)».
+3. Elija una orden, pulse **Añadir** y pulse la combinación de teclas que quiera. Confirme el tipo de distribución si NVDA lo pregunta.
+4. Pulse **Aceptar** para guardar.
+
+Combinaciones sugeridas, libres en NVDA de serie (compruebe que no las usa otro complemento):
+
+* NVDA+Control+Mayúsculas+T para activar o desactivar la traducción.
+* NVDA+Control+Mayúsculas+X para la capa de órdenes.
+
+Órdenes disponibles (todas sin tecla de fábrica):
+
+* **Activa o desactiva la traducción simultánea.**
+* **Capa de órdenes de XeTranslate**: tras pulsarla oirá un pitido corto; después pulse una letra (lista más abajo).
+* **Cambia al siguiente idioma de origen instalado** (incluye «Automático»).
+* **Cambia al siguiente idioma de destino instalado.**
+* **Intercambia los idiomas de origen y destino.**
+* **Repite el último texto original antes de traducirlo.**
+* **Repite la última traducción.**
+* **Traduce el texto seleccionado.**
+* **Traduce el texto del portapapeles.**
+* **Abre el gestor de modelos.**
+* **Abre las opciones.**
+* **Anuncia el estado de la traducción**, los idiomas y el modelo en uso.
+* **Cambia el modo de traducción para la aplicación actual**: según la configuración general, siempre o nunca.
+* **Detecta el idioma del último texto original.**
+* **Muestra las teclas de la capa de órdenes.**
+
+### Capa de órdenes
+
+Si asigna una tecla a la capa, no necesita una tecla para cada orden. Pulse la tecla de la capa y después:
+
+* **T**: activar o desactivar la traducción.
+* **O**: siguiente idioma de origen instalado. **D**: siguiente idioma de destino instalado.
+* **I**: intercambiar origen y destino.
+* **R**: repetir el último texto original. **U**: repetir la última traducción.
+* **S**: traducir la selección. **C**: traducir el portapapeles.
+* **M**: gestor de modelos. **A**: opciones.
+* **E**: estado, idiomas y modelo en uso.
+* **P**: modo de la aplicación actual (general, siempre traducir o nunca traducir).
+* **L**: detectar el idioma del último texto original.
+* **H**: lista de estas teclas.
+
+Cualquier otra tecla sale de la capa con un pitido grave; pulsar otra vez la tecla de la capa también la cierra.
+
+## Ayuda con Control+H
+
+En cualquier ventana del complemento (gestor, opciones, opciones avanzadas, perfiles, glosario, configuración de listas), **Control+H** dice el nombre del control enfocado, para qué sirve, qué cambia si lo modifica y qué valor se aconseja.
 
 ## Listas del complemento
 
-Todas las listas (modelos, descargas y glosario) funcionan igual:
+Todas las listas (modelos, descargas, glosario) funcionan igual:
 
 * **Flechas arriba y abajo**: cambiar de fila.
 * **Flechas izquierda y derecha**: leer la columna anterior o la siguiente de la fila actual.
 * **Control+1 a Control+9**: leer directamente esa columna.
 * **Espacio**: marcar o desmarcar la casilla (en la lista de modelos). Espacio nunca abre nada.
-* **Control+A** marca todo y **Control+Mayúsculas+A** desmarca todo.
-* **Intro**: la acción principal (en Modelos, la información; en Descargas, el detalle del error).
-* **Tecla Aplicaciones** (o Mayúsculas+F10) en Descargas: menú con las acciones posibles.
+* **Control+A** marca todo y **Control+Mayúsculas+A** lo desmarca.
+* **Intro**: acción principal (en Modelos, la información; en Descargas, la explicación del error).
+* **Tecla Aplicaciones** o Mayúsculas+F10 en Descargas: menú con las acciones posibles.
 
-Qué se dice al moverse por columnas (número de fila, nombre de la columna, contenido) se elige en Opciones, **Configurar listas y columnas**. Ahí también se eligen las columnas visibles del gestor de modelos y su orden.
+Qué se dice al moverse por columnas, y qué columnas se ven en el gestor y en qué orden, se elige en Opciones, «Configurar listas y columnas».
 
 ## Gestor de modelos
 
-El gestor es una ventana no modal: puede cerrarla y las descargas continúan.
+Ventana no modal: puede cerrarla y las descargas continúan.
 
-* **Origen**, **Destino**, **Proveedor**, **Mostrar** y **Buscar** filtran la lista. «Recomendados e instalados» muestra, por cada par y proveedor, la mejor opción para empezar.
-* Columnas de **Modelos**: par de idiomas, proveedor, versión, tamaño de la descarga, estado y calidad chrF (solo OPUS-MT la publica).
-* Estados: «Instalado», «Disponible», «En cola», «Descargando 45 %», «Convirtiendo», «No compatible» (con el motivo). La **Zona de resumen** indica cuántos hay y marcados, y si el par filtrado «requiere dos modelos».
-* **Descargar marcados** (Alt+G) y **Quitar marcados** (Alt+Q) trabajan por lotes; sin marcas, actúan sobre el modelo enfocado. Quitar pide confirmación.
-* **Cancelar descargas** (Alt+C), **Actualizar catálogo** (Alt+U), **Información** (Alt+I o Intro), **Usar como preferido** (Alt+F), **Verificar** (Alt+V), **Exportar** (Alt+X) e **Importar** (Alt+T, paquetes «.xtmodel» para equipos sin Internet).
+### Filtros
+
+* **Origen** (Alt+O) y **Destino** (Alt+E): idiomas del modelo. Al abrir, el destino es el configurado.
+* **Proveedor** (Alt+P): Todos, Firefox, OPUS-MT, Argos o el detector de idioma.
+* **Mostrar** (Alt+M): «Recomendados e instalados» (la mejor opción por par y proveedor), solo instalados, solo disponibles o todos los compatibles (incluye variantes grandes, más lentas).
+* **Buscar** (Alt+B): filtra mientras escribe por nombre de idioma o identificador.
+
+### Lista de modelos
+
+* **Modelos** (Alt+L), con columnas configurables: par de idiomas, proveedor, versión, tamaño de la descarga, estado y calidad chrF (solo OPUS-MT la publica).
+* Estados: «Instalado», «Disponible», «En cola», «Descargando 45 %», «Verificando», «Extrayendo», «Convirtiendo», «Probando», «Activando» y «No compatible», con el motivo.
+* **Zona de resumen** (Alt+Z): cuántos modelos hay y cuántos ha marcado; si el par filtrado necesita dos modelos encadenados; fecha del catálogo.
+
+### Botones
+
+* **Descargar marcados** (Alt+G): descarga e instala los marcados, o el enfocado si no hay marcas. Antes indica el tamaño total.
+* **Quitar marcados** (Alt+Q): borra del disco los instalados marcados, con confirmación.
+* **Cancelar descargas** (Alt+C): detiene todas las descargas en curso (se pueden reanudar después).
+* **Actualizar catálogo** (Alt+U): consulta qué ofrecen Firefox, OPUS-MT y Argos.
+* **Información** (Alt+I o Intro): detalles, licencia y atribución del modelo.
+* **Usar como preferido** (Alt+F): fija el modelo para su par cuando hay varios.
+* **Verificar** (Alt+V): comprueba los archivos con sumas SHA-256.
+* **Exportar** (Alt+X) e **Importar** (Alt+T): paquetes «.xtmodel» para instalar en equipos sin Internet.
+* **Cerrar** (Alt+R o Escape).
 
 ### Descargas y tareas
 
-La lista **Descargas y tareas** (Alt+Y) muestra todas las descargas: en curso, en cola, en pausa, con error y completadas, con su progreso, velocidad y tiempo restante. Los botones solo se activan cuando tienen sentido para la descarga enfocada:
+La lista **Descargas y tareas** (Alt+Y) muestra todas las descargas e instalaciones: en curso, en cola, en pausa, con error y completadas, con su progreso, velocidad y tiempo restante. Solo se activan las acciones válidas para la descarga enfocada:
 
-* **Pausar** (Alt+S): detiene la descarga conservando lo ya descargado.
-* **Reanudar** (Alt+N): continúa desde donde se quedó una descarga en pausa, cancelada o con error. Si el servidor no permite continuar, empieza de nuevo automáticamente. En los modelos de Firefox, los archivos ya completos y verificados no se vuelven a descargar.
-* **Detalle del error** (Alt+D o Intro): explica qué falló y qué hacer (sin conexión, falta de espacio, archivo dañado, recurso retirado...).
-* **Limpiar historial** (Alt+H): quita de la lista las completadas, las que tienen error o están canceladas, las que están en pausa o todas las terminadas. No borra modelos instalados.
+* **Pausar** (Alt+S): detiene la descarga conservando lo descargado.
+* **Reanudar** (Alt+N): continúa una descarga en pausa, cancelada o con error desde donde se quedó; si el servidor no lo permite, empieza de nuevo. En los modelos de Firefox no se vuelven a descargar los archivos ya completos y verificados.
+* **Detalle del error** (Alt+D o Intro): explica qué falló (sin conexión, Internet desactivado, falta de espacio, archivo dañado, recurso retirado...) y qué hacer.
+* **Limpiar historial** (Alt+H): quita las completadas, las que tienen error o están canceladas, las que están en pausa o todas las terminadas. No borra modelos instalados.
 
-Los modelos se guardan en la carpeta de configuración de NVDA (subcarpeta «xeTranslate»), así que no se pierden al actualizar el complemento.
+Debajo se indica el espacio libre en disco y lo que ocupan los modelos. NVDA anuncia el final de cada descarga aunque el gestor esté cerrado (se puede cambiar en Opciones avanzadas).
 
 ## Opciones
 
@@ -84,15 +157,64 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». C
 * **Idioma de origen**: «Automático (detectar)» o un idioma fijo. Con un idioma fijo, lo que ya esté claramente en el idioma destino se conserva.
 * **Idioma de destino**: por defecto, el de la interfaz de NVDA.
 * **Si no se detecta el idioma, suponer**: para textos muy cortos o ambiguos. Por defecto se conserva el original.
-* **Activar la traducción al iniciar NVDA**, **Detectar idiomas mezclados frase a frase**, **Conservar lo que ya está en el idioma destino**, **No traducir roles y estados que NVDA ya dice en su idioma**, **Cambiar la voz al idioma destino**, **Traducir la lectura continua**, **Mostrar la traducción en braille** (desactivado: el braille queda intacto), **Pitidos al activar y desactivar** y **Permitir conexión a Internet para descargar modelos** (si se desactiva, XeTranslate no usa la red).
-* **Umbral de confianza de la detección**, **Letras mínimas para traducir un texto**, **Tiempo máximo de espera** (si una traducción tarda más, se lee el original) y **Espera síncrona** (0 por defecto: NVDA nunca se bloquea esperando).
-* Botones: **Gestor de modelos**, **Opciones avanzadas** (haz de búsqueda, hilos, traducciones simultáneas, modelos en memoria, caché, rutas con pivote, familia preferida, descargas simultáneas y avisos), **Perfiles por aplicación**, **Términos fijos (glosario)** y **Configurar listas y columnas**.
+* **Activar la traducción al iniciar NVDA.**
+* **Detectar idiomas mezclados frase a frase.**
+* **Conservar lo que ya está en el idioma destino.**
+* **No traducir roles y estados que NVDA ya dice en su idioma** («botón», «marcado»...).
+* **Cambiar la voz al idioma destino.**
+* **Traducir la lectura continua.**
+* **Mostrar la traducción en braille** (desactivado: el braille queda con el original).
+* **Pitidos al activar y desactivar.**
+* **Permitir conexión a Internet para descargar modelos**: si se desactiva, XeTranslate no usa la red en absoluto.
+* **Umbral de confianza de la detección** (45 aconsejado).
+* **Letras mínimas para traducir un texto** (2 aconsejado).
+* **Tiempo máximo de espera de una traducción**: si se supera, se lee el original (2500 ms aconsejado).
+* **Espera síncrona**: 0 (aconsejado) significa que NVDA nunca se detiene esperando una traducción.
+
+Botones del panel: **Gestor de modelos**, **Opciones avanzadas**, **Perfiles por aplicación**, **Términos fijos (glosario)** y **Configurar listas y columnas**.
+
+### Opciones avanzadas
+
+* **Haz de búsqueda** (1 aconsejado: lo más rápido y permite cancelar al instante).
+* **Hilos por modelo** (1) y **Traducciones simultáneas** (2).
+* **Modelos cargados a la vez** (2): más modelos cambian de idioma sin esperas pero usan más memoria.
+* **Entradas de la caché de traducciones** (4000; 0 la desactiva).
+* **Permitir rutas con idioma pivote**: encadenar dos modelos si no hay uno directo.
+* **Familia preferida si hay varias**: Firefox (aconsejada), OPUS-MT o Argos.
+* **Descargas simultáneas** (2).
+* **Avisos de las descargas**: ninguno, al terminar o fallar, o también cada 25 %.
+
+### Perfiles por aplicación
+
+Para cada aplicación (por el nombre de su módulo de NVDA, por ejemplo «firefox» o «winword»): traducir según la configuración general, siempre o nunca, con idioma de origen y destino propios. **Añadir aplicación** propone la última aplicación usada. También se cambia al vuelo con la orden «Cambia el modo de traducción para la aplicación actual» (letra P de la capa).
+
+### Términos fijos (glosario)
+
+Traducciones que tienen prioridad:
+
+* **Sustituir el texto completo antes de traducir**: si todo el fragmento coincide (por ejemplo, el botón «Home» se dirá «Inicio»).
+* **Corregir palabras en la traducción**: cambia una palabra dentro de cualquier traducción.
+
+Cada entrada indica el idioma de origen (o «Cualquiera»), el de destino y si distingue mayúsculas. **Importar** admite JSON o texto tabulado (origen, destino, original, traducción).
+
+### Configurar listas y columnas
+
+* Qué se dice al leer una celda: número de fila, nombre de la columna y contenido (si se desactivan los tres, se dice el contenido).
+* Columnas del gestor de modelos: márquelas para mostrarlas y ordénelas con **Subir** y **Bajar**. **Restablecer** vuelve a los valores de fábrica.
 
 ## Cómo funciona la traducción simultánea
 
-Cuando NVDA va a hablar, XeTranslate recibe el texto antes que el sintetizador. Si la traducción ya está en la memoria, se dice al instante. Si no, la voz original se aplaza unas milésimas mientras la DLL traduce en segundo plano, y después se dice la traducción en el mismo orden y con todas las pausas, cambios de tono e índices de lectura continua. Pulsar Control, cambiar de foco o cualquier otra cancelación de la voz descarta lo pendiente: nunca reaparece un mensaje cancelado. Si algo falla o tarda demasiado, se lee el original una sola vez.
+Cuando NVDA va a hablar, XeTranslate recibe el texto antes que el sintetizador. Si la traducción ya está en la memoria, se dice al instante. Si no, la voz original se aplaza unas milésimas mientras la DLL traduce en segundo plano, y después se dice la traducción en el mismo orden, con todas las pausas, cambios de tono e índices de lectura continua. Pulsar Control, cambiar de foco o cualquier otra cancelación de la voz descarta lo pendiente: nunca reaparece un mensaje cancelado. Si algo falla o tarda demasiado, se lee el original una sola vez.
 
 Nunca se traducen los campos de contraseña, el deletreo letra a letra, la propia interfaz de NVDA y sus complementos, ni nada en el escritorio seguro.
+
+## Dónde se guardan los datos
+
+Los modelos, el catálogo y el glosario se guardan en la carpeta de configuración de NVDA, subcarpeta «xeTranslate» (en una copia portátil, dentro de su carpeta de configuración). No se pierden al actualizar el complemento. Al desinstalarlo, esa carpeta se conserva; bórrela a mano si quiere recuperar el espacio.
+
+## Idioma de la interfaz
+
+El complemento usa el idioma de NVDA: español o inglés de momento. Para traducirlo a otro idioma, use la plantilla `xeTranslate.pot` del repositorio con Poedit (ver docs/Traducciones.md en el proyecto).
 
 ## Privacidad
 
@@ -102,7 +224,7 @@ Nunca se traducen los campos de contraseña, el deletreo letra a letra, la propi
 
 ## Licencias
 
-XeTranslate es software libre: Copyright (C) 2026 Héctor J. Benítez Corredera, bajo la GNU GPL versión 2 o posterior (la misma familia de licencias que NVDA). Los componentes de terceros y sus licencias están en AVISOS_TERCEROS.txt, y en el menú Herramientas, XeTranslate, «Acerca de XeTranslate».
+XeTranslate es software libre: Copyright (C) 2026 Héctor J. Benítez Corredera, bajo la GNU GPL versión 2 o posterior (la misma familia de licencias que NVDA). Los componentes de terceros y sus licencias están en AVISOS_TERCEROS.txt y en «Acerca de XeTranslate».
 
 Los modelos no se incluyen; se descargan desde sus autores:
 
@@ -113,8 +235,9 @@ Los modelos no se incluyen; se descargan desde sus autores:
 
 ## Solución de problemas
 
-* **No se traduce nada**: con la capa y la letra E compruebe que la traducción está activada y que hay un modelo para sus idiomas. Con origen automático y textos muy cortos, instale el detector fastText o elija un idioma en «Si no se detecta el idioma, suponer».
-* **Un modelo aparece como «No compatible»**: los OPUS-MT «tiny» usan un decodificador que aún no se admite en esa familia. Elija otro modelo para el par (normalmente hay uno de Firefox u OPUS-MT).
+* **No pasa nada al pulsar una tecla**: el complemento no trae teclas; asígnelas en Gestos de entrada (apartado «Asignar teclas») o use el menú.
+* **No se traduce nada**: con la orden de estado (letra E de la capa) compruebe que la traducción está activada y que hay un modelo para sus idiomas. Con origen automático y textos muy cortos, instale el detector o elija un idioma en «Si no se detecta el idioma, suponer».
+* **Un modelo aparece como «No compatible»**: los OPUS-MT «tiny» aún no se admiten en esa familia. Elija otro modelo para el par (normalmente hay uno de Firefox u OPUS-MT).
 * **Una descarga falla**: sitúese en ella, pulse Detalle del error y siga la indicación; casi siempre basta con Reanudar.
-* **NVDA va lento**: use modelos de Firefox, reduzca «Modelos cargados a la vez» o evite las variantes «big».
+* **NVDA va lento o usa mucha memoria**: use modelos de Firefox, reduzca «Modelos cargados a la vez» o evite las variantes «big».
 * **Si NVDA dejase de responder**: reinícielo sin complementos (menú Salir, «Reiniciar con complementos desactivados», o mantenga pulsada Mayúsculas al iniciar NVDA) y desactive XeTranslate en la tienda de complementos.

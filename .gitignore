@@ -5,7 +5,12 @@ dist/
 *.pot
 nvda/addon/globalPlugins/xeTranslate/XeTranslate.dll
 nvda/addon/globalPlugins/xeTranslate/xetranslate.py
-nvda/addon/doc/
+nvda/addon/doc/es/
+nvda/addon/doc/*/*.html
+nvda/addon/doc/style.css
+nvda/addon/locale/*/LC_MESSAGES/*.mo
+nvda/addon/locale/*/manifest.ini
+nvda/*.pot
 nvda/addon/manifest.ini
 nvda/addon/AVISOS_TERCEROS.txt
 nvda/.sconsign.dblite
