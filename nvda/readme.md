@@ -25,6 +25,8 @@ XeTranslate traduce en tiempo real, y sin conexión a Internet, todo lo que NVDA
 * Gestor de modelos con casillas, filtros, descargas por lotes que se pueden pausar, reanudar y cancelar, verificación, exportación e importación.
 * Traducción de la selección y del portapapeles, con la opción de verla en un diálogo junto al original y de copiarla.
 * «Escribir traducido»: escriba en su idioma, elija el idioma de destino y la traducción se pega en el campo donde estaba (un chat, un correo, un formulario).
+* **Traducción de archivos completos** con progreso y cancelación, conservando el formato: libros EPUB y FB2, Word, OpenDocument, RTF, PowerPoint, Excel, páginas web, subtítulos, archivos de localización y más (más de 60 extensiones), sin programas externos.
+* **Traducir un texto largo**: escriba, pegue o abra un texto, tradúzcalo con progreso y guarde la traducción con formato (Word, OpenDocument, RTF, HTML, EPUB, Markdown o texto).
 * Sonidos al activar y desactivar, y un aviso sonoro mientras se traduce un texto largo.
 * Perfiles por aplicación, glosario de términos fijos y configuración de las listas.
 * Ayuda con **Control+H** en todas las opciones.
@@ -41,11 +43,14 @@ XeTranslate traduce en tiempo real, y sin conexión a Internet, todo lo que NVDA
 Menú de NVDA (NVDA+N), Herramientas, XeTranslate:
 
 * **Activar o desactivar la traducción simultánea.**
+* **Escribir traducido...**: abre el diálogo para escribir un texto y pegarlo traducido en el campo que tenía el foco (apartado «Escribir traducido»).
+* **Traducir un archivo...**: traduce un archivo completo a otro idioma (apartado «Traducir un archivo»).
+* **Traducir un texto largo...**: escribir, pegar o abrir un texto, traducirlo y guardarlo con formato (apartado «Traducir un texto largo»).
 * **Gestor de modelos...**
 * **Opciones...**: abre la categoría de XeTranslate en las opciones de NVDA.
-* **Documentación**: este manual.
-* **Escribir traducido...**: abre el diálogo para escribir un texto y pegarlo traducido en el campo que tenía el foco (apartado «Escribir traducido»).
 * **Asignar teclas (gestos de entrada)...**: abre el diálogo Gestos de entrada de NVDA.
+* **Documentación**: este manual.
+* **Invítame a un café si te gusta mi trabajo**: abre en el navegador la página de donaciones del autor.
 * **Acerca de XeTranslate...**: versión, autor, licencia, componentes y licencias de los modelos.
 
 ## Asignar teclas
@@ -77,6 +82,8 @@ Combinaciones sugeridas, libres en NVDA de serie (compruebe que no las usa otro 
 * **Cambia el modo de traducción para la aplicación actual**: según la configuración general, siempre o nunca.
 * **Detecta el idioma del último texto original.**
 * **Escribe un texto en su idioma y lo pega traducido en el campo enfocado.**
+* **Traduce un archivo completo (libros, documentos, subtítulos...) a otro idioma.**
+* **Abre el diálogo para escribir o pegar un texto largo, traducirlo y guardarlo con formato.**
 * **Muestra las teclas de la capa de órdenes.**
 
 ### Capa de órdenes
@@ -93,7 +100,9 @@ Si asigna una tecla a la capa, no necesita una tecla para cada orden. Pulse la t
 * **P**: modo de la aplicación actual (general, siempre traducir o nunca traducir).
 * **L**: detectar el idioma del último texto original.
 * **W**: escribir traducido.
-* **H**: lista de estas teclas.
+* **F**: traducir un archivo.
+* **X**: traducir un texto largo.
+* **H**: ayuda de la capa: una ventana con una tecla por línea, que se recorre con las flechas o por elementos de lista.
 
 Cualquier otra tecla sale de la capa con el sonido de cierre; pulsar otra vez la tecla de la capa también la cierra.
 
@@ -123,6 +132,67 @@ Detalles:
 * Si el foco no estaba en un campo de texto, o no se puede volver a él, no se pega nada: la traducción queda en el portapapeles y NVDA lo avisa.
 * Esta traducción traduce siempre lo escrito, aunque crea que ya está en el idioma de destino.
 * Necesita un modelo del idioma en que escribe al idioma de destino, directo o a través del inglés (por ejemplo, español → inglés).
+
+## Traducir un archivo
+
+Traduce un archivo completo a otro idioma y crea un archivo nuevo del mismo formato, con su estructura y su formato: estilos, títulos, tablas, imágenes, tiempos de los subtítulos, claves de los archivos de localización... El original nunca se modifica.
+
+1. Abra Herramientas, XeTranslate, «Traducir un archivo...», o use la letra F de la capa o la tecla que haya asignado.
+2. En **Archivo que quiere traducir**, escriba la ruta o pulse **Examinar** (Alt+X).
+3. Elija el **Idioma de origen** («Automático» lo detecta con una muestra de todo el documento) y el **Idioma de destino**. Se recuerdan para la próxima vez.
+4. **Guardar la traducción como** propone el mismo nombre con el idioma entre paréntesis, junto al original, por ejemplo «novela (en).epub». Puede cambiarlo con **Cambiar destino** (Alt+M).
+5. Pulse **Traducir** (Alt+T).
+
+Durante la traducción:
+
+* La barra **Progreso** y el campo **Estado** dicen el porcentaje, cuántos fragmentos lleva y cuánto falta aproximadamente.
+* **Cancelar la traducción** (Alt+C) la detiene al momento. No se guarda ningún archivo a medias.
+* Puede cerrar el diálogo y seguir trabajando, incluso con la traducción simultánea en otra ventana: NVDA avisará al terminar. Al volver a abrir el diálogo verá el progreso. La orden de estado (letra E) también lo dice.
+* Al terminar, **Abrir el archivo traducido** (Alt+B) y **Abrir la carpeta** (Alt+L) llevan al resultado.
+
+Los fragmentos repetidos (muy frecuentes en subtítulos y hojas de cálculo) se traducen una sola vez. Como referencia, en un procesador i9-12900K un libro de unas 250 páginas tarda unos 5 minutos, y un relato de 60.000 caracteres, unos 14 segundos.
+
+### Formatos admitidos
+
+Todos sin programas externos (el botón **Formatos admitidos** del diálogo los enumera):
+
+* Libros: EPUB (.epub) y FictionBook (.fb2).
+* Documentos: Word (.docx, .docm, .dotx, .dotm), OpenDocument (.odt, .ott y los planos .fodt, .fods, .fodp), RTF (.rtf), texto (.txt, .text, .nfo) y Markdown (.md, .markdown).
+* Presentaciones y hojas: PowerPoint (.pptx, .pptm, .ppsx, .potx), Excel (.xlsx, .xlsm, .xltx), OpenDocument (.ods, .odp), CSV (.csv) y TSV (.tsv, .tab).
+* Web: HTML (.html, .htm, .xhtml, .xht, .shtml), SVG (.svg) y XML (.xml, por ejemplo los strings.xml de Android).
+* Subtítulos y letras: SubRip (.srt), WebVTT (.vtt), YouTube (.sbv), ASS/SSA (.ass, .ssa), MicroDVD (.sub) y LRC (.lrc).
+* Localización: gettext (.po, .pot), XLIFF (.xliff, .xlf), Qt Linguist (.ts), .NET (.resx), Java (.properties), Apple (.strings), JSON (.json) y YAML (.yaml, .yml).
+
+Qué se traduce en cada caso:
+
+* EPUB: todos los capítulos, el índice y el título del libro; el idioma del libro pasa a ser el de destino. Las imágenes, estilos y fuentes no se tocan.
+* Word, PowerPoint, OpenDocument y RTF: cada párrafo entero (aunque tenga partes en negrita o enlaces), los encabezados, pies, notas y comentarios. Se conservan los estilos del párrafo; si un párrafo mezclaba formatos, la traducción toma el formato del principio del párrafo.
+* Excel y hojas OpenDocument: las celdas de texto; los números y las fórmulas no se tocan.
+* HTML: el texto visible, el título y los textos alternativos de las imágenes; los scripts, estilos y bloques de código no se tocan.
+* Subtítulos: el texto de cada subtítulo entero, repartido en el mismo número de líneas; los tiempos y estilos no se tocan.
+* Localización: los textos para personas (msgstr de PO, target de XLIFF, valores de JSON o YAML...), nunca las claves ni los identificadores.
+
+No se admiten PDF ni documentos antiguos de Word (.doc): conviértalos antes a DOCX, ODT, RTF o texto con su procesador de textos.
+
+## Traducir un texto largo
+
+Para traducir un texto de cualquier longitud y guardarlo como documento:
+
+1. Abra Herramientas, XeTranslate, «Traducir un texto largo...», o use la letra X de la capa.
+2. Escriba o pegue el texto en **Texto original**, o cárguelo de un archivo con **Abrir archivo** (Alt+B), que admite todos los formatos anteriores.
+3. Elija **Idioma de origen** e **Idioma de destino** y pulse **Traducir** (Alt+T). La barra de progreso y el estado dicen cuánto lleva; si tarda, suena el aviso sonoro. **Cancelar la traducción** (Alt+C) la detiene.
+4. La traducción aparece en **Texto traducido**, donde puede revisarla y corregirla.
+5. **Guardar la traducción** (Alt+G) crea un documento nuevo. En el tipo de archivo del diálogo de guardar elija el formato: texto, Word, OpenDocument, RTF, HTML, EPUB o Markdown.
+
+También tiene **Copiar traducción** (Alt+A) e **Intercambiar idiomas** (Alt+I), que además intercambia los dos textos.
+
+Cada línea se traduce por separado y se conservan las líneas en blanco. Al guardar con formato, las líneas que empiezan por «#», «##» o «###» se convierten en títulos de ese nivel y las que empiezan por «- » o «* », en elementos de lista.
+
+## Una traducción larga cada vez
+
+Las traducciones que usted pide (archivo, texto largo, selección, portapapeles, escribir traducido y volver a traducir) se hacen de una en una. Si pide otra mientras dura una, NVDA dice «Espere: ya hay una traducción en curso» y cuál es; cuando termine, puede pedir la siguiente.
+
+Así siempre queda libre una parte del traductor para la traducción simultánea de la voz, que sigue funcionando con normalidad en cualquier ventana mientras se traduce un archivo. Medido con un documento de 468.000 caracteres: durante toda su traducción, la voz simultánea tardó de media 51 milésimas por frase y como mucho 86. Si en Opciones avanzadas reduce «Traducciones simultáneas» a 1, la voz puede retrasarse mientras se traduce un archivo; se aconseja 2.
 
 ## Ayuda con Control+H
 
@@ -279,6 +349,8 @@ Los modelos no se incluyen; se descargan desde sus autores:
 
 * **No pasa nada al pulsar una tecla**: el complemento no trae teclas; asígnelas en Gestos de entrada (apartado «Asignar teclas») o use el menú.
 * **No se traduce nada**: con la orden de estado (letra E de la capa) compruebe que la traducción está activada y que hay un modelo para sus idiomas. Con origen automático y textos muy cortos, instale el detector o elija un idioma en «Si no se detecta el idioma, suponer».
+* **Al traducir dice «Espere: ya hay una traducción en curso»**: termine o cancele la traducción anterior (en Traducir un archivo o en Traducir un texto largo) y vuelva a intentarlo.
+* **Un archivo no se puede traducir**: compruebe que su formato está en la lista de formatos admitidos y que el archivo no está dañado ni abierto en exclusiva por otro programa. Para PDF o .doc, conviértalo antes.
 * **Escribir traducido no pega nada**: compruebe que el foco estaba en un campo de texto antes de abrir el diálogo. Si no lo estaba, la traducción queda en el portapapeles y puede pegarla con Control+V.
 * **Un modelo aparece como «No compatible»**: los OPUS-MT «tiny» aún no se admiten en esa familia. Elija otro modelo para el par (normalmente hay uno de Firefox u OPUS-MT).
 * **Una descarga falla**: sitúese en ella, pulse Detalle del error y siga la indicación; casi siempre basta con Reanudar.

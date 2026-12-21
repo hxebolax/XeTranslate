@@ -84,12 +84,14 @@ class PruebasDialogos(unittest.TestCase):
 			builtins._ = gettext.translation("nvda", ruta, languages=[idioma]).gettext
 		cls.idioma = idioma
 		pkg = "xeTranslate"
-		for m in ("controles", "gui_gestor", "gui_ajustes", "gui_texto"):
+		for m in ("controles", "gui_gestor", "gui_ajustes", "gui_texto", "gui_archivo", "gui_textolargo"):
 			sys.modules.pop(f"{pkg}.{m}", None)
 		cls.controles = importlib.import_module(f"{pkg}.controles")
 		cls.gestor = importlib.import_module(f"{pkg}.gui_gestor")
 		cls.ajustes = importlib.import_module(f"{pkg}.gui_ajustes")
 		cls.texto = importlib.import_module(f"{pkg}.gui_texto")
+		cls.archivo = importlib.import_module(f"{pkg}.gui_archivo")
+		cls.textolargo = importlib.import_module(f"{pkg}.gui_textolargo")
 		cls.dichos = []
 		cls.controles.configurarVoz(lambda t, i=False: cls.dichos.append(t))
 		conf = sys.modules["config"].conf["xeTranslate"]
@@ -98,7 +100,8 @@ class PruebasDialogos(unittest.TestCase):
 		interceptor = types.SimpleNamespace(anunciar=lambda t, i=False: cls.dichos.append(t), limpiarCache=lambda: None)
 		cls.plugin = types.SimpleNamespace(nucleo=ti.nucleo, interceptor=interceptor, ventanaAbierta=0, ultimaApp="notepad",
 			vigilarTareas=lambda: None, alCambiarModelos=lambda: None, alCambiarConfiguracion=lambda: None,
-			guardarPreferido=lambda *a: None, abrirGestor=lambda: None)
+			guardarPreferido=lambda *a: None, abrirGestor=lambda: None, suscribirArchivo=lambda d: None,
+			archivoEnCurso=lambda: False, progresoArchivo=None, ultimoResultado=None, ultimoArchivo="", textoResultado=lambda: "")
 		cls.ajustes.PanelAjustes.plugin = cls.plugin
 		cls.frame = sys.modules["wx"].Frame(None)
 
@@ -236,6 +239,25 @@ class PruebasDialogos(unittest.TestCase):
 			# Sin destino recordado se propone el inglés si está instalado.
 			self.assertEqual(d._idiomas(), ("auto", "en"))
 			self.assertIn("en", d._destinos)
+		finally:
+			d.Destroy()
+
+	def test_archivo_y_texto_largo(self):
+		for clase in (self.archivo.DialogoArchivo, self.textolargo.DialogoTextoLargo):
+			d = clase(self.frame, self.plugin)
+			try:
+				self._revisar(d, teclas=())
+				self._ayudas(d)
+				self._nombresCtrlH(d)
+			finally:
+				d.Destroy()
+		# El nombre propuesto para el archivo traducido sigue al archivo y al idioma de destino.
+		d = self.archivo.DialogoArchivo(self.frame, self.plugin)
+		try:
+			d.archivo.SetValue(os.path.join("C:\\libros", "novela.epub"))
+			self.assertTrue(d.salida.GetValue().endswith("novela (%s).epub" % d._idiomas()[1]), d.salida.GetValue())
+			self.assertFalse(d.bCancelar.IsEnabled())
+			self.assertFalse(d.bAbrir.IsEnabled())
 		finally:
 			d.Destroy()
 

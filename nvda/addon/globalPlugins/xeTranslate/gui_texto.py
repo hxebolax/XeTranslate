@@ -140,7 +140,10 @@ class DialogoResultado(wx.Dialog):
 			self.estado.SetValue(error or (_("Traducción terminada.") if resultado else _("No se pudo traducir.")))
 			self.plugin.interceptor.anunciar(self.estado.GetValue() if not resultado or error else resultado)
 
-		self.plugin.interceptor.traducirTextoAsync(_texto(self.txtOriginal), self.origen, destino, terminado, conservar=False)
+		if not self.plugin.traducirTextoProtegido(_("nueva traducción del resultado"), _texto(self.txtOriginal), self.origen,
+				destino, terminado, conservar=False):
+			self.bTraducir.Enable()
+			self.estado.SetValue(_("Hay otra traducción en curso."))
 
 	def _alCerrar(self, evt):
 		DialogoResultado._instancia = None
@@ -271,7 +274,6 @@ class DialogoEscribir(wx.Dialog):
 		self._ocupado = True
 		self.bAceptar.Disable()
 		self.bVer.Disable()
-		self.plugin.interceptor.anunciar(_("Traduciendo..."))
 
 		def terminado(resultado, error):
 			if not self:
@@ -284,7 +286,10 @@ class DialogoEscribir(wx.Dialog):
 				self.previa.SetValue(resultado)
 			alTerminar(resultado, error)
 
-		self.plugin.interceptor.traducirTextoAsync(texto, origen, destino, terminado, conservar=False)
+		if not self.plugin.traducirTextoProtegido(_("escribir traducido"), texto, origen, destino, terminado, conservar=False):
+			self._ocupado = False
+			self.bAceptar.Enable()
+			self.bVer.Enable()
 
 	def _guardarIdiomas(self) -> None:
 		c = configuracion.conf()
@@ -292,7 +297,13 @@ class DialogoEscribir(wx.Dialog):
 
 	# ------------------------------------------------------------ acciones
 	def _ver(self, evt) -> None:
+		# La vista previa se vacía antes de traducir: nunca queda a la vista una traducción anterior.
+		if _texto(self.texto).strip():
+			self.previa.SetValue("")
+
 		def listo(resultado, error):
+			if resultado:
+				self.previa.SetValue(resultado)
 			if resultado:
 				self.plugin.interceptor.anunciar(resultado)
 				if error:

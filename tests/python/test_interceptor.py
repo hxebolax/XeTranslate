@@ -353,6 +353,53 @@ class PruebasInterceptor(unittest.TestCase):
 		resultado, _avisos = self._textoAsync("Hola, ¿cómo estás?", "es", "en", conservar=False)
 		self.assertIn("how", resultado[0][0].lower())
 
+	def test_portapapeles_grande_suena_y_traduce(self):
+		# Texto largo (como un portapapeles con muchos párrafos): debe sonar el aviso mientras tarda y
+		# después entregar la traducción completa, sin errores ni texto a medias.
+		reproducidos = []
+		sys.modules["nvwave"] = types.SimpleNamespace(playWaveFile=lambda ruta, asynchronous=True: reproducidos.append(
+			(time.monotonic(), os.path.basename(ruta))))
+		sys.modules.pop("xeTranslate.sonidos", None)
+		sonidos = importlib.import_module("xeTranslate.sonidos")
+		aviso = sonidos.AvisoTraduciendo()
+		self.plugin.aviso = aviso
+		frases = ["The meeting was moved to Thursday because the director is travelling.",
+			"Please remember to save your work before closing the application.",
+			"The new version improves the speed of the translation engine.",
+			"Our team will answer your questions as soon as possible."]
+		texto = "\n\n".join(f"{frases[i % 4]} Paragraph number {i}." for i in range(160))
+		cola = []
+		wxm = sys.modules["wx"]
+		anterior = wxm.CallLater
+		wxm.CallLater = lambda ms, f, *a: cola.append((f, a))
+		resultado = []
+		inicio = time.monotonic()
+		try:
+			self.it.traducirTextoAsync(texto, "en", "es", lambda r, e: resultado.append((r, e, time.monotonic())))
+			fin = time.monotonic() + 300
+			while cola and not resultado and time.monotonic() < fin:
+				f, a = cola.pop(0)
+				for _k in range(5):  # el temporizador del aviso late cada 100 ms; el sondeo, cada 50 ms
+					time.sleep(0.01)
+					if aviso._temporizador and aviso._temporizador.IsRunning():
+						aviso._tic()
+				f(*a)
+		finally:
+			wxm.CallLater = anterior
+			del self.plugin.aviso
+		self.assertEqual(len(resultado), 1)
+		traduccion, error, final = resultado[0]
+		duracion = final - inicio
+		self.assertFalse(error, error)
+		self.assertEqual(traduccion.count("\n\n"), 159, "se conservan los 160 párrafos")
+		self.assertIn("reunión", traduccion.lower())
+		sonidosTrad = [t for t, n in reproducidos if n == "traduciendo.wav"]
+		self.assertGreaterEqual(duracion, 1.0, "el texto debe tardar lo suficiente para la prueba")
+		self.assertGreaterEqual(len(sonidosTrad), 1, f"sin aviso sonoro en {duracion:.1f} s")
+		self.assertGreaterEqual(sonidosTrad[0] - inicio, sonidos.AvisoTraduciendo.RETRASO_MS / 1000 - 0.05)
+		self.assertFalse(aviso._esperas, "el aviso se detiene al terminar")
+		print(f"\n  portapapeles de {len(texto)} caracteres: {duracion:.1f} s, aviso sonoro {len(sonidosTrad)} veces", flush=True)
+
 	def test_sin_contexto_pasa_intacto(self):
 		self.plugin._ctx = None
 		speak(["Password field"])

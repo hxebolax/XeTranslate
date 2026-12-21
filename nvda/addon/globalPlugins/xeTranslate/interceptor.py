@@ -379,7 +379,8 @@ class Interceptor:
 		def comprobar():
 			try:
 				estado = trabajo.poll()
-				if estado < JOB_DONE and time.monotonic() - inicio < 120:
+				# Plazo según la longitud: un portapapeles enorme puede tardar varios minutos.
+				if estado < JOB_DONE and time.monotonic() - inicio < 120 + len(texto) / 150:
 					wx.CallLater(50, comprobar)
 					return
 				if estado == JOB_DONE:

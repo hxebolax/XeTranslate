@@ -40,3 +40,27 @@ Los índices de OPUS-MT y Argos no publican sumas ni firmas. XeTranslate garanti
 * **Motor Marian propio para Firefox** en lugar de integrar bergamot-translator: evita dos copias de SentencePiece y protobuf, intgemm y la compilación de Marian; reutiliza oneDNN. Reproduce las operaciones de inferencia de Marian; la calidad se ha comprobado con traducciones reales, pero no se ha comparado salida a salida con bergamot-translator.
 * **Conversión en la DLL**: los paquetes oficiales de OPUS-MT son Marian `.npz`; convertirlos al instalar evita depender de pesos convertidos por terceros.
 * **Sin OpenMP**: `vcomp140.dll` no viene con Windows. La latencia por frase es secuencial; el paralelismo se obtiene con réplicas.
+
+## Traducción de archivos (complemento, versión 1.0.2)
+
+Todo en Python de la biblioteca estándar, sin dependencias, dentro de `nvda/addon/globalPlugins/xeTranslate/`:
+
+* `formatos/`: un lector y escritor por formato. `formatos.abrir(ruta)` devuelve un `Documento` con los segmentos que hay que traducir y una función `escribir(traducciones, ruta, destino)` que crea el archivo traducido conservando su estructura. No depende de NVDA ni de wx.
+  * `marcado.py`: motor para XML y HTML. Divide el documento en piezas (etiquetas y texto) con expresiones regulares, sin reescribirlo: lo que no se traduce queda byte a byte igual. Cada tramo (párrafo, título, celda...) se traduce entero aunque esté repartido entre etiquetas en línea, y la traducción va en la primera pieza de texto. Las reglas de cada formato dicen qué etiquetas cortan, cuáles se saltan, dónde hay texto (`<w:t>` en Word) y qué atributos se traducen.
+  * `documentos.py`: HTML, XML, SVG, FB2, XLIFF, Qt TS, RESX, Office Open XML, OpenDocument y EPUB. Los ZIP se reescriben con las mismas entradas, orden y compresión; `mimetype` queda primero y sin comprimir.
+  * `rtf.py`: analizador de RTF (grupos, palabras de control, `\uN`, `\'hh` con la página de códigos del documento) que salta los destinos no visibles.
+  * `texto.py`, `subtitulos.py`, `datos.py`: texto y Markdown, subtítulos y letras, datos y localización.
+  * `creacion.py`: documentos nuevos con formato (DOCX, ODT, RTF, HTML, EPUB, Markdown y texto) para guardar un texto traducido.
+* `traductor_archivos.py`: `TraduccionArchivo` traduce en un hilo, con progreso y cancelación. Detecta el idioma del documento una vez, traduce cada segmento único una sola vez, envía lotes pequeños con prioridad baja y sin caché, y escribe en un temporal que solo se renombra al terminar.
+* `gui_archivo.py` y `gui_textolargo.py`: diálogos accesibles. El trabajo pertenece al complemento: el diálogo se puede cerrar y NVDA avisa al terminar.
+
+### Convivencia con la voz simultánea
+
+Medido en un i9-12900K con 2 traducciones simultáneas (valor por defecto) mientras se traducía un DOCX de 468 000 caracteres:
+
+| Configuración del archivo | Voz: mediana | Voz: p95 | Voz: máximo | Tiempo del archivo |
+|---|---|---|---|---|
+| 3 lotes de 16 segmentos en vuelo | 546 ms | 2116 ms | 3600 ms | 155 s |
+| 1 lote de 4 segmentos en vuelo (elegida) | 51 ms | 62 ms | 86 ms | 315 s |
+
+Con un solo lote en vuelo siempre queda un hilo libre para la voz. Además, el complemento solo permite una acción larga a la vez (archivo, texto largo, selección, portapapeles, escribir traducido): una segunda ocuparía ese hilo.

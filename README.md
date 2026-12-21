@@ -49,6 +49,9 @@ XeTranslate traduce en tiempo real todo lo que NVDA dice (menús, diálogos, pá
 * Traducción de la selección y del portapapeles, que se puede mostrar en un diálogo con el original, volver a traducir a otro idioma y copiar.
 * **Escribir traducido**: escriba en su idioma, elija el idioma de destino y la traducción se pega en el campo enfocado (un chat, un correo, un formulario).
 * Sonidos al activar y desactivar, y un aviso sonoro mientras se traduce un texto largo de la selección, el portapapeles o lo escrito (nunca en la voz simultánea).
+* **Traducir un archivo**: libros EPUB y FB2, Word, OpenDocument, RTF, PowerPoint, Excel, HTML, subtítulos (SRT, VTT, ASS...), archivos de localización (PO, XLIFF, JSON...) y más de 60 extensiones, con progreso y cancelación, conservando el formato y sin programas externos. La voz simultánea sigue funcionando mientras tanto.
+* **Traducir un texto largo**: escribir, pegar o abrir un texto, traducirlo con progreso y guardarlo con formato (Word, OpenDocument, RTF, HTML, EPUB, Markdown o texto).
+* Las traducciones largas se hacen de una en una, para no frenar nunca la voz.
 * Perfiles por aplicación: traducir siempre, nunca o según la configuración general, con idiomas propios.
 * Glosario de términos fijos (por ejemplo, «Home» se dirá siempre «Inicio»).
 * Interfaz y manual en español e inglés, traducible a otros idiomas.

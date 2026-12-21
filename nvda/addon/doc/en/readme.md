@@ -25,6 +25,8 @@ XeTranslate translates in real time, without an Internet connection, everything 
 * Model manager with checkboxes, filters, batch downloads that can be paused, resumed and cancelled, verification, export and import.
 * Translation of the selection and of the clipboard, optionally shown in a dialog next to the original and copied.
 * “Write translated”: type in your language, choose the target language and the translation is pasted into the field where you were (a chat, an email, a form).
+* **Translation of whole files** with progress and cancellation, keeping their formatting: EPUB and FB2 books, Word, OpenDocument, RTF, PowerPoint, Excel, web pages, subtitles, localization files and more (over 60 extensions), with no external programs.
+* **Translate a long text**: type, paste or open a text, translate it with progress and save the translation with formatting (Word, OpenDocument, RTF, HTML, EPUB, Markdown or plain text).
 * Sounds when enabling and disabling, and a sound while a long text is being translated.
 * Per-application profiles, a glossary of custom terms and list configuration.
 * **Control+H** help on every option.
@@ -41,11 +43,14 @@ XeTranslate translates in real time, without an Internet connection, everything 
 NVDA menu (NVDA+N), Tools, XeTranslate:
 
 * **Toggle simultaneous translation.**
+* **Write translated...**: opens the dialog to type a text and paste it translated into the field that had the focus (“Write translated” section).
+* **Translate a file...**: translates a whole file into another language (“Translate a file” section).
+* **Translate a long text...**: type, paste or open a text, translate it and save it with formatting (“Translate a long text” section).
 * **Model manager...**
 * **Options...**: opens the XeTranslate category in NVDA settings.
-* **Documentation**: this manual.
-* **Write translated...**: opens the dialog to type a text and paste it translated into the field that had the focus (“Write translated” section).
 * **Assign keys (input gestures)...**: opens NVDA's Input gestures dialog.
+* **Documentation**: this manual.
+* **Buy me a coffee if you like my work**: opens the author's donation page in the browser.
 * **About XeTranslate...**: version, author, license, components and model licenses.
 
 ## Assigning keys
@@ -77,6 +82,8 @@ Available commands (none has a factory key):
 * **Changes the translation mode for the current application**: general, always or never.
 * **Detects the language of the last original text.**
 * **Writes a text in your language and pastes it translated into the focused field.**
+* **Translates a whole file (books, documents, subtitles...) into another language.**
+* **Opens the dialog to type or paste a long text, translate it and save it with formatting.**
 * **Shows the keys of the command layer.**
 
 ### Command layer
@@ -93,7 +100,9 @@ If you assign a key to the layer, you do not need a key for each command. Press 
 * **P**: mode for the current application (general, always translate or never translate).
 * **L**: detect the language of the last original text.
 * **W**: write translated.
-* **H**: list of these keys.
+* **F**: translate a file.
+* **X**: translate a long text.
+* **H**: layer help: a window with one key per line, which you can move through with the arrow keys or by list items.
 
 Any other key leaves the layer with the closing sound; pressing the layer key again also closes it.
 
@@ -123,6 +132,67 @@ Details:
 * If the focus was not in a text field, or it cannot go back to it, nothing is pasted: the translation stays on the clipboard and NVDA tells you.
 * This feature always translates what you wrote, even if it seems to be in the target language already.
 * It needs a model from the language you write in to the target language, direct or through English (for example, Spanish → English).
+
+## Translate a file
+
+Translates a whole file into another language and creates a new file of the same format, keeping its structure and formatting: styles, headings, tables, images, subtitle timings, localization keys... The original is never modified.
+
+1. Open Tools, XeTranslate, “Translate a file...”, or use the letter F in the layer or the key you assigned.
+2. In **File to translate**, type the path or press **Browse** (Alt+W).
+3. Choose the **Source language** (“Automatic” detects it with a sample of the whole document) and the **Target language**. They are remembered for next time.
+4. **Save the translation as** suggests the same name with the language in brackets, next to the original, for example “novel (en).epub”. You can change it with **Change destination** (Alt+N).
+5. Press **Translate** (Alt+R).
+
+While translating:
+
+* The **Progress** bar and the **Status** field tell the percentage, how many fragments are done and roughly how long is left.
+* **Cancel the translation** (Alt+C) stops it at once. No half-written file is saved.
+* You can close the dialog and keep working, even with simultaneous translation in another window: NVDA tells you when it finishes. Reopening the dialog shows the progress. The state command (letter E) also reports it.
+* When it finishes, **Open the translated file** (Alt+E) and **Open the folder** (Alt+L) take you to the result.
+
+Repeated fragments (very common in subtitles and spreadsheets) are translated only once. As a reference, on an i9-12900K processor a book of about 250 pages takes about 5 minutes, and a 60,000-character story about 14 seconds.
+
+### Supported formats
+
+All of them with no external programs (the **Supported formats** button lists them):
+
+* Books: EPUB (.epub) and FictionBook (.fb2).
+* Documents: Word (.docx, .docm, .dotx, .dotm), OpenDocument (.odt, .ott and the flat .fodt, .fods, .fodp), RTF (.rtf), text (.txt, .text, .nfo) and Markdown (.md, .markdown).
+* Presentations and spreadsheets: PowerPoint (.pptx, .pptm, .ppsx, .potx), Excel (.xlsx, .xlsm, .xltx), OpenDocument (.ods, .odp), CSV (.csv) and TSV (.tsv, .tab).
+* Web: HTML (.html, .htm, .xhtml, .xht, .shtml), SVG (.svg) and XML (.xml, for example Android strings.xml).
+* Subtitles and lyrics: SubRip (.srt), WebVTT (.vtt), YouTube (.sbv), ASS/SSA (.ass, .ssa), MicroDVD (.sub) and LRC (.lrc).
+* Localization: gettext (.po, .pot), XLIFF (.xliff, .xlf), Qt Linguist (.ts), .NET (.resx), Java (.properties), Apple (.strings), JSON (.json) and YAML (.yaml, .yml).
+
+What is translated in each case:
+
+* EPUB: all chapters, the table of contents and the book title; the book language becomes the target language. Images, styles and fonts are not touched.
+* Word, PowerPoint, OpenDocument and RTF: each whole paragraph (even with bold parts or links), headers, footers, notes and comments. Paragraph styles are kept; if a paragraph mixed formats, the translation takes the formatting of the start of the paragraph.
+* Excel and OpenDocument spreadsheets: text cells; numbers and formulas are not touched.
+* HTML: the visible text, the title and image alternative texts; scripts, styles and code blocks are not touched.
+* Subtitles: the text of each whole subtitle, split into the same number of lines; timings and styles are not touched.
+* Localization: texts meant for people (PO msgstr, XLIFF target, JSON or YAML values...), never keys or identifiers.
+
+PDF and old Word documents (.doc) are not supported: convert them first to DOCX, ODT, RTF or text with your word processor.
+
+## Translate a long text
+
+To translate a text of any length and save it as a document:
+
+1. Open Tools, XeTranslate, “Translate a long text...”, or use the letter X in the layer.
+2. Type or paste the text in **Original text**, or load it from a file with **Open file** (Alt+F), which accepts all the formats above.
+3. Choose **Source language** and **Target language** and press **Translate** (Alt+R). The progress bar and the status tell how far it has got; if it takes a while, the sound plays. **Cancel the translation** (Alt+C) stops it.
+4. The translation appears in **Translated text**, where you can check and correct it.
+5. **Save the translation** (Alt+V) creates a new document. In the file type of the save dialog choose the format: text, Word, OpenDocument, RTF, HTML, EPUB or Markdown.
+
+There are also **Copy translation** (Alt+Y) and **Swap languages** (Alt+W), which also swaps both texts.
+
+Each line is translated separately and blank lines are kept. When saving with formatting, lines starting with “#”, “##” or “###” become headings of that level and lines starting with “- ” or “* ” become list items.
+
+## One long translation at a time
+
+The translations you request (file, long text, selection, clipboard, write translated and translate again) run one at a time. If you request another while one is running, NVDA says “Wait: a translation is already in progress” and which one; when it finishes, you can request the next one.
+
+This way part of the translator is always free for simultaneous speech translation, which keeps working normally in any window while a file is being translated. Measured with a 468,000-character document: during its whole translation, simultaneous speech took 51 milliseconds per sentence on average and 86 at most. If you lower “Simultaneous translations” to 1 in Advanced options, speech may be delayed while a file is being translated; 2 is recommended.
 
 ## Control+H help
 
@@ -279,6 +349,8 @@ Models are not included; they are downloaded from their authors:
 
 * **Nothing happens when pressing a key**: the add-on has no keys; assign them in Input gestures (“Assigning keys” section) or use the menu.
 * **Nothing is translated**: with the state command (letter E in the layer) check that translation is on and that there is a model for your languages. With automatic source and very short texts, install the detector or choose a language in “If the language is not detected, assume”.
+* **Translating says “Wait: a translation is already in progress”**: finish or cancel the previous translation (in Translate a file or Translate a long text) and try again.
+* **A file cannot be translated**: check that its format is in the list of supported formats and that the file is not damaged or locked by another program. For PDF or .doc, convert it first.
 * **Write translated pastes nothing**: check that the focus was in a text field before opening the dialog. If it was not, the translation stays on the clipboard and you can paste it with Control+V.
 * **A model shows as “Not compatible”**: OPUS-MT “tiny” models are not yet supported in that family. Choose another model for the pair (there is usually a Firefox or OPUS-MT one).
 * **A download fails**: move to it, press Error explanation and follow the advice; Resume is usually enough.

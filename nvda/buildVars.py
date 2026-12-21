@@ -20,15 +20,18 @@ addon_info = AddonInfo(
 Usa modelos neuronales de Firefox Translations (Mozilla), OPUS-MT (Universidad de Helsinki) y Argos Translate,
 ejecutados localmente por un núcleo nativo de 64 bits (XeTranslate.dll). Incluye detección de idioma, gestor de
 modelos con descargas por lotes que se pueden pausar, reanudar y cancelar, perfiles por aplicación, glosario y
-ayuda Control+H en todas las opciones. El texto nunca sale del equipo."""),
-	addon_version="1.0.1",
+ayuda Control+H en todas las opciones. Traduce también archivos completos (EPUB, Word, OpenDocument, subtítulos y muchos
+más) conservando su formato. El texto nunca sale del equipo."""),
+	addon_version="1.0.2",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Corregido: traducir la selección o el portapapeles fallaba con «Trabajo desconocido o ya liberado».
-Corregido: con el gestor de modelos abierto no se traducía nada en otras aplicaciones.
-Corregido: el modelo preferido no se respetaba tras reiniciar NVDA.
-Nuevo: «Escribir traducido», para escribir en su idioma y pegar la traducción en el campo enfocado.
-Nuevo: la traducción de la selección y del portapapeles puede mostrarse en un diálogo con el original y copiarse.
-Nuevo: sonidos propios al activar, desactivar y en la capa de órdenes, y aviso sonoro mientras se traduce un texto largo de la selección, el portapapeles o lo escrito."""),
+	addon_changelog=_("""Nuevo: «Traducir un archivo», con progreso y cancelación, conservando el formato: EPUB, FB2, Word,
+OpenDocument, RTF, PowerPoint, Excel, HTML, subtítulos, archivos de localización y más de 60 extensiones, sin programas externos.
+Nuevo: «Traducir un texto largo», para escribir, pegar o abrir un texto, traducirlo y guardarlo con formato (Word,
+OpenDocument, RTF, HTML, EPUB, Markdown o texto).
+Nuevo: las traducciones largas van de una en una, y la voz simultánea sigue funcionando mientras se traduce un archivo.
+Nuevo: la ayuda de la capa de órdenes muestra una tecla por línea; letras F (archivo) y X (texto largo).
+Mejorado: menú del complemento ordenado, con «Invítame a un café si te gusta mi trabajo».
+Mejorado: en «Escribir traducido», «Ver traducción» vacía antes la vista previa."""),
 	addon_author="Héctor J. Benítez Corredera <xebolax@gmail.com>",
 	addon_url="https://github.com/hxebolax/XeTranslate",
 	addon_sourceURL="https://github.com/hxebolax/XeTranslate",

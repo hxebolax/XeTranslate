@@ -18,6 +18,7 @@ NVDA o la opción «Reiniciar con complementos desactivados» del menú Salir).
 
 from __future__ import annotations
 
+import os
 import threading
 
 import addonHandler
@@ -54,6 +55,10 @@ def _desactivadoEnModoSeguro(cls):
 	return cls
 
 
+# Página de donaciones del autor (la misma que en sus otros proyectos).
+URL_CAFE = "https://www.paypal.com/paypalme/hjbcdonaciones"
+
+
 @_desactivadoEnModoSeguro
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	scriptCategory = CATEGORIA
@@ -70,6 +75,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._vigiladas: dict = {}
 		self._temporizadorTareas = None
 		self.aviso = sonidos.AvisoTraduciendo()
+		# Acción larga en curso (archivo, selección, portapapeles, escribir traducido): solo una a la vez,
+		# para que siempre quede un hilo de traducción libre para la voz simultánea.
+		self.accionLarga = ""
+		self.trabajoArchivo = None
+		self.progresoArchivo = None
+		self.ultimoResultado = None
+		self.ultimoArchivo = ""
+		self._dlgArchivo = None
 		from .interceptor import Interceptor
 		self.interceptor = Interceptor(self)
 		from .controles import configurarVoz
@@ -258,23 +271,41 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		menu = wx.Menu()
 		# Translators: Items of the add-on menu in the NVDA Tools menu.
 		self._mActivar = menu.Append(wx.ID_ANY, _("&Activar o desactivar la traducción simultánea"))
+		mEscribir = menu.Append(wx.ID_ANY, _("&Escribir traducido..."))
+		mArchivo = menu.Append(wx.ID_ANY, _("Traducir un a&rchivo..."))
+		mLargo = menu.Append(wx.ID_ANY, _("Traducir un te&xto largo..."))
+		menu.AppendSeparator()
 		mGestor = menu.Append(wx.ID_ANY, _("&Gestor de modelos..."))
 		mOpciones = menu.Append(wx.ID_ANY, _("&Opciones..."))
-		mDoc = menu.Append(wx.ID_ANY, _("&Documentación"))
-		mEscribir = menu.Append(wx.ID_ANY, _("&Escribir traducido..."))
 		mTeclas = menu.Append(wx.ID_ANY, _("Asignar &teclas (gestos de entrada)..."))
+		menu.AppendSeparator()
+		mDoc = menu.Append(wx.ID_ANY, _("&Documentación"))
+		mCafe = menu.Append(wx.ID_ANY, _("&Invítame a un café si te gusta mi trabajo"))
 		mAcerca = menu.Append(wx.ID_ANY, _("A&cerca de XeTranslate..."))
 		herramientas = gui.mainFrame.sysTrayIcon.toolsMenu
 		self._menu = menu
 		self._itemMenu = herramientas.AppendSubMenu(menu, "&XeTranslate")
-		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self._fijarActivo(not self.activo), self._mActivar)
-		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self.abrirGestor(), mGestor)
-		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self.abrirOpciones(), mOpciones)
-		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self._abrirDocumentacion(), mDoc)
+		enlazar = gui.mainFrame.sysTrayIcon.Bind
+		enlazar(wx.EVT_MENU, lambda e: self._fijarActivo(not self.activo), self._mActivar)
 		# Desde el menú se espera a que el foco vuelva a la aplicación antes de recordar el campo.
-		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: core.callLater(400, self.abrirEscribir), mEscribir)
-		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(self.acercaDe), mAcerca)
-		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(gui.mainFrame.onInputGesturesCommand, None), mTeclas)
+		enlazar(wx.EVT_MENU, lambda e: core.callLater(400, self.abrirEscribir), mEscribir)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirArchivo), mArchivo)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirTextoLargo), mLargo)
+		enlazar(wx.EVT_MENU, lambda e: self.abrirGestor(), mGestor)
+		enlazar(wx.EVT_MENU, lambda e: self.abrirOpciones(), mOpciones)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(gui.mainFrame.onInputGesturesCommand, None), mTeclas)
+		enlazar(wx.EVT_MENU, lambda e: self._abrirDocumentacion(), mDoc)
+		enlazar(wx.EVT_MENU, lambda e: self._invitarCafe(), mCafe)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.acercaDe), mAcerca)
+
+	def _invitarCafe(self) -> None:
+		"""Abre la página de donaciones del autor en el navegador predeterminado."""
+		import webbrowser
+		try:
+			webbrowser.open(URL_CAFE)
+		except Exception:
+			log.error("XeTranslate: no se pudo abrir la página de donaciones", exc_info=True)
+			ui.message(URL_CAFE)
 
 	def acercaDe(self) -> None:
 		"""Diálogo «Acerca de»: autoría, licencia, componentes y licencias de los modelos."""
@@ -384,7 +415,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		"kb:t": "alternar", "kb:o": "cambiarOrigen", "kb:d": "cambiarDestino", "kb:i": "intercambiar",
 		"kb:r": "repetirOriginal", "kb:u": "repetirTraduccion", "kb:s": "traducirSeleccion",
 		"kb:c": "traducirPortapapeles", "kb:m": "gestor", "kb:a": "opciones", "kb:e": "estado",
-		"kb:p": "perfilApp", "kb:l": "detectar", "kb:w": "escribirTraducido", "kb:h": "ayudaCapa",
+		"kb:p": "perfilApp", "kb:l": "detectar", "kb:w": "escribirTraducido", "kb:f": "traducirArchivo", "kb:x": "textoLargo", "kb:h": "ayudaCapa",
 	}
 
 	@script(
@@ -480,9 +511,131 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# Translators: Announced after the translation was copied to the clipboard.
 				self.interceptor.anunciar(_("Copiada al portapapeles"))
 
-		# Translators: Announced while translating a selection or the clipboard.
-		self.interceptor.anunciar(_("Traduciendo..."))
-		self.interceptor.traducirTextoAsync(texto, origen, destino, terminado)
+		nombre = _("traducción de la selección") if tipo == "seleccion" else _("traducción del portapapeles")
+		if self.traducirTextoProtegido(nombre, texto, origen, destino, terminado):
+			# Translators: Announced while translating a selection or the clipboard.
+			self.interceptor.anunciar(_("Traduciendo..."))
+
+	# ------------------------------------------------------------ acciones largas (una a la vez)
+	def empezarAccion(self, nombre: str) -> bool:
+		"""Reserva la acción larga. Si ya hay una en curso, lo dice y devuelve False."""
+		if self.accionLarga or self.archivoEnCurso():
+			actual = self.accionLarga or _("traducción de un archivo")
+			# Translators: Announced when another long translation is still running.
+			mensaje = _("Espere: ya hay una traducción en curso ({a}). Cuando termine podrá empezar otra.").format(a=actual)
+			if self.archivoEnCurso():
+				mensaje += " " + _("Puede ver su progreso o cancelarla en Traducir un archivo.")
+			self.interceptor.anunciar(mensaje)
+			return False
+		self.accionLarga = nombre
+		return True
+
+	def terminarAccion(self) -> None:
+		self.accionLarga = ""
+
+	def traducirTextoProtegido(self, nombre: str, texto: str, origen: str, destino: str, alTerminar, conservar: bool = True) -> bool:
+		"""Traduce un texto como acción larga: no empieza si hay otra en curso y libera la reserva al terminar."""
+		if not self.empezarAccion(nombre):
+			return False
+
+		def terminado(resultado, error):
+			self.terminarAccion()
+			alTerminar(resultado, error)
+
+		try:
+			self.interceptor.traducirTextoAsync(texto, origen, destino, terminado, conservar=conservar)
+		except Exception:
+			self.terminarAccion()
+			raise
+		return True
+
+	# ------------------------------------------------------------ traducción de archivos
+	def archivoEnCurso(self) -> bool:
+		return bool(self.trabajoArchivo and self.trabajoArchivo.activa)
+
+	def suscribirArchivo(self, dialogo) -> None:
+		self._dlgArchivo = dialogo
+
+	def abrirArchivo(self) -> None:
+		if not self.nucleo.xt:
+			self.interceptor.anunciar(self.nucleo.error or _("El núcleo de traducción no está disponible."))
+			return
+		from .gui_archivo import DialogoArchivo
+		DialogoArchivo.mostrar(self)
+
+	def abrirTextoLargo(self) -> None:
+		if not self.nucleo.xt:
+			self.interceptor.anunciar(self.nucleo.error or _("El núcleo de traducción no está disponible."))
+			return
+		from .gui_textolargo import DialogoTextoLargo
+		DialogoTextoLargo.mostrar(self)
+
+	@script(description=_("Abre el diálogo para escribir o pegar un texto largo, traducirlo y guardarlo con formato"))
+	def script_textoLargo(self, gesture):
+		wx.CallAfter(self.abrirTextoLargo)
+
+	@script(description=_("Traduce un archivo completo (libros, documentos, subtítulos...) a otro idioma"))
+	def script_traducirArchivo(self, gesture):
+		wx.CallAfter(self.abrirArchivo)
+
+	def traducirArchivo(self, ruta: str, salida: str, origen: str, destino: str) -> bool:
+		if not self.empezarAccion(_("traducción de un archivo")):
+			return False
+		from .traductor_archivos import TraduccionArchivo
+		self.ultimoResultado = None
+		self.progresoArchivo = None
+		self._nombreArchivo = os.path.basename(ruta)
+
+		def progreso(p):
+			wx.CallAfter(self._alProgresoArchivo, p)
+
+		def terminado(r):
+			wx.CallAfter(self._alTerminarArchivo, r)
+
+		self.trabajoArchivo = TraduccionArchivo(self.nucleo.xt, ruta, salida, origen, destino, progreso, terminado)
+		self.trabajoArchivo.start()
+		# Translators: Announced when a file translation starts.
+		self.interceptor.anunciar(_("Traduciendo {f}. Puede seguir trabajando: le avisaré al terminar.").format(f=self._nombreArchivo))
+		self._refrescarDialogoArchivo()
+		return True
+
+	def cancelarArchivo(self) -> None:
+		if self.archivoEnCurso():
+			self.trabajoArchivo.cancelar()
+			self.interceptor.anunciar(_("Cancelando la traducción..."))
+
+	def _alProgresoArchivo(self, p) -> None:
+		self.progresoArchivo = p
+		self._refrescarDialogoArchivo()
+
+	def _alTerminarArchivo(self, r) -> None:
+		self.ultimoResultado = r
+		self.terminarAccion()
+		if r.correcto:
+			self.ultimoArchivo = r.salida
+		self.interceptor.anunciar(self.textoResultado())
+		self._refrescarDialogoArchivo()
+
+	def textoResultado(self) -> str:
+		r = self.ultimoResultado
+		if r is None:
+			return ""
+		nombre = getattr(self, "_nombreArchivo", "")
+		if r.cancelado:
+			return _("Traducción de {f} cancelada. No se ha guardado nada.").format(f=nombre)
+		if not r.correcto:
+			return _("No se pudo traducir {f}: {e}").format(f=nombre, e=r.error)
+		from .idiomas import tiempoLegible
+		return _("Traducción terminada: {f} ({n} fragmentos en {t}). Guardada en {s}.").format(
+			f=nombre, n=r.segmentos, t=tiempoLegible(r.segundos), s=r.salida)
+
+	def _refrescarDialogoArchivo(self) -> None:
+		d = self._dlgArchivo
+		if d:
+			try:
+				d.actualizar()
+			except RuntimeError:  # el diálogo ya se destruyó
+				self._dlgArchivo = None
 
 	def abrirEscribir(self) -> None:
 		if not self.nucleo.xt:
@@ -549,6 +702,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				partes.append(_("sin modelo instalado para este par"))
 		if self.interceptor.ultimoAviso:
 			partes.append(_("último aviso: {a}").format(a=self.interceptor.ultimoAviso))
+		if self.archivoEnCurso():
+			from .gui_archivo import textoProgreso
+			partes.append(_("archivo en curso: {e}").format(e=textoProgreso(self.progresoArchivo) or _("preparando")))
+		elif self.accionLarga:
+			partes.append(_("en curso: {a}").format(a=self.accionLarga))
 		self.interceptor.anunciar(". ".join(partes))
 
 	@script(description=_("Cambia el modo de traducción para la aplicación actual: general, siempre o nunca"))
@@ -588,13 +746,34 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@script(description=_("Muestra las teclas de la capa de órdenes"))
 	def script_ayudaCapa(self, gesture):
-		texto = _(
-			"Capa de XeTranslate (pulse la tecla que haya asignado a la capa y después): "
-			"T activar o desactivar; O origen; D destino; I intercambiar idiomas; R repetir original; "
-			"U repetir traducción; S traducir selección; C traducir portapapeles; M gestor de modelos; "
-			"A opciones; E estado; P modo para esta aplicación; L detectar idioma; W escribir traducido; H esta ayuda."
-		)
-		ui.browseableMessage(texto, _("Ayuda de XeTranslate"))
+		import html
+		teclas = [
+			# Translators: Keys of the command layer help, one per line.
+			("T", _("activar o desactivar la traducción")),
+			("O", _("siguiente idioma de origen instalado")),
+			("D", _("siguiente idioma de destino instalado")),
+			("I", _("intercambiar los idiomas de origen y destino")),
+			("R", _("repetir el último texto original")),
+			("U", _("repetir la última traducción")),
+			("S", _("traducir la selección")),
+			("C", _("traducir el portapapeles")),
+			("W", _("escribir traducido")),
+			("F", _("traducir un archivo")),
+			("X", _("traducir un texto largo")),
+			("M", _("gestor de modelos")),
+			("A", _("opciones")),
+			("E", _("estado, idiomas y modelo en uso")),
+			("P", _("modo para la aplicación actual")),
+			("L", _("detectar el idioma del último texto original")),
+			("H", _("esta ayuda")),
+		]
+		# Translators: Introduction of the command layer help.
+		intro = _("Pulse la tecla que haya asignado a la capa de órdenes y después una de estas letras. "
+			"Cualquier otra tecla, o la de la capa otra vez, la cierra.")
+		elementos = "".join(f"<li>{html.escape(t)}: {html.escape(d)}</li>" for t, d in teclas)
+		titulo = _("Capa de órdenes de XeTranslate")
+		ui.browseableMessage(f"<h1>{html.escape(titulo)}</h1><p>{html.escape(intro)}</p><ul>{elementos}</ul>",
+			_("Ayuda de XeTranslate"), isHtml=True, closeButton=True)
 
 	__gestures = {}
 
@@ -602,6 +781,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def terminate(self):
 		try:
 			self.aviso.parar()
+			if self.archivoEnCurso():
+				self.trabajoArchivo.cancelar()
 			self.interceptor.desinstalar()
 			if self._temporizadorTareas:
 				self._temporizadorTareas.Stop()
