@@ -4,7 +4,7 @@
 	Prepara la carpeta adjuntos: clona las dependencias en las revisiones fijadas y crea el entorno de herramientas.
 .DESCRIPTION
 	Idempotente: reutiliza clones existentes comprobando origen y commit; nunca borra cambios locales
-	ni hace reset destructivo. Lee las revisiones de adjuntos/fuentes.lock.json.
+	ni hace reset destructivo. Lee las revisiones de scripts/fuentes.lock.json.
 	Modos:
 	  -Modo Minimo        solo lo necesario para compilar la DLL y el complemento (por defecto).
 	  -Modo Investigacion añade los repositorios de referencia (bergamot, firefox-translations-models...).
@@ -41,7 +41,7 @@ if (Test-Path $vswhere) {
 	Write-Host "  MSVC x64: NO ENCONTRADO (instale Visual Studio 2022/2026 con C++ de escritorio)"
 }
 
-$lock = Get-Content (Join-Path $Adjuntos "fuentes.lock.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+$lock = Get-Content (Join-Path $PSScriptRoot "fuentes.lock.json") -Raw -Encoding UTF8 | ConvertFrom-Json
 
 function Preparar-Repo($r) {
 	$destino = Join-Path $Repos $r.nombre
@@ -92,6 +92,12 @@ if ($Modo -ne "SinRed") {
 	$env:UV_CACHE_DIR = Join-Path $Adjuntos "herramientas\uv-cache"
 	$venv = Join-Path $Adjuntos "herramientas\venv"
 	if (-not (Test-Path $venv)) { uv venv --python 3.13 $venv }
-	uv pip install --python (Join-Path $venv "Scripts\python.exe") -q scons markdown "ctranslate2==4.6.0" "setuptools<80" numpy pyyaml sentencepiece
+	uv pip install --python (Join-Path $venv "Scripts\python.exe") -q scons markdown "ctranslate2==4.6.0" "setuptools<80" numpy pyyaml sentencepiece "sacremoses==0.1.1" zstandard
+	# Referencia de apply_bpe (argos-translate, MIT) para tests/python/comparar_moses.py.
+	$ref = Join-Path $Adjuntos "herramientas\ref"
+	New-Item -ItemType Directory -Force $ref | Out-Null
+	if (-not (Test-Path (Join-Path $ref "apply_bpe.py"))) {
+		Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/argosopentech/argos-translate/master/argostranslate/apply_bpe.py" -OutFile (Join-Path $ref "apply_bpe.py")
+	}
 }
 Write-Host "Listo."

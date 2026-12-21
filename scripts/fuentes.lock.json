@@ -1,7 +1,7 @@
 {
 	"schema": 1,
 	"generado": "2026-12-21",
-	"nota": "Revisiones verificadas y fijadas. scripts/PrepararAdjuntos.ps1 clona exactamente estas revisiones y comprueba origen y commit.",
+	"nota": "Revisiones verificadas y fijadas. Las rutas de archivo son relativas a adjuntos/. scripts/PrepararAdjuntos.ps1 clona exactamente estas revisiones y comprueba origen y commit.",
 	"repos": [
 		{"nombre": "ctranslate2", "url": "https://github.com/OpenNMT/CTranslate2.git", "ref": "v4.6.0", "commit": "617405f4b050e994e829d527da6caa0e0030afe7", "licencia": "MIT", "proposito": "Motor de inferencia (enlazado estático)", "submodulos": ["third_party/cpu_features", "third_party/spdlog"]},
 		{"nombre": "ctranslate2/third_party/cpu_features", "url": "https://github.com/google/cpu_features.git", "commit": "8a494eb1e158ec2050e5f699a504fbc9b896a43b", "licencia": "Apache-2.0", "proposito": "Detección de CPU de CTranslate2"},
@@ -11,7 +11,7 @@
 		{"nombre": "fasttext", "url": "https://github.com/facebookresearch/fastText.git", "ref": "main", "commit": "1142dc4c4ecbc19cc16eee5cdd28472e689267e6", "licencia": "MIT", "proposito": "Inferencia de lid.176.ftz (enlazado estático)"},
 		{"nombre": "miniz", "url": "https://github.com/richgel999/miniz.git", "ref": "3.0.2", "commit": "293d4db1b7d0ffee9756d035b9ac6f7431ef8492", "licencia": "MIT", "proposito": "Lectura y escritura ZIP"},
 		{"nombre": "nlohmann_json", "url": "https://github.com/nlohmann/json.git", "ref": "v3.12.0", "commit": "55f93686c01528224f448c19128836e7df245f72", "licencia": "MIT", "proposito": "JSON (solo cabecera)"},
-		{"nombre": "zstd", "url": "https://github.com/facebook/zstd.git", "ref": "v1.5.7", "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99", "licencia": "BSD-3-Clause", "proposito": "Reservado para el futuro proveedor Firefox (adjuntos .zst); aún no se enlaza"}
+		{"nombre": "zstd", "url": "https://github.com/facebook/zstd.git", "ref": "v1.5.7", "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99", "licencia": "BSD-3-Clause", "proposito": "Descompresión de los adjuntos .zst de los modelos de Firefox (solo la parte de descompresión, enlazado estático)"}
 	],
 	"descargas_desarrollo": [
 		{"archivo": "descargas/opusmt/eng-spa-opus-2021-02-19.zip", "url": "https://object.pouta.csc.fi/Tatoeba-MT-models/eng-spa/opus-2021-02-19.zip", "tamano": 289668492, "sha256": "f76bd91280deb275a36ccee61c1069e7808badd3e19ac73f0def08f18aaf896d", "licencia": "CC-BY-4.0", "proposito": "Prueba de conversión Marian nativa"},

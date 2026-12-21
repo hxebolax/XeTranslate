@@ -99,7 +99,7 @@ La DLL solo depende de `KERNEL32`, `WINHTTP` y `bcrypt`, todas incluidas en Wind
 
 Todas las órdenes se ejecutan desde la raíz del repositorio en PowerShell.
 
-1. Preparar la carpeta `adjuntos/`: clona las dependencias en las revisiones fijadas en `adjuntos/fuentes.lock.json` y crea el entorno de herramientas.
+1. Preparar la carpeta `adjuntos/`: clona las dependencias en las revisiones fijadas en `scripts/fuentes.lock.json` y crea el entorno de herramientas.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\PrepararAdjuntos.ps1
@@ -150,7 +150,7 @@ powershell -ExecutionPolicy Bypass -File scripts\Todo.ps1 -SinRed
 * `scripts/`: preparación, compilación, empaquetado, pruebas, banco de rendimiento y generadores.
 * `docs/`: API, arquitectura, pruebas, rendimiento, traducciones e índice de idiomas.
 * `licencias/`: licencias de terceros; `AVISOS_TERCEROS.txt` viaja dentro del complemento.
-* `adjuntos/`: dependencias, descargas y herramientas de desarrollo. No se versiona (salvo `fuentes.lock.json`) ni se distribuye.
+* `adjuntos/`: dependencias, descargas y herramientas de desarrollo. La crea `scripts\PrepararAdjuntos.ps1`; no se versiona ni se distribuye.
 
 ### Traducir la interfaz
 

@@ -12,22 +12,10 @@ nvda/.sconsign.dblite
 __pycache__/
 *.pyc
 
-# adjuntos: se conservan manifiestos y catálogos; los clones, descargas y binarios se reconstruyen
-adjuntos/repos/
-!adjuntos/fuentes.lock.json
-adjuntos/descargas/
-adjuntos/dependencias/
-adjuntos/herramientas/
-adjuntos/modelos/
-adjuntos/pruebas/
-adjuntos/nvda/
-adjuntos/AddonTemplate/
-adjuntos/TraductorAvanzadoPro/
-adjuntos/TraductorOfflineGemma/
-adjuntos/TranslateAdvanced/
+# adjuntos: dependencias, descargas, modelos y herramientas de desarrollo (se reconstruye con scripts/PrepararAdjuntos.ps1)
+adjuntos/
 build-config.log
 build.log
 build-config.log
 tests/python/__pycache__/
 *.log
-adjuntos/Prompt_XeTranslate.txt
