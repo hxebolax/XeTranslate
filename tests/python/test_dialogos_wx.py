@@ -1,0 +1,181 @@
+# -*- coding: utf-8 -*-
+# Copyright (C) 2026 Héctor J. Benítez Corredera <xebolax@gmail.com>. Licencia GPL-2.0-or-later (ver COPYING.txt).
+"""Construye los diálogos del complemento con wxPython real, guiHelper auténtico de NVDA y la DLL real.
+
+Comprueba: que se construyen sin errores, letras de acceso y etiquetas (revision_teclado del agente
+de accesibilidad), que todo control enfocable tiene ayuda Ctrl+H, y el teclado de ListaAccesible
+(Espacio marca sin activar, Intro activa, Control+A marca todo). No sustituye la prueba con NVDA.
+"""
+import importlib
+import importlib.util
+import os
+import sys
+import types
+import unittest
+
+import comun
+import test_interceptor as ti  # reutiliza la simulación de módulos de NVDA
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "apoyo"))
+
+try:
+	import wx
+except ImportError:  # pragma: no cover
+	wx = None
+
+
+def _instalarGui():
+	"""Sustituye la simulación de wx del arnés por wx real y añade gui/guiHelper de NVDA."""
+	wxreal = wx  # módulo real importado al cargar la prueba (el arnés lo sustituye por una simulación)
+	sys.modules["wx"] = wxreal
+	gui = types.ModuleType("gui")
+	ruta = os.path.join(comun.RAIZ, "adjuntos", "nvda", "source", "gui", "guiHelper.py")
+	spec = importlib.util.spec_from_file_location("gui.guiHelper", ruta)
+	guiHelper = importlib.util.module_from_spec(spec)
+	sys.modules["gui.guiHelper"] = guiHelper
+	spec.loader.exec_module(guiHelper)
+	gui.guiHelper = guiHelper
+	nvdaControls = types.ModuleType("gui.nvdaControls")
+
+	class SelectOnFocusSpinCtrl(wxreal.SpinCtrl):
+		pass
+	nvdaControls.SelectOnFocusSpinCtrl = SelectOnFocusSpinCtrl
+	gui.nvdaControls = nvdaControls
+	sys.modules["gui.nvdaControls"] = nvdaControls
+	settingsDialogs = types.ModuleType("gui.settingsDialogs")
+
+	class SettingsPanel(wxreal.Panel):
+		def __init__(self, parent):
+			super().__init__(parent)
+			sizer = wxreal.BoxSizer(wxreal.VERTICAL)
+			self.makeSettings(sizer)
+			self.SetSizer(sizer)
+	settingsDialogs.SettingsPanel = SettingsPanel
+	gui.settingsDialogs = settingsDialogs
+	sys.modules["gui.settingsDialogs"] = settingsDialogs
+	gui.messageBox = lambda *a, **k: wxreal.ID_OK
+	gui.mainFrame = None
+	sys.modules["gui"] = gui
+	sys.modules["ui"] = types.SimpleNamespace(message=lambda m: None)
+
+
+@unittest.skipIf(wx is None, "wxPython no disponible")
+class PruebasDialogos(unittest.TestCase):
+	@classmethod
+	def setUpClass(cls):
+		# Se guarda el estado de los módulos para no contaminar otras baterías (wx real frente a simulado).
+		cls._modulos = dict(sys.modules)
+		ti.setUpModule()
+		_instalarGui()
+		cls.app = sys.modules["wx"].App(False)
+		import builtins
+		builtins._ = lambda s: s
+		pkg = "xeTranslate"
+		for m in ("controles", "gui_gestor", "gui_ajustes"):
+			sys.modules.pop(f"{pkg}.{m}", None)
+		cls.controles = importlib.import_module(f"{pkg}.controles")
+		cls.gestor = importlib.import_module(f"{pkg}.gui_gestor")
+		cls.ajustes = importlib.import_module(f"{pkg}.gui_ajustes")
+		cls.dichos = []
+		cls.controles.configurarVoz(lambda t, i=False: cls.dichos.append(t))
+		conf = sys.modules["config"].conf["xeTranslate"]
+		conf.update({"listaFila": True, "listaCabecera": True, "listaContenido": True,
+			"columnasGestor": "par,proveedor,version,tamano,estado,calidad"})
+		interceptor = types.SimpleNamespace(anunciar=lambda t, i=False: cls.dichos.append(t), limpiarCache=lambda: None)
+		cls.plugin = types.SimpleNamespace(nucleo=ti.nucleo, interceptor=interceptor, ventanaAbierta=0, ultimaApp="notepad",
+			vigilarTareas=lambda: None, alCambiarModelos=lambda: None, alCambiarConfiguracion=lambda: None,
+			guardarPreferido=lambda *a: None, abrirGestor=lambda: None)
+		cls.ajustes.PanelAjustes.plugin = cls.plugin
+		cls.frame = sys.modules["wx"].Frame(None)
+
+	@classmethod
+	def tearDownClass(cls):
+		cls.frame.Destroy()
+		ti.tearDownModule()
+		for nombre in list(sys.modules):
+			if nombre not in cls._modulos:
+				del sys.modules[nombre]
+		sys.modules.update(cls._modulos)
+
+	def _revisar(self, ventana, teclas=()):
+		from revision_teclado import revisar_teclado
+		problemas = [p for p in revisar_teclado(ventana, teclas_propias=teclas) if not p.aviso]
+		self.assertEqual(problemas, [], "\n".join(str(p) for p in problemas))
+
+	def _ayudas(self, ventana):
+		wxm = sys.modules["wx"]
+		sin = []
+		for c in ventana.GetChildren():
+			if isinstance(c, (wxm.StaticText, wxm.StaticLine, wxm.Panel)) and not isinstance(c, self.ajustes.PanelAjustes):
+				continue
+			if not c.IsShown() or not c.AcceptsFocus():
+				continue
+			if not (getattr(c, "ayuda_texto", "") or c.GetHelpText()):
+				sin.append(f"{type(c).__name__}:{c.GetLabel() or c.GetName()}")
+		self.assertEqual(sin, [], "Controles sin ayuda Ctrl+H: " + ", ".join(sin))
+
+	def test_gestor(self):
+		d = self.gestor.GestorModelos(self.frame, self.plugin)
+		try:
+			d.temporizador.Stop()
+			self.assertGreater(d.lista.GetItemCount(), 0)
+			self.assertEqual(d.lista.GetColumnCount(), 6)
+			self._revisar(d, teclas=["Ctrl+A", "Ctrl+Shift+A"])
+			self._ayudas(d)
+			d._tick(None)
+			# Espacio marca sin activar (antes abría la información).
+			activados = []
+			d.lista.Bind(sys.modules["wx"].EVT_LIST_ITEM_ACTIVATED, lambda e: activados.append(e.GetIndex()))
+			d.lista.Focus(0)
+			d.lista.Select(0)
+			antes = d.lista.IsItemChecked(0)
+			ev = sys.modules["wx"].KeyEvent(sys.modules["wx"].wxEVT_KEY_DOWN)
+			ev.SetKeyCode(sys.modules["wx"].WXK_SPACE)
+			d.lista._alTecla(ev)
+			self.assertNotEqual(d.lista.IsItemChecked(0), antes)
+			self.assertEqual(activados, [])
+			ev2 = sys.modules["wx"].KeyEvent(sys.modules["wx"].wxEVT_KEY_DOWN)
+			ev2.SetKeyCode(sys.modules["wx"].WXK_RIGHT)
+			d.lista._alTecla(ev2)
+			self.assertTrue(self.dichos[-1].startswith("Fila 1, Proveedor"), self.dichos[-1])
+			# Ctrl+H en la lista.
+			self.controles.describirControlEnfocado(d.lista)
+			self.assertIn("Espacio marca", self.dichos[-1])
+		finally:
+			d.Destroy()
+
+	def test_columnas_configurables(self):
+		sys.modules["config"].conf["xeTranslate"]["columnasGestor"] = "par,estado"
+		d = self.gestor.GestorModelos(self.frame, self.plugin)
+		try:
+			d.temporizador.Stop()
+			self.assertEqual(d.lista.GetColumnCount(), 2)
+			self.assertEqual(d.lista.GetColumn(1).GetText(), "Estado")
+		finally:
+			d.Destroy()
+			sys.modules["config"].conf["xeTranslate"]["columnasGestor"] = "par,proveedor,version,tamano,estado,calidad"
+
+	def test_panel_y_dialogos(self):
+		panel = self.ajustes.PanelAjustes(self.frame)
+		try:
+			self._revisar(panel, teclas=())
+			self._ayudas(panel)
+		finally:
+			panel.Destroy()
+		for clase in (self.ajustes.DialogoAvanzado, self.ajustes.DialogoPerfiles, self.ajustes.DialogoGlosario):
+			d = clase(self.frame, self.plugin)
+			try:
+				self._revisar(d, teclas=())
+				self._ayudas(d)
+			finally:
+				d.Destroy()
+		d = self.controles.DialogoListas(self.frame)
+		try:
+			self._revisar(d, teclas=())
+			self._ayudas(d)
+		finally:
+			d.Destroy()
+
+
+if __name__ == "__main__":
+	unittest.main()

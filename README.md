@@ -1,0 +1,169 @@
+# XeTranslate
+
+**Traducción simultánea y sin conexión para el lector de pantalla NVDA.**
+
+XeTranslate traduce en tiempo real todo lo que NVDA dice (menús, diálogos, páginas web, documentos, juegos) con modelos neuronales que se ejecutan en su propio ordenador. No envía su texto a ningún servidor y, una vez descargados los idiomas, funciona sin Internet.
+
+* Autor: Héctor J. Benítez Corredera.
+* Licencia: GNU GPL versión 2 o posterior (GPL-2.0-or-later), compatible con NVDA.
+* Requisitos: Windows 10 u 11 de 64 bits y NVDA 2026.1 o 2027.1 de 64 bits.
+
+---
+
+## Para usuarios
+
+### Qué trae el complemento
+
+**Traducción simultánea**
+
+* Traduce lo que NVDA va a decir antes de que lo diga el sintetizador, sin bloquear NVDA.
+* Respeta el orden, las pausas, los cambios de tono y la lectura continua. Pulsar Control o cambiar de foco descarta lo pendiente: nada cancelado vuelve a sonar.
+* Conserva lo que ya está en su idioma y no vuelve a traducir los roles y estados que NVDA ya dice («botón», «marcado»).
+* Detecta el idioma frase a frase en textos que mezclan idiomas.
+* Puede cambiar la voz al idioma de la traducción.
+* Nunca traduce los campos de contraseña, el deletreo, la interfaz de NVDA ni el escritorio seguro.
+
+**Modelos de idioma**
+
+* Tres familias, que se pueden combinar:
+  * **Firefox Translations** (Mozilla): unos 120 modelos, los más rápidos y ligeros.
+  * **OPUS-MT** (Universidad de Helsinki): más de 900 pares de idiomas.
+  * **Argos Translate**: 100 pares.
+* Si no hay un modelo directo, XeTranslate encadena dos a través del inglés (francés → inglés → español).
+* Detección de idioma integrada, y un detector opcional de 176 idiomas (fastText, 1 MB).
+
+**Gestor de modelos**
+
+* Catálogo filtrable por idioma de origen y de destino, proveedor y texto, con modelos recomendados.
+* Lista con casillas: Espacio marca y Control+A marca todo; las descargas y eliminaciones se hacen por lotes.
+* Descargas con progreso, velocidad y tiempo restante, que se pueden **pausar, reanudar y cancelar**. Una descarga interrumpida continúa donde se quedó.
+* Detalle de cada error explicado en lenguaje llano, con lo que conviene hacer.
+* Limpieza del historial de descargas: completadas, con error, en pausa o todas.
+* Información, licencia y atribución de cada modelo; verificación de integridad; exportación e importación de paquetes para equipos sin Internet.
+
+**Accesibilidad y comodidad**
+
+* Todas las listas se recorren también por columnas (flechas izquierda y derecha, o Control+1 a 9). Usted elige qué se dice: número de fila, nombre de la columna y contenido. Las columnas visibles del gestor y su orden se configuran y se guardan.
+* **Control+H** en cualquier opción explica para qué sirve, qué cambia y qué se aconseja.
+* Capa de órdenes (NVDA+Control+Mayúsculas+X) con letras para cambiar idiomas, repetir el original, traducir la selección o el portapapeles, consultar el estado y más.
+* Perfiles por aplicación: traducir siempre, nunca o según la configuración general, con idiomas propios.
+* Glosario de términos fijos (por ejemplo, «Home» se dirá siempre «Inicio»).
+* Interfaz en español, traducible a otros idiomas.
+
+**Privacidad**
+
+* Traducción y detección completamente locales.
+* Solo la actualización del catálogo y las descargas usan Internet, siempre por HTTPS con los servidores oficiales de cada proveedor. Se puede desactivar del todo.
+* No se guardan registros de lo traducido.
+
+### Instalación y primeros pasos
+
+1. Descargue `xeTranslate-x.y.z.nvda-addon` desde la sección de publicaciones y ábralo; NVDA pedirá confirmación y reiniciará.
+2. Abra el gestor de modelos: menú de NVDA, Herramientas, XeTranslate, Gestor de modelos.
+3. Marque con Espacio los modelos que quiera (por ejemplo, «inglés → español» de Firefox) y pulse Descargar marcados.
+4. Active la traducción con **NVDA+Control+Mayúsculas+T**.
+
+El manual completo está en el propio complemento (Herramientas, XeTranslate, Documentación) y en [nvda/readme.md](nvda/readme.md).
+
+---
+
+## Para desarrolladores
+
+### Arquitectura
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| `XeTranslate.dll` | `src/`, `include/XeTranslate.h` | Núcleo nativo C++20 con API C estable: catálogo, descargas, instalación, detección y traducción |
+| Cliente Python | `python/xetranslate.py` | Envoltorio `ctypes` sin dependencias, con interfaz síncrona y asíncrona |
+| Complemento NVDA | `nvda/` | Plantilla oficial AddonTemplate; interfaz accesible y filtro de voz |
+
+Motores dentro de la DLL:
+
+* **CTranslate2 4.6.0** con **oneDNN 3.7.3** (estáticos): OPUS-MT y Argos, en int8 con despacho por CPU. Los paquetes Marian originales de OPUS-MT se convierten dentro de la DLL; el resultado es idéntico byte a byte al del conversor oficial.
+* **Motor Marian propio** (`src/motor_marian.cpp`): ejecuta los estudiantes de Firefox (codificador Transformer y decodificador SSRU, pesos intgemm8, shortlist léxica) con GEMM int8 de oneDNN.
+* **Tokenizadores**: SentencePiece 0.2.1 y un port nativo de Moses + BPE (`src/moses.cpp`), idéntico a sacremoses y subword-nmt en el corpus de prueba.
+* **Detección**: escritura Unicode, palabras frecuentes y fastText opcional.
+* **Red**: WinHTTP (HTTPS, dominios permitidos, reanudación con ETag); ZIP con miniz y zstd para los adjuntos de Firefox.
+
+La DLL solo depende de `KERNEL32`, `WINHTTP` y `bcrypt`, todas incluidas en Windows. API documentada en [docs/API.md](docs/API.md) y arquitectura en [docs/Arquitectura.md](docs/Arquitectura.md).
+
+### Requisitos de compilación
+
+* Windows 10 u 11 x64.
+* Visual Studio 2022 o 2026 con «Desarrollo para el escritorio con C++» (MSVC x64).
+* CMake 3.21 o posterior, Ninja y Git.
+* Python 3.13 x64 y [uv](https://docs.astral.sh/uv/) (solo para las herramientas de desarrollo: SCons, Markdown y las referencias de prueba).
+* Gettext (`msgfmt`, `xgettext`) en el PATH para compilar traducciones; Poedit lo incluye.
+
+### Compilación paso a paso
+
+Todas las órdenes se ejecutan desde la raíz del repositorio en PowerShell.
+
+1. Preparar la carpeta `adjuntos/`: clona las dependencias en las revisiones fijadas en `adjuntos/fuentes.lock.json` y crea el entorno de herramientas.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\PrepararAdjuntos.ps1
+```
+
+2. Compilar las dependencias estáticas (oneDNN, CTranslate2, SentencePiece). Tarda varios minutos solo la primera vez.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\CompilarDependencias.ps1
+```
+
+3. Compilar `XeTranslate.dll` y las herramientas nativas de prueba.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\Compilar.ps1
+```
+
+4. Empaquetar el complemento: copia la DLL y el cliente al complemento, genera el manual HTML y la plantilla de traducción, y verifica que el único binario es `XeTranslate.dll` AMD64. El resultado queda en `dist/`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\Empaquetar.ps1
+```
+
+5. Ejecutar las pruebas (necesitan modelos instalados en `adjuntos/pruebas/datos1`; ver [docs/Pruebas.md](docs/Pruebas.md)).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\Probar.ps1
+```
+
+Todo de una vez, desde un árbol limpio:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\Todo.ps1
+```
+
+Sin red, con `adjuntos/` ya preparado:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\Todo.ps1 -SinRed
+```
+
+### Estructura del repositorio
+
+* `src/`, `include/`: núcleo C++.
+* `python/`: cliente `ctypes`. `ejemplos/xt_cli.py`: herramienta de línea de órdenes de ejemplo.
+* `nvda/`: complemento. Código en `nvda/addon/globalPlugins/xeTranslate/`.
+* `tests/`: pruebas Python (cliente, interceptor de voz con NVDA simulado, diálogos con wx real) y herramientas nativas.
+* `scripts/`: preparación, compilación, empaquetado, pruebas, banco de rendimiento y generadores.
+* `docs/`: API, arquitectura, pruebas, rendimiento, traducciones e índice de idiomas.
+* `licencias/`: licencias de terceros; `AVISOS_TERCEROS.txt` viaja dentro del complemento.
+* `adjuntos/`: dependencias, descargas y herramientas de desarrollo. No se versiona (salvo `fuentes.lock.json`) ni se distribuye.
+
+### Traducir la interfaz
+
+Las cadenas originales están en español. `scripts\Empaquetar.ps1` genera `dist/xeTranslate.pot`; cree `nvda/addon/locale/<idioma>/LC_MESSAGES/nvda.po` con Poedit y vuelva a empaquetar. Detalles en [docs/Traducciones.md](docs/Traducciones.md).
+
+### Añadir un proveedor o un motor
+
+Un proveedor nuevo es una función de descubrimiento en `src/catalogo.cpp` y una de preparación en `src/instancia.cpp`; un motor nuevo se elige por el campo `engine` del manifiesto en `src/motor.cpp`. El cliente Python y el complemento no cambian. Ver [docs/API.md](docs/API.md).
+
+### Estado
+
+Lo verificado, lo medido y lo pendiente se recoge en [ESTADO.md](ESTADO.md); el rendimiento, en [docs/Rendimiento.md](docs/Rendimiento.md).
+
+---
+
+Copyright (C) 2026 Héctor J. Benítez Corredera. Este programa es software libre: puede redistribuirlo y modificarlo bajo los términos de la GNU General Public License publicada por la Free Software Foundation, versión 2 o (a su elección) cualquier versión posterior. Se distribuye sin ninguna garantía. Consulte [COPYING.txt](COPYING.txt).

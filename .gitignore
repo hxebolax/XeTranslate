@@ -1,0 +1,33 @@
+# Compilación y distribución
+build/
+dist/
+*.nvda-addon
+*.pot
+nvda/addon/globalPlugins/xeTranslate/XeTranslate.dll
+nvda/addon/globalPlugins/xeTranslate/xetranslate.py
+nvda/addon/doc/
+nvda/addon/manifest.ini
+nvda/addon/AVISOS_TERCEROS.txt
+nvda/.sconsign.dblite
+__pycache__/
+*.pyc
+
+# adjuntos: se conservan manifiestos y catálogos; los clones, descargas y binarios se reconstruyen
+adjuntos/repos/
+!adjuntos/fuentes.lock.json
+adjuntos/descargas/
+adjuntos/dependencias/
+adjuntos/herramientas/
+adjuntos/modelos/
+adjuntos/pruebas/
+adjuntos/nvda/
+adjuntos/AddonTemplate/
+adjuntos/TraductorAvanzadoPro/
+adjuntos/TraductorOfflineGemma/
+adjuntos/TranslateAdvanced/
+build-config.log
+build.log
+build-config.log
+tests/python/__pycache__/
+*.log
+adjuntos/Prompt_XeTranslate.txt

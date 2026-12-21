@@ -1,0 +1,25 @@
+{
+	"schema": 1,
+	"generado": "2026-12-21",
+	"nota": "Revisiones verificadas y fijadas. scripts/PrepararAdjuntos.ps1 clona exactamente estas revisiones y comprueba origen y commit.",
+	"repos": [
+		{"nombre": "ctranslate2", "url": "https://github.com/OpenNMT/CTranslate2.git", "ref": "v4.6.0", "commit": "617405f4b050e994e829d527da6caa0e0030afe7", "licencia": "MIT", "proposito": "Motor de inferencia (enlazado estático)", "submodulos": ["third_party/cpu_features", "third_party/spdlog"]},
+		{"nombre": "ctranslate2/third_party/cpu_features", "url": "https://github.com/google/cpu_features.git", "commit": "8a494eb1e158ec2050e5f699a504fbc9b896a43b", "licencia": "Apache-2.0", "proposito": "Detección de CPU de CTranslate2"},
+		{"nombre": "ctranslate2/third_party/spdlog", "url": "https://github.com/gabime/spdlog.git", "commit": "76fb40d95455f249bd70824ecfcae7a8f0930fa3", "licencia": "MIT", "proposito": "Registro interno de CTranslate2 (silenciado)"},
+		{"nombre": "onednn", "url": "https://github.com/uxlfoundation/oneDNN.git", "ref": "v3.7.3", "commit": "34d53b436e652c2e315a66d65bf3c79940c2c530", "licencia": "Apache-2.0", "proposito": "GEMM int8/float con despacho JIT por CPU (enlazado estático, modo secuencial)"},
+		{"nombre": "sentencepiece", "url": "https://github.com/google/sentencepiece.git", "ref": "v0.2.1", "commit": "31646a467d2051eb904e0b45de3a73e91fe1c1e3", "licencia": "Apache-2.0", "proposito": "Tokenización (enlazado estático)"},
+		{"nombre": "fasttext", "url": "https://github.com/facebookresearch/fastText.git", "ref": "main", "commit": "1142dc4c4ecbc19cc16eee5cdd28472e689267e6", "licencia": "MIT", "proposito": "Inferencia de lid.176.ftz (enlazado estático)"},
+		{"nombre": "miniz", "url": "https://github.com/richgel999/miniz.git", "ref": "3.0.2", "commit": "293d4db1b7d0ffee9756d035b9ac6f7431ef8492", "licencia": "MIT", "proposito": "Lectura y escritura ZIP"},
+		{"nombre": "nlohmann_json", "url": "https://github.com/nlohmann/json.git", "ref": "v3.12.0", "commit": "55f93686c01528224f448c19128836e7df245f72", "licencia": "MIT", "proposito": "JSON (solo cabecera)"},
+		{"nombre": "zstd", "url": "https://github.com/facebook/zstd.git", "ref": "v1.5.7", "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99", "licencia": "BSD-3-Clause", "proposito": "Reservado para el futuro proveedor Firefox (adjuntos .zst); aún no se enlaza"}
+	],
+	"descargas_desarrollo": [
+		{"archivo": "descargas/opusmt/eng-spa-opus-2021-02-19.zip", "url": "https://object.pouta.csc.fi/Tatoeba-MT-models/eng-spa/opus-2021-02-19.zip", "tamano": 289668492, "sha256": "f76bd91280deb275a36ccee61c1069e7808badd3e19ac73f0def08f18aaf896d", "licencia": "CC-BY-4.0", "proposito": "Prueba de conversión Marian nativa"},
+		{"archivo": "descargas/argos/translate-en_es-1_0.argosmodel", "url": "https://argos-net.com/v1/translate-en_es-1_0.argosmodel", "tamano": 87503191, "sha256": "d698d0ef87ad70d5d184b7fa6965905bf4368f09a2bb9ffb165a79bac96af0c4", "licencia": "ver README del paquete", "proposito": "Prueba de paquete Argos SentencePiece"},
+		{"archivo": "descargas/argos/translate-es_en-1_9.argosmodel", "url": "https://argos-net.com/v1/translate-es_en-1_9.argosmodel", "tamano": 285208831, "sha256": "c54df2b62fceaf54a3ce5d97db6bf56efd7940063329f6778f4212d2acb370d4", "licencia": "CC-BY-4.0 (derivado de OPUS-MT)", "proposito": "Prueba de rechazo de paquetes BPE"}
+	],
+	"herramientas_desarrollo": [
+		{"nombre": "ctranslate2 (Python, PyPI)", "version": "4.6.0", "proposito": "Conversor de referencia para verificar byte a byte el conversor Marian nativo. Solo desarrollo, en adjuntos/herramientas/venv."},
+		{"nombre": "scons, markdown (PyPI)", "proposito": "Empaquetado del complemento con la plantilla oficial AddonTemplate. Solo desarrollo."}
+	]
+}

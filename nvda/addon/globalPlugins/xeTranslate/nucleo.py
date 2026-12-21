@@ -1,0 +1,110 @@
+# -*- coding: utf-8 -*-
+# Copyright (C) 2026 Héctor J. Benítez Corredera <xebolax@gmail.com>. Licencia GPL-2.0-or-later (ver COPYING.txt).
+"""Puente entre el complemento y XeTranslate.dll.
+
+La DLL hace todo el trabajo (catálogo, descargas, detección, traducción) en sus propios
+hilos y nunca llama a Python: el complemento consulta resultados desde el hilo principal.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import threading
+from typing import Optional
+
+from logHandler import log
+
+from . import configuracion
+from .xetranslate import XeTranslate, XeTranslateError
+
+_CARPETA = os.path.dirname(os.path.abspath(__file__))
+RUTA_DLL = os.path.join(_CARPETA, "XeTranslate.dll")
+
+
+class Nucleo:
+	"""Envoltorio con ciclo de vida seguro de la instancia de la DLL."""
+
+	def __init__(self):
+		self.xt: Optional[XeTranslate] = None
+		self.error: str = ""
+		self._lock = threading.RLock()
+
+	def iniciar(self) -> bool:
+		"""Crea la instancia (rápido: no carga modelos ni usa la red)."""
+		with self._lock:
+			if self.xt:
+				return True
+			try:
+				os.makedirs(configuracion.carpetaDatos(), exist_ok=True)
+				self.xt = XeTranslate(configuracion.carpetaDatos(), config=configuracion.configNucleo(), dll_path=RUTA_DLL)
+				self.error = ""
+				self.cargarGlosario()
+				return True
+			except XeTranslateError as e:
+				self.error = str(e)
+				log.error("XeTranslate: no se pudo iniciar el núcleo: %s", e)
+			except OSError as e:
+				self.error = str(e)
+				log.error("XeTranslate: no se pudo cargar XeTranslate.dll", exc_info=True)
+			self.xt = None
+			return False
+
+	def disponible(self) -> bool:
+		return self.xt is not None
+
+	def aplicarConfiguracion(self) -> None:
+		"""Envía la configuración vigente a la DLL (si falla, la DLL conserva la anterior)."""
+		if not self.xt:
+			return
+		try:
+			self.xt.configure(**configuracion.configNucleo())
+		except XeTranslateError:
+			log.error("XeTranslate: configuración rechazada por el núcleo", exc_info=True)
+
+	# ------------------------------------------------------------ glosario
+	def rutaGlosario(self) -> str:
+		return os.path.join(configuracion.carpetaDatos(), "glosario.json")
+
+	def leerGlosario(self) -> list:
+		try:
+			with open(self.rutaGlosario(), "r", encoding="utf-8") as f:
+				datos = json.load(f)
+			return datos if isinstance(datos, list) else []
+		except FileNotFoundError:
+			return []
+		except (OSError, ValueError):
+			log.warning("XeTranslate: glosario dañado; se ignora.", exc_info=True)
+			return []
+
+	def guardarGlosario(self, entradas: list) -> None:
+		tmp = self.rutaGlosario() + ".tmp"
+		with open(tmp, "w", encoding="utf-8") as f:
+			json.dump(entradas, f, ensure_ascii=False, indent=1)
+		os.replace(tmp, self.rutaGlosario())
+		self.cargarGlosario()
+
+	def cargarGlosario(self) -> None:
+		if not self.xt:
+			return
+		try:
+			self.xt.glossary_set(self.leerGlosario())
+		except XeTranslateError:
+			log.error("XeTranslate: el glosario no es válido", exc_info=True)
+
+	# ------------------------------------------------------------ cierre
+	def cerrar(self) -> None:
+		"""Apagado en dos fases: cancela todo y espera a que terminen los hilos de la DLL."""
+		with self._lock:
+			xt = self.xt
+			self.xt = None
+		if not xt:
+			return
+		try:
+			xt.shutdown()
+		except Exception:
+			log.debugWarning("XeTranslate: fallo en la primera fase del apagado", exc_info=True)
+		try:
+			xt.close()
+		except Exception:
+			log.error("XeTranslate: fallo al cerrar el núcleo", exc_info=True)

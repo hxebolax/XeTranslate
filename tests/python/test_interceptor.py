@@ -1,0 +1,325 @@
+# -*- coding: utf-8 -*-
+# Copyright (C) 2026 Héctor J. Benítez Corredera <xebolax@gmail.com>. Licencia GPL-2.0-or-later (ver COPYING.txt).
+"""Pruebas del interceptor de voz del complemento con módulos de NVDA simulados y la DLL real.
+
+Los módulos simulados reproducen el contrato de NVDA que usa el interceptor:
+speech.speak aplica filter_speechSequence y, si la secuencia no queda vacía, la «pronuncia».
+Esto NO sustituye la prueba manual con NVDA (docs/Pruebas.md); comprueba la lógica de orden,
+cancelación, caché, prioridades, callbacks y plazos sin bloquear.
+"""
+
+import enum
+import importlib
+import os
+import shutil
+import sys
+import tempfile
+import time
+import types
+import unittest
+
+import comun
+
+ADDON = os.path.join(comun.RAIZ, "nvda", "addon", "globalPlugins")
+
+
+# ------------------------------------------------------------------ simulación de NVDA
+class _Filtro:
+	def __init__(self):
+		self.manejadores = []
+
+	def register(self, f):
+		self.manejadores.append(f)
+
+	def unregister(self, f):
+		self.manejadores.remove(f)
+
+	def apply(self, valor):
+		for f in self.manejadores:
+			valor = f(valor)
+		return valor
+
+
+class _Accion(_Filtro):
+	def notify(self, **kw):
+		for f in list(self.manejadores):
+			f(**kw)
+
+
+class Spri(enum.IntEnum):
+	NORMAL = 0
+	NEXT = 1
+	NOW = 2
+
+
+class CharacterModeCommand:
+	def __init__(self, state):
+		self.state = state
+
+
+class LangChangeCommand:
+	def __init__(self, lang):
+		self.lang = lang
+
+	def __repr__(self):
+		return f"LangChangeCommand({self.lang!r})"
+
+
+class CallbackCommand:
+	def __init__(self, nombre):
+		self.nombre = nombre
+
+
+PRONUNCIADO = []
+
+
+def _instalarSimulacion(datos):
+	mods = {}
+
+	def mod(nombre, **attrs):
+		m = types.ModuleType(nombre)
+		m.__dict__.update(attrs)
+		sys.modules[nombre] = m
+		mods[nombre] = m
+		return m
+
+	import builtins
+	builtins._ = lambda s: s
+	mod("addonHandler", initTranslation=lambda: None)
+	mod("api", getFocusObject=lambda: None)
+	mod("braille", handler=types.SimpleNamespace(message=lambda m: None))
+
+	class _Rol(enum.Enum):
+		BUTTON = "botón"
+		LINK = "enlace"
+
+		@property
+		def displayString(self):
+			return self.value
+
+	class _Estado(enum.Enum):
+		CHECKED = "marcado"
+
+		@property
+		def displayString(self):
+			return self.value
+
+		@property
+		def negativeDisplayString(self):
+			return "no " + self.value
+
+	mod("controlTypes", Role=_Rol, State=_Estado)
+	filtro = _Filtro()
+	cancelado = _Accion()
+
+	def speak(speechSequence, symbolLevel=None, priority=Spri.NORMAL):
+		s = filtro.apply(list(speechSequence))
+		if s:
+			PRONUNCIADO.append((s, priority, symbolLevel))
+
+	speech_speech = types.ModuleType("speech.speech")
+	speech_speech.speak = speak
+	speech_speech.pre_speechCanceled = cancelado
+	sp = mod("speech", speak=speak, speech=speech_speech, filter_speechSequence=filtro)
+	sys.modules["speech.speech"] = speech_speech
+	mod("speech.extensions", filter_speechSequence=filtro, pre_speechCanceled=cancelado)
+	mod("speech.commands", CharacterModeCommand=CharacterModeCommand, LangChangeCommand=LangChangeCommand)
+	mod("speech.priorities", Spri=Spri)
+	sp.extensions = sys.modules["speech.extensions"]
+
+	class _Timer:
+		def __init__(self, *a, **k):
+			self._on = False
+
+		def Start(self, ms):
+			self._on = True
+
+		def Stop(self):
+			self._on = False
+
+		def IsRunning(self):
+			return self._on
+
+	mod("wx", Timer=_Timer, CallLater=lambda ms, f, *a: f(*a))
+
+	class _Log:
+		def __getattr__(self, n):
+			return lambda *a, **k: None
+	mod("logHandler", log=_Log())
+	class _Conf(dict):
+		spec = {}
+	cconf = _Conf()
+	mod("config", conf=cconf)
+	mod("globalVars", appArgs=types.SimpleNamespace(configPath=datos, secure=False))
+	mod("languageHandler", getLanguage=lambda: "es", getLanguageDescription=lambda c: None)
+	# Paquete del complemento sin ejecutar su __init__.py (que necesita la interfaz de NVDA).
+	pkg = types.ModuleType("xeTranslate")
+	pkg.__path__ = [os.path.join(ADDON, "xeTranslate")]
+	sys.modules["xeTranslate"] = pkg
+	configuracion = importlib.import_module("xeTranslate.configuracion")
+	valores = {}
+	for k, v in configuracion.ESPECIFICACION.items():
+		por_defecto = v.split("default=")[1].rsplit(")", 1)[0].strip("'")
+		if v.startswith("boolean"):
+			valores[k] = por_defecto == "True"
+		elif v.startswith("integer"):
+			valores[k] = int(por_defecto.split(",")[0])
+		else:
+			valores[k] = por_defecto
+	cconf["xeTranslate"] = valores
+	return filtro, cancelado, speak
+
+
+class _PluginFalso:
+	def __init__(self, nucleo, contexto):
+		self.nucleo = nucleo
+		self.posibleTraducir = True
+		self._ctx = contexto
+
+	def contextoActual(self):
+		return self._ctx
+
+
+def setUpModule():
+	global TMP, filtro, cancelado, speak, interceptor_mod, nucleo, conf
+	TMP = tempfile.mkdtemp(prefix="xt_interceptor_")
+	# Copia ligera: enlaza los modelos reales de datos1 en una carpeta de configuración simulada.
+	destino = os.path.join(TMP, "xeTranslate")
+	shutil.copytree(comun.DATOS, destino, ignore=shutil.ignore_patterns("tmp", "catalogo"))
+	filtro, cancelado, speak = _instalarSimulacion(TMP)
+	interceptor_mod = importlib.import_module("xeTranslate.interceptor")
+	nucleo_mod = importlib.import_module("xeTranslate.nucleo")
+	nucleo_mod.RUTA_DLL = comun.DLL
+	conf = sys.modules["config"].conf["xeTranslate"]
+	conf["red"] = False
+	nucleo = nucleo_mod.Nucleo()
+	assert nucleo.iniciar(), nucleo.error
+
+
+def tearDownModule():
+	nucleo.cerrar()
+	shutil.rmtree(TMP, ignore_errors=True)
+
+
+class PruebasInterceptor(unittest.TestCase):
+	def setUp(self):
+		PRONUNCIADO.clear()
+		ctx = interceptor_mod.Contexto("notepad", "en", "es")
+		self.plugin = _PluginFalso(nucleo, ctx)
+		self.it = interceptor_mod.Interceptor(self.plugin)
+		self.it.instalar()
+		self.it.limpiarCache()
+
+	def tearDown(self):
+		self.it.desinstalar()
+
+	def _esperar(self, segundos=20):
+		fin = time.monotonic() + segundos
+		while self.it._pendientes and time.monotonic() < fin:
+			self.it._procesar()
+			time.sleep(0.005)
+		self.it._procesar()
+
+	def _textos(self):
+		return [" ".join(x for x in s if isinstance(x, str)) for s, _p, _n in PRONUNCIADO]
+
+	def test_aplaza_y_pronuncia_traducido(self):
+		speak(["Open the file"])
+		self.assertEqual(PRONUNCIADO, [])  # aplazado: no se dijo el original
+		self._esperar()
+		self.assertEqual(len(PRONUNCIADO), 1)
+		secuencia = PRONUNCIADO[0][0]
+		self.assertIsInstance(secuencia[0], LangChangeCommand)
+		self.assertEqual(secuencia[0].lang, "es")
+		self.assertIn("archivo", self._textos()[0].lower())
+
+	def test_orden_de_entrega(self):
+		for t in ["First message.", "Second message.", "Third message."]:
+			speak([t])
+		self._esperar()
+		textos = self._textos()
+		self.assertEqual(len(textos), 3)
+		self.assertIn("primer", textos[0].lower())
+		self.assertIn("segundo", textos[1].lower())
+		self.assertIn("tercer", textos[2].lower())
+
+	def test_cancelacion_descarta(self):
+		speak(["This must never be spoken after cancel."])
+		cancelado.notify()
+		speak(["Final focus."])
+		self._esperar()
+		self.assertEqual(len(PRONUNCIADO), 1)
+		self.assertNotIn("nunca", self._textos()[0].lower())
+
+	def test_veinte_flechas(self):
+		for i in range(20):
+			speak([f"Item number {i} in the list"])
+			if i < 19:
+				cancelado.notify()
+		self._esperar()
+		self.assertEqual(len(PRONUNCIADO), 1)
+		self.assertIn("19", self._textos()[0])
+
+	def test_cache_inmediata(self):
+		speak(["Save changes"])
+		self._esperar()
+		PRONUNCIADO.clear()
+		speak(["Save changes"])
+		self.assertEqual(len(PRONUNCIADO), 1)  # desde la caché, sin aplazar
+		self.assertFalse(self.it._pendientes)
+
+	def test_deletreo_intacto(self):
+		cm = CharacterModeCommand(True)
+		speak([cm, "a"])
+		self.assertEqual(PRONUNCIADO[0][0], [cm, "a"])
+
+	def test_callbacks_y_prioridad(self):
+		cb = CallbackCommand("indice-1")
+		speak(["Reading continues here.", cb], priority=Spri.NOW)
+		self._esperar()
+		seq, prio, _n = PRONUNCIADO[0]
+		self.assertIn(cb, seq)  # el mismo objeto: el índice de lectura continua sigue vivo
+		self.assertEqual(prio, Spri.NOW)
+
+	def test_anuncio_propio_no_se_traduce(self):
+		self.it.anunciar("Traducción simultánea activada")
+		self.assertEqual(self._textos(), ["Traducción simultánea activada"])
+
+	def test_vocabulario_nvda(self):
+		speak(["botón"])
+		self.assertEqual(self._textos(), ["botón"])
+
+	def test_plazo_vencido_dice_original(self):
+		conf["tiempoMaximo"] = 200
+
+		class Lento:
+			def poll(self):
+				return 1
+
+			def cancel(self):
+				pass
+
+			def release(self):
+				pass
+		ctx = self.plugin._ctx
+		self.it._pendientes.append(interceptor_mod.Pendiente(Lento(), ["Original text"], [(0, "Original text")],
+			Spri.NORMAL, None, self.it._generacion, ctx))
+		time.sleep(0.25)
+		self.it._procesar()
+		conf["tiempoMaximo"] = 2500
+		self.assertEqual(self._textos(), ["Original text"])
+
+	def test_destino_conservado(self):
+		self.plugin._ctx = interceptor_mod.Contexto("notepad", "auto", "es")
+		speak(["Archivo guardado correctamente"])
+		self._esperar()
+		self.assertEqual(self._textos(), ["Archivo guardado correctamente"])
+
+	def test_sin_contexto_pasa_intacto(self):
+		self.plugin._ctx = None
+		speak(["Password field"])
+		self.assertEqual(self._textos(), ["Password field"])
+
+
+if __name__ == "__main__":
+	unittest.main()

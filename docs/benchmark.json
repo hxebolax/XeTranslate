@@ -1,0 +1,279 @@
+{
+ "fecha": "2026-12-21 12:56:15",
+ "python": "3.13.13",
+ "so": "Windows-11-10.0.26300-SP0",
+ "cpu": {
+  "avx": true,
+  "avx2": true,
+  "avx512_vnni": false,
+  "avx512bw": false,
+  "avx512f": false,
+  "avx_vnni": true,
+  "brand": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "fma": true,
+  "logical_processors": 24,
+  "sse4_1": true,
+  "sse4_2": true
+ },
+ "memoria_total_mb": 130813,
+ "opusmt_replicas_1": {
+  "carga_fria_ms": 120.3,
+  "ram_privada_mb_antes": 18.9,
+  "ram_privada_mb_modelo_cargado": 118.1,
+  "controles_sin_cache_ms": {
+   "n": 90,
+   "p50": 10.84,
+   "p95": 21.86,
+   "p99": 30.43,
+   "media": 13.12
+  },
+  "frases10_sin_cache_ms": {
+   "n": 30,
+   "p50": 52.62,
+   "p95": 102.53,
+   "p99": 131.72,
+   "media": 58.89
+  },
+  "cache_llena_ms": {
+   "n": 200,
+   "p50": 0.16,
+   "p95": 0.55,
+   "p99": 1.94,
+   "media": 0.24
+  },
+  "coste_ctypes_us": 0.358,
+  "espera_cola_ms": {
+   "n": 20,
+   "p50": 0.03,
+   "p95": 0.03,
+   "p99": 0.04,
+   "media": 0.02
+  },
+  "clientes_1": {
+   "latencia_ms": {
+    "n": 20,
+    "p50": 99.36,
+    "p95": 124.28,
+    "p99": 152.22,
+    "media": 100.35
+   },
+   "frases_por_segundo": 10.0
+  },
+  "clientes_2": {
+   "latencia_ms": {
+    "n": 40,
+    "p50": 191.7,
+    "p95": 216.84,
+    "p99": 235.0,
+    "media": 184.16
+   },
+   "frases_por_segundo": 10.7
+  },
+  "clientes_4": {
+   "latencia_ms": {
+    "n": 80,
+    "p50": 385.48,
+    "p95": 441.83,
+    "p99": 452.3,
+    "media": 364.38
+   },
+   "frases_por_segundo": 10.8
+  },
+  "ram_privada_mb_final": 129.3
+ },
+ "opusmt_replicas_2": {
+  "carga_fria_ms": 222.0,
+  "ram_privada_mb_antes": 33.9,
+  "ram_privada_mb_modelo_cargado": 127.8,
+  "controles_sin_cache_ms": {
+   "n": 90,
+   "p50": 21.0,
+   "p95": 38.06,
+   "p99": 60.26,
+   "media": 23.85
+  },
+  "frases10_sin_cache_ms": {
+   "n": 30,
+   "p50": 64.64,
+   "p95": 117.14,
+   "p99": 118.87,
+   "media": 70.66
+  },
+  "cache_llena_ms": {
+   "n": 200,
+   "p50": 0.15,
+   "p95": 0.44,
+   "p99": 1.5,
+   "media": 0.2
+  },
+  "coste_ctypes_us": 0.285,
+  "espera_cola_ms": {
+   "n": 20,
+   "p50": 0.02,
+   "p95": 0.03,
+   "p99": 0.04,
+   "media": 0.02
+  },
+  "clientes_1": {
+   "latencia_ms": {
+    "n": 20,
+    "p50": 105.3,
+    "p95": 124.36,
+    "p99": 126.96,
+    "media": 102.18
+   },
+   "frases_por_segundo": 9.8
+  },
+  "clientes_2": {
+   "latencia_ms": {
+    "n": 40,
+    "p50": 96.17,
+    "p95": 118.91,
+    "p99": 127.9,
+    "media": 96.74
+   },
+   "frases_por_segundo": 20.6
+  },
+  "clientes_4": {
+   "latencia_ms": {
+    "n": 80,
+    "p50": 194.07,
+    "p95": 230.58,
+    "p99": 240.35,
+    "media": 188.77
+   },
+   "frases_por_segundo": 20.9
+  },
+  "ram_privada_mb_final": 134.7
+ },
+ "firefox_replicas_1": {
+  "carga_fria_ms": 120.6,
+  "ram_privada_mb_antes": 37.2,
+  "ram_privada_mb_modelo_cargado": 74.8,
+  "controles_sin_cache_ms": {
+   "n": 90,
+   "p50": 17.27,
+   "p95": 31.26,
+   "p99": 38.64,
+   "media": 19.08
+  },
+  "frases10_sin_cache_ms": {
+   "n": 30,
+   "p50": 52.69,
+   "p95": 74.17,
+   "p99": 78.25,
+   "media": 56.73
+  },
+  "cache_llena_ms": {
+   "n": 200,
+   "p50": 0.16,
+   "p95": 0.39,
+   "p99": 1.27,
+   "media": 0.21
+  },
+  "coste_ctypes_us": 0.371,
+  "espera_cola_ms": {
+   "n": 20,
+   "p50": 0.03,
+   "p95": 0.06,
+   "p99": 0.06,
+   "media": 0.04
+  },
+  "clientes_1": {
+   "latencia_ms": {
+    "n": 20,
+    "p50": 54.23,
+    "p95": 70.48,
+    "p99": 73.03,
+    "media": 55.18
+   },
+   "frases_por_segundo": 18.1
+  },
+  "clientes_2": {
+   "latencia_ms": {
+    "n": 40,
+    "p50": 48.42,
+    "p95": 60.68,
+    "p99": 61.72,
+    "media": 49.75
+   },
+   "frases_por_segundo": 40.1
+  },
+  "clientes_4": {
+   "latencia_ms": {
+    "n": 80,
+    "p50": 50.69,
+    "p95": 63.76,
+    "p99": 66.19,
+    "media": 52.63
+   },
+   "frases_por_segundo": 75.5
+  },
+  "ram_privada_mb_final": 75.5
+ },
+ "argos_replicas_1": {
+  "carga_fria_ms": 195.1,
+  "ram_privada_mb_antes": 37.6,
+  "ram_privada_mb_modelo_cargado": 140.4,
+  "controles_sin_cache_ms": {
+   "n": 90,
+   "p50": 17.87,
+   "p95": 33.6,
+   "p99": 38.95,
+   "media": 18.91
+  },
+  "frases10_sin_cache_ms": {
+   "n": 30,
+   "p50": 70.48,
+   "p95": 86.69,
+   "p99": 92.27,
+   "media": 72.78
+  },
+  "cache_llena_ms": {
+   "n": 200,
+   "p50": 0.15,
+   "p95": 0.24,
+   "p99": 1.01,
+   "media": 0.18
+  },
+  "coste_ctypes_us": 0.21,
+  "espera_cola_ms": {
+   "n": 20,
+   "p50": 0.03,
+   "p95": 0.04,
+   "p99": 0.04,
+   "media": 0.03
+  },
+  "clientes_1": {
+   "latencia_ms": {
+    "n": 20,
+    "p50": 73.77,
+    "p95": 92.83,
+    "p99": 97.52,
+    "media": 74.52
+   },
+   "frases_por_segundo": 13.4
+  },
+  "clientes_2": {
+   "latencia_ms": {
+    "n": 40,
+    "p50": 149.02,
+    "p95": 187.2,
+    "p99": 203.99,
+    "media": 149.77
+   },
+   "frases_por_segundo": 13.2
+  },
+  "clientes_4": {
+   "latencia_ms": {
+    "n": 80,
+    "p50": 292.01,
+    "p95": 343.06,
+    "p99": 349.95,
+    "media": 291.04
+   },
+   "frases_por_segundo": 13.5
+  },
+  "ram_privada_mb_final": 143.1
+ }
+}

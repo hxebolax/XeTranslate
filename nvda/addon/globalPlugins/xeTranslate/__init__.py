@@ -1,0 +1,577 @@
+# -*- coding: utf-8 -*-
+"""XeTranslate para NVDA: traducción simultánea offline de todo lo que NVDA verbaliza.
+
+Arquitectura:
+  - nucleo.py      puente con XeTranslate.dll (CTranslate2, OPUS-MT, Argos, fastText).
+  - interceptor.py filtro de voz asíncrono con entrega ordenada y cancelación.
+  - gui_gestor.py  gestor de modelos (descargas y eliminaciones por lotes).
+  - gui_ajustes.py panel de opciones, opciones avanzadas, perfiles y glosario.
+Ampliaciones futuras (traducir archivos, frases, etc.) se añaden como módulos nuevos que usan
+el mismo núcleo: este archivo solo conecta órdenes, menú y ciclo de vida.
+
+Copyright (C) 2026 Héctor J. Benítez Corredera <xebolax@gmail.com>
+Licencia: GPL-2.0-or-later (ver COPYING.txt).
+
+Recuperación: si algo fallase, NVDA puede iniciarse sin complementos (Mayúsculas al iniciar
+NVDA o la opción «Reiniciar con complementos desactivados» del menú Salir).
+"""
+
+from __future__ import annotations
+
+import threading
+
+import addonHandler
+import api
+import controlTypes
+import globalPluginHandler
+import globalVars
+import gui
+import textInfos
+import tones
+import ui
+import wx
+from gui.settingsDialogs import NVDASettingsDialog
+from logHandler import log
+from scriptHandler import script
+
+from . import configuracion
+from .idiomas import nombreIdioma, tamanoLegible
+from .nucleo import Nucleo
+
+addonHandler.initTranslation()
+
+# Translators: Category of the add-on commands in the Input Gestures dialog.
+CATEGORIA = _("XeTranslate (traductor simultáneo)")
+
+TECLA_CAPA = "kb:NVDA+control+shift+x"
+
+
+def _desactivadoEnModoSeguro(cls):
+	"""En el escritorio seguro y en modo seguro el complemento no hace nada."""
+	if globalVars.appArgs.secure:
+		return globalPluginHandler.GlobalPlugin
+	return cls
+
+
+@_desactivadoEnModoSeguro
+class GlobalPlugin(globalPluginHandler.GlobalPlugin):
+	scriptCategory = CATEGORIA
+
+	def __init__(self):
+		super().__init__()
+		configuracion.registrar()
+		self.nucleo = Nucleo()
+		self.activo = False
+		self.ventanaAbierta = 0
+		self.ultimaApp = ""
+		self._perfiles = configuracion.perfiles()
+		self._enCapa = False
+		self._vigiladas: dict = {}
+		self._temporizadorTareas = None
+		from .interceptor import Interceptor
+		self.interceptor = Interceptor(self)
+		from .controles import configurarVoz
+		configurarVoz(self.interceptor.anunciar)
+		if not self.nucleo.iniciar():
+			log.error("XeTranslate: el complemento queda inactivo: %s", self.nucleo.error)
+		self.interceptor.instalar()
+		from .gui_ajustes import PanelAjustes
+		PanelAjustes.plugin = self
+		self._panel = PanelAjustes
+		NVDASettingsDialog.categoryClasses.append(PanelAjustes)
+		self._crearMenu()
+		if configuracion.conf()["activarAlIniciar"] and self.nucleo.disponible():
+			self._fijarActivo(True, anunciar=False)
+
+	# ------------------------------------------------------------ estado
+	@property
+	def posibleTraducir(self) -> bool:
+		"""Cierto si la traducción está activa o algún perfil la fuerza en una aplicación."""
+		return self.activo or any(p.get("activo") is True for p in self._perfiles.values())
+
+	def contextoActual(self):
+		"""Idiomas para la voz actual o None si no debe traducirse."""
+		from .interceptor import Contexto
+		if self.ventanaAbierta or not self.nucleo.disponible():
+			return None
+		try:
+			foco = api.getFocusObject()
+			app = foco.appModule.appName if foco and foco.appModule else ""
+		except Exception:
+			return None
+		if app == "nvda":
+			return None  # la interfaz de NVDA y sus complementos nunca se traducen
+		self.ultimaApp = app
+		try:
+			if foco.role == controlTypes.Role.PASSWORDEDIT or controlTypes.State.PROTECTED in foco.states:
+				return None
+		except Exception:
+			return None
+		c = configuracion.conf()
+		if not c["traducirLecturaContinua"]:
+			try:
+				from speech.sayAll import SayAllHandler
+				if SayAllHandler.isRunning():
+					return None
+			except Exception:
+				pass
+		perfil = self._perfiles.get(app) or {}
+		modo = perfil.get("activo")
+		if modo is False or (modo is None and not self.activo):
+			return None
+		origen = perfil.get("origen") or c["origen"] or "auto"
+		destino = perfil.get("destino") or configuracion.destino()
+		return Contexto(app, origen, destino)
+
+	def _fijarActivo(self, valor: bool, anunciar: bool = True) -> None:
+		self.activo = valor
+		if not valor:
+			self.interceptor.descartarTodo()
+		if configuracion.conf()["sonidos"]:
+			tones.beep(880 if valor else 440, 60)
+		if valor:
+			self._precargar(anunciar)
+		elif anunciar:
+			# Translators: Announced when simultaneous translation is turned off.
+			self.interceptor.anunciar(_("Traducción simultánea desactivada"))
+
+	def _precargar(self, anunciar: bool) -> None:
+		"""Comprueba que hay ruta para los idiomas actuales y carga el modelo en segundo plano."""
+		c = configuracion.conf()
+		origen = c["origen"] or "auto"
+		destino = configuracion.destino()
+		xt = self.nucleo.xt
+		aviso = ""
+		candidatos = []
+		if origen != "auto":
+			candidatos = [origen]
+		else:
+			if c["origenReserva"]:
+				candidatos.append(c["origenReserva"])
+			try:
+				for m in xt.installed().get("models", []):
+					if m.get("tgt") == destino and m.get("src") not in candidatos and m.get("engine") == "ctranslate2":
+						candidatos.append(m["src"])
+			except Exception:
+				pass
+		cargables = []
+		for o in candidatos:
+			try:
+				xt.resolve_route(o, destino)
+				cargables.append(o)
+			except Exception:
+				pass
+		if not cargables:
+			# Translators: Warning when there is no installed model for the configured languages.
+			aviso = _("No hay modelos instalados para traducir a {d}. Abra el gestor de modelos.").format(d=nombreIdioma(destino))
+		if anunciar:
+			# Translators: Announced when simultaneous translation is turned on.
+			mensaje = _("Traducción simultánea activada: {o} a {d}").format(o=nombreIdioma(origen), d=nombreIdioma(destino))
+			self.interceptor.anunciar(mensaje + (". " + aviso if aviso else ""))
+		if cargables:
+			def cargar():
+				for o in cargables[: int(c["maxModelos"])]:
+					try:
+						xt.load(o, destino)
+					except Exception:
+						log.debugWarning("XeTranslate: no se pudo precargar %s>%s", o, destino, exc_info=True)
+			threading.Thread(target=cargar, name="XeTranslate-precarga", daemon=True).start()
+
+	# ------------------------------------------------------------ cambios de configuración
+	def alCambiarConfiguracion(self) -> None:
+		self._perfiles = configuracion.perfiles()
+		self.nucleo.aplicarConfiguracion()
+		self.interceptor.limpiarCache()
+		if self.activo:
+			self._precargar(anunciar=False)
+
+	def alCambiarModelos(self) -> None:
+		self.interceptor.limpiarCache()
+
+	def guardarPreferido(self, src: str, tgt: str, modelo: str) -> None:
+		configuracion.guardarPreferido(src, tgt, modelo)
+		self.interceptor.limpiarCache()
+
+	# ------------------------------------------------------------ avisos de tareas
+	def vigilarTareas(self) -> None:
+		"""Anuncia el final (y, si se pide, los hitos) de las descargas aunque el gestor esté cerrado."""
+		if self._temporizadorTareas is None:
+			self._temporizadorTareas = wx.Timer()
+			self._temporizadorTareas.Bind(wx.EVT_TIMER, lambda e: self._revisarTareas())
+		if not self._temporizadorTareas.IsRunning():
+			self._temporizadorTareas.Start(1000)
+
+	def _revisarTareas(self) -> None:
+		xt = self.nucleo.xt
+		if not xt:
+			self._temporizadorTareas.Stop()
+			return
+		try:
+			tareas = xt.tasks()
+		except Exception:
+			return
+		modo = configuracion.conf()["avisosDescarga"]
+		activas = 0
+		for t in tareas:
+			previo = self._vigiladas.get(t["id"])
+			estado = t["state"]
+			if estado in ("queued", "running"):
+				activas += 1
+				if modo == "hitos" and t.get("total"):
+					hito = int(t["fraction"] * 4)
+					if previo and hito > previo.get("hito", 0) and hito < 4:
+						# Translators: Download milestone announcement.
+						self.interceptor.anunciar(_("{m}: {p} %").format(m=t["target"], p=hito * 25))
+					t["hito"] = max(hito, previo.get("hito", 0) if previo else 0)
+				self._vigiladas[t["id"]] = t
+				continue
+			if previo and previo["state"] in ("queued", "running"):
+				self.alCambiarModelos()
+				if modo != "ninguno":
+					if estado == "done":
+						if t["kind"] == "catalog":
+							mensaje = _("Catálogo actualizado.")
+						elif t["kind"] == "export":
+							mensaje = _("Paquete exportado: {m}").format(m=t["target"])
+						else:
+							tam = (t.get("data") or {}).get("size_on_disk")
+							mensaje = _("Modelo instalado: {m}").format(m=t["target"])
+							if tam:
+								mensaje += " (" + tamanoLegible(int(tam)) + ")"
+					elif estado == "cancelled":
+						mensaje = _("Cancelado: {m}").format(m=t["target"])
+					elif estado == "paused":
+						mensaje = _("En pausa: {m}").format(m=t["target"])
+					else:
+						mensaje = _("Error en {m}: {e}").format(m=t["target"], e=t.get("error", ""))
+					self.interceptor.anunciar(mensaje)
+				self._vigiladas[t["id"]] = t
+		if activas == 0:
+			self._temporizadorTareas.Stop()
+
+	# ------------------------------------------------------------ menú
+	def _crearMenu(self) -> None:
+		menu = wx.Menu()
+		# Translators: Items of the add-on menu in the NVDA Tools menu.
+		self._mActivar = menu.Append(wx.ID_ANY, _("&Activar o desactivar la traducción simultánea"))
+		mGestor = menu.Append(wx.ID_ANY, _("&Gestor de modelos..."))
+		mOpciones = menu.Append(wx.ID_ANY, _("&Opciones..."))
+		mDoc = menu.Append(wx.ID_ANY, _("&Documentación"))
+		mAcerca = menu.Append(wx.ID_ANY, _("A&cerca de XeTranslate..."))
+		herramientas = gui.mainFrame.sysTrayIcon.toolsMenu
+		self._menu = menu
+		self._itemMenu = herramientas.AppendSubMenu(menu, "&XeTranslate")
+		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self._fijarActivo(not self.activo), self._mActivar)
+		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self.abrirGestor(), mGestor)
+		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self.abrirOpciones(), mOpciones)
+		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self._abrirDocumentacion(), mDoc)
+		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(self.acercaDe), mAcerca)
+
+	def acercaDe(self) -> None:
+		"""Diálogo «Acerca de»: autoría, licencia, componentes y licencias de los modelos."""
+		from .gui_gestor import DialogoTexto
+		addon = addonHandler.getCodeAddon()
+		version = addon.manifest["version"] if addon else ""
+		version_dll = ""
+		if self.nucleo.xt:
+			try:
+				version_dll = self.nucleo.xt.version()
+			except Exception:
+				version_dll = ""
+		texto = "\n".join([
+			_("XeTranslate {v}: traductor simultáneo offline para NVDA.").format(v=version),
+			_("Autor: Héctor J. Benítez Corredera <xebolax@gmail.com>."),
+			_("Copyright (C) 2026 Héctor J. Benítez Corredera."),
+			"",
+			_("Este programa es software libre: puede redistribuirlo y modificarlo según los términos de la Licencia Pública "
+				"General de GNU publicada por la Free Software Foundation, versión 2 o (a su elección) cualquier versión "
+				"posterior (GPL-2.0-or-later), la misma familia de licencias que NVDA. Se distribuye sin ninguna garantía. "
+				"Consulte COPYING.txt."),
+			"",
+			_("Núcleo nativo: {v}").format(v=version_dll or "XeTranslate.dll"),
+			_("Componentes de terceros enlazados en XeTranslate.dll: CTranslate2 (MIT), oneDNN (Apache 2.0), SentencePiece "
+				"(Apache 2.0), fastText (MIT), zstd (BSD), miniz (MIT), nlohmann/json (MIT), cpu_features (Apache 2.0), "
+				"spdlog (MIT); tokenizador Moses y BPE portados de sacremoses (MIT) y subword-nmt (MIT). Textos completos en "
+				"AVISOS_TERCEROS.txt."),
+			"",
+			_("Modelos (se descargan desde sus autores, no se incluyen): Firefox Translations de Mozilla (MPL 2.0), "
+				"OPUS-MT de la Universidad de Helsinki (CC-BY 4.0), Argos Translate (licencia de cada paquete) y fastText "
+				"lid.176 (CC BY-SA 3.0)."),
+		])
+		self.ventanaAbierta += 1
+		try:
+			d = DialogoTexto(gui.mainFrame, _("Acerca de XeTranslate"), texto)
+			d.ShowModal()
+			d.Destroy()
+		finally:
+			self.ventanaAbierta = max(0, self.ventanaAbierta - 1)
+
+	def _abrirDocumentacion(self) -> None:
+		"""Muestra el manual en el visor HTML de NVDA (sin lanzar procesos ni el shell)."""
+		import os
+		import re
+		addon = addonHandler.getCodeAddon()
+		ruta = addon.getDocFilePath() if addon else None
+		if not ruta or not os.path.isfile(ruta):
+			return
+		try:
+			with open(ruta, "r", encoding="utf-8") as f:
+				html = f.read()
+			cuerpo = re.search(r"<body[^>]*>(.*)</body>", html, re.S | re.I)
+			ui.browseableMessage(cuerpo.group(1) if cuerpo else html, _("Manual de XeTranslate"), isHtml=True)
+		except OSError:
+			log.error("XeTranslate: no se pudo abrir el manual", exc_info=True)
+
+	def abrirGestor(self) -> None:
+		if not self.nucleo.disponible():
+			ui.message(_("El núcleo de traducción no está disponible: {e}").format(e=self.nucleo.error))
+			return
+		from .gui_gestor import GestorModelos
+		wx.CallAfter(GestorModelos.mostrar, self)
+
+	def abrirOpciones(self) -> None:
+		wx.CallAfter(gui.mainFrame.popupSettingsDialog, NVDASettingsDialog, self._panel)
+
+	# ------------------------------------------------------------ capa de órdenes
+	def getScript(self, gesture):
+		if not self._enCapa:
+			return globalPluginHandler.GlobalPlugin.getScript(self, gesture)
+		s = globalPluginHandler.GlobalPlugin.getScript(self, gesture)
+		if not s:
+			s = self.script_teclaNoValida
+		return self._envolverCapa(s)
+
+	def _envolverCapa(self, s):
+		def envoltorio(gesture):
+			self._salirCapa()
+			s(gesture)
+		return envoltorio
+
+	def _salirCapa(self) -> None:
+		self._enCapa = False
+		self.clearGestureBindings()
+		self.bindGestures(self.__gestures)
+
+	def script_teclaNoValida(self, gesture):
+		tones.beep(200, 80)
+
+	@script(
+		# Translators: Description of the command that enters the command layer.
+		description=_("Capa de órdenes de XeTranslate; después pulse una letra (H muestra la ayuda)"),
+		gesture=TECLA_CAPA,
+	)
+	def script_capa(self, gesture):
+		if self._enCapa:
+			self._salirCapa()
+			return
+		self._enCapa = True
+		self.bindGestures(self.__capa)
+		tones.beep(660, 40)
+
+	__capa = {
+		"kb:t": "alternar", "kb:o": "cambiarOrigen", "kb:d": "cambiarDestino", "kb:i": "intercambiar",
+		"kb:r": "repetirOriginal", "kb:u": "repetirTraduccion", "kb:s": "traducirSeleccion",
+		"kb:c": "traducirPortapapeles", "kb:m": "gestor", "kb:a": "opciones", "kb:e": "estado",
+		"kb:p": "perfilApp", "kb:l": "detectar", "kb:h": "ayudaCapa",
+	}
+
+	@script(
+		# Translators: Description of the toggle command.
+		description=_("Activa o desactiva la traducción simultánea"),
+		gesture="kb:NVDA+control+shift+t",
+	)
+	def script_alternar(self, gesture):
+		if not self.nucleo.disponible():
+			ui.message(_("El núcleo de traducción no está disponible: {e}").format(e=self.nucleo.error))
+			return
+		self._fijarActivo(not self.activo)
+
+	def _ciclarIdioma(self, clave: str, incluirAuto: bool) -> None:
+		xt = self.nucleo.xt
+		if not xt:
+			return
+		c = configuracion.conf()
+		try:
+			idiomas = xt.languages()
+		except Exception:
+			idiomas = []
+		campo = "installed_as_source" if clave == "origen" else "installed_as_target"
+		codigos = sorted({i["code"] for i in idiomas if i.get(campo)})
+		if incluirAuto:
+			codigos = ["auto"] + codigos
+		if not codigos:
+			self.interceptor.anunciar(_("No hay modelos instalados."))
+			return
+		actual = c[clave] or (configuracion.destino() if clave == "destino" else "auto")
+		siguiente = codigos[(codigos.index(actual) + 1) % len(codigos)] if actual in codigos else codigos[0]
+		c[clave] = siguiente
+		self.alCambiarConfiguracion()
+		etiqueta = _("Origen") if clave == "origen" else _("Destino")
+		self.interceptor.anunciar(f"{etiqueta}: {nombreIdioma(siguiente)}")
+
+	@script(description=_("Cambia al siguiente idioma de origen instalado (incluye automático)"))
+	def script_cambiarOrigen(self, gesture):
+		self._ciclarIdioma("origen", True)
+
+	@script(description=_("Cambia al siguiente idioma de destino instalado"))
+	def script_cambiarDestino(self, gesture):
+		self._ciclarIdioma("destino", False)
+
+	@script(description=_("Intercambia los idiomas de origen y destino"))
+	def script_intercambiar(self, gesture):
+		c = configuracion.conf()
+		origen = c["origen"] or "auto"
+		if origen == "auto":
+			self.interceptor.anunciar(_("Con el origen automático no se puede intercambiar; elija un idioma de origen."))
+			return
+		destino = configuracion.destino()
+		c["origen"], c["destino"] = destino, origen
+		self.alCambiarConfiguracion()
+		self.interceptor.anunciar(_("{o} a {d}").format(o=nombreIdioma(destino), d=nombreIdioma(origen)))
+
+	@script(description=_("Repite el último texto original antes de traducirlo"))
+	def script_repetirOriginal(self, gesture):
+		self.interceptor.anunciar(self.interceptor.ultimoOriginal or _("Nada que repetir"))
+
+	@script(description=_("Repite la última traducción"))
+	def script_repetirTraduccion(self, gesture):
+		self.interceptor.anunciar(self.interceptor.ultimaTraduccion or _("Nada que repetir"))
+
+	def _traducirTexto(self, texto: str) -> None:
+		if not texto or not texto.strip():
+			return
+		c = configuracion.conf()
+
+		def terminado(resultado, error):
+			if resultado:
+				self.interceptor.anunciar(resultado)
+				if error:
+					self.interceptor.anunciar(error)
+			else:
+				self.interceptor.anunciar(error or _("No se pudo traducir."))
+
+		# Translators: Announced while translating a selection or the clipboard.
+		self.interceptor.anunciar(_("Traduciendo..."))
+		self.interceptor.traducirTextoAsync(texto, c["origen"] or "auto", configuracion.destino(), terminado)
+
+	@script(description=_("Traduce el texto seleccionado"))
+	def script_traducirSeleccion(self, gesture):
+		texto = ""
+		try:
+			obj = api.getFocusObject()
+			tree = getattr(obj, "treeInterceptor", None)
+			if tree and not getattr(tree, "passThrough", True):
+				obj = tree
+			info = obj.makeTextInfo(textInfos.POSITION_SELECTION)
+			texto = info.text
+		except Exception:
+			texto = ""
+		if not texto.strip():
+			self.interceptor.anunciar(_("No hay texto seleccionado."))
+			return
+		self._traducirTexto(texto)
+
+	@script(description=_("Traduce el texto del portapapeles"))
+	def script_traducirPortapapeles(self, gesture):
+		try:
+			texto = api.getClipData()
+		except Exception:
+			texto = ""
+		if not texto.strip():
+			self.interceptor.anunciar(_("El portapapeles no contiene texto."))
+			return
+		self._traducirTexto(texto)
+
+	@script(description=_("Abre el gestor de modelos de XeTranslate"))
+	def script_gestor(self, gesture):
+		self.abrirGestor()
+
+	@script(description=_("Abre las opciones de XeTranslate"))
+	def script_opciones(self, gesture):
+		self.abrirOpciones()
+
+	@script(description=_("Anuncia el estado de la traducción, los idiomas y el modelo en uso"))
+	def script_estado(self, gesture):
+		c = configuracion.conf()
+		origen = c["origen"] or "auto"
+		destino = configuracion.destino()
+		partes = [_("Traducción activada") if self.activo else _("Traducción desactivada"),
+			_("{o} a {d}").format(o=nombreIdioma(origen), d=nombreIdioma(destino))]
+		perfil = self._perfiles.get(self.ultimaApp)
+		if perfil and perfil.get("activo") is not None:
+			partes.append(_("perfil de {a}: {m}").format(a=self.ultimaApp, m=_("siempre") if perfil["activo"] else _("nunca")))
+		if self.nucleo.xt and origen != "auto":
+			try:
+				ruta = self.nucleo.xt.active_model(origen, destino)
+				partes.append(_("modelo: {m}").format(m=", ".join(s["model"] for s in ruta.get("stages", []))))
+			except Exception:
+				partes.append(_("sin modelo instalado para este par"))
+		if self.interceptor.ultimoAviso:
+			partes.append(_("último aviso: {a}").format(a=self.interceptor.ultimoAviso))
+		self.interceptor.anunciar(". ".join(partes))
+
+	@script(description=_("Cambia el modo de traducción para la aplicación actual: general, siempre o nunca"))
+	def script_perfilApp(self, gesture):
+		app = self.ultimaApp
+		if not app:
+			self.interceptor.anunciar(_("No se ha detectado ninguna aplicación."))
+			return
+		perfiles = configuracion.perfiles()
+		p = perfiles.get(app, {"activo": None, "origen": "", "destino": ""})
+		ciclo = [None, True, False]
+		p["activo"] = ciclo[(ciclo.index(p.get("activo")) + 1) % 3]
+		if p["activo"] is None and not p.get("origen") and not p.get("destino"):
+			perfiles.pop(app, None)
+		else:
+			perfiles[app] = p
+		configuracion.guardarPerfiles(perfiles)
+		self.alCambiarConfiguracion()
+		texto = {None: _("según la configuración general"), True: _("siempre traducir"), False: _("nunca traducir")}[p["activo"]]
+		self.interceptor.anunciar(_("{a}: {t}").format(a=app, t=texto))
+
+	@script(description=_("Detecta el idioma del último texto original"))
+	def script_detectar(self, gesture):
+		texto = self.interceptor.ultimoOriginal
+		if not texto or not self.nucleo.xt:
+			self.interceptor.anunciar(_("Nada que detectar"))
+			return
+		try:
+			d = self.nucleo.xt.detect(texto)
+		except Exception as e:
+			self.interceptor.anunciar(str(e))
+			return
+		if not d.get("lang"):
+			self.interceptor.anunciar(_("Idioma indeterminado"))
+			return
+		self.interceptor.anunciar(_("{l}, confianza {c} %").format(l=nombreIdioma(d["lang"]), c=int(d["confidence"] * 100)))
+
+	@script(description=_("Muestra las teclas de la capa de órdenes"))
+	def script_ayudaCapa(self, gesture):
+		texto = _(
+			"Capa de XeTranslate (NVDA+Control+Mayúsculas+X y después): "
+			"T activar o desactivar; O origen; D destino; I intercambiar idiomas; R repetir original; "
+			"U repetir traducción; S traducir selección; C traducir portapapeles; M gestor de modelos; "
+			"A opciones; E estado; P modo para esta aplicación; L detectar idioma; H esta ayuda."
+		)
+		ui.browseableMessage(texto, _("Ayuda de XeTranslate"))
+
+	__gestures = {}
+
+	# ------------------------------------------------------------ cierre
+	def terminate(self):
+		try:
+			self.interceptor.desinstalar()
+			if self._temporizadorTareas:
+				self._temporizadorTareas.Stop()
+			try:
+				NVDASettingsDialog.categoryClasses.remove(self._panel)
+			except ValueError:
+				pass
+			try:
+				gui.mainFrame.sysTrayIcon.toolsMenu.Remove(self._itemMenu)
+				self._menu.Destroy()
+			except Exception:
+				pass
+		finally:
+			self.nucleo.cerrar()
+		super().terminate()

@@ -1,0 +1,874 @@
+# -*- coding: utf-8 -*-
+# Copyright (C) 2026 Héctor J. Benítez Corredera <xebolax@gmail.com>. Licencia GPL-2.0-or-later (ver COPYING.txt).
+"""Gestor de modelos: catálogo filtrable, descargas y eliminaciones por lotes, progreso y cancelación.
+
+Accesibilidad:
+  - Cada campo se crea DESPUÉS de su etiqueta (el lector toma el nombre de la etiqueta previa).
+  - La lista es una ListaAccesible: casillas nativas que NVDA anuncia («marcado», «no marcado»);
+    Espacio las alterna y nunca abre nada, Intro abre la información, flechas izquierda y derecha y
+    Control+1..9 leen columnas, y las columnas visibles se configuran en las opciones.
+  - Control+H dice para qué sirve el control enfocado.
+  - Las actualizaciones de progreso cambian solo el texto de las celdas: no mueven el foco ni
+    la selección. La voz se limita a fases (terminado, error) o hitos, según las opciones.
+  - Letras de acceso únicas en el diálogo y Escape para cerrar.
+"""
+
+from __future__ import annotations
+
+import addonHandler
+import gui
+import wx
+from gui import guiHelper
+from . import configuracion
+from .controles import COLUMNAS_GESTOR, ListaAccesible, columnasGestor, instalarAyuda, ponerAyuda
+from .idiomas import nombreIdioma, tamanoLegible, tiempoLegible
+from .xetranslate import XeTranslateError
+
+addonHandler.initTranslation()
+
+FILTRO_TODOS = "*"
+
+
+def _etiquetaProveedor(p: str) -> str:
+	return {
+		"firefox": "Firefox",
+		"opusmt": "OPUS-MT",
+		"argos": "Argos",
+		# Translators: Provider name for the language detector.
+		"fasttext": _("Detector fastText"),
+	}.get(p, p)
+
+
+class GestorModelos(wx.Dialog):
+	"""Diálogo no modal: las descargas siguen aunque se cierre y se ven al volver a abrirlo."""
+
+	_instancia = None
+
+	@classmethod
+	def mostrar(cls, plugin):
+		if cls._instancia:
+			try:
+				cls._instancia.Raise()
+				cls._instancia.lista.SetFocus()
+				return
+			except RuntimeError:
+				cls._instancia = None
+		gui.mainFrame.prePopup()
+		d = cls(gui.mainFrame, plugin)
+		cls._instancia = d
+		d.Show()
+		gui.mainFrame.postPopup()
+
+	def __init__(self, parent, plugin):
+		# Translators: Title of the model manager dialog.
+		super().__init__(parent, title=_("XeTranslate: gestor de modelos"), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+		self.plugin = plugin
+		self.xt = plugin.nucleo.xt
+		self.entradas: list = []
+		self.visibles: list = []
+		self._estadoTareas: dict = {}
+		self._hitos: dict = {}
+		self.plugin.ventanaAbierta += 1
+
+		principal = wx.BoxSizer(wx.VERTICAL)
+		sh = guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
+
+		# --- Filtros (etiqueta antes que control: addLabeledControl lo garantiza)
+		filtros = guiHelper.BoxSizerHelper(self, orientation=wx.HORIZONTAL)
+		# Translators: Label of the source language filter.
+		self.filtroOrigen = filtros.addLabeledControl(_("&Origen:"), wx.Choice, choices=[])
+		# Translators: Label of the target language filter.
+		self.filtroDestino = filtros.addLabeledControl(_("D&estino:"), wx.Choice, choices=[])
+		self.opcionesProveedor = [FILTRO_TODOS, "firefox", "opusmt", "argos", "fasttext"]
+		self.filtroProveedor = filtros.addLabeledControl(
+			# Translators: Label of the provider filter.
+			_("&Proveedor:"), wx.Choice,
+			choices=[_("Todos"), "Firefox", "OPUS-MT", "Argos", _("Detector de idioma")],
+		)
+		self.opcionesMostrar = ["recomendados", "instalados", "disponibles", "todos"]
+		self.filtroMostrar = filtros.addLabeledControl(
+			# Translators: Label of the view filter of the model manager.
+			_("&Mostrar:"), wx.Choice,
+			choices=[_("Recomendados e instalados"), _("Solo instalados"), _("Solo disponibles"), _("Todos los compatibles")],
+		)
+		sh.addItem(filtros)
+		# Translators: Label of the text search field.
+		self.busqueda = sh.addLabeledControl(_("&Buscar:"), wx.TextCtrl)
+
+		# --- Lista principal con casillas nativas
+		# Translators: Label of the model list.
+		etiquetaLista = wx.StaticText(self, label=_("Mode&los (Espacio marca; Ctrl+A marca todos, Ctrl+Mayús+A los desmarca):"))
+		sh.addItem(etiquetaLista)
+		self._cols = columnasGestor()
+		self.lista = ListaAccesible(self, conCasillas=True, size=(860, 300))
+		anchos = {"par": 230, "proveedor": 110, "version": 200, "tamano": 90, "estado": 220, "calidad": 90}
+		for i, clave in enumerate(self._cols):
+			self.lista.InsertColumn(i, COLUMNAS_GESTOR[clave](), width=anchos.get(clave, 120))
+		sh.addItem(self.lista, flag=wx.EXPAND, proportion=1)
+		# Translators: Label of the read-only summary field.
+		sh.addItem(wx.StaticText(self, label=_("&Zona de resumen:")))
+		self.resumen = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE | wx.TE_NO_VSCROLL, size=(860, 46))
+		sh.addItem(self.resumen, flag=wx.EXPAND)
+
+		# --- Acciones sobre los marcados
+		botones1 = guiHelper.ButtonHelper(wx.HORIZONTAL)
+		# Translators: Button that downloads the checked models.
+		self.bDescargar = botones1.addButton(self, label=_("Descar&gar marcados"))
+		# Translators: Button that removes the checked models.
+		self.bEliminar = botones1.addButton(self, label=_("&Quitar marcados"))
+		# Translators: Button that cancels all active downloads.
+		self.bCancelar = botones1.addButton(self, label=_("&Cancelar descargas"))
+		# Translators: Button that refreshes the catalog from the providers.
+		self.bCatalogo = botones1.addButton(self, label=_("Act&ualizar catálogo"))
+		sh.addItem(botones1)
+		botones2 = guiHelper.ButtonHelper(wx.HORIZONTAL)
+		# Translators: Button that shows details and license of the focused model.
+		self.bInfo = botones2.addButton(self, label=_("&Información"))
+		# Translators: Button that makes the focused model the preferred one for its pair.
+		self.bPreferido = botones2.addButton(self, label=_("Usar como pre&ferido"))
+		# Translators: Button that verifies the integrity of the focused model.
+		self.bVerificar = botones2.addButton(self, label=_("&Verificar"))
+		# Translators: Button that exports the focused model to an offline package.
+		self.bExportar = botones2.addButton(self, label=_("E&xportar..."))
+		# Translators: Button that imports an offline model package.
+		self.bImportar = botones2.addButton(self, label=_("Impor&tar..."))
+		sh.addItem(botones2)
+
+		# --- Descargas y tareas (activas, en pausa, terminadas y con error)
+		# Translators: Label of the list of downloads and tasks.
+		sh.addItem(wx.StaticText(self, label=_("Descargas &y tareas:")))
+		self.tareas = ListaAccesible(self, size=(860, 130))
+		for i, (titulo, ancho) in enumerate((
+			# Translators: Column titles of the download list.
+			(_("Modelo"), 260), (_("Estado"), 170), (_("Progreso"), 170), (_("Velocidad"), 100), (_("Restante"), 90),
+		)):
+			self.tareas.InsertColumn(i, titulo, width=ancho)
+		sh.addItem(self.tareas, flag=wx.EXPAND)
+		botones3 = guiHelper.ButtonHelper(wx.HORIZONTAL)
+		# Translators: Buttons acting on the focused download.
+		self.bPausar = botones3.addButton(self, label=_("Pau&sar"))
+		self.bReanudar = botones3.addButton(self, label=_("Rea&nudar"))
+		self.bError = botones3.addButton(self, label=_("&Detalle del error"))
+		self.bLimpiar = botones3.addButton(self, label=_("Limpiar &historial..."))
+		sh.addItem(botones3)
+		self._filasTareas: list = []
+		self.espacio = wx.StaticText(self, label="")
+		sh.addItem(self.espacio)
+
+		cierre = guiHelper.ButtonHelper(wx.HORIZONTAL)
+		# Translators: Close button.
+		self.bCerrar = cierre.addButton(self, id=wx.ID_CLOSE, label=_("Ce&rrar"))
+		sh.addDialogDismissButtons(cierre, separated=True)
+		principal.Add(sh.sizer, border=guiHelper.BORDER_FOR_DIALOGS, flag=wx.ALL | wx.EXPAND, proportion=1)
+		self.SetSizer(principal)
+		principal.Fit(self)
+		self.SetEscapeId(wx.ID_CLOSE)
+		self.CentreOnScreen()
+
+		# --- Eventos
+		for ctrl in (self.filtroOrigen, self.filtroDestino, self.filtroProveedor, self.filtroMostrar):
+			ctrl.Bind(wx.EVT_CHOICE, lambda e: self.rellenar())
+		self.busqueda.Bind(wx.EVT_TEXT, lambda e: self.rellenar())
+		self.lista.Bind(wx.EVT_LIST_ITEM_FOCUSED, self._alEnfocar)
+		self.lista.Bind(wx.EVT_LIST_ITEM_CHECKED, self._alMarcar)
+		self.lista.Bind(wx.EVT_LIST_ITEM_UNCHECKED, self._alMarcar)
+		self.lista.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self.info(None))
+		self.bDescargar.Bind(wx.EVT_BUTTON, self.descargar)
+		self.bEliminar.Bind(wx.EVT_BUTTON, self.eliminar)
+		self.bCancelar.Bind(wx.EVT_BUTTON, self.cancelarDescargas)
+		self.bCatalogo.Bind(wx.EVT_BUTTON, self.actualizarCatalogo)
+		self.bInfo.Bind(wx.EVT_BUTTON, self.info)
+		self.bPreferido.Bind(wx.EVT_BUTTON, self.preferido)
+		self.bVerificar.Bind(wx.EVT_BUTTON, self.verificar)
+		self.bExportar.Bind(wx.EVT_BUTTON, self.exportar)
+		self.bImportar.Bind(wx.EVT_BUTTON, self.importar)
+		self.bCerrar.Bind(wx.EVT_BUTTON, lambda e: self.Close())
+		self.bPausar.Bind(wx.EVT_BUTTON, lambda e: self.pausarTarea())
+		self.bReanudar.Bind(wx.EVT_BUTTON, lambda e: self.reanudarTarea())
+		self.bError.Bind(wx.EVT_BUTTON, lambda e: self.detalleError())
+		self.bLimpiar.Bind(wx.EVT_BUTTON, lambda e: self.menuLimpiar(self.bLimpiar))
+		self.tareas.Bind(wx.EVT_LIST_ITEM_FOCUSED, lambda e: (e.Skip(), self._actualizarBotonesTareas()))
+		self.tareas.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self.detalleError())
+		self.tareas.Bind(wx.EVT_CONTEXT_MENU, self._menuTareas)
+		self.Bind(wx.EVT_CLOSE, self._alCerrar)
+
+		self._ponerAyudas()
+		instalarAyuda(self)
+		self.temporizador = wx.Timer(self)
+		self.Bind(wx.EVT_TIMER, self._tick, self.temporizador)
+		self.cargarDatos(inicial=True)
+		self.temporizador.Start(500)
+		self.lista.SetFocus()
+
+	def _ponerAyudas(self) -> None:
+		"""Textos de Control+H: para qué sirve cada control, qué pasa al usarlo y qué se aconseja."""
+		ponerAyuda(self.filtroOrigen, _("Muestra solo los modelos que traducen desde este idioma. «Todos» quita el filtro. "
+			"No cambia nada de lo instalado; solo lo que ve en la lista."))
+		ponerAyuda(self.filtroDestino, _("Muestra solo los modelos que traducen hacia este idioma. Al abrir se elige el "
+			"idioma de destino configurado, que suele ser lo que necesita."))
+		ponerAyuda(self.filtroProveedor, _("Filtra por la procedencia de los modelos. Firefox: los más rápidos y ligeros, "
+			"aconsejados para la traducción simultánea. OPUS-MT: la mayor variedad de idiomas. Argos: alternativa con buena "
+			"calidad. Detector: mejora la detección automática del idioma."))
+		ponerAyuda(self.filtroMostrar, _("«Recomendados e instalados» enseña, por cada par y proveedor, la mejor opción para "
+			"empezar. «Todos los compatibles» añade variantes grandes, más lentas. Aconsejado: Recomendados."))
+		ponerAyuda(self.busqueda, _("Escriba parte del nombre de un idioma o del identificador para filtrar la lista mientras escribe."))
+		ponerAyuda(self.lista, _("Lista de modelos. Espacio marca o desmarca; Control+A marca todos y Control+Mayúsculas+A "
+			"los desmarca; Intro abre la información; flechas izquierda y derecha o Control+1 a 9 leen cada columna. "
+			"Después use Descargar marcados o Quitar marcados."))
+		ponerAyuda(self.resumen, _("Resumen de la lista: cuántos modelos hay, cuántos ha marcado, si el par elegido necesita "
+			"dos modelos encadenados y la fecha del catálogo."))
+		ponerAyuda(self.bDescargar, _("Descarga e instala los modelos marcados (o el enfocado si no hay marcas). Necesita "
+			"Internet solo durante la descarga; después funcionan sin conexión. Puede seguir trabajando mientras descarga."))
+		ponerAyuda(self.bEliminar, _("Borra del disco los modelos instalados que haya marcado. Pide confirmación. Podrá volver "
+			"a descargarlos cuando quiera."))
+		ponerAyuda(self.bCancelar, _("Detiene todas las descargas en curso. Podrá reanudarlas después desde la lista de descargas."))
+		ponerAyuda(self.bCatalogo, _("Consulta en Internet los modelos que ofrecen Firefox, OPUS-MT y Argos. Aconsejado de vez "
+			"en cuando para ver idiomas nuevos. No envía ningún texto suyo."))
+		ponerAyuda(self.bInfo, _("Muestra los detalles del modelo enfocado: origen, tamaño, licencia y atribución. También con Intro en la lista."))
+		ponerAyuda(self.bPreferido, _("Si tiene varios modelos para el mismo par, este será el que se use. Sin preferido, "
+			"XeTranslate elige el más rápido según la familia preferida de las opciones."))
+		ponerAyuda(self.bVerificar, _("Comprueba que los archivos del modelo enfocado no están dañados. Si falla, quítelo y vuelva a descargarlo."))
+		ponerAyuda(self.bExportar, _("Guarda el modelo enfocado en un archivo .xtmodel para instalarlo en otro equipo sin Internet."))
+		ponerAyuda(self.bImportar, _("Instala un modelo desde un archivo .xtmodel creado con Exportar. No necesita Internet."))
+		ponerAyuda(self.tareas, _("Todas las descargas y tareas: en curso, en pausa, con error y completadas, con su progreso, "
+			"velocidad y tiempo restante. Se actualiza sola sin mover el cursor. Intro muestra el detalle de un error; la tecla "
+			"Aplicaciones abre un menú con las acciones posibles para la descarga enfocada."))
+		ponerAyuda(self.bPausar, _("Detiene la descarga enfocada conservando lo ya descargado. Solo disponible mientras está en "
+			"cola o en curso. Útil si necesita la conexión para otra cosa."))
+		ponerAyuda(self.bReanudar, _("Continúa la descarga enfocada desde donde se quedó (en pausa, cancelada o con error). "
+			"Si el servidor ya no permite continuar, empieza de nuevo automáticamente."))
+		ponerAyuda(self.bError, _("Explica en lenguaje llano qué ha fallado en la descarga enfocada y qué puede hacer."))
+		ponerAyuda(self.bLimpiar, _("Quita entradas terminadas de la lista: completadas, con error o canceladas, en pausa, o "
+			"todas. No borra ningún modelo instalado."))
+		ponerAyuda(self.bCerrar, _("Cierra el gestor. Las descargas continúan y NVDA avisará al terminar."))
+
+	# ------------------------------------------------------------ datos
+	def cargarDatos(self, inicial: bool = False) -> None:
+		try:
+			catalogo = self.xt.catalog_list()
+			self.entradas = catalogo.get("entries", [])
+			self.fechaCatalogo = catalogo.get("updated", "")
+			idiomas = self.xt.languages()
+		except XeTranslateError as e:
+			gui.messageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			self.entradas = []
+			idiomas = []
+		previoO = self._valor(self.filtroOrigen, getattr(self, "_codigosOrigen", None))
+		previoD = self._valor(self.filtroDestino, getattr(self, "_codigosDestino", None))
+		lista = sorted(((nombreIdioma(i["code"], i["name"]), i["code"]) for i in idiomas), key=lambda x: x[0].lower())
+		self._codigosOrigen = [FILTRO_TODOS] + [c for _n, c in lista]
+		self._codigosDestino = list(self._codigosOrigen)
+		nombres = [_("Todos")] + [n for n, _c in lista]
+		self.filtroOrigen.SetItems(nombres)
+		self.filtroDestino.SetItems(nombres)
+		if inicial:
+			previoO = FILTRO_TODOS
+			previoD = configuracion.destino()
+			self.filtroProveedor.SetSelection(0)
+			self.filtroMostrar.SetSelection(0)
+		self._seleccionar(self.filtroOrigen, self._codigosOrigen, previoO)
+		self._seleccionar(self.filtroDestino, self._codigosDestino, previoD)
+		self.rellenar()
+
+	@staticmethod
+	def _valor(ctrl, codigos):
+		if not codigos:
+			return FILTRO_TODOS
+		i = ctrl.GetSelection()
+		return codigos[i] if 0 <= i < len(codigos) else FILTRO_TODOS
+
+	@staticmethod
+	def _seleccionar(ctrl, codigos, codigo):
+		ctrl.SetSelection(codigos.index(codigo) if codigo in codigos else 0)
+
+	def _filtradas(self) -> list:
+		o = self._valor(self.filtroOrigen, self._codigosOrigen)
+		d = self._valor(self.filtroDestino, self._codigosDestino)
+		prov = self.opcionesProveedor[max(0, self.filtroProveedor.GetSelection())]
+		modo = self.opcionesMostrar[max(0, self.filtroMostrar.GetSelection())]
+		texto = self.busqueda.GetValue().strip().lower()
+		res = []
+		for e in self.entradas:
+			detector = e.get("provider") == "fasttext"
+			if prov != FILTRO_TODOS and e.get("provider") != prov:
+				continue
+			if not detector:
+				if o != FILTRO_TODOS and e.get("src") != o:
+					continue
+				if d != FILTRO_TODOS and e.get("tgt") != d:
+					continue
+			if modo == "instalados" and not e.get("installed"):
+				continue
+			if modo == "disponibles" and e.get("installed"):
+				continue
+			if modo in ("recomendados", "todos") and e.get("compatibility") == "incompatible" and not e.get("installed"):
+				continue
+			if texto and texto not in (self._textoPar(e) + " " + e.get("id", "")).lower():
+				continue
+			res.append(e)
+		if modo == "recomendados":
+			res = self._recomendados(res)
+		return sorted(res, key=lambda e: (not e.get("installed"), self._textoPar(e).lower(), e.get("provider", ""), -float(e.get("chrf") or 0)))
+
+	@staticmethod
+	def _recomendados(entradas: list) -> list:
+		"""Por par y proveedor: lo instalado y la mejor variante compatible (rápida y de calidad)."""
+		rango_variante = {"base-memory": 0, "base": 1, "tiny": 2, "big": 3}
+		mejores: dict = {}
+		res = [e for e in entradas if e.get("installed") or e.get("provider") == "fasttext" or e.get("builtin")]
+		for e in entradas:
+			if e.get("installed") or e.get("provider") == "fasttext" or e.get("compatibility") == "incompatible":
+				continue
+			if e.get("variant") == "big":
+				continue
+			k = (e.get("src"), e.get("tgt"), e.get("provider"))
+			clave = (rango_variante.get(e.get("variant"), 1), -float(e.get("chrf") or 0))
+			if k not in mejores or clave < mejores[k][0]:
+				mejores[k] = (clave, e)
+		for _c, e in mejores.values():
+			if e not in res:
+				res.append(e)
+		return res
+
+	@staticmethod
+	def _textoPar(e) -> str:
+		if e.get("provider") == "fasttext":
+			# Translators: Description of the language detector entry.
+			return _("Detección de idioma (176 idiomas)")
+		return "{} → {}".format(nombreIdioma(e.get("src", ""), e.get("src_name", "")), nombreIdioma(e.get("tgt", ""), e.get("tgt_name", "")))
+
+	def _textoEstado(self, e) -> str:
+		t = self._estadoTareas.get(e.get("id"))
+		if t:
+			if t["state"] in ("queued",):
+				# Translators: Model state: waiting in the download queue.
+				return _("En cola")
+			if t["state"] == "running":
+				if t.get("total"):
+					# Translators: Model state with progress percentage.
+					return _("{etapa} {p} %").format(etapa=self._etapa(t["stage"]), p=int(t["fraction"] * 100))
+				return self._etapa(t["stage"])
+		if e.get("installed"):
+			# Translators: Model state.
+			return _("Instalado")
+		if e.get("compatibility") == "incompatible":
+			# Translators: Model state with reason.
+			return _("No compatible: {motivo}").format(motivo=e.get("reason") or "")
+		# Translators: Model state.
+		return _("Disponible")
+
+	@staticmethod
+	def _etapa(codigo: str) -> str:
+		return {
+			"en_cola": _("En cola"), "descargando": _("Descargando"), "verificando": _("Verificando"),
+			"extrayendo": _("Extrayendo"), "convirtiendo": _("Convirtiendo"), "probando": _("Probando"),
+			"activando": _("Activando"), "terminado": _("Terminado"), "error": _("Error"), "cancelado": _("Cancelado"),
+			"exportando": _("Exportando"),
+		}.get(codigo, codigo)
+
+	def _filaTextos(self, e) -> list:
+		"""Textos de la fila en el orden de las columnas configuradas."""
+		d = self._filaDatos(e)
+		return [d[k] for k in self._cols]
+
+	def _filaDatos(self, e) -> dict:
+		version = e.get("version", "")
+		if e.get("variant") and e.get("variant") not in ("base", "lid176"):
+			version = f"{version} ({e.get('variant')})"
+		chrf = e.get("chrf") or 0
+		return {
+			"par": self._textoPar(e), "proveedor": _etiquetaProveedor(e.get("provider", "")), "version": version,
+			"tamano": tamanoLegible(int(e.get("size") or e.get("size_on_disk") or 0)), "estado": self._textoEstado(e),
+			"calidad": f"{float(chrf):.3f}".replace(".", ",") if chrf else "",
+		}
+
+	def rellenar(self) -> None:
+		"""Rellena la lista conservando el elemento enfocado y las marcas."""
+		idEnfocado = None
+		marcados = set()
+		foco = self.lista.GetFocusedItem()
+		if 0 <= foco < len(self.visibles):
+			idEnfocado = self.visibles[foco].get("id")
+		for i, e in enumerate(self.visibles):
+			if self.lista.IsItemChecked(i):
+				marcados.add(e.get("id"))
+		self.visibles = self._filtradas()
+		self.lista.Freeze()
+		try:
+			self.lista.DeleteAllItems()
+			nuevoFoco = 0
+			for i, e in enumerate(self.visibles):
+				textos = self._filaTextos(e)
+				self.lista.InsertItem(i, textos[0])
+				for c in range(1, len(textos)):
+					self.lista.SetItem(i, c, textos[c])
+				if e.get("id") in marcados:
+					self.lista.CheckItem(i, True)
+				if e.get("id") == idEnfocado:
+					nuevoFoco = i
+			if self.visibles:
+				self.lista.Focus(nuevoFoco)
+				self.lista.Select(nuevoFoco)
+		finally:
+			self.lista.Thaw()
+		self._actualizarResumen()
+
+	def _actualizarResumen(self) -> None:
+		n = len(self.visibles)
+		marcados = len(self._marcados())
+		instalados = sum(1 for e in self.entradas if e.get("installed"))
+		partes = [
+			# Translators: Summary line of the model manager.
+			_("{n} modelos en la lista, {m} marcados, {i} instalados en total.").format(n=n, m=marcados, i=instalados),
+		]
+		o = self._valor(self.filtroOrigen, self._codigosOrigen)
+		d = self._valor(self.filtroDestino, self._codigosDestino)
+		if o != FILTRO_TODOS and d != FILTRO_TODOS and o != d:
+			try:
+				ruta = self.xt.resolve_route(o, d)
+				if not ruta.get("direct"):
+					# Translators: The pair is covered by chaining two installed models.
+					partes.append(_("Este par requiere dos modelos: se traducirá a través de {p}.").format(
+						p=nombreIdioma(ruta["languages"][1])))
+				else:
+					partes.append(_("Par instalado: {m}.").format(m=ruta["stages"][0]["model"]))
+			except XeTranslateError:
+				if not any(e.get("src") == o and e.get("tgt") == d for e in self.entradas):
+					# Translators: No direct model exists for the pair.
+					partes.append(_("No hay modelo directo para este par; instale dos modelos que pasen por otro idioma (por ejemplo, el inglés)."))
+		fecha = getattr(self, "fechaCatalogo", "")
+		# Translators: Date of the last catalog update.
+		partes.append(_("Catálogo actualizado: {f}.").format(f=fecha) if fecha else _("Catálogo sin actualizar: pulse Actualizar catálogo."))
+		self.resumen.SetValue(" ".join(partes))
+
+	def _marcados(self) -> list:
+		return [self.visibles[i] for i in range(self.lista.GetItemCount()) if self.lista.IsItemChecked(i) and i < len(self.visibles)]
+
+	def _enfocado(self):
+		i = self.lista.GetFocusedItem()
+		return self.visibles[i] if 0 <= i < len(self.visibles) else None
+
+	# ------------------------------------------------------------ eventos de lista
+	def _alEnfocar(self, evt):
+		evt.Skip()
+
+	def _alMarcar(self, evt):
+		self._actualizarResumen()
+		evt.Skip()
+
+	# ------------------------------------------------------------ acciones
+	def descargar(self, evt):
+		marcados = [e for e in self._marcados() if not e.get("installed") and e.get("compatibility") != "incompatible"]
+		if not marcados:
+			e = self._enfocado()
+			if e and not e.get("installed") and e.get("compatibility") != "incompatible":
+				marcados = [e]
+		if not marcados:
+			# Translators: Nothing to download.
+			gui.messageBox(_("Marque con Espacio los modelos disponibles que quiera descargar."), _("Descargar"), wx.OK, self)
+			return
+		total = sum(int(e.get("size") or 0) for e in marcados)
+		desconocidos = sum(1 for e in marcados if not e.get("size"))
+		texto = _("Se descargarán {n} modelos ({t}{extra}). Necesita conexión a Internet; después funcionarán sin conexión. ¿Continuar?").format(
+			n=len(marcados), t=tamanoLegible(total),
+			extra=_(" más {k} de tamaño desconocido").format(k=desconocidos) if desconocidos else "")
+		if gui.messageBox(texto, _("Descargar modelos"), wx.YES_NO | wx.ICON_QUESTION, self) != wx.YES:
+			return
+		try:
+			self.xt.download([e["id"] for e in marcados])
+		except XeTranslateError as e:
+			gui.messageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		self.plugin.vigilarTareas()
+		for i in range(self.lista.GetItemCount()):
+			self.lista.CheckItem(i, False)
+		self._tick(None)
+
+	def eliminar(self, evt):
+		marcados = [e for e in self._marcados() if e.get("installed")]
+		if not marcados:
+			e = self._enfocado()
+			if e and e.get("installed"):
+				marcados = [e]
+		if not marcados:
+			gui.messageBox(_("Marque con Espacio los modelos instalados que quiera quitar."), _("Quitar"), wx.OK, self)
+			return
+		nombres = "\n".join(f"{self._textoPar(e)} ({e.get('id')})" for e in marcados)
+		# Translators: Confirmation before deleting models.
+		texto = _("Se borrarán del disco estos {n} modelos. No se puede deshacer; podrá volver a descargarlos.\n\n{lista}\n\n¿Quitar los modelos?").format(
+			n=len(marcados), lista=nombres)
+		if gui.messageBox(texto, _("Quitar modelos"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, self) != wx.YES:
+			return
+		try:
+			res = self.xt.remove([e["id"] for e in marcados])
+		except XeTranslateError as e:
+			gui.messageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		ok = [r for r in res if r.get("ok")]
+		fallos = [r for r in res if not r.get("ok")]
+		liberado = sum(int(r.get("freed") or 0) for r in ok)
+		msg = _("Quitados {n} modelos; liberados {t}.").format(n=len(ok), t=tamanoLegible(liberado))
+		if fallos:
+			msg += " " + _("No se pudieron quitar: {l}").format(l="; ".join(f"{r['id']}: {r.get('error')}" for r in fallos))
+		self.plugin.alCambiarModelos()
+		self.cargarDatos()
+		self.plugin.interceptor.anunciar(msg)
+
+	def cancelarDescargas(self, evt):
+		activas = [t for t in self._estadoTareas.values() if t["state"] in ("queued", "running")]
+		if not activas:
+			gui.messageBox(_("No hay descargas activas."), _("Cancelar descargas"), wx.OK, self)
+			return
+		for t in activas:
+			try:
+				self.xt.task_cancel(t["id"])
+			except XeTranslateError:
+				pass
+		self.plugin.interceptor.anunciar(_("Cancelando {n} descargas.").format(n=len(activas)))
+
+	def actualizarCatalogo(self, evt):
+		try:
+			self.xt.catalog_refresh()
+		except XeTranslateError as e:
+			gui.messageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		self.plugin.vigilarTareas()
+		self.plugin.interceptor.anunciar(_("Actualizando el catálogo..."))
+
+	def info(self, evt):
+		e = self._enfocado()
+		if not e:
+			return
+		try:
+			datos = self.xt.model_info(e["id"])
+		except XeTranslateError as err:
+			gui.messageBox(str(err), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		cat = datos.get("catalog") or {}
+		man = datos.get("manifest") or {}
+		lineas = [
+			_("Identificador: {v}").format(v=e["id"]),
+			_("Par: {v}").format(v=self._textoPar(e)),
+			_("Proveedor: {v}").format(v=_etiquetaProveedor(e.get("provider", ""))),
+			_("Versión: {v}").format(v=e.get("version", "")),
+			_("Variante: {v}").format(v=e.get("variant", "")),
+			_("Estado: {v}").format(v=self._textoEstado(e)),
+			_("Licencia: {v}").format(v=cat.get("license") or man.get("license", "")),
+			_("Origen de la descarga: {v}").format(v=cat.get("url") or man.get("source_url", "")),
+			_("Tamaño de la descarga: {v}").format(v=tamanoLegible(int(cat.get("size") or man.get("download_size") or 0))),
+		]
+		if datos.get("installed"):
+			lineas += [
+				_("Ocupa en disco: {v}").format(v=tamanoLegible(int(datos.get("size_on_disk") or 0))),
+				_("Carpeta: {v}").format(v=datos.get("path", "")),
+				_("Arquitectura: {v}").format(v=man.get("architecture", "")),
+				_("Cálculo: {v}").format(v=man.get("compute_type", "")),
+				_("Instalado: {v}").format(v=man.get("installed_at", "")),
+				_("SHA-256 de la descarga: {v}").format(v=man.get("download_sha256", "")),
+				_("Cargado en memoria: {v}").format(v=_("sí") if datos.get("loaded") else _("no")),
+			]
+		if cat.get("notes"):
+			lineas.append(_("Notas: {v}").format(v=cat["notes"]))
+		if cat.get("reason"):
+			lineas.append(_("Motivo: {v}").format(v=cat["reason"]))
+		if datos.get("license_text"):
+			lineas += ["", _("Texto de la licencia:"), datos["license_text"]]
+		if datos.get("readme"):
+			lineas += ["", _("Atribución (README):"), datos["readme"]]
+		DialogoTexto(self, _("Información del modelo"), "\n".join(lineas)).ShowModal()
+
+	def preferido(self, evt):
+		e = self._enfocado()
+		if not e or not e.get("installed") or e.get("provider") == "fasttext":
+			gui.messageBox(_("Sitúese en un modelo de traducción instalado."), _("Usar como preferido"), wx.OK, self)
+			return
+		try:
+			self.xt.set_preferred_model(e["src"], e["tgt"], e["id"])
+		except XeTranslateError as err:
+			gui.messageBox(str(err), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		self.plugin.guardarPreferido(e["src"], e["tgt"], e["id"])
+		self.plugin.interceptor.anunciar(_("Preferido para {par}: {m}").format(par=self._textoPar(e), m=e["id"]))
+
+	def verificar(self, evt):
+		e = self._enfocado()
+		if not e or not e.get("installed"):
+			gui.messageBox(_("Sitúese en un modelo instalado."), _("Verificar"), wx.OK, self)
+			return
+		try:
+			with wx.BusyCursor():
+				r = self.xt.verify(e["id"])
+		except XeTranslateError as err:
+			gui.messageBox(str(err), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		lineas = [r.get("message", "")] + [
+			f"{f['file']}: " + (_("correcto") if f.get("ok") else f.get("problem", "")) for f in r.get("files", [])
+		]
+		DialogoTexto(self, _("Verificación"), "\n".join(lineas)).ShowModal()
+
+	def exportar(self, evt):
+		e = self._enfocado()
+		if not e or not e.get("installed"):
+			gui.messageBox(_("Sitúese en un modelo instalado."), _("Exportar"), wx.OK, self)
+			return
+		nombre = e["id"].replace(":", "_").replace("/", "_").replace("@", "_") + ".xtmodel"
+		with wx.FileDialog(self, _("Exportar paquete de modelo"), defaultFile=nombre,
+				wildcard=_("Paquetes de XeTranslate (*.xtmodel)|*.xtmodel"), style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT) as fd:
+			if fd.ShowModal() != wx.ID_OK:
+				return
+			ruta = fd.GetPath()
+		try:
+			self.xt.export_package(e["id"], ruta)
+		except XeTranslateError as err:
+			gui.messageBox(str(err), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		self.plugin.vigilarTareas()
+
+	def importar(self, evt):
+		with wx.FileDialog(self, _("Importar paquete de modelo"), wildcard=_("Paquetes de XeTranslate (*.xtmodel)|*.xtmodel"),
+				style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as fd:
+			if fd.ShowModal() != wx.ID_OK:
+				return
+			ruta = fd.GetPath()
+		try:
+			self.xt.import_package(ruta)
+		except XeTranslateError as err:
+			gui.messageBox(str(err), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		self.plugin.vigilarTareas()
+
+	# ------------------------------------------------------------ progreso
+	def _tick(self, evt):
+		try:
+			tareas = self.xt.tasks()
+		except (XeTranslateError, AttributeError):
+			return
+		anterior = self._estadoTareas
+		self._estadoTareas = {t["target"]: t for t in tareas}
+		cambio = False
+		for t in tareas:
+			previa = anterior.get(t["target"])
+			if previa and previa["state"] in ("queued", "running") and t["state"] in ("done", "failed", "cancelled"):
+				cambio = True
+		self._rellenarTareas(tareas)
+		if cambio:
+			self.cargarDatos()
+		else:
+			# Solo se actualiza el texto de la columna Estado: el foco no se mueve.
+			col = self._cols.index("estado") if "estado" in self._cols else -1
+			for i, e in enumerate(self.visibles):
+				if col >= 0 and (e.get("id") in self._estadoTareas or e.get("id") in anterior):
+					nuevo = self._textoEstado(e)
+					if self.lista.GetItemText(i, col) != nuevo:
+						self.lista.SetItem(i, col, nuevo)
+		try:
+			inst = self.xt.installed()
+			self.espacio.SetLabel(_("Espacio libre en disco: {l}. Ocupado por los modelos: {o}.").format(
+				l=tamanoLegible(int(inst.get("disk_free") or 0)), o=tamanoLegible(int(inst.get("total_size") or 0))))
+		except XeTranslateError:
+			pass
+
+	ESTADOS_TAREA = {
+		"queued": lambda: _("En cola"), "running": lambda: _("En curso"), "done": lambda: _("Completada"),
+		"cancelled": lambda: _("Cancelada"), "failed": lambda: _("Con error"), "paused": lambda: _("En pausa"),
+	}
+
+	def _rellenarTareas(self, tareas: list) -> None:
+		# Orden: activas primero, después en pausa, con error y completadas (las más recientes arriba).
+		prioridad = {"running": 0, "queued": 1, "paused": 2, "failed": 3, "cancelled": 4, "done": 5}
+		tareas = sorted(tareas, key=lambda t: (prioridad.get(t["state"], 9), -t["id"]))
+		filas = []
+		for t in tareas:
+			nombre = _("Catálogo") if t["kind"] == "catalog" else t["target"]
+			if t["state"] == "running" and t.get("total"):
+				prog = _("{a} de {b} ({p} %)").format(a=tamanoLegible(t["bytes"]), b=tamanoLegible(t["total"]), p=int(t["fraction"] * 100))
+			elif t["state"] in ("paused", "failed", "cancelled") and t.get("total"):
+				prog = _("{a} de {b}").format(a=tamanoLegible(t["bytes"]), b=tamanoLegible(t["total"]))
+			elif t.get("fraction") and t["state"] == "running":
+				prog = f"{int(t['fraction'] * 100)} %"
+			else:
+				prog = ""
+			estado = self.ESTADOS_TAREA.get(t["state"], lambda: t["state"])()
+			if t["state"] == "running":
+				estado = self._etapa(t["stage"])
+			vel = (tamanoLegible(int(t["speed"])) + "/s") if t.get("speed") and t["state"] == "running" else ""
+			filas.append([nombre, estado, prog, vel, tiempoLegible(t.get("eta_s")) if t["state"] == "running" else ""])
+		# Se conserva la tarea enfocada y se actualiza en el sitio para no mover al usuario.
+		foco = self.tareas.GetFocusedItem()
+		idFoco = self._filasTareas[foco]["id"] if 0 <= foco < len(self._filasTareas) else None
+		self._filasTareas = tareas
+		while self.tareas.GetItemCount() > len(filas):
+			self.tareas.DeleteItem(self.tareas.GetItemCount() - 1)
+		for i, f in enumerate(filas):
+			if i >= self.tareas.GetItemCount():
+				self.tareas.InsertItem(i, f[0])
+			for c, v in enumerate(f):
+				if self.tareas.GetItemText(i, c) != v:
+					self.tareas.SetItem(i, c, v)
+		if idFoco is not None:
+			for i, t in enumerate(tareas):
+				if t["id"] == idFoco and i != foco:
+					self.tareas.Focus(i)
+					self.tareas.Select(i)
+					break
+		self._actualizarBotonesTareas()
+
+	def _tareaEnfocada(self):
+		i = self.tareas.GetFocusedItem()
+		return self._filasTareas[i] if 0 <= i < len(self._filasTareas) else None
+
+	def _actualizarBotonesTareas(self) -> None:
+		"""Solo se activan las acciones que tienen sentido para la tarea enfocada."""
+		t = self._tareaEnfocada()
+		self.bPausar.Enable(bool(t and t.get("pausable")))
+		self.bReanudar.Enable(bool(t and t.get("resumable")))
+		self.bError.Enable(bool(t and t["state"] in ("failed", "cancelled")))
+		hay_terminadas = any(x["state"] in ("done", "failed", "cancelled", "paused") for x in self._filasTareas)
+		self.bLimpiar.Enable(hay_terminadas)
+		self.bCancelar.Enable(any(x["state"] in ("queued", "running") for x in self._filasTareas))
+
+	def pausarTarea(self) -> None:
+		t = self._tareaEnfocada()
+		if not t or not t.get("pausable"):
+			return
+		try:
+			self.xt.task_pause(t["id"])
+			self.plugin.interceptor.anunciar(_("En pausa: {m}").format(m=t["target"]))
+		except XeTranslateError as e:
+			gui.messageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
+		self._tick(None)
+
+	def reanudarTarea(self) -> None:
+		t = self._tareaEnfocada()
+		if not t or not t.get("resumable"):
+			return
+		try:
+			self.xt.task_resume(t["id"])
+			self.plugin.vigilarTareas()
+			self.plugin.interceptor.anunciar(_("Reanudando: {m}").format(m=t["target"]))
+		except XeTranslateError as e:
+			gui.messageBox(self._explicarError(e.code, str(e))[1], _("No se pudo reanudar"), wx.OK | wx.ICON_ERROR, self)
+		self._tick(None)
+
+	def cancelarTarea(self) -> None:
+		t = self._tareaEnfocada()
+		if t and t["state"] in ("queued", "running"):
+			try:
+				self.xt.task_cancel(t["id"])
+			except XeTranslateError:
+				pass
+			self._tick(None)
+
+	@staticmethod
+	def _explicarError(codigo: int, mensaje: str) -> tuple:
+		"""(qué ha pasado, qué hacer) en lenguaje llano para cada código de error de la DLL."""
+		tabla = {
+			8: (_("La descarga se canceló."), _("Pulse Reanudar para continuar donde se quedó.")),
+			9: (_("La conexión a Internet de XeTranslate está desactivada."),
+				_("Actívela en Opciones, «Permitir conexión a Internet para descargar modelos», y pulse Reanudar.")),
+			10: (_("Hubo un problema de red o del servidor (sin conexión, corte o servidor ocupado)."),
+				_("Compruebe su conexión y pulse Reanudar: se continuará donde se quedó.")),
+			13: (_("El servidor ya no ofrece este archivo."),
+				_("Pulse Actualizar catálogo para obtener la versión vigente y descárguela de nuevo.")),
+			5: (_("El archivo descargado está dañado o no coincide con la suma de control publicada."),
+				_("Limpie esta entrada y vuelva a descargar el modelo; se descargará de cero.")),
+			16: (_("Este modelo no es compatible con XeTranslate."), _("Elija otro modelo para el mismo par de idiomas.")),
+			17: (_("No queda espacio suficiente en el disco."), _("Libere espacio (por ejemplo, quitando modelos que no use) y pulse Reanudar.")),
+			7: (_("No hay memoria suficiente."), _("Cierre otros programas y vuelva a intentarlo.")),
+			11: (_("No se pudo escribir en el disco."), _("Compruebe los permisos de la carpeta de configuración de NVDA y vuelva a intentarlo.")),
+			14: (_("Se agotó el tiempo de espera."), _("Pulse Reanudar.")),
+		}
+		que, hacer = tabla.get(codigo, (_("Se produjo un error inesperado."), _("Pulse Reanudar o vuelva a descargar el modelo.")))
+		return que, f"{que}\n{hacer}\n\n{_('Detalle técnico')}: {mensaje}"
+
+	def detalleError(self) -> None:
+		t = self._tareaEnfocada()
+		if not t or t["state"] not in ("failed", "cancelled"):
+			return
+		que, texto = self._explicarError(int(t.get("error_code") or 0), t.get("error") or t.get("message") or "")
+		lineas = [
+			_("Modelo: {m}").format(m=t["target"]),
+			_("Estado: {e}").format(e=self.ESTADOS_TAREA.get(t["state"], lambda: t["state"])()),
+			_("Etapa en la que ocurrió: {e}").format(e=self._etapa(t.get("stage", ""))),
+			_("Descargado: {a} de {b}").format(a=tamanoLegible(t.get("bytes") or 0), b=tamanoLegible(t.get("total") or 0)),
+			_("Código de error: {c}").format(c=t.get("error_code")),
+			"",
+			texto,
+		]
+		DialogoTexto(self, _("Detalle del error"), "\n".join(lineas)).ShowModal()
+
+	def menuLimpiar(self, ventana) -> None:
+		menu = wx.Menu()
+		opciones = [
+			# Translators: Items of the menu to clear the download history.
+			(_("Limpiar &completadas"), "done"), (_("Limpiar con &error o canceladas"), "failed"),
+			(_("Limpiar en &pausa (descarta lo descargado)"), "paused"), (_("Limpiar &todas las terminadas"), "all"),
+		]
+		for etiqueta, filtro in opciones:
+			item = menu.Append(wx.ID_ANY, etiqueta)
+			self.Bind(wx.EVT_MENU, lambda e, f=filtro: self.limpiar(f), item)
+		ventana.PopupMenu(menu)
+		menu.Destroy()
+
+	def limpiar(self, filtro: str) -> None:
+		try:
+			antes = len(self._filasTareas)
+			self.xt.tasks_clear(filtro)
+			self._tick(None)
+			self.plugin.interceptor.anunciar(_("Quitadas {n} entradas del historial.").format(n=max(0, antes - len(self._filasTareas))))
+		except XeTranslateError as e:
+			gui.messageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
+
+	def _menuTareas(self, evt) -> None:
+		"""Menú contextual (tecla Aplicaciones o Mayúsculas+F10) con las acciones válidas para la tarea enfocada."""
+		t = self._tareaEnfocada()
+		menu = wx.Menu()
+		acciones = [
+			(_("Pau&sar"), self.pausarTarea, bool(t and t.get("pausable"))),
+			(_("Rea&nudar"), self.reanudarTarea, bool(t and t.get("resumable"))),
+			(_("&Cancelar esta descarga"), self.cancelarTarea, bool(t and t["state"] in ("queued", "running"))),
+			(_("&Detalle del error"), self.detalleError, bool(t and t["state"] in ("failed", "cancelled"))),
+		]
+		for etiqueta, funcion, activa in acciones:
+			item = menu.Append(wx.ID_ANY, etiqueta)
+			item.Enable(activa)
+			self.Bind(wx.EVT_MENU, lambda e, f=funcion: f(), item)
+		menu.AppendSeparator()
+		for etiqueta, filtro in ((_("Limpiar &completadas"), "done"), (_("Limpiar con &error o canceladas"), "failed"),
+				(_("Limpiar &todas las terminadas"), "all")):
+			item = menu.Append(wx.ID_ANY, etiqueta)
+			self.Bind(wx.EVT_MENU, lambda e, f=filtro: self.limpiar(f), item)
+		self.tareas.PopupMenu(menu)
+		menu.Destroy()
+
+	def _alCerrar(self, evt):
+		self.temporizador.Stop()
+		self.plugin.ventanaAbierta = max(0, self.plugin.ventanaAbierta - 1)
+		GestorModelos._instancia = None
+		self.Destroy()
+
+
+class DialogoTexto(wx.Dialog):
+	"""Texto largo en un campo de solo lectura navegable con el cursor."""
+
+	def __init__(self, parent, titulo: str, texto: str):
+		super().__init__(parent, title=titulo, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+		sh = guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
+		# Translators: Label of a read-only text field.
+		self.texto = sh.addLabeledControl(_("&Detalles:"), wx.TextCtrl, value=texto,
+			style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2, size=(640, 380))
+		botones = guiHelper.ButtonHelper(wx.HORIZONTAL)
+		cerrar = botones.addButton(self, id=wx.ID_CLOSE, label=_("Ce&rrar"))
+		cerrar.Bind(wx.EVT_BUTTON, lambda e: self.EndModal(wx.ID_CLOSE))
+		sh.addDialogDismissButtons(botones, separated=True)
+		caja = wx.BoxSizer(wx.VERTICAL)
+		caja.Add(sh.sizer, border=guiHelper.BORDER_FOR_DIALOGS, flag=wx.ALL | wx.EXPAND, proportion=1)
+		self.SetSizer(caja)
+		caja.Fit(self)
+		self.SetEscapeId(wx.ID_CLOSE)
+		ponerAyuda(self.texto, _("Texto de solo lectura: recórralo con las flechas. Escape o Cerrar vuelven a la ventana anterior."))
+		instalarAyuda(self)
+		self.CentreOnScreen()
+		self.texto.SetFocus()
+		self.texto.SetInsertionPoint(0)
+

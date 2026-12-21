@@ -1,0 +1,42 @@
+# Arquitectura
+
+## Núcleo (`src/`)
+
+* `api.cpp`: frontera C. Cada función envuelve su cuerpo en `proteger()`, que convierte excepciones en `xt_status` y guarda el último error por hilo. `DllMain` vacío.
+* `instancia.{h,cpp}`: estado de un `xt_handle`: configuración, registro de modelos instalados (escaneo de `modelos/*/manifest.json`), recuperación tras cierre abrupto (carpetas `.staging-*`, `.anterior-*`), instalación, eliminación, exportación, importación y verificación.
+* `traductor.cpp`: resolución de rutas (directa, preferida, por familia, pivote), detección por tramo, glosario, caché, ejecución por lotes por modelo, reintento por marcadores y cola de trabajos asíncronos con tres prioridades.
+* `motor.{h,cpp}`: `ModeloCargado` (CTranslate2 `Translator` + SentencePiece, lector de archivos con rutas Unicode) y `GestorModelos` (LRU con carga única aunque varios hilos pidan el mismo modelo).
+* `motor_marian.{h,cpp}`: motor propio para los modelos de Firefox (estudiantes Marian: codificador Transformer post-norm, decodificador SSRU `c = σ(f)·c + (1-σ(f))·x`, salida `relu(c)`, normalización de capa ε = 1e-6, posiciones sinusoidales con la fórmula de Marian, embeddings compartidos, shortlist léxica binaria). Pesos intgemm8 sin descuantizar y activaciones cuantizadas por fila con `dnnl_gemm_s8s8s32`. Seguro entre hilos: los pesos son de solo lectura y la memoria de trabajo es por llamada.
+* `moses.{h,cpp}` y `moses_datos.inc`: port nativo, sin expresiones regulares, de sacremoses 0.1.1 (normalizador, tokenizador y destokenizador Moses) y de apply_bpe de subword-nmt, para los paquetes Argos con `bpe.model`. Las clases Unicode y los prefijos se generan desde los datos de sacremoses (`scripts/generar_datos_moses.py`). Verificado línea a línea con `tests/python/comparar_moses.py` (396/396 idénticas).
+* `conversor_marian.{h,cpp}`: lector NPZ/NPY, parser de vocabularios YAML de Marian y escritor `model.bin` (formato binario 6, `TransformerSpec` revisión 7) con cuantización int8 por filas.
+* `catalogo.{h,cpp}`: descubrimiento y normalización de OPUS-MT (Tatoeba `released-models.txt`), Argos (`index.json` + sondeo `Range` del directorio central ZIP) y fastText. Última copia válida en disco; entradas mínimas integradas para inglés↔español.
+* `detector.{h,cpp}`, `segmentador.{h,cpp}`, `idiomas.{h,cpp}`: detección combinada, frases con desplazamientos UTF-8 y tabla de idiomas BCP 47 / ISO 639-3.
+* `red.{h,cpp}`: WinHTTP con TLS 1.2/1.3, dominios permitidos (URL inicial y final), redirecciones HTTPS→HTTP prohibidas, límites, espacio en disco, reanudación y cancelación inmediata (cierre de la asa desde el hilo que cancela).
+* `zipseguro.{h,cpp}`: miniz con validación de nombres, tipos, tamaños declarados y CRC.
+* `tareas.{h,cpp}`: tareas de mantenimiento con hilos creados bajo demanda y estados terminales únicos.
+
+### Hilos
+
+* Hilos de traducción (`workers`), creados en `xt_create`.
+* Réplicas de CTranslate2 (`inter_threads`), cada una con su hilo; comparten los pesos.
+* Hilos de tareas (`parallel_downloads`), creados al lanzar la primera tarea.
+Ninguno llama al cliente. El apagado en dos fases (`xt_shutdown`, `xt_destroy`) cancela, aborta las peticiones HTTP abiertas y espera a todos los hilos antes de liberar.
+
+### Confianza e integridad
+
+Los índices de OPUS-MT y Argos no publican sumas ni firmas. XeTranslate garantiza **integridad** (HTTPS con verificación TLS del sistema, dominios permitidos, tamaño anunciado completo, CRC de cada entrada ZIP, prueba de carga) y registra el SHA-256 de cada descarga y archivo instalado para verificar después, pero **no autenticidad** criptográfica del autor. Nunca se ejecuta nada de un paquete: solo se leen pesos, vocabularios y modelos SentencePiece; los `.pt` (pickle) de Stanza no se extraen. La DLL no descarga DLL ni ejecutables.
+
+## Complemento NVDA (`nvda/addon/globalPlugins/xeTranslate/`)
+
+* `__init__.py`: `GlobalPlugin` (desactivado en modo seguro), órdenes y capa de teclas, menú, avisos de descargas, perfiles por aplicación.
+* `interceptor.py`: filtro `filter_speechSequence` + `pre_speechCanceled`. Caché inmediata o aplazamiento con trabajo asíncrono; entrega ordenada en el hilo principal mediante un temporizador que solo corre con trabajo pendiente (CPU en reposo nula); reinyección con `speech.speak` conservando prioridad, nivel de símbolos y todos los comandos (callbacks de lectura continua incluidos); la reentrada se marca para no traducir dos veces. La prioridad y el nivel de símbolos se leen del marco de `speech.speak` sin modificar funciones de NVDA.
+* `nucleo.py`: ciclo de vida de la instancia y glosario.
+* `gui_gestor.py`, `gui_ajustes.py`: interfaz accesible.
+* Datos en `%APPDATA%\nvda\xeTranslate` (o en la configuración de la copia portátil), fuera del complemento.
+
+## Decisiones
+
+* **CTranslate2 + oneDNN para OPUS-MT y Argos**: int8 con despacho por CPU, biblioteca estática con MSVC y sin OpenMP.
+* **Motor Marian propio para Firefox** en lugar de integrar bergamot-translator: evita dos copias de SentencePiece y protobuf, intgemm y la compilación de Marian; reutiliza oneDNN. Reproduce las operaciones de inferencia de Marian; la calidad se ha comprobado con traducciones reales, pero no se ha comparado salida a salida con bergamot-translator.
+* **Conversión en la DLL**: los paquetes oficiales de OPUS-MT son Marian `.npz`; convertirlos al instalar evita depender de pesos convertidos por terceros.
+* **Sin OpenMP**: `vcomp140.dll` no viene con Windows. La latencia por frase es secuencial; el paralelismo se obtiene con réplicas.
