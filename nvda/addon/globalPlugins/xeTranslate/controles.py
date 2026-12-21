@@ -57,40 +57,57 @@ def ponerAyuda(control, texto: str):
 	return control
 
 
+# Nombres internos que wx o NVDA ponen por defecto y que no significan nada para el usuario
+# (por ejemplo, SelectOnFocusSpinCtrl de NVDA se llama «labelStr»).
 _NOMBRES_GENERICOS = {
-	"check", "checkBox", "button", "text", "textctrl", "choice", "comboBox", "listCtrl", "listBox", "list", "panel",
-	"staticText", "slider", "radioButton", "wxSpinCtrl", "spinCtrl", "listctrl", "listbox",
+	"check", "checkbox", "button", "text", "textctrl", "choice", "combobox", "listctrl", "listbox", "list", "panel",
+	"statictext", "slider", "radiobutton", "wxspinctrl", "spinctrl", "labelstr", "frame", "dialog", "label", "",
 }
+
+# Controles que el lector nombra con la etiqueta (StaticText) creada justo antes.
+_CON_ETIQUETA = (wx.TextCtrl, wx.Choice, wx.ComboBox, wx.SpinCtrl, wx.ListCtrl, wx.ListBox, wx.Slider)
+
+
+def _generico(nombre: str) -> bool:
+	return (nombre or "").strip().lower() in _NOMBRES_GENERICOS
+
+
+def _etiquetaPrevia(win) -> str:
+	"""Texto del StaticText anterior entre los hermanos (la misma heurística que el lector de pantalla)."""
+	try:
+		padre = win.GetParent()
+		hermanos = list(padre.GetChildren()) if padre else []
+		if win in hermanos:
+			for previo in reversed(hermanos[:hermanos.index(win)]):
+				if isinstance(previo, wx.StaticText):
+					return (previo.GetLabel() or "").replace("&", "").strip().rstrip(":").strip()
+				if previo.IsShown() and previo.AcceptsFocus():
+					break  # otro control enfocable entre medias: ya no es su etiqueta
+	except Exception:
+		pass
+	return ""
 
 
 def _nombreDe(win) -> str:
-	nombre = ""
+	"""Nombre comprensible del control: su etiqueta visible, nunca un nombre interno de wx o NVDA."""
+	if isinstance(win, _CON_ETIQUETA):
+		etiqueta = _etiquetaPrevia(win)
+		if etiqueta:
+			return etiqueta
+	else:
+		try:
+			etiqueta = (win.GetLabel() or "").replace("&", "").strip()
+			if etiqueta and not _generico(etiqueta):
+				return etiqueta
+		except Exception:
+			pass
 	try:
 		nombre = (win.GetName() or "").strip()
 	except Exception:
-		pass
-	if not nombre or nombre in _NOMBRES_GENERICOS:
-		try:
-			etiqueta = (win.GetLabel() or "").replace("&", "").strip()
-			if etiqueta and not isinstance(win, (wx.TextCtrl, wx.Choice, wx.ListCtrl, wx.ListBox, wx.SpinCtrl)):
-				nombre = etiqueta
-		except Exception:
-			pass
-	if not nombre or nombre in _NOMBRES_GENERICOS:
-		# Igual que el lector de pantalla: la etiqueta es el StaticText anterior entre los hermanos.
-		try:
-			padre = win.GetParent()
-			hermanos = list(padre.GetChildren()) if padre else []
-			if win in hermanos:
-				for previo in reversed(hermanos[:hermanos.index(win)]):
-					if isinstance(previo, wx.StaticText):
-						texto = (previo.GetLabel() or "").replace("&", "").strip().rstrip(":")
-						if texto:
-							nombre = texto
-						break
-		except Exception:
-			pass
-	return nombre if nombre not in _NOMBRES_GENERICOS else ""
+		nombre = ""
+	if not _generico(nombre):
+		return nombre
+	return _etiquetaPrevia(win)
 
 
 def describirControlEnfocado(win=None) -> None:

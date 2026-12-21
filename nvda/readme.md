@@ -1,6 +1,7 @@
 # XeTranslate: traductor simultáneo offline para NVDA
 
 Autor: Héctor J. Benítez Corredera. Licencia: GPL versión 2 o posterior.
+Página del proyecto y código fuente: <https://github.com/hxebolax/XeTranslate>
 
 XeTranslate traduce en tiempo real, y sin conexión a Internet, todo lo que NVDA verbaliza: menús, diálogos, páginas web, documentos, mensajes de juegos o de cualquier aplicación. La traducción la hace un núcleo nativo de 64 bits (XeTranslate.dll) con modelos neuronales que se ejecutan en su propio equipo. **El texto nunca sale del ordenador.**
 

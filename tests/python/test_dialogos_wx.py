@@ -38,7 +38,10 @@ def _instalarGui():
 	nvdaControls = types.ModuleType("gui.nvdaControls")
 
 	class SelectOnFocusSpinCtrl(wxreal.SpinCtrl):
-		pass
+		# Igual que el control real de NVDA: nombre interno por defecto «labelStr».
+		def __init__(self, parent, id=wxreal.ID_ANY, value="", pos=wxreal.DefaultPosition, size=wxreal.DefaultSize,
+				style=wxreal.SP_ARROW_KEYS, min=0, max=100, initial=0, name="labelStr"):
+			super().__init__(parent, id, value, pos, size, style, min, max, initial, name)
 	nvdaControls.SelectOnFocusSpinCtrl = SelectOnFocusSpinCtrl
 	gui.nvdaControls = nvdaControls
 	sys.modules["gui.nvdaControls"] = nvdaControls
@@ -102,6 +105,22 @@ class PruebasDialogos(unittest.TestCase):
 		problemas = [p for p in revisar_teclado(ventana, teclas_propias=teclas) if not p.aviso]
 		self.assertEqual(problemas, [], "\n".join(str(p) for p in problemas))
 
+	def _nombresCtrlH(self, ventana):
+		"""Ctrl+H debe decir la etiqueta visible de cada control, nunca un nombre interno."""
+		wxm = sys.modules["wx"]
+		malos = []
+		for c in ventana.GetChildren():
+			if isinstance(c, (wxm.StaticText, wxm.StaticLine)) or not c.IsShown() or not c.AcceptsFocus():
+				continue
+			if isinstance(c, wxm.Panel) and not isinstance(c, self.ajustes.PanelAjustes):
+				continue
+			self.controles.describirControlEnfocado(c)
+			dicho = self.dichos[-1]
+			nombre = dicho.split(":", 1)[0].replace("Ayuda sobre ", "")
+			if self.controles._generico(nombre) or "labelStr" in dicho or nombre == "este control":
+				malos.append(f"{type(c).__name__} -> {dicho[:60]}")
+		self.assertEqual(malos, [], "Nombres internos en Ctrl+H: " + "; ".join(malos))
+
 	def _ayudas(self, ventana):
 		wxm = sys.modules["wx"]
 		sin = []
@@ -122,6 +141,7 @@ class PruebasDialogos(unittest.TestCase):
 			self.assertEqual(d.lista.GetColumnCount(), 6)
 			self._revisar(d, teclas=["Ctrl+A", "Ctrl+Shift+A"])
 			self._ayudas(d)
+			self._nombresCtrlH(d)
 			d._tick(None)
 			# Espacio marca sin activar (antes abría la información).
 			activados = []
@@ -160,6 +180,10 @@ class PruebasDialogos(unittest.TestCase):
 		try:
 			self._revisar(panel, teclas=())
 			self._ayudas(panel)
+			self._nombresCtrlH(panel)
+			# El caso concreto del umbral (SpinCtrl de NVDA llamado «labelStr»).
+			self.controles.describirControlEnfocado(panel.umbral)
+			self.assertTrue(self.dichos[-1].startswith("Ayuda sobre Umbral de confianza de la detección (%)"), self.dichos[-1])
 		finally:
 			panel.Destroy()
 		for clase in (self.ajustes.DialogoAvanzado, self.ajustes.DialogoPerfiles, self.ajustes.DialogoGlosario):
@@ -167,12 +191,14 @@ class PruebasDialogos(unittest.TestCase):
 			try:
 				self._revisar(d, teclas=())
 				self._ayudas(d)
+				self._nombresCtrlH(d)
 			finally:
 				d.Destroy()
 		d = self.controles.DialogoListas(self.frame)
 		try:
 			self._revisar(d, teclas=())
 			self._ayudas(d)
+			self._nombresCtrlH(d)
 		finally:
 			d.Destroy()
 

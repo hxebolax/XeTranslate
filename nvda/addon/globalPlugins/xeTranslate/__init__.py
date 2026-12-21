@@ -282,6 +282,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			_("XeTranslate {v}: traductor simultáneo offline para NVDA.").format(v=version),
 			_("Autor: Héctor J. Benítez Corredera <xebolax@gmail.com>."),
 			_("Copyright (C) 2026 Héctor J. Benítez Corredera."),
+			_("Página del proyecto y código fuente: {url}").format(url="https://github.com/hxebolax/XeTranslate"),
 			"",
 			_("Este programa es software libre: puede redistribuirlo y modificarlo según los términos de la Licencia Pública "
 				"General de GNU publicada por la Free Software Foundation, versión 2 o (a su elección) cualquier versión "
