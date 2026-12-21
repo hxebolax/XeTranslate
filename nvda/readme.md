@@ -23,7 +23,9 @@ XeTranslate traduce en tiempo real, y sin conexión a Internet, todo lo que NVDA
 * Rutas encadenadas: si no hay un modelo directo, se traduce a través del inglés (por ejemplo francés → inglés → español).
 * Detección automática del idioma, también frase a frase en textos mixtos, con un detector opcional de 176 idiomas.
 * Gestor de modelos con casillas, filtros, descargas por lotes que se pueden pausar, reanudar y cancelar, verificación, exportación e importación.
-* Traducción de la selección y del portapapeles.
+* Traducción de la selección y del portapapeles, con la opción de verla en un diálogo junto al original y de copiarla.
+* «Escribir traducido»: escriba en su idioma, elija el idioma de destino y la traducción se pega en el campo donde estaba (un chat, un correo, un formulario).
+* Sonidos al activar y desactivar, y un aviso sonoro mientras se traduce un texto largo.
 * Perfiles por aplicación, glosario de términos fijos y configuración de las listas.
 * Ayuda con **Control+H** en todas las opciones.
 * Interfaz en español e inglés, traducible a otros idiomas.
@@ -32,7 +34,7 @@ XeTranslate traduce en tiempo real, y sin conexión a Internet, todo lo que NVDA
 
 1. **Asigne sus teclas.** XeTranslate no trae ninguna tecla asignada, para no chocar con NVDA ni con otros complementos. Vaya a menú de NVDA, Herramientas, XeTranslate, «Asignar teclas (gestos de entrada)» y asigne al menos «Activa o desactiva la traducción simultánea» y «Capa de órdenes de XeTranslate». El apartado «Asignar teclas» explica cómo. Mientras tanto, todo se puede hacer desde el menú.
 2. **Descargue un modelo.** Menú de NVDA, Herramientas, XeTranslate, Gestor de modelos. Marque con **Espacio** «inglés → español» de Firefox (o el par que necesite) y «Detección de idioma (176 idiomas)», y pulse **Descargar marcados** (Alt+G). Puede seguir trabajando: NVDA avisará cuando termine.
-3. **Active la traducción** con la tecla que haya asignado, o desde el menú Herramientas, XeTranslate, «Activar o desactivar la traducción simultánea». Oirá un pitido agudo y «Traducción simultánea activada».
+3. **Active la traducción** con la tecla que haya asignado, o desde el menú Herramientas, XeTranslate, «Activar o desactivar la traducción simultánea». Oirá el sonido de activación y «Traducción simultánea activada».
 
 ## Menú del complemento
 
@@ -42,6 +44,7 @@ Menú de NVDA (NVDA+N), Herramientas, XeTranslate:
 * **Gestor de modelos...**
 * **Opciones...**: abre la categoría de XeTranslate en las opciones de NVDA.
 * **Documentación**: este manual.
+* **Escribir traducido...**: abre el diálogo para escribir un texto y pegarlo traducido en el campo que tenía el foco (apartado «Escribir traducido»).
 * **Asignar teclas (gestos de entrada)...**: abre el diálogo Gestos de entrada de NVDA.
 * **Acerca de XeTranslate...**: versión, autor, licencia, componentes y licencias de los modelos.
 
@@ -60,7 +63,7 @@ Combinaciones sugeridas, libres en NVDA de serie (compruebe que no las usa otro 
 Órdenes disponibles (todas sin tecla de fábrica):
 
 * **Activa o desactiva la traducción simultánea.**
-* **Capa de órdenes de XeTranslate**: tras pulsarla oirá un pitido corto; después pulse una letra (lista más abajo).
+* **Capa de órdenes de XeTranslate**: tras pulsarla oirá el sonido de apertura; después pulse una letra (lista más abajo).
 * **Cambia al siguiente idioma de origen instalado** (incluye «Automático»).
 * **Cambia al siguiente idioma de destino instalado.**
 * **Intercambia los idiomas de origen y destino.**
@@ -73,6 +76,7 @@ Combinaciones sugeridas, libres en NVDA de serie (compruebe que no las usa otro 
 * **Anuncia el estado de la traducción**, los idiomas y el modelo en uso.
 * **Cambia el modo de traducción para la aplicación actual**: según la configuración general, siempre o nunca.
 * **Detecta el idioma del último texto original.**
+* **Escribe un texto en su idioma y lo pega traducido en el campo enfocado.**
 * **Muestra las teclas de la capa de órdenes.**
 
 ### Capa de órdenes
@@ -88,9 +92,37 @@ Si asigna una tecla a la capa, no necesita una tecla para cada orden. Pulse la t
 * **E**: estado, idiomas y modelo en uso.
 * **P**: modo de la aplicación actual (general, siempre traducir o nunca traducir).
 * **L**: detectar el idioma del último texto original.
+* **W**: escribir traducido.
 * **H**: lista de estas teclas.
 
-Cualquier otra tecla sale de la capa con un pitido grave; pulsar otra vez la tecla de la capa también la cierra.
+Cualquier otra tecla sale de la capa con el sonido de cierre; pulsar otra vez la tecla de la capa también la cierra.
+
+## Traducir la selección y el portapapeles
+
+Con las órdenes «Traduce el texto seleccionado» (letra S de la capa) y «Traduce el texto del portapapeles» (letra C), XeTranslate dice «Traduciendo...» y después la traducción. Si el texto es largo y tarda, suena un aviso suave que se repite hasta que termina (se puede desactivar en las opciones). Estas traducciones usan los idiomas de origen y destino de las opciones.
+
+En Opciones, «Herramientas de texto», puede elegir además:
+
+* **Mostrar en un diálogo la traducción de la selección** y **del portapapeles**: en lugar de solo decirla, se abre un diálogo con el **texto original** y la **traducción** en campos de solo lectura, que puede recorrer con las flechas. Tiene también **Idioma de destino** y **Volver a traducir** para traducir el original a otro idioma, **Copiar traducción**, **Copiar original** y **Cerrar** (o Escape).
+* **Copiar también la traducción al portapapeles**: deja la traducción en el portapapeles, lista para pegarla donde quiera.
+
+## Escribir traducido
+
+Para escribir en un idioma que no domina, por ejemplo en un chat en inglés:
+
+1. Sitúese en el campo donde quiere escribir (el cuadro de mensaje del chat, un correo, un formulario).
+2. Pulse la tecla que haya asignado a «Escribe un texto en su idioma y lo pega traducido en el campo enfocado», la letra W de la capa, o use Herramientas, XeTranslate, «Escribir traducido...».
+3. En **Texto que quiere escribir**, escriba en su idioma. Intro añade una línea nueva.
+4. Compruebe el **Idioma de origen** (Automático lo detecta) y elija el **Idioma de destino**. Se recuerda para la próxima vez; la primera vez se propone el inglés si está instalado.
+5. Si quiere revisar la traducción antes de enviarla, pulse **Ver traducción**: aparece en **Vista previa de la traducción** y NVDA la lee.
+6. Pulse **Aceptar (traducir y pegar)** o Control+Intro. El diálogo se cierra, el foco vuelve al campo y la traducción se pega en él. Después solo tiene que enviarla.
+
+Detalles:
+
+* Para pegar, XeTranslate usa el portapapeles y Control+V, como haría usted. Con la opción «Restaurar el portapapeles después de pegar un texto escrito» (activada por defecto), después vuelve a dejar lo que tenía antes en el portapapeles, si era texto.
+* Si el foco no estaba en un campo de texto, o no se puede volver a él, no se pega nada: la traducción queda en el portapapeles y NVDA lo avisa.
+* Esta traducción traduce siempre lo escrito, aunque crea que ya está en el idioma de destino.
+* Necesita un modelo del idioma en que escribe al idioma de destino, directo o a través del inglés (por ejemplo, español → inglés).
 
 ## Ayuda con Control+H
 
@@ -164,14 +196,24 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». C
 * **Cambiar la voz al idioma destino.**
 * **Traducir la lectura continua.**
 * **Mostrar la traducción en braille** (desactivado: el braille queda con el original).
-* **Pitidos al activar y desactivar.**
+* **Sonidos al activar y desactivar**: también al entrar y salir de la capa de órdenes.
+* **Reproducir un sonido mientras se traduce un texto largo**: al traducir la selección, el portapapeles o un texto escrito, si tarda, suena un aviso suave hasta que termina. La traducción simultánea de la voz nunca lo usa.
 * **Permitir conexión a Internet para descargar modelos**: si se desactiva, XeTranslate no usa la red en absoluto.
 * **Umbral de confianza de la detección** (45 aconsejado).
 * **Letras mínimas para traducir un texto** (2 aconsejado).
 * **Tiempo máximo de espera de una traducción**: si se supera, se lee el original (2500 ms aconsejado).
 * **Espera síncrona**: 0 (aconsejado) significa que NVDA nunca se detiene esperando una traducción.
 
-Botones del panel: **Gestor de modelos**, **Opciones avanzadas**, **Perfiles por aplicación**, **Términos fijos (glosario)** y **Configurar listas y columnas**.
+Botones del panel: **Gestor de modelos**, **Opciones avanzadas**, **Perfiles por aplicación**, **Términos fijos (glosario)**, **Configurar listas y columnas** y **Herramientas de texto**.
+
+### Herramientas de texto
+
+* **Mostrar en un diálogo la traducción de la selección** (desactivado por defecto).
+* **Mostrar en un diálogo la traducción del portapapeles** (desactivado por defecto).
+* **Copiar también la traducción al portapapeles** (desactivado por defecto).
+* **Restaurar el portapapeles después de pegar un texto escrito** (activado, aconsejado).
+
+El apartado «Traducir la selección y el portapapeles» y el apartado «Escribir traducido» explican cómo funcionan.
 
 ### Opciones avanzadas
 
@@ -237,6 +279,7 @@ Los modelos no se incluyen; se descargan desde sus autores:
 
 * **No pasa nada al pulsar una tecla**: el complemento no trae teclas; asígnelas en Gestos de entrada (apartado «Asignar teclas») o use el menú.
 * **No se traduce nada**: con la orden de estado (letra E de la capa) compruebe que la traducción está activada y que hay un modelo para sus idiomas. Con origen automático y textos muy cortos, instale el detector o elija un idioma en «Si no se detecta el idioma, suponer».
+* **Escribir traducido no pega nada**: compruebe que el foco estaba en un campo de texto antes de abrir el diálogo. Si no lo estaba, la traducción queda en el portapapeles y puede pegarla con Control+V.
 * **Un modelo aparece como «No compatible»**: los OPUS-MT «tiny» aún no se admiten en esa familia. Elija otro modelo para el par (normalmente hay uno de Firefox u OPUS-MT).
 * **Una descarga falla**: sitúese en ella, pulse Detalle del error y siga la indicación; casi siempre basta con Reanudar.
 * **NVDA va lento o usa mucha memoria**: use modelos de Firefox, reduzca «Modelos cargados a la vez» o evite las variantes «big».

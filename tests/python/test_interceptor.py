@@ -315,6 +315,44 @@ class PruebasInterceptor(unittest.TestCase):
 		self._esperar()
 		self.assertEqual(self._textos(), ["Archivo guardado correctamente"])
 
+	def _textoAsync(self, texto, origen, destino, **kw):
+		"""Ejecuta traducirTextoAsync con un wx.CallLater diferido (como el real) y un aviso falso."""
+		cola = []
+		wxm = sys.modules["wx"]
+		anterior = wxm.CallLater
+		wxm.CallLater = lambda ms, f, *a: cola.append((f, a))
+		avisos = []
+		self.plugin.aviso = types.SimpleNamespace(empezar=lambda c, d=None: avisos.append(("+", c)),
+			terminar=lambda c: avisos.append(("-", c)))
+		resultado = []
+		try:
+			self.it.traducirTextoAsync(texto, origen, destino, lambda r, e: resultado.append((r, e)), **kw)
+			fin = time.monotonic() + 20
+			while cola and not resultado and time.monotonic() < fin:
+				f, a = cola.pop(0)
+				time.sleep(0.01)
+				f(*a)
+		finally:
+			wxm.CallLater = anterior
+			del self.plugin.aviso
+		return resultado, avisos
+
+	def test_texto_async_varias_consultas(self):
+		# Regresión 1.0.1: el trabajo se liberaba tras la primera consulta y la segunda fallaba con
+		# «Trabajo desconocido o ya liberado» (error 13) al traducir la selección o el portapapeles.
+		texto = "The backup could not be restored because the destination folder is not available right now."
+		resultado, avisos = self._textoAsync(texto, "en", "es")
+		self.assertEqual(len(resultado), 1)
+		traduccion, error = resultado[0]
+		self.assertTrue(traduccion and "copia" in traduccion.lower(), (traduccion, error))
+		self.assertNotIn("liberado", error or "")
+		self.assertEqual([x[0] for x in avisos], ["+", "-"])  # el aviso sonoro empieza y termina
+
+	def test_texto_async_explicito_no_conserva(self):
+		# «Escribir traducido»: la petición es explícita, así que no se conserva el texto aunque se detecte destino.
+		resultado, _avisos = self._textoAsync("Hola, ¿cómo estás?", "es", "en", conservar=False)
+		self.assertIn("how", resultado[0][0].lower())
+
 	def test_sin_contexto_pasa_intacto(self):
 		self.plugin._ctx = None
 		speak(["Password field"])

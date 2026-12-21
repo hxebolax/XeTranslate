@@ -27,14 +27,14 @@ import globalPluginHandler
 import globalVars
 import gui
 import textInfos
-import tones
 import ui
+import core
 import wx
 from gui.settingsDialogs import NVDASettingsDialog
 from logHandler import log
 from scriptHandler import script
 
-from . import configuracion
+from . import configuracion, sonidos
 from .idiomas import nombreIdioma, tamanoLegible
 from .nucleo import Nucleo
 
@@ -69,6 +69,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._enCapa = False
 		self._vigiladas: dict = {}
 		self._temporizadorTareas = None
+		self.aviso = sonidos.AvisoTraduciendo()
 		from .interceptor import Interceptor
 		self.interceptor = Interceptor(self)
 		from .controles import configurarVoz
@@ -93,7 +94,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def contextoActual(self):
 		"""Idiomas para la voz actual o None si no debe traducirse."""
 		from .interceptor import Contexto
-		if self.ventanaAbierta or not self.nucleo.disponible():
+		# No se mira si hay ventanas del complemento abiertas: el gestor no es modal y puede quedar
+		# abierto descargando mientras se trabaja en otra aplicación. Las ventanas propias ya quedan
+		# excluidas porque pertenecen a la aplicación «nvda».
+		if not self.nucleo.disponible():
 			return None
 		try:
 			foco = api.getFocusObject()
@@ -128,8 +132,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.activo = valor
 		if not valor:
 			self.interceptor.descartarTodo()
-		if configuracion.conf()["sonidos"]:
-			tones.beep(880 if valor else 440, 60)
+		sonidos.reproducir("activar" if valor else "desactivar")
 		if valor:
 			self._precargar(anunciar)
 		elif anunciar:
@@ -258,6 +261,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		mGestor = menu.Append(wx.ID_ANY, _("&Gestor de modelos..."))
 		mOpciones = menu.Append(wx.ID_ANY, _("&Opciones..."))
 		mDoc = menu.Append(wx.ID_ANY, _("&Documentación"))
+		mEscribir = menu.Append(wx.ID_ANY, _("&Escribir traducido..."))
 		mTeclas = menu.Append(wx.ID_ANY, _("Asignar &teclas (gestos de entrada)..."))
 		mAcerca = menu.Append(wx.ID_ANY, _("A&cerca de XeTranslate..."))
 		herramientas = gui.mainFrame.sysTrayIcon.toolsMenu
@@ -267,6 +271,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self.abrirGestor(), mGestor)
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self.abrirOpciones(), mOpciones)
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: self._abrirDocumentacion(), mDoc)
+		# Desde el menú se espera a que el foco vuelva a la aplicación antes de recordar el campo.
+		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: core.callLater(400, self.abrirEscribir), mEscribir)
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(self.acercaDe), mAcerca)
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(gui.mainFrame.onInputGesturesCommand, None), mTeclas)
 
@@ -343,7 +349,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		s = globalPluginHandler.GlobalPlugin.getScript(self, gesture)
 		if s and getattr(s, "__name__", "") == "script_capa":
 			# Pulsar otra vez la tecla de la capa la cierra (sin volver a abrirla).
-			return lambda gesture: (self._salirCapa(), tones.beep(330, 40))
+			return lambda gesture: (self._salirCapa(), sonidos.reproducir("salirCapa"))
 		if not s:
 			s = self.script_teclaNoValida
 		return self._envolverCapa(s)
@@ -360,7 +366,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.bindGestures(self.__gestures)
 
 	def script_teclaNoValida(self, gesture):
-		tones.beep(200, 80)
+		sonidos.reproducir("salirCapa")
 
 	@script(
 		# Translators: Description of the command that enters the command layer.
@@ -372,13 +378,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		self._enCapa = True
 		self.bindGestures(self.__capa)
-		tones.beep(660, 40)
+		sonidos.reproducir("capa")
 
 	__capa = {
 		"kb:t": "alternar", "kb:o": "cambiarOrigen", "kb:d": "cambiarDestino", "kb:i": "intercambiar",
 		"kb:r": "repetirOriginal", "kb:u": "repetirTraduccion", "kb:s": "traducirSeleccion",
 		"kb:c": "traducirPortapapeles", "kb:m": "gestor", "kb:a": "opciones", "kb:e": "estado",
-		"kb:p": "perfilApp", "kb:l": "detectar", "kb:h": "ayudaCapa",
+		"kb:p": "perfilApp", "kb:l": "detectar", "kb:w": "escribirTraducido", "kb:h": "ayudaCapa",
 	}
 
 	@script(
@@ -442,22 +448,52 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_repetirTraduccion(self, gesture):
 		self.interceptor.anunciar(self.interceptor.ultimaTraduccion or _("Nada que repetir"))
 
-	def _traducirTexto(self, texto: str) -> None:
+	def _traducirTexto(self, texto: str, tipo: str) -> None:
+		"""Traduce la selección o el portapapeles (tipo «seleccion» o «portapapeles»).
+
+		Según las herramientas de texto, muestra el resultado en un diálogo y lo copia al portapapeles."""
 		if not texto or not texto.strip():
 			return
 		c = configuracion.conf()
+		origen = c["origen"] or "auto"
+		destino = configuracion.destino()
+		enDialogo = bool(c["dialogoSeleccion"] if tipo == "seleccion" else c["dialogoPortapapeles"])
+		copiar = bool(c["copiarTraduccion"])
 
 		def terminado(resultado, error):
-			if resultado:
-				self.interceptor.anunciar(resultado)
-				if error:
-					self.interceptor.anunciar(error)
-			else:
+			if not resultado:
 				self.interceptor.anunciar(error or _("No se pudo traducir."))
+				return
+			copiado = copiar and api.copyToClip(resultado)
+			if enDialogo:
+				from .gui_texto import DialogoResultado
+				# Translators: Titles of the translation result dialog.
+				titulo = _("XeTranslate: traducción de la selección") if tipo == "seleccion" else _(
+					"XeTranslate: traducción del portapapeles")
+				aviso = error or (_("Traducción terminada y copiada al portapapeles.") if copiado else "")
+				DialogoResultado.mostrar(self, texto, resultado, origen, destino, titulo, aviso)
+				return
+			self.interceptor.anunciar(resultado)
+			if error:
+				self.interceptor.anunciar(error)
+			if copiado:
+				# Translators: Announced after the translation was copied to the clipboard.
+				self.interceptor.anunciar(_("Copiada al portapapeles"))
 
 		# Translators: Announced while translating a selection or the clipboard.
 		self.interceptor.anunciar(_("Traduciendo..."))
-		self.interceptor.traducirTextoAsync(texto, c["origen"] or "auto", configuracion.destino(), terminado)
+		self.interceptor.traducirTextoAsync(texto, origen, destino, terminado)
+
+	def abrirEscribir(self) -> None:
+		if not self.nucleo.xt:
+			self.interceptor.anunciar(self.nucleo.error or _("El núcleo de traducción no está disponible."))
+			return
+		from .gui_texto import DialogoEscribir
+		DialogoEscribir.mostrar(self)
+
+	@script(description=_("Escribe un texto en su idioma y lo pega traducido en el campo enfocado"))
+	def script_escribirTraducido(self, gesture):
+		wx.CallAfter(self.abrirEscribir)
 
 	@script(description=_("Traduce el texto seleccionado"))
 	def script_traducirSeleccion(self, gesture):
@@ -474,7 +510,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not texto.strip():
 			self.interceptor.anunciar(_("No hay texto seleccionado."))
 			return
-		self._traducirTexto(texto)
+		self._traducirTexto(texto, "seleccion")
 
 	@script(description=_("Traduce el texto del portapapeles"))
 	def script_traducirPortapapeles(self, gesture):
@@ -485,7 +521,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not texto.strip():
 			self.interceptor.anunciar(_("El portapapeles no contiene texto."))
 			return
-		self._traducirTexto(texto)
+		self._traducirTexto(texto, "portapapeles")
 
 	@script(description=_("Abre el gestor de modelos de XeTranslate"))
 	def script_gestor(self, gesture):
@@ -556,7 +592,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"Capa de XeTranslate (pulse la tecla que haya asignado a la capa y después): "
 			"T activar o desactivar; O origen; D destino; I intercambiar idiomas; R repetir original; "
 			"U repetir traducción; S traducir selección; C traducir portapapeles; M gestor de modelos; "
-			"A opciones; E estado; P modo para esta aplicación; L detectar idioma; H esta ayuda."
+			"A opciones; E estado; P modo para esta aplicación; L detectar idioma; W escribir traducido; H esta ayuda."
 		)
 		ui.browseableMessage(texto, _("Ayuda de XeTranslate"))
 
@@ -565,6 +601,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	# ------------------------------------------------------------ cierre
 	def terminate(self):
 		try:
+			self.aviso.parar()
 			self.interceptor.desinstalar()
 			if self._temporizadorTareas:
 				self._temporizadorTareas.Stop()

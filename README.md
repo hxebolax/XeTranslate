@@ -46,6 +46,9 @@ XeTranslate traduce en tiempo real todo lo que NVDA dice (menús, diálogos, pá
 * Todas las listas se recorren también por columnas (flechas izquierda y derecha, o Control+1 a 9). Usted elige qué se dice: número de fila, nombre de la columna y contenido. Las columnas visibles del gestor y su orden se configuran y se guardan.
 * **Control+H** en cualquier opción explica para qué sirve, qué cambia y qué se aconseja.
 * Sin teclas asignadas de fábrica: cada usuario elige las suyas en Gestos de entrada (el menú del complemento tiene un acceso directo). Una capa de órdenes con letras permite cambiar idiomas, repetir el original, traducir la selección o el portapapeles, consultar el estado y más con una sola tecla asignada.
+* Traducción de la selección y del portapapeles, que se puede mostrar en un diálogo con el original, volver a traducir a otro idioma y copiar.
+* **Escribir traducido**: escriba en su idioma, elija el idioma de destino y la traducción se pega en el campo enfocado (un chat, un correo, un formulario).
+* Sonidos al activar y desactivar, y un aviso sonoro mientras se traduce un texto largo de la selección, el portapapeles o lo escrito (nunca en la voz simultánea).
 * Perfiles por aplicación: traducir siempre, nunca o según la configuración general, con idiomas propios.
 * Glosario de términos fijos (por ejemplo, «Home» se dirá siempre «Inicio»).
 * Interfaz y manual en español e inglés, traducible a otros idiomas.

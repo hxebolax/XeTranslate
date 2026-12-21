@@ -97,7 +97,19 @@ void Config::aplicar(const nlohmann::json& j) {
 		n.preferidos.clear();
 		for (auto it = j["preferred_models"].begin(); it != j["preferred_models"].end(); ++it) {
 			if (it.value().is_string() && !it.value().get<std::string>().empty()) {
-				n.preferidos[it.key()] = it.value().get<std::string>();
+				// La clave puede llegar con códigos sin normalizar ("eng>spa"); se guarda como "en>es",
+				// que es la forma con la que se busca al elegir la ruta.
+				const std::string& clave = it.key();
+				const size_t sep = clave.find('>');
+				if (sep == std::string::npos) {
+					continue;
+				}
+				const std::string o = normalizar_idioma(clave.substr(0, sep));
+				const std::string d = normalizar_idioma(clave.substr(sep + 1));
+				if (o.empty() || d.empty()) {
+					continue;
+				}
+				n.preferidos[o + ">" + d] = it.value().get<std::string>();
 			}
 		}
 	}

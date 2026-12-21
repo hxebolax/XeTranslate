@@ -92,12 +92,14 @@ class PanelAjustes(SettingsPanel):
 		self.voz = sh.addItem(wx.CheckBox(self, label=_("Cam&biar la voz al idioma destino")))
 		self.lectura = sh.addItem(wx.CheckBox(self, label=_("Traducir la &lectura continua")))
 		self.braille = sh.addItem(wx.CheckBox(self, label=_("Mostrar la traducción en braill&e")))
-		self.sonidos = sh.addItem(wx.CheckBox(self, label=_("&Pitidos al activar y desactivar")))
+		self.sonidos = sh.addItem(wx.CheckBox(self, label=_("&Sonidos al activar y desactivar")))
+		self.sonidoTrad = sh.addItem(wx.CheckBox(self, label=_("Re&producir un sonido mientras se traduce un texto largo")))
 		self.red = sh.addItem(wx.CheckBox(self, label=_("Permitir &conexión a Internet para descargar modelos")))
 		for ctrl, clave in (
 			(self.alIniciar, "activarAlIniciar"), (self.mezcla, "mezclaIdiomas"), (self.conservar, "conservarDestino"),
 			(self.vocab, "omitirVocabularioNVDA"), (self.voz, "cambiarIdiomaVoz"), (self.lectura, "traducirLecturaContinua"),
-			(self.braille, "brailleTraducido"), (self.sonidos, "sonidos"), (self.red, "red"),
+			(self.braille, "brailleTraducido"), (self.sonidos, "sonidos"), (self.sonidoTrad, "sonidoTraduciendo"),
+			(self.red, "red"),
 		):
 			ctrl.SetValue(bool(c[clave]))
 
@@ -107,7 +109,7 @@ class PanelAjustes(SettingsPanel):
 			min=1, max=50, initial=int(c["longitudMinima"]))
 		self.tiempo = sh.addLabeledControl(_("Tiempo má&ximo de espera de una traducción (milisegundos):"),
 			nvdaControls.SelectOnFocusSpinCtrl, min=200, max=15000, initial=int(c["tiempoMaximo"]))
-		self.espera = sh.addLabeledControl(_("Espera &síncrona (milisegundos; 0 = nunca bloquear NVDA):"),
+		self.espera = sh.addLabeledControl(_("Espera síncrona (milisegundos; 0 = nunca blo&quear NVDA):"),
 			nvdaControls.SelectOnFocusSpinCtrl, min=0, max=300, initial=int(c["esperaSincrona"]))
 
 		botones = guiHelper.ButtonHelper(wx.HORIZONTAL)
@@ -117,6 +119,7 @@ class PanelAjustes(SettingsPanel):
 		bPerfiles = botones.addButton(self, label=_("Per&files por aplicación..."))
 		bGlosario = botones.addButton(self, label=_("Términos fi&jos (glosario)..."))
 		bListas = botones.addButton(self, label=_("Configurar listas &y columnas..."))
+		bHerramientas = botones.addButton(self, label=_("&Herramientas de texto..."))
 		sh.addItem(botones)
 		bListas.Bind(wx.EVT_BUTTON, lambda e: abrirDialogoListas(self))
 		A = ponerAyuda
@@ -138,7 +141,11 @@ class PanelAjustes(SettingsPanel):
 		A(self.lectura, _("Traduce también la lectura continua (NVDA+Flecha abajo). Desactívelo si quiere leer documentos "
 			"largos en su idioma original."))
 		A(self.braille, _("Muestra en la línea braille el texto traducido. Desactivado por defecto: el braille se queda con el original."))
-		A(self.sonidos, _("Pitido agudo al activar la traducción y grave al desactivarla."))
+		A(self.sonidos, _("Sonido al activar y al desactivar la traducción, y al entrar y salir de la capa de órdenes. "
+			"Aconsejado: activado."))
+		A(self.sonidoTrad, _("Cuando traduce la selección, el portapapeles o un texto escrito y la traducción tarda (por "
+			"ejemplo, un texto largo), suena un aviso suave que se repite hasta que termina. La traducción simultánea de la "
+			"voz nunca suena. Aconsejado: activado."))
 		A(self.red, _("Permite que XeTranslate use Internet, solo para actualizar el catálogo y descargar modelos. Si lo "
 			"desmarca, nada sale del equipo. La traducción nunca usa Internet."))
 		A(self.umbral, _("Seguridad mínima que debe tener la detección para fiarse del idioma detectado. Más alto: menos "
@@ -154,7 +161,10 @@ class PanelAjustes(SettingsPanel):
 		A(bGlosario, _("Traducciones fijas que tienen prioridad, por ejemplo «Home» se dirá siempre «Inicio»."))
 		A(bListas, _("Elige qué se dice al moverse por las columnas de las listas (fila, nombre de la columna, contenido) y "
 			"qué columnas muestra el gestor de modelos y en qué orden."))
+		A(bHerramientas, _("Opciones de la traducción de la selección y del portapapeles (mostrarla en un diálogo, copiarla) "
+			"y de la función de escribir un texto traducido y pegarlo en el campo enfocado."))
 		instalarAyuda(self)
+		bHerramientas.Bind(wx.EVT_BUTTON, lambda e: self._modal(DialogoHerramientas))
 		bGestor.Bind(wx.EVT_BUTTON, lambda e: self.plugin.abrirGestor())
 		bAvanzadas.Bind(wx.EVT_BUTTON, lambda e: self._modal(DialogoAvanzado))
 		bPerfiles.Bind(wx.EVT_BUTTON, lambda e: self._modal(DialogoPerfiles))
@@ -184,12 +194,57 @@ class PanelAjustes(SettingsPanel):
 		c["traducirLecturaContinua"] = self.lectura.GetValue()
 		c["brailleTraducido"] = self.braille.GetValue()
 		c["sonidos"] = self.sonidos.GetValue()
+		c["sonidoTraduciendo"] = self.sonidoTrad.GetValue()
 		c["red"] = self.red.GetValue()
 		c["umbralDeteccion"] = self.umbral.GetValue()
 		c["longitudMinima"] = self.minimo.GetValue()
 		c["tiempoMaximo"] = self.tiempo.GetValue()
 		c["esperaSincrona"] = self.espera.GetValue()
 		self.plugin.alCambiarConfiguracion()
+
+
+class DialogoHerramientas(wx.Dialog):
+	"""Opciones de la selección, el portapapeles y la escritura traducida."""
+
+	def __init__(self, parent, plugin):
+		# Translators: Title of the text tools options dialog.
+		super().__init__(parent, title=_("XeTranslate: herramientas de texto"))
+		self.plugin = plugin
+		c = configuracion.conf()
+		sh = guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
+		# Translators: Options of the text tools dialog.
+		self.dlgSel = sh.addItem(wx.CheckBox(self, label=_("Mostrar en un diálogo la traducción de la &selección")))
+		self.dlgPort = sh.addItem(wx.CheckBox(self, label=_("Mostrar en un diálogo la traducción del &portapapeles")))
+		self.copiar = sh.addItem(wx.CheckBox(self, label=_("C&opiar también la traducción al portapapeles")))
+		self.restaurar = sh.addItem(wx.CheckBox(self, label=_("&Restaurar el portapapeles después de pegar un texto escrito")))
+		for ctrl, clave in ((self.dlgSel, "dialogoSeleccion"), (self.dlgPort, "dialogoPortapapeles"),
+				(self.copiar, "copiarTraduccion"), (self.restaurar, "restaurarPortapapeles")):
+			ctrl.SetValue(bool(c[clave]))
+		A = ponerAyuda
+		A(self.dlgSel, _("Al traducir el texto seleccionado, abre un diálogo con el original y la traducción, donde puede "
+			"leerlos con calma, copiarlos o traducir a otro idioma. Desmarcado: NVDA dice la traducción sin abrir nada."))
+		A(self.dlgPort, _("Igual que la opción anterior, pero para la traducción del portapapeles."))
+		A(self.copiar, _("Deja la traducción de la selección o del portapapeles en el portapapeles, lista para pegarla "
+			"donde quiera. Desmarcado: el portapapeles no se toca."))
+		A(self.restaurar, _("La función «Escribir traducido» usa el portapapeles para pegar. Marcado, después de pegar "
+			"vuelve a dejar en el portapapeles lo que tenía antes (si era texto). Aconsejado: activado."))
+		sh.addDialogDismissButtons(botonesAceptarCancelar(self), separated=True)
+		caja = wx.BoxSizer(wx.VERTICAL)
+		caja.Add(sh.sizer, border=guiHelper.BORDER_FOR_DIALOGS, flag=wx.ALL)
+		self.SetSizer(caja)
+		caja.Fit(self)
+		self.Bind(wx.EVT_BUTTON, self._aceptar, id=wx.ID_OK)
+		instalarAyuda(self)
+		self.CentreOnScreen()
+		self.dlgSel.SetFocus()
+
+	def _aceptar(self, evt):
+		c = configuracion.conf()
+		c["dialogoSeleccion"] = self.dlgSel.GetValue()
+		c["dialogoPortapapeles"] = self.dlgPort.GetValue()
+		c["copiarTraduccion"] = self.copiar.GetValue()
+		c["restaurarPortapapeles"] = self.restaurar.GetValue()
+		self.EndModal(wx.ID_OK)
 
 
 class DialogoAvanzado(wx.Dialog):

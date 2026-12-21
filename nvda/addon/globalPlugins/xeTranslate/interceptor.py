@@ -332,6 +332,7 @@ class Interceptor:
 		except Exception:
 			log.error("XeTranslate: error al entregar traducciones", exc_info=True)
 		finally:
+			# La voz simultánea no usa el aviso sonoro: solo las traducciones que pide el usuario.
 			if not self._pendientes and self._temporizador:
 				self._temporizador.Stop()
 
@@ -343,19 +344,37 @@ class Interceptor:
 			pass
 
 	# ------------------------------------------------------------ utilidades
-	def traducirTextoAsync(self, texto: str, origen: str, destino: str, alTerminar) -> None:
-		"""Traduce un texto arbitrario (selección, portapapeles) y llama a alTerminar(texto, error)
-		en el hilo principal."""
+	def _aviso(self, empezar: bool, clave, desde: float | None = None) -> None:
+		"""Aviso sonoro de «traduciendo» (sonidos.AvisoTraduciendo del complemento)."""
+		aviso = getattr(self.plugin, "aviso", None)
+		if aviso is None:
+			return
+		try:
+			if empezar:
+				aviso.empezar(clave, desde)
+			else:
+				aviso.terminar(clave)
+		except Exception:
+			log.debugWarning("XeTranslate: error en el aviso sonoro", exc_info=True)
+
+	def traducirTextoAsync(self, texto: str, origen: str, destino: str, alTerminar, conservar: bool = True) -> None:
+		"""Traduce un texto arbitrario (selección, portapapeles, escribir traducido) y llama a
+		alTerminar(texto, error) en el hilo principal.
+
+		conservar=True deja sin traducir lo que ya está en el idioma destino (avisándolo); el
+		diálogo de escribir y «Volver a traducir» lo desactivan porque la petición es explícita."""
 		nucleo = self.plugin.nucleo
 		if not nucleo.xt:
 			alTerminar(None, nucleo.error or _("El núcleo de traducción no está disponible."))
 			return
 		try:
-			trabajo = nucleo.xt.translate_async([texto], origen, destino, TF_KEEP_TARGET | TF_MIXED, 2, -1)
+			trabajo = nucleo.xt.translate_async([texto], origen, destino, (TF_KEEP_TARGET if conservar else 0) | TF_MIXED, 2, -1)
 		except XeTranslateError as e:
 			alTerminar(None, str(e))
 			return
 		inicio = time.monotonic()
+		clave = ("texto", trabajo.id)
+		self._aviso(True, clave)
 
 		def comprobar():
 			try:
@@ -369,11 +388,18 @@ class Interceptor:
 					avisos = "; ".join(w.get("message", "") for w in item.get("warnings", []))
 					alTerminar(item.get("text", ""), avisos if item.get("status") == "kept" else "")
 				else:
+					if estado < JOB_DONE:
+						trabajo.cancel()
 					alTerminar(None, _("No se pudo completar la traducción."))
 			except XeTranslateError as e:
 				alTerminar(None, str(e))
-			finally:
-				trabajo.release()
+			except Exception:
+				log.error("XeTranslate: error al traducir un texto", exc_info=True)
+				alTerminar(None, _("No se pudo completar la traducción."))
+			# Solo se libera al terminar: liberarlo en cada consulta hacía que la siguiente
+			# fallara con «Trabajo desconocido o ya liberado».
+			self._aviso(False, clave)
+			trabajo.release()
 
 		wx.CallLater(50, comprobar)
 

@@ -1,15 +1,17 @@
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: xeTranslate 1.0.0\n"
+"Project-Id-Version: xeTranslate 1.0.1\n"
+"Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
+"POT-Creation-Date: 2026-12-21 19:11+0100\n"
+"PO-Revision-Date: 2026-12-21 19:13+0100\n"
+"Last-Translator: Héctor J. Benítez Corredera\n"
+"Language-Team: English\n"
 "Language: en\n"
-"PO-Revision-Date: 2026-12-21 13:45+0100\n"
-"POT-Creation-Date: 2026-12-21 13:40+0100\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Last-Translator: Héctor J. Benítez Corredera\n"
-"Language-Team: English\n"
 
 #: addon\globalPlugins\xeTranslate\controles.py:117
 msgid "No hay ningún control enfocado."
@@ -33,7 +35,7 @@ msgstr "{nombre}. There is no detailed help for this control."
 msgid "&Aceptar"
 msgstr "&OK"
 
-#: addon\globalPlugins\xeTranslate\controles.py:153
+#: addon\globalPlugins\xeTranslate\controles.py:153 addon\globalPlugins\xeTranslate\gui_texto.py:211
 msgid "&Cancelar"
 msgstr "&Cancel"
 
@@ -80,8 +82,7 @@ msgstr "Version"
 msgid "Tamaño"
 msgstr "Size"
 
-#: addon\globalPlugins\xeTranslate\controles.py:320
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:143
+#: addon\globalPlugins\xeTranslate\controles.py:320 addon\globalPlugins\xeTranslate\gui_gestor.py:143
 msgid "Estado"
 msgstr "State"
 
@@ -96,10 +97,11 @@ msgstr "XeTranslate: configure lists"
 
 #: addon\globalPlugins\xeTranslate\controles.py:344
 msgid ""
-"Al moverse por las columnas de una lista (flechas izquierda y derecha, o "
-"Control+1 a 9),\n"
+"Al moverse por las columnas de una lista (flechas izquierda y derecha, o Control+1 a 9),\n"
 "elija qué quiere oír de cada celda:"
-msgstr "When moving through the columns of a list (left and right arrows, or Control+1 to 9),\nchoose what you want to hear from each cell:"
+msgstr ""
+"When moving through the columns of a list (left and right arrows, or Control+1 to 9),\n"
+"choose what you want to hear from each cell:"
 
 #: addon\globalPlugins\xeTranslate\controles.py:346
 msgid "Decir el número de &fila («Fila 3»)"
@@ -114,21 +116,15 @@ msgid "Decir el con&tenido de la celda"
 msgstr "Say the cell con&tent"
 
 #: addon\globalPlugins\xeTranslate\controles.py:352
-msgid ""
-"Antepone «Fila» y su número al leer una celda. Útil para saber en qué "
-"posición está; desactívelo si prefiere oír menos."
+msgid "Antepone «Fila» y su número al leer una celda. Útil para saber en qué posición está; desactívelo si prefiere oír menos."
 msgstr "Says “Row” and its number before reading a cell. Useful to know where you are; turn it off if you prefer to hear less."
 
 #: addon\globalPlugins\xeTranslate\controles.py:354
-msgid ""
-"Dice el título de la columna antes del contenido. Aconsejado mientras "
-"aprende qué columna es cada una."
+msgid "Dice el título de la columna antes del contenido. Aconsejado mientras aprende qué columna es cada una."
 msgstr "Says the column title before the content. Recommended while you learn which column is which."
 
 #: addon\globalPlugins\xeTranslate\controles.py:356
-msgid ""
-"Dice el texto de la celda. Si desactiva las tres opciones, se dirá "
-"igualmente el contenido."
+msgid "Dice el texto de la celda. Si desactiva las tres opciones, se dirá igualmente el contenido."
 msgstr "Says the text of the cell. If you turn off all three options, the content is still read."
 
 #: addon\globalPlugins\xeTranslate\controles.py:357
@@ -140,10 +136,7 @@ msgid "Columnas del &gestor de modelos (Espacio las muestra u oculta):"
 msgstr "Model manager col&umns (Space shows or hides them):"
 
 #: addon\globalPlugins\xeTranslate\controles.py:365
-msgid ""
-"Marque las columnas que quiere ver en la lista de modelos y ordénelas con "
-"los botones Subir y Bajar. La columna «Par de idiomas» siempre se muestra. "
-"Menos columnas significa lecturas más cortas."
+msgid "Marque las columnas que quiere ver en la lista de modelos y ordénelas con los botones Subir y Bajar. La columna «Par de idiomas» siempre se muestra. Menos columnas significa lecturas más cortas."
 msgstr "Check the columns you want to see in the model list and order them with the Move up and Move down buttons. The “Language pair” column is always shown. Fewer columns mean shorter readings."
 
 #: addon\globalPlugins\xeTranslate\controles.py:370
@@ -191,8 +184,7 @@ msgid "XeTranslate (traductor)"
 msgstr "XeTranslate (translator)"
 
 #. Translators: Label of the source language choice.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:73
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:381
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:73 addon\globalPlugins\xeTranslate\gui_ajustes.py:436 addon\globalPlugins\xeTranslate\gui_texto.py:198
 msgid "Idioma de &origen:"
 msgstr "&Source language:"
 
@@ -203,8 +195,7 @@ msgid "Idioma de NVDA ({l})"
 msgstr "NVDA language ({l})"
 
 #. Translators: Label of the target language choice.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:79
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:383
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:79 addon\globalPlugins\xeTranslate\gui_ajustes.py:438 addon\globalPlugins\xeTranslate\gui_texto.py:202
 msgid "Idioma de &destino:"
 msgstr "&Target language:"
 
@@ -248,564 +239,509 @@ msgid "Mostrar la traducción en braill&e"
 msgstr "Show the translation in &braille"
 
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:95
-msgid "&Pitidos al activar y desactivar"
-msgstr "Bee&ps when enabling and disabling"
+msgid "&Sonidos al activar y desactivar"
+msgstr "&Play sounds when enabling and disabling"
 
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:96
+msgid "Re&producir un sonido mientras se traduce un texto largo"
+msgstr "Play a sound while a long te&xt is being translated"
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:97
 msgid "Permitir &conexión a Internet para descargar modelos"
 msgstr "Allow &Internet connection to download models"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:104
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:106
 msgid "&Umbral de confianza de la detección (%):"
 msgstr "&Detection confidence threshold (%):"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:106
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:108
 msgid "Le&tras mínimas para traducir un texto:"
 msgstr "Minimum letters to translate a t&ext:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:108
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:110
 msgid "Tiempo má&ximo de espera de una traducción (milisegundos):"
 msgstr "Maximum &wait time for a translation (milliseconds):"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:110
-msgid "Espera &síncrona (milisegundos; 0 = nunca bloquear NVDA):"
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:112
+msgid "Espera síncrona (milisegundos; 0 = nunca blo&quear NVDA):"
 msgstr "S&ynchronous wait (milliseconds; 0 = never block NVDA):"
 
 #. Translators: Buttons of the settings panel.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:115
-#: addon\globalPlugins\xeTranslate\__init__.py:258
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:117 addon\globalPlugins\xeTranslate\__init__.py:261
 msgid "&Gestor de modelos..."
 msgstr "Model mana&ger..."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:116
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:118
 msgid "Opciones avan&zadas..."
 msgstr "Advanced opti&ons..."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:117
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:119
 msgid "Per&files por aplicación..."
 msgstr "Per-application pro&files..."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:118
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:120
 msgid "Términos fi&jos (glosario)..."
 msgstr "&Custom terms (glossary)..."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:119
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:121
 msgid "Configurar listas &y columnas..."
 msgstr "Configure lists and colum&ns..."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:123
-msgid ""
-"Idioma del texto que se va a traducir. «Automático» detecta el idioma de "
-"cada frase, lo más cómodo si lee contenido en varios idiomas. Elija un "
-"idioma fijo si siempre lee en el mismo: es algo más rápido y fiable con "
-"textos muy cortos."
-msgstr "Language of the text to translate. “Automatic” detects the language of each sentence, the most convenient choice if you read content in several languages. Choose a fixed language if you always read the same one: it is slightly faster and more reliable with very short texts."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:122
+msgid "&Herramientas de texto..."
+msgstr "Customi&ze text tools..."
 
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:126
-msgid ""
-"Idioma al que se traduce. Por defecto, el de la interfaz de NVDA. Necesita "
-"al menos un modelo instalado que llegue a este idioma (directamente o a "
-"través del inglés)."
+msgid "Idioma del texto que se va a traducir. «Automático» detecta el idioma de cada frase, lo más cómodo si lee contenido en varios idiomas. Elija un idioma fijo si siempre lee en el mismo: es algo más rápido y fiable con textos muy cortos."
+msgstr "Language of the text to translate. “Automatic” detects the language of each sentence, the most convenient choice if you read content in several languages. Choose a fixed language if you always read the same one: it is slightly faster and more reliable with very short texts."
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:129
+msgid "Idioma al que se traduce. Por defecto, el de la interfaz de NVDA. Necesita al menos un modelo instalado que llegue a este idioma (directamente o a través del inglés)."
 msgstr "Language to translate into. By default, the NVDA interface language. You need at least one installed model that reaches this language (directly or through English)."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:128
-msgid ""
-"Qué idioma suponer cuando la detección no está segura, por ejemplo con "
-"palabras sueltas como «OK». «Conservar el original» deja ese texto sin "
-"traducir. Aconsejado: el idioma que más lee, normalmente inglés."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:131
+msgid "Qué idioma suponer cuando la detección no está segura, por ejemplo con palabras sueltas como «OK». «Conservar el original» deja ese texto sin traducir. Aconsejado: el idioma que más lee, normalmente inglés."
 msgstr "Which language to assume when detection is not sure, for example with single words such as “OK”. “Keep the original” leaves that text untranslated. Recommended: the language you read most, usually English."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:130
-msgid ""
-"Si se marca, la traducción simultánea queda activa cada vez que arranca "
-"NVDA. Si no, se activa desde el menú Herramientas, XeTranslate, o con la "
-"tecla que usted asigne en Gestos de entrada."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:133
+msgid "Si se marca, la traducción simultánea queda activa cada vez que arranca NVDA. Si no, se activa desde el menú Herramientas, XeTranslate, o con la tecla que usted asigne en Gestos de entrada."
 msgstr "If checked, simultaneous translation is enabled every time NVDA starts. Otherwise it is enabled from the Tools menu, XeTranslate, or with the key you assign in Input gestures."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:132
-msgid ""
-"Detecta el idioma de cada frase por separado, para textos que mezclan "
-"idiomas. Aconsejado: activado."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:135
+msgid "Detecta el idioma de cada frase por separado, para textos que mezclan idiomas. Aconsejado: activado."
 msgstr "Detects the language of each sentence separately, for texts that mix languages. Recommended: on."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:133
-msgid ""
-"No traduce lo que ya está en el idioma destino, aunque haya elegido un "
-"idioma de origen fijo. Aconsejado: activado."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:136
+msgid "No traduce lo que ya está en el idioma destino, aunque haya elegido un idioma de origen fijo. Aconsejado: activado."
 msgstr "Does not translate what is already in the target language, even if you chose a fixed source language. Recommended: on."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:135
-msgid ""
-"Evita volver a traducir palabras que NVDA ya dice en su idioma, como «botón» "
-"o «marcado». Aconsejado: activado."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:138
+msgid "Evita volver a traducir palabras que NVDA ya dice en su idioma, como «botón» o «marcado». Aconsejado: activado."
 msgstr "Avoids translating again words that NVDA already says in its language, such as “button” or “checked”. Recommended: on."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:136
-msgid ""
-"Cambia la voz del sintetizador al idioma de la traducción, para que se "
-"pronuncie bien. Necesita que el sintetizador tenga una voz de ese idioma. "
-"Aconsejado: activado."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:139
+msgid "Cambia la voz del sintetizador al idioma de la traducción, para que se pronuncie bien. Necesita que el sintetizador tenga una voz de ese idioma. Aconsejado: activado."
 msgstr "Switches the synthesizer voice to the language of the translation so it is pronounced correctly. The synthesizer needs a voice for that language. Recommended: on."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:138
-msgid ""
-"Traduce también la lectura continua (NVDA+Flecha abajo). Desactívelo si "
-"quiere leer documentos largos en su idioma original."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:141
+msgid "Traduce también la lectura continua (NVDA+Flecha abajo). Desactívelo si quiere leer documentos largos en su idioma original."
 msgstr "Also translates say all (NVDA+Down arrow). Turn it off if you want to read long documents in their original language."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:140
-msgid ""
-"Muestra en la línea braille el texto traducido. Desactivado por defecto: el "
-"braille se queda con el original."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:143
+msgid "Muestra en la línea braille el texto traducido. Desactivado por defecto: el braille se queda con el original."
 msgstr "Shows the translated text on the braille display. Off by default: braille keeps the original."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:141
-msgid "Pitido agudo al activar la traducción y grave al desactivarla."
-msgstr "High beep when enabling translation and low beep when disabling it."
-
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:142
-msgid ""
-"Permite que XeTranslate use Internet, solo para actualizar el catálogo y "
-"descargar modelos. Si lo desmarca, nada sale del equipo. La traducción nunca "
-"usa Internet."
-msgstr "Allows XeTranslate to use the Internet, only to refresh the catalog and download models. If you uncheck it, nothing leaves your computer. Translation never uses the Internet."
-
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:144
-msgid ""
-"Seguridad mínima que debe tener la detección para fiarse del idioma "
-"detectado. Más alto: menos errores pero más textos sin traducir. Aconsejado: "
-"45."
-msgstr "Minimum confidence the detection must have before trusting the detected language. Higher: fewer mistakes but more untranslated texts. Recommended: 45."
+msgid "Sonido al activar y al desactivar la traducción, y al entrar y salir de la capa de órdenes. Aconsejado: activado."
+msgstr "Sound when enabling and disabling translation, and when entering and leaving the command layer. Recommended: on."
 
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:146
-msgid ""
-"Los textos con menos letras que este número no se traducen (por ejemplo, "
-"letras sueltas). Aconsejado: 2."
-msgstr "Texts with fewer letters than this number are not translated (for example, single letters). Recommended: 2."
-
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:147
-msgid ""
-"Si una traducción tarda más de este tiempo, se lee el texto original para no "
-"dejarle en silencio. Aconsejado: 2500 milisegundos."
-msgstr "If a translation takes longer than this, the original text is read so you are not left in silence. Recommended: 2500 milliseconds."
+msgid "Cuando traduce la selección, el portapapeles o un texto escrito y la traducción tarda (por ejemplo, un texto largo), suena un aviso suave que se repite hasta que termina. La traducción simultánea de la voz nunca suena. Aconsejado: activado."
+msgstr "When you translate the selection, the clipboard or a written text and the translation takes a while (for example, a long text), a soft sound repeats until it finishes. Simultaneous speech translation never plays it. Recommended: on."
 
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:149
-msgid ""
-"Tiempo que NVDA puede esperar una traducción antes de seguir. 0 significa "
-"que NVDA nunca se detiene esperando, lo más seguro y aconsejado. Valores de "
-"30 a 80 pueden sonar más fluidos en equipos rápidos."
-msgstr "Time NVDA may wait for a translation before continuing. 0 means NVDA never stops to wait, the safest and recommended value. Values from 30 to 80 may sound smoother on fast computers."
+msgid "Permite que XeTranslate use Internet, solo para actualizar el catálogo y descargar modelos. Si lo desmarca, nada sale del equipo. La traducción nunca usa Internet."
+msgstr "Allows XeTranslate to use the Internet, only to refresh the catalog and download models. If you uncheck it, nothing leaves your computer. Translation never uses the Internet."
 
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:151
-msgid ""
-"Abre el gestor de modelos para descargar, quitar, verificar, exportar o "
-"importar modelos de idioma."
-msgstr "Opens the model manager to download, remove, verify, export or import language models."
-
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:152
-msgid ""
-"Opciones del motor (rapidez, memoria) y de las descargas. Los valores de "
-"fábrica sirven para la mayoría."
-msgstr "Engine options (speed, memory) and download options. The factory values suit most people."
+msgid "Seguridad mínima que debe tener la detección para fiarse del idioma detectado. Más alto: menos errores pero más textos sin traducir. Aconsejado: 45."
+msgstr "Minimum confidence the detection must have before trusting the detected language. Higher: fewer mistakes but more untranslated texts. Recommended: 45."
 
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:153
-msgid ""
-"Permite que una aplicación concreta traduzca siempre, nunca o según la "
-"configuración general, con idiomas propios."
-msgstr "Lets a specific application always translate, never translate or follow the general setting, with its own languages."
+msgid "Los textos con menos letras que este número no se traducen (por ejemplo, letras sueltas). Aconsejado: 2."
+msgstr "Texts with fewer letters than this number are not translated (for example, single letters). Recommended: 2."
 
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:154
-msgid ""
-"Traducciones fijas que tienen prioridad, por ejemplo «Home» se dirá siempre "
-"«Inicio»."
+msgid "Si una traducción tarda más de este tiempo, se lee el texto original para no dejarle en silencio. Aconsejado: 2500 milisegundos."
+msgstr "If a translation takes longer than this, the original text is read so you are not left in silence. Recommended: 2500 milliseconds."
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:156
+msgid "Tiempo que NVDA puede esperar una traducción antes de seguir. 0 significa que NVDA nunca se detiene esperando, lo más seguro y aconsejado. Valores de 30 a 80 pueden sonar más fluidos en equipos rápidos."
+msgstr "Time NVDA may wait for a translation before continuing. 0 means NVDA never stops to wait, the safest and recommended value. Values from 30 to 80 may sound smoother on fast computers."
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:158
+msgid "Abre el gestor de modelos para descargar, quitar, verificar, exportar o importar modelos de idioma."
+msgstr "Opens the model manager to download, remove, verify, export or import language models."
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:159
+msgid "Opciones del motor (rapidez, memoria) y de las descargas. Los valores de fábrica sirven para la mayoría."
+msgstr "Engine options (speed, memory) and download options. The factory values suit most people."
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:160
+msgid "Permite que una aplicación concreta traduzca siempre, nunca o según la configuración general, con idiomas propios."
+msgstr "Lets a specific application always translate, never translate or follow the general setting, with its own languages."
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:161
+msgid "Traducciones fijas que tienen prioridad, por ejemplo «Home» se dirá siempre «Inicio»."
 msgstr "Fixed translations that take priority, for example “Home” will always be said as “Inicio”."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:155
-msgid ""
-"Elige qué se dice al moverse por las columnas de las listas (fila, nombre de "
-"la columna, contenido) y qué columnas muestra el gestor de modelos y en qué "
-"orden."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:162
+msgid "Elige qué se dice al moverse por las columnas de las listas (fila, nombre de la columna, contenido) y qué columnas muestra el gestor de modelos y en qué orden."
 msgstr "Chooses what is said when moving through list columns (row, column name, content) and which columns the model manager shows and in what order."
 
-#. Translators: Shown when the native core could not be loaded.
 #: addon\globalPlugins\xeTranslate\gui_ajustes.py:164
-#: addon\globalPlugins\xeTranslate\__init__.py:331
-#: addon\globalPlugins\xeTranslate\__init__.py:387
+msgid "Opciones de la traducción de la selección y del portapapeles (mostrarla en un diálogo, copiarla) y de la función de escribir un texto traducido y pegarlo en el campo enfocado."
+msgstr "Options for translating the selection and the clipboard (show it in a dialog, copy it) and for the feature that writes a translated text and pastes it into the focused field."
+
+#. Translators: Shown when the native core could not be loaded.
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:174 addon\globalPlugins\xeTranslate\__init__.py:337 addon\globalPlugins\xeTranslate\__init__.py:396
 #, python-brace-format
 msgid "El núcleo de traducción no está disponible: {e}"
 msgstr "The translation core is not available: {e}"
 
+#. Translators: Title of the text tools options dialog.
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:211
+msgid "XeTranslate: herramientas de texto"
+msgstr "XeTranslate: text tools"
+
+#. Translators: Options of the text tools dialog.
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:216
+msgid "Mostrar en un diálogo la traducción de la &selección"
+msgstr "Show the translation of the &selection in a dialog"
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:217
+msgid "Mostrar en un diálogo la traducción del &portapapeles"
+msgstr "Show the translation of the clip&board in a dialog"
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:218
+msgid "C&opiar también la traducción al portapapeles"
+msgstr "Also co&py the translation to the clipboard"
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:219
+msgid "&Restaurar el portapapeles después de pegar un texto escrito"
+msgstr "&Restore the clipboard after pasting a written text"
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:224
+msgid "Al traducir el texto seleccionado, abre un diálogo con el original y la traducción, donde puede leerlos con calma, copiarlos o traducir a otro idioma. Desmarcado: NVDA dice la traducción sin abrir nada."
+msgstr "When translating the selected text, opens a dialog with the original and the translation, where you can read them calmly, copy them or translate into another language. Unchecked: NVDA speaks the translation without opening anything."
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:226
+msgid "Igual que la opción anterior, pero para la traducción del portapapeles."
+msgstr "Same as the previous option, but for the clipboard translation."
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:227
+msgid "Deja la traducción de la selección o del portapapeles en el portapapeles, lista para pegarla donde quiera. Desmarcado: el portapapeles no se toca."
+msgstr "Puts the translation of the selection or the clipboard on the clipboard, ready to paste wherever you want. Unchecked: the clipboard is not touched."
+
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:229
+msgid "La función «Escribir traducido» usa el portapapeles para pegar. Marcado, después de pegar vuelve a dejar en el portapapeles lo que tenía antes (si era texto). Aconsejado: activado."
+msgstr "The “Write translated” feature uses the clipboard to paste. Checked, after pasting it puts back what the clipboard held before (if it was text). Recommended: on."
+
 #. Translators: Title of the advanced options dialog.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:200
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:255
 msgid "XeTranslate: opciones avanzadas"
 msgstr "XeTranslate: advanced options"
 
 #. Translators: Labels of the advanced options.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:206
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:261
 msgid "&Haz de búsqueda (1 = más rápido, más = algo mejor):"
 msgstr "&Beam size (1 = fastest, higher = slightly better):"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:207
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:262
 msgid "Hilos por &modelo:"
 msgstr "&Threads per model:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:208
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:263
 msgid "Traducciones &simultáneas:"
 msgstr "&Simultaneous translations:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:209
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:264
 msgid "Modelos cargados a la ve&z:"
 msgstr "&Models loaded at once:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:210
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:265
 msgid "Entradas de la caché de &traducciones:"
 msgstr "Translation cac&he entries:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:211
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:266
 msgid "Permitir rutas con idioma &pivote (dos modelos encadenados)"
 msgstr "Allow &pivot routes (two chained models)"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:214
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:269
 msgid "&Familia preferida si hay varias:"
 msgstr "Pre&ferred family when there are several:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:217
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:272
 msgid "&Descargas simultáneas:"
 msgstr "Simultaneous &downloads:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:219
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:274
 msgid "A&visos de las descargas:"
 msgstr "Download &notifications:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:220
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:275
 msgid "Ninguno"
 msgstr "None"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:220
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:275
 msgid "Al terminar o fallar"
 msgstr "When finished or failed"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:220
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:275
 msgid "Cada 25 % y al terminar"
 msgstr "Every 25 % and when finished"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:223
-msgid ""
-"Cuántas alternativas explora el traductor. 1 es lo más rápido y permite "
-"cancelar al instante; 2 o más puede mejorar un poco la calidad a costa de "
-"rapidez. Aconsejado para traducción simultánea: 1."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:278
+msgid "Cuántas alternativas explora el traductor. 1 es lo más rápido y permite cancelar al instante; 2 o más puede mejorar un poco la calidad a costa de rapidez. Aconsejado para traducción simultánea: 1."
 msgstr "How many alternatives the translator explores. 1 is the fastest and allows instant cancellation; 2 or more may improve quality slightly at the cost of speed. Recommended for simultaneous translation: 1."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:225
-msgid ""
-"Copias del modelo que traducen a la vez (comparten la memoria de los pesos). "
-"Más copias ayudan con lectura continua en procesadores con muchos núcleos. "
-"Aconsejado: 1."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:280
+msgid "Copias del modelo que traducen a la vez (comparten la memoria de los pesos). Más copias ayudan con lectura continua en procesadores con muchos núcleos. Aconsejado: 1."
 msgstr "Copies of the model that translate at the same time (they share the memory of the weights). More copies help say all on processors with many cores. Recommended: 1."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:227
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:282
 msgid "Traducciones que se procesan en paralelo. Aconsejado: 2."
 msgstr "Translations processed in parallel. Recommended: 2."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:228
-msgid ""
-"Cuántos modelos se mantienen cargados en memoria. Más modelos cambian de "
-"idioma sin esperas pero usan más memoria (unos 75 a 140 MB cada uno). "
-"Aconsejado: 2."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:283
+msgid "Cuántos modelos se mantienen cargados en memoria. Más modelos cambian de idioma sin esperas pero usan más memoria (unos 75 a 140 MB cada uno). Aconsejado: 2."
 msgstr "How many models are kept loaded in memory. More models switch language without waiting but use more memory (about 40 to 140 MB each). Recommended: 2."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:230
-msgid ""
-"Cuántas traducciones recientes se recuerdan para repetirlas al instante. 0 "
-"desactiva la memoria. Aconsejado: 4000."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:285
+msgid "Cuántas traducciones recientes se recuerdan para repetirlas al instante. 0 desactiva la memoria. Aconsejado: 4000."
 msgstr "How many recent translations are remembered to repeat them instantly. 0 disables this memory. Recommended: 4000."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:231
-msgid ""
-"Si no hay un modelo directo, permite traducir encadenando dos (por ejemplo "
-"francés → inglés → español). Aconsejado: activado."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:286
+msgid "Si no hay un modelo directo, permite traducir encadenando dos (por ejemplo francés → inglés → español). Aconsejado: activado."
 msgstr "If there is no direct model, allows translating by chaining two (for example French → English → Spanish). Recommended: on."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:233
-msgid ""
-"Qué familia usar cuando hay varios modelos para el mismo par. Firefox: la "
-"más rápida y ligera, aconsejada. OPUS-MT y Argos: alternativas."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:288
+msgid "Qué familia usar cuando hay varios modelos para el mismo par. Firefox: la más rápida y ligera, aconsejada. OPUS-MT y Argos: alternativas."
 msgstr "Which family to use when there are several models for the same pair. Firefox: the fastest and lightest, recommended. OPUS-MT and Argos: alternatives."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:235
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:290
 msgid "Cuántos modelos se descargan a la vez. Aconsejado: 2."
 msgstr "How many models are downloaded at the same time. Recommended: 2."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:236
-msgid ""
-"Qué avisos por voz da NVDA sobre las descargas: ninguno, al terminar o "
-"fallar, o también cada 25 %."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:291
+msgid "Qué avisos por voz da NVDA sobre las descargas: ninguno, al terminar o fallar, o también cada 25 %."
 msgstr "Which spoken notifications NVDA gives about downloads: none, when finished or failed, or also every 25 %."
 
 #. Translators: Title of the per-application profiles dialog.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:269
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:324
 msgid "XeTranslate: perfiles por aplicación"
 msgstr "XeTranslate: per-application profiles"
 
 #. Translators: Label of the profile list.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:274
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:329
 msgid "Perfi&les:"
 msgstr "Profi&les:"
 
 #. Translators: Translation mode of a profile.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:276
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:331
 msgid "&Traducción en esta aplicación:"
 msgstr "&Translation in this application:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:277
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:332
 msgid "Según la configuración general"
 msgstr "Follow the general setting"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:277
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:332
 msgid "Siempre activa"
 msgstr "Always on"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:277
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:332
 msgid "Nunca"
 msgstr "Never"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:278
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:280
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:333 addon\globalPlugins\xeTranslate\gui_ajustes.py:335
 msgid "Usar el general"
 msgstr "Use the general one"
 
 #. Translators: Label of the source language filter.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:279
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:79
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:334 addon\globalPlugins\xeTranslate\gui_gestor.py:79
 msgid "&Origen:"
 msgstr "&Source:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:281
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:336
 msgid "&Destino:"
 msgstr "Tar&get:"
 
 #. Translators: Buttons of the profile dialog.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:284
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:339
 msgid "Añadir apl&icación..."
 msgstr "Add appl&ication..."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:285
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:340
 msgid "&Quitar perfil"
 msgstr "&Remove profile"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:292
-msgid ""
-"Aplicaciones con un comportamiento propio. Elija una para ver y cambiar su "
-"configuración."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:347
+msgid "Aplicaciones con un comportamiento propio. Elija una para ver y cambiar su configuración."
 msgstr "Applications with their own behaviour. Choose one to see and change its settings."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:293
-msgid ""
-"«Según la configuración general» sigue el atajo de activar y desactivar; "
-"«Siempre activa» traduce en esta aplicación aunque la traducción general "
-"esté desactivada; «Nunca» no traduce aquí."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:348
+msgid "«Según la configuración general» sigue el atajo de activar y desactivar; «Siempre activa» traduce en esta aplicación aunque la traducción general esté desactivada; «Nunca» no traduce aquí."
 msgstr "“Follow the general setting” follows the toggle command; “Always on” translates in this application even when general translation is off; “Never” does not translate here."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:295
-msgid ""
-"Idioma de origen solo para esta aplicación. «Usar el general» toma el de las "
-"opciones."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:350
+msgid "Idioma de origen solo para esta aplicación. «Usar el general» toma el de las opciones."
 msgstr "Source language for this application only. “Use the general one” takes the one from the options."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:296
-msgid ""
-"Idioma de destino solo para esta aplicación. «Usar el general» toma el de "
-"las opciones."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:351
+msgid "Idioma de destino solo para esta aplicación. «Usar el general» toma el de las opciones."
 msgstr "Target language for this application only. “Use the general one” takes the one from the options."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:297
-msgid ""
-"Añade una aplicación por el nombre de su módulo de NVDA. Se propone la "
-"última aplicación usada."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:352
+msgid "Añade una aplicación por el nombre de su módulo de NVDA. Se propone la última aplicación usada."
 msgstr "Adds an application by the name of its NVDA module. The last application used is suggested."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:298
-msgid ""
-"Quita el perfil de la aplicación elegida; volverá a usar la configuración "
-"general."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:353
+msgid "Quita el perfil de la aplicación elegida; volverá a usar la configuración general."
 msgstr "Removes the profile of the chosen application; it will use the general settings again."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:344
-msgid ""
-"Nombre de la aplicación (módulo de NVDA, por ejemplo «firefox» o «winword»):"
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:399
+msgid "Nombre de la aplicación (módulo de NVDA, por ejemplo «firefox» o «winword»):"
 msgstr "Application name (NVDA module, for example “firefox” or “winword”):"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:345
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:400
 msgid "Añadir aplicación"
 msgstr "Add application"
 
 #. Translators: Title of the glossary dialog.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:372
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:427
 msgid "XeTranslate: términos fijos (glosario)"
 msgstr "XeTranslate: custom terms (glossary)"
 
 #. Translators: Label of the glossary list.
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:377
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:432
 msgid "&Entradas:"
 msgstr "&Entries:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:378
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:433
 msgid "Original"
 msgstr "Original"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:378
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:433
 msgid "Traducción"
 msgstr "Translation"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:378
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:433
 msgid "Idiomas"
 msgstr "Languages"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:378
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:433
 msgid "Modo"
 msgstr "Mode"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:380
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:435
 msgid "Cualquiera"
 msgstr "Any"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:385
+#. Translators: Labels of the translation result dialog.
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:440 addon\globalPlugins\xeTranslate\gui_texto.py:81
 msgid "&Texto original:"
 msgstr "Original te&xt:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:386
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:441
 msgid "T&raducción:"
 msgstr "T&ranslation:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:387
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:442
 msgid "&Modo:"
 msgstr "&Mode:"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:388
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:443
 msgid "Sustituir el texto completo antes de traducir"
 msgstr "Replace the whole text before translating"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:388
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:443
 msgid "Corregir palabras en la traducción"
 msgstr "Correct words in the translation"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:390
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:445
 msgid "Distinguir ma&yúsculas"
 msgstr "Match &upper and lower case"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:392
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:447
 msgid "A&ñadir"
 msgstr "A&dd"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:393
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:448
 msgid "&Quitar"
 msgstr "Remo&ve"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:394
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:449
 msgid "&Importar..."
 msgstr "&Import..."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:402
-msgid ""
-"Términos fijos guardados. Flechas izquierda y derecha leen cada columna."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:457
+msgid "Términos fijos guardados. Flechas izquierda y derecha leen cada columna."
 msgstr "Saved custom terms. Left and right arrows read each column."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:403
-msgid ""
-"Idioma del texto original al que se aplica la entrada. «Cualquiera» la "
-"aplica sea cual sea el origen."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:458
+msgid "Idioma del texto original al que se aplica la entrada. «Cualquiera» la aplica sea cual sea el origen."
 msgstr "Language of the original text the entry applies to. “Any” applies it whatever the source is."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:404
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:459
 msgid "Idioma de la traducción al que se aplica la entrada."
 msgstr "Language of the translation the entry applies to."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:405
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:460
 msgid "Texto tal como aparece en el original, por ejemplo «Home»."
 msgstr "Text exactly as it appears in the original, for example “Home”."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:406
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:461
 msgid "Cómo debe decirse, por ejemplo «Inicio»."
 msgstr "How it must be said, for example “Inicio”."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:407
-msgid ""
-"«Sustituir el texto completo» se usa cuando todo el fragmento coincide "
-"(ideal para nombres de botones). «Corregir palabras en la traducción» cambia "
-"una palabra dentro de cualquier traducción."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:462
+msgid "«Sustituir el texto completo» se usa cuando todo el fragmento coincide (ideal para nombres de botones). «Corregir palabras en la traducción» cambia una palabra dentro de cualquier traducción."
 msgstr "“Replace the whole text” is used when the whole fragment matches (ideal for button names). “Correct words in the translation” changes a word inside any translation."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:409
-msgid ""
-"Si se marca, «Home» y «home» se consideran distintos. Aconsejado: desmarcado."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:464
+msgid "Si se marca, «Home» y «home» se consideran distintos. Aconsejado: desmarcado."
 msgstr "If checked, “Home” and “home” are considered different. Recommended: unchecked."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:410
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:465
 msgid "Añade la entrada con los datos escritos arriba."
 msgstr "Adds the entry with the data typed above."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:411
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:466
 msgid "Quita la entrada seleccionada en la lista."
 msgstr "Removes the entry selected in the list."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:412
-msgid ""
-"Añade entradas desde un archivo JSON o de texto tabulado: origen, destino, "
-"original y traducción."
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:467
+msgid "Añade entradas desde un archivo JSON o de texto tabulado: origen, destino, original y traducción."
 msgstr "Adds entries from a JSON or tab-separated text file: source, target, original and translation."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:427
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:482
 msgid "cualquiera"
 msgstr "any"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:429
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:484
 msgid "Sustituir"
 msgstr "Replace"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:429
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:484
 msgid "Corregir salida"
 msgstr "Correct output"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:437
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:492
 msgid "Escriba el texto original."
 msgstr "Type the original text."
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:437
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:492
 msgid "Glosario"
 msgstr "Glossary"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:450
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:505
 msgid "Añadido"
 msgstr "Added"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:460
-msgid ""
-"Importar glosario (JSON o texto tabulado: origen, destino, original, "
-"traducción)"
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:515
+msgid "Importar glosario (JSON o texto tabulado: origen, destino, original, traducción)"
 msgstr "Import glossary (JSON or tab-separated text: source, target, original, translation)"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:461
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:516
 msgid "Glosarios (*.json;*.txt;*.tsv)|*.json;*.txt;*.tsv"
 msgstr "Glossaries (*.json;*.txt;*.tsv)|*.json;*.txt;*.tsv"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:479
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:489
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:253
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:365
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:480
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:505
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:533
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:545
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:588
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:602
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:623
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:636
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:738
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:820
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:534 addon\globalPlugins\xeTranslate\gui_ajustes.py:544 addon\globalPlugins\xeTranslate\gui_gestor.py:253 addon\globalPlugins\xeTranslate\gui_gestor.py:365 addon\globalPlugins\xeTranslate\gui_gestor.py:480 addon\globalPlugins\xeTranslate\gui_gestor.py:505 addon\globalPlugins\xeTranslate\gui_gestor.py:533 addon\globalPlugins\xeTranslate\gui_gestor.py:545 addon\globalPlugins\xeTranslate\gui_gestor.py:588 addon\globalPlugins\xeTranslate\gui_gestor.py:602 addon\globalPlugins\xeTranslate\gui_gestor.py:623 addon\globalPlugins\xeTranslate\gui_gestor.py:636 addon\globalPlugins\xeTranslate\gui_gestor.py:738 addon\globalPlugins\xeTranslate\gui_gestor.py:820
 msgid "Error"
 msgstr "Error"
 
-#: addon\globalPlugins\xeTranslate\gui_ajustes.py:483
+#: addon\globalPlugins\xeTranslate\gui_ajustes.py:538
 #, python-brace-format
 msgid "Importadas {n} entradas."
 msgstr "{n} entries imported."
@@ -830,8 +766,7 @@ msgstr "&Target:"
 msgid "&Proveedor:"
 msgstr "&Provider:"
 
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:86
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:261
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:86 addon\globalPlugins\xeTranslate\gui_gestor.py:261
 msgid "Todos"
 msgstr "All"
 
@@ -868,8 +803,7 @@ msgstr "Sea&rch:"
 #. --- Lista principal con casillas nativas
 #. Translators: Label of the model list.
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:100
-msgid ""
-"Mode&los (Espacio marca; Ctrl+A marca todos, Ctrl+Mayús+A los desmarca):"
+msgid "Mode&los (Espacio marca; Ctrl+A marca todos, Ctrl+Mayús+A los desmarca):"
 msgstr "Mode&ls (Space checks; Ctrl+A checks all, Ctrl+Shift+A unchecks them):"
 
 #. Translators: Label of the read-only summary field.
@@ -946,18 +880,15 @@ msgid "Restante"
 msgstr "Remaining"
 
 #. Translators: Buttons acting on the focused download.
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:149
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:827
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:149 addon\globalPlugins\xeTranslate\gui_gestor.py:827
 msgid "Pau&sar"
 msgstr "Pa&use"
 
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:150
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:828
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:150 addon\globalPlugins\xeTranslate\gui_gestor.py:828
 msgid "Rea&nudar"
 msgstr "R&esume"
 
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:151
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:830
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:151 addon\globalPlugins\xeTranslate\gui_gestor.py:830
 msgid "&Detalle del error"
 msgstr "Error expla&nation"
 
@@ -966,147 +897,92 @@ msgid "Limpiar &historial..."
 msgstr "Clear &history..."
 
 #. Translators: Close button.
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:160
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:861
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:160 addon\globalPlugins\xeTranslate\gui_gestor.py:861 addon\globalPlugins\xeTranslate\gui_texto.py:96
 msgid "Ce&rrar"
 msgstr "Cl&ose"
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:205
-msgid ""
-"Muestra solo los modelos que traducen desde este idioma. «Todos» quita el "
-"filtro. No cambia nada de lo instalado; solo lo que ve en la lista."
+msgid "Muestra solo los modelos que traducen desde este idioma. «Todos» quita el filtro. No cambia nada de lo instalado; solo lo que ve en la lista."
 msgstr "Shows only the models that translate from this language. “All” removes the filter. It does not change anything installed; only what you see in the list."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:207
-msgid ""
-"Muestra solo los modelos que traducen hacia este idioma. Al abrir se elige "
-"el idioma de destino configurado, que suele ser lo que necesita."
+msgid "Muestra solo los modelos que traducen hacia este idioma. Al abrir se elige el idioma de destino configurado, que suele ser lo que necesita."
 msgstr "Shows only the models that translate into this language. When opening, the configured target language is selected, which is usually what you need."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:209
-msgid ""
-"Filtra por la procedencia de los modelos. Firefox: los más rápidos y "
-"ligeros, aconsejados para la traducción simultánea. OPUS-MT: la mayor "
-"variedad de idiomas. Argos: alternativa con buena calidad. Detector: mejora "
-"la detección automática del idioma."
+msgid "Filtra por la procedencia de los modelos. Firefox: los más rápidos y ligeros, aconsejados para la traducción simultánea. OPUS-MT: la mayor variedad de idiomas. Argos: alternativa con buena calidad. Detector: mejora la detección automática del idioma."
 msgstr "Filters by where the models come from. Firefox: the fastest and lightest, recommended for simultaneous translation. OPUS-MT: the widest variety of languages. Argos: an alternative with good quality. Detector: improves automatic language detection."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:212
-msgid ""
-"«Recomendados e instalados» enseña, por cada par y proveedor, la mejor "
-"opción para empezar. «Todos los compatibles» añade variantes grandes, más "
-"lentas. Aconsejado: Recomendados."
+msgid "«Recomendados e instalados» enseña, por cada par y proveedor, la mejor opción para empezar. «Todos los compatibles» añade variantes grandes, más lentas. Aconsejado: Recomendados."
 msgstr "“Recommended and installed” shows, for each pair and provider, the best option to start with. “All compatible” adds large variants, which are slower. Recommended: Recommended."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:214
-msgid ""
-"Escriba parte del nombre de un idioma o del identificador para filtrar la "
-"lista mientras escribe."
+msgid "Escriba parte del nombre de un idioma o del identificador para filtrar la lista mientras escribe."
 msgstr "Type part of a language name or of the identifier to filter the list as you type."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:215
-msgid ""
-"Lista de modelos. Espacio marca o desmarca; Control+A marca todos y "
-"Control+Mayúsculas+A los desmarca; Intro abre la información; flechas "
-"izquierda y derecha o Control+1 a 9 leen cada columna. Después use Descargar "
-"marcados o Quitar marcados."
+msgid "Lista de modelos. Espacio marca o desmarca; Control+A marca todos y Control+Mayúsculas+A los desmarca; Intro abre la información; flechas izquierda y derecha o Control+1 a 9 leen cada columna. Después use Descargar marcados o Quitar marcados."
 msgstr "List of models. Space checks or unchecks; Control+A checks all and Control+Shift+A unchecks them; Enter opens the information; left and right arrows or Control+1 to 9 read each column. Then use Download checked or Remove checked."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:218
-msgid ""
-"Resumen de la lista: cuántos modelos hay, cuántos ha marcado, si el par "
-"elegido necesita dos modelos encadenados y la fecha del catálogo."
+msgid "Resumen de la lista: cuántos modelos hay, cuántos ha marcado, si el par elegido necesita dos modelos encadenados y la fecha del catálogo."
 msgstr "Summary of the list: how many models there are, how many you checked, whether the chosen pair needs two chained models and the catalog date."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:220
-msgid ""
-"Descarga e instala los modelos marcados (o el enfocado si no hay marcas). "
-"Necesita Internet solo durante la descarga; después funcionan sin conexión. "
-"Puede seguir trabajando mientras descarga."
+msgid "Descarga e instala los modelos marcados (o el enfocado si no hay marcas). Necesita Internet solo durante la descarga; después funcionan sin conexión. Puede seguir trabajando mientras descarga."
 msgstr "Downloads and installs the checked models (or the focused one if nothing is checked). The Internet is needed only during the download; afterwards they work offline. You can keep working while it downloads."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:222
-msgid ""
-"Borra del disco los modelos instalados que haya marcado. Pide confirmación. "
-"Podrá volver a descargarlos cuando quiera."
+msgid "Borra del disco los modelos instalados que haya marcado. Pide confirmación. Podrá volver a descargarlos cuando quiera."
 msgstr "Deletes the checked installed models from the disk. It asks for confirmation. You can download them again whenever you want."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:224
-msgid ""
-"Detiene todas las descargas en curso. Podrá reanudarlas después desde la "
-"lista de descargas."
+msgid "Detiene todas las descargas en curso. Podrá reanudarlas después desde la lista de descargas."
 msgstr "Stops all downloads in progress. You can resume them later from the downloads list."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:225
-msgid ""
-"Consulta en Internet los modelos que ofrecen Firefox, OPUS-MT y Argos. "
-"Aconsejado de vez en cuando para ver idiomas nuevos. No envía ningún texto "
-"suyo."
+msgid "Consulta en Internet los modelos que ofrecen Firefox, OPUS-MT y Argos. Aconsejado de vez en cuando para ver idiomas nuevos. No envía ningún texto suyo."
 msgstr "Checks on the Internet which models Firefox, OPUS-MT and Argos offer. Recommended from time to time to see new languages. It never sends any of your text."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:227
-msgid ""
-"Muestra los detalles del modelo enfocado: origen, tamaño, licencia y "
-"atribución. También con Intro en la lista."
+msgid "Muestra los detalles del modelo enfocado: origen, tamaño, licencia y atribución. También con Intro en la lista."
 msgstr "Shows the details of the focused model: source, size, license and attribution. Also with Enter in the list."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:228
-msgid ""
-"Si tiene varios modelos para el mismo par, este será el que se use. Sin "
-"preferido, XeTranslate elige el más rápido según la familia preferida de las "
-"opciones."
+msgid "Si tiene varios modelos para el mismo par, este será el que se use. Sin preferido, XeTranslate elige el más rápido según la familia preferida de las opciones."
 msgstr "If you have several models for the same pair, this one will be used. Without a preferred one, XeTranslate chooses the fastest according to the preferred family in the options."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:230
-msgid ""
-"Comprueba que los archivos del modelo enfocado no están dañados. Si falla, "
-"quítelo y vuelva a descargarlo."
+msgid "Comprueba que los archivos del modelo enfocado no están dañados. Si falla, quítelo y vuelva a descargarlo."
 msgstr "Checks that the files of the focused model are not damaged. If it fails, remove it and download it again."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:231
-msgid ""
-"Guarda el modelo enfocado en un archivo .xtmodel para instalarlo en otro "
-"equipo sin Internet."
+msgid "Guarda el modelo enfocado en un archivo .xtmodel para instalarlo en otro equipo sin Internet."
 msgstr "Saves the focused model in an .xtmodel file to install it on another computer without Internet."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:232
-msgid ""
-"Instala un modelo desde un archivo .xtmodel creado con Exportar. No necesita "
-"Internet."
+msgid "Instala un modelo desde un archivo .xtmodel creado con Exportar. No necesita Internet."
 msgstr "Installs a model from an .xtmodel file created with Export. No Internet needed."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:233
-msgid ""
-"Todas las descargas y tareas: en curso, en pausa, con error y completadas, "
-"con su progreso, velocidad y tiempo restante. Se actualiza sola sin mover el "
-"cursor. Intro muestra el detalle de un error; la tecla Aplicaciones abre un "
-"menú con las acciones posibles para la descarga enfocada."
+msgid "Todas las descargas y tareas: en curso, en pausa, con error y completadas, con su progreso, velocidad y tiempo restante. Se actualiza sola sin mover el cursor. Intro muestra el detalle de un error; la tecla Aplicaciones abre un menú con las acciones posibles para la descarga enfocada."
 msgstr "All downloads and tasks: in progress, paused, failed and completed, with their progress, speed and remaining time. It updates by itself without moving the cursor. Enter shows the explanation of an error; the Applications key opens a menu with the possible actions for the focused download."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:236
-msgid ""
-"Detiene la descarga enfocada conservando lo ya descargado. Solo disponible "
-"mientras está en cola o en curso. Útil si necesita la conexión para otra "
-"cosa."
+msgid "Detiene la descarga enfocada conservando lo ya descargado. Solo disponible mientras está en cola o en curso. Útil si necesita la conexión para otra cosa."
 msgstr "Stops the focused download keeping what has already been downloaded. Only available while it is queued or in progress. Useful if you need the connection for something else."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:238
-msgid ""
-"Continúa la descarga enfocada desde donde se quedó (en pausa, cancelada o "
-"con error). Si el servidor ya no permite continuar, empieza de nuevo "
-"automáticamente."
+msgid "Continúa la descarga enfocada desde donde se quedó (en pausa, cancelada o con error). Si el servidor ya no permite continuar, empieza de nuevo automáticamente."
 msgstr "Continues the focused download from where it stopped (paused, cancelled or failed). If the server no longer allows continuing, it starts again automatically."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:240
-msgid ""
-"Explica en lenguaje llano qué ha fallado en la descarga enfocada y qué puede "
-"hacer."
+msgid "Explica en lenguaje llano qué ha fallado en la descarga enfocada y qué puede hacer."
 msgstr "Explains in plain language what went wrong with the focused download and what you can do."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:241
-msgid ""
-"Quita entradas terminadas de la lista: completadas, con error o canceladas, "
-"en pausa, o todas. No borra ningún modelo instalado."
+msgid "Quita entradas terminadas de la lista: completadas, con error o canceladas, en pausa, o todas. No borra ningún modelo instalado."
 msgstr "Removes finished entries from the list: completed, failed or cancelled, paused, or all. It does not delete any installed model."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:243
@@ -1119,9 +995,7 @@ msgid "Detección de idioma (176 idiomas)"
 msgstr "Language detection (176 languages)"
 
 #. Translators: Model state: waiting in the download queue.
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:345
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:363
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:672
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:345 addon\globalPlugins\xeTranslate\gui_gestor.py:363 addon\globalPlugins\xeTranslate\gui_gestor.py:672
 msgid "En cola"
 msgstr "Queued"
 
@@ -1202,9 +1076,7 @@ msgstr "Installed pair: {m}."
 
 #. Translators: No direct model exists for the pair.
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:438
-msgid ""
-"No hay modelo directo para este par; instale dos modelos que pasen por otro "
-"idioma (por ejemplo, el inglés)."
+msgid "No hay modelo directo para este par; instale dos modelos que pasen por otro idioma (por ejemplo, el inglés)."
 msgstr "There is no direct model for this pair; install two models that go through another language (for example, English)."
 
 #. Translators: Date of the last catalog update.
@@ -1228,9 +1100,7 @@ msgstr "Download"
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:472
 #, python-brace-format
-msgid ""
-"Se descargarán {n} modelos ({t}{extra}). Necesita conexión a Internet; "
-"después funcionarán sin conexión. ¿Continuar?"
+msgid "Se descargarán {n} modelos ({t}{extra}). Necesita conexión a Internet; después funcionarán sin conexión. ¿Continuar?"
 msgstr "{n} models will be downloaded ({t}{extra}). An Internet connection is needed; afterwards they will work offline. Continue?"
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:474
@@ -1254,13 +1124,17 @@ msgstr "Remove"
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:498
 #, python-brace-format
 msgid ""
-"Se borrarán del disco estos {n} modelos. No se puede deshacer; podrá volver "
-"a descargarlos.\n"
+"Se borrarán del disco estos {n} modelos. No se puede deshacer; podrá volver a descargarlos.\n"
 "\n"
 "{lista}\n"
 "\n"
 "¿Quitar los modelos?"
-msgstr "These {n} models will be deleted from the disk. This cannot be undone; you can download them again.\n\n{lista}\n\nRemove the models?"
+msgstr ""
+"These {n} models will be deleted from the disk. This cannot be undone; you can download them again.\n"
+"\n"
+"{lista}\n"
+"\n"
+"Remove the models?"
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:500
 msgid "Quitar modelos"
@@ -1416,8 +1290,7 @@ msgstr "Use as preferred"
 msgid "Preferido para {par}: {m}"
 msgstr "Preferred for {par}: {m}"
 
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:596
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:612
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:596 addon\globalPlugins\xeTranslate\gui_gestor.py:612
 msgid "Sitúese en un modelo instalado."
 msgstr "Move to an installed model."
 
@@ -1441,8 +1314,7 @@ msgstr "Export"
 msgid "Exportar paquete de modelo"
 msgstr "Export model package"
 
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:616
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:628
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:616 addon\globalPlugins\xeTranslate\gui_gestor.py:628
 msgid "Paquetes de XeTranslate (*.xtmodel)|*.xtmodel"
 msgstr "XeTranslate packages (*.xtmodel)|*.xtmodel"
 
@@ -1489,8 +1361,7 @@ msgstr "{a} of {b} ({p} %)"
 msgid "{a} de {b}"
 msgstr "{a} of {b}"
 
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:736
-#: addon\globalPlugins\xeTranslate\__init__.py:245
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:736 addon\globalPlugins\xeTranslate\__init__.py:248
 #, python-brace-format
 msgid "En pausa: {m}"
 msgstr "Paused: {m}"
@@ -1517,15 +1388,11 @@ msgid "La conexión a Internet de XeTranslate está desactivada."
 msgstr "XeTranslate's Internet connection is disabled."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:768
-msgid ""
-"Actívela en Opciones, «Permitir conexión a Internet para descargar modelos», "
-"y pulse Reanudar."
+msgid "Actívela en Opciones, «Permitir conexión a Internet para descargar modelos», y pulse Reanudar."
 msgstr "Enable it in Options, “Allow Internet connection to download models”, and press Resume."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:769
-msgid ""
-"Hubo un problema de red o del servidor (sin conexión, corte o servidor "
-"ocupado)."
+msgid "Hubo un problema de red o del servidor (sin conexión, corte o servidor ocupado)."
 msgstr "There was a network or server problem (no connection, interruption or busy server)."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:770
@@ -1537,20 +1404,15 @@ msgid "El servidor ya no ofrece este archivo."
 msgstr "The server no longer offers this file."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:772
-msgid ""
-"Pulse Actualizar catálogo para obtener la versión vigente y descárguela de "
-"nuevo."
+msgid "Pulse Actualizar catálogo para obtener la versión vigente y descárguela de nuevo."
 msgstr "Press Refresh catalog to get the current version and download it again."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:773
-msgid ""
-"El archivo descargado está dañado o no coincide con la suma de control "
-"publicada."
+msgid "El archivo descargado está dañado o no coincide con la suma de control publicada."
 msgstr "The downloaded file is damaged or does not match the published checksum."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:774
-msgid ""
-"Limpie esta entrada y vuelva a descargar el modelo; se descargará de cero."
+msgid "Limpie esta entrada y vuelva a descargar el modelo; se descargará de cero."
 msgstr "Clear this entry and download the model again; it will be downloaded from scratch."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:775
@@ -1566,8 +1428,7 @@ msgid "No queda espacio suficiente en el disco."
 msgstr "There is not enough disk space left."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:776
-msgid ""
-"Libere espacio (por ejemplo, quitando modelos que no use) y pulse Reanudar."
+msgid "Libere espacio (por ejemplo, quitando modelos que no use) y pulse Reanudar."
 msgstr "Free some space (for example, by removing models you do not use) and press Resume."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:777
@@ -1583,9 +1444,7 @@ msgid "No se pudo escribir en el disco."
 msgstr "Could not write to the disk."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:778
-msgid ""
-"Compruebe los permisos de la carpeta de configuración de NVDA y vuelva a "
-"intentarlo."
+msgid "Compruebe los permisos de la carpeta de configuración de NVDA y vuelva a intentarlo."
 msgstr "Check the permissions of the NVDA configuration folder and try again."
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:779
@@ -1638,13 +1497,11 @@ msgid "Detalle del error"
 msgstr "Error explanation"
 
 #. Translators: Items of the menu to clear the download history.
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:804
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:837
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:804 addon\globalPlugins\xeTranslate\gui_gestor.py:837
 msgid "Limpiar &completadas"
 msgstr "Clear com&pleted"
 
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:804
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:837
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:804 addon\globalPlugins\xeTranslate\gui_gestor.py:837
 msgid "Limpiar con &error o canceladas"
 msgstr "Clear &failed or cancelled"
 
@@ -1652,8 +1509,7 @@ msgstr "Clear &failed or cancelled"
 msgid "Limpiar en &pausa (descarta lo descargado)"
 msgstr "Clear pa&used (discards what was downloaded)"
 
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:805
-#: addon\globalPlugins\xeTranslate\gui_gestor.py:838
+#: addon\globalPlugins\xeTranslate\gui_gestor.py:805 addon\globalPlugins\xeTranslate\gui_gestor.py:838
 msgid "Limpiar &todas las terminadas"
 msgstr "Clear &all finished"
 
@@ -1672,15 +1528,168 @@ msgid "&Detalles:"
 msgstr "&Details:"
 
 #: addon\globalPlugins\xeTranslate\gui_gestor.py:869
-msgid ""
-"Texto de solo lectura: recórralo con las flechas. Escape o Cerrar vuelven a "
-"la ventana anterior."
+msgid "Texto de solo lectura: recórralo con las flechas. Escape o Cerrar vuelven a la ventana anterior."
 msgstr "Read-only text: move through it with the arrows. Escape or Close return to the previous window."
 
+#: addon\globalPlugins\xeTranslate\gui_texto.py:82
+msgid "Tra&ducción:"
+msgstr "&Translation:"
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:86
+msgid "&Idioma de destino:"
+msgstr "Target &language:"
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:89
+msgid "&Estado:"
+msgstr "St&atus:"
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:89 addon\globalPlugins\xeTranslate\gui_texto.py:140
+msgid "Traducción terminada."
+msgstr "Translation finished."
+
+#. Translators: Buttons of the translation result dialog.
+#: addon\globalPlugins\xeTranslate\gui_texto.py:93
+msgid "&Copiar traducción"
+msgstr "&Copy translation"
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:94
+msgid "Copiar &original"
+msgstr "Copy o&riginal"
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:95
+msgid "&Volver a traducir"
+msgstr "Translate a&gain"
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:103
+msgid "El texto tal como estaba antes de traducirlo. Puede recorrerlo con las flechas y seleccionarlo."
+msgstr "The text as it was before translating it. You can move through it with the arrow keys and select it."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:104
+msgid "La traducción. Puede recorrerla con las flechas, seleccionarla y copiarla."
+msgstr "The translation. You can move through it with the arrow keys, select it and copy it."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:105
+msgid "Idioma de la traducción. Elija otro y pulse «Volver a traducir» para traducir el original a ese idioma."
+msgstr "Language of the translation. Choose another one and press “Translate again” to translate the original into that language."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:106
+msgid "Resultado de la última traducción o avisos, por ejemplo si el texto ya estaba en el idioma de destino."
+msgstr "Result of the last translation or warnings, for example if the text was already in the target language."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:107
+msgid "Copia la traducción al portapapeles."
+msgstr "Copies the translation to the clipboard."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:108
+msgid "Copia el texto original al portapapeles."
+msgstr "Copies the original text to the clipboard."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:109
+msgid "Traduce de nuevo el texto original al idioma elegido en «Idioma de destino»."
+msgstr "Translates the original text again into the language chosen in “Target language”."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:110
+msgid "Cierra este diálogo. También con Escape."
+msgstr "Closes this dialog. Also with Escape."
+
+#. Translators: Announced after copying text to the clipboard.
+#: addon\globalPlugins\xeTranslate\gui_texto.py:124
+msgid "Copiado al portapapeles"
+msgstr "Copied to the clipboard"
+
+#. Translators: Announced while translating a selection or the clipboard.
+#: addon\globalPlugins\xeTranslate\gui_texto.py:132 addon\globalPlugins\xeTranslate\gui_texto.py:274 addon\globalPlugins\xeTranslate\__init__.py:484
+msgid "Traduciendo..."
+msgstr "Translating..."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:140 addon\globalPlugins\xeTranslate\gui_texto.py:302 addon\globalPlugins\xeTranslate\gui_texto.py:308 addon\globalPlugins\xeTranslate\__init__.py:465
+msgid "No se pudo traducir."
+msgstr "Could not translate."
+
+#. Translators: Title of the "write translated" dialog.
+#: addon\globalPlugins\xeTranslate\gui_texto.py:187
+msgid "XeTranslate: escribir traducido"
+msgstr "XeTranslate: write translated"
+
+#. Translators: Labels of the "write translated" dialog.
+#: addon\globalPlugins\xeTranslate\gui_texto.py:196
+msgid "&Texto que quiere escribir:"
+msgstr "Te&xt you want to write:"
+
 #. Translators: Automatic source language detection.
-#: addon\globalPlugins\xeTranslate\idiomas.py:19
+#: addon\globalPlugins\xeTranslate\gui_texto.py:199 addon\globalPlugins\xeTranslate\idiomas.py:19
 msgid "Automático (detectar)"
 msgstr "Automatic (detect)"
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:205
+msgid "Vista &previa de la traducción:"
+msgstr "Translation &preview:"
+
+#. Translators: Buttons of the "write translated" dialog.
+#: addon\globalPlugins\xeTranslate\gui_texto.py:209
+msgid "&Aceptar (traducir y pegar)"
+msgstr "&OK (translate and paste)"
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:210
+msgid "&Ver traducción"
+msgstr "Show trans&lation"
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:219
+msgid "Escriba aquí en su idioma lo que quiere enviar. Intro añade una línea nueva; Control+Intro acepta: traduce y pega el texto en el campo donde estaba."
+msgstr "Type here, in your language, what you want to send. Enter adds a new line; Control+Enter accepts: it translates and pastes the text into the field where you were."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:221
+msgid "Idioma en el que escribe. «Automático» lo detecta; con textos muy cortos es más fiable elegirlo."
+msgstr "Language you are writing in. “Automatic” detects it; with very short texts it is more reliable to choose it."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:222
+msgid "Idioma al que se traducirá lo que escriba antes de pegarlo. Se recuerda para la próxima vez."
+msgstr "Language your text will be translated into before pasting it. It is remembered for next time."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:223
+msgid "Muestra la traducción cuando pulsa «Ver traducción», para revisarla antes de pegarla."
+msgstr "Shows the translation when you press “Show translation”, so you can check it before pasting it."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:224
+msgid "Traduce el texto, cierra el diálogo y pega la traducción en el campo que tenía el foco. También con Control+Intro."
+msgstr "Translates the text, closes the dialog and pastes the translation into the field that had the focus. Also with Control+Enter."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:226
+msgid "Traduce el texto y lo muestra en la vista previa sin pegarlo."
+msgstr "Translates the text and shows it in the preview without pasting it."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:227
+msgid "Cierra sin pegar nada. También con Escape."
+msgstr "Closes without pasting anything. Also with Escape."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:254
+msgid "Escriba primero el texto."
+msgstr "Type the text first."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:258
+msgid "No hay ningún idioma de destino instalado. Descargue un modelo en el gestor de modelos."
+msgstr "No target language is installed. Download a model in the model manager."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:259
+msgid "Escribir traducido"
+msgstr "Write translated"
+
+#. Translators: Announced when the focused control is not a text field.
+#: addon\globalPlugins\xeTranslate\gui_texto.py:326
+msgid "El foco no estaba en un campo de texto. La traducción se ha copiado al portapapeles."
+msgstr "The focus was not in a text field. The translation has been copied to the clipboard."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:354
+msgid "No se pudo volver al campo de texto. La traducción se ha copiado al portapapeles."
+msgstr "Could not return to the text field. The translation has been copied to the clipboard."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:368
+msgid "No se pudo usar el portapapeles para pegar."
+msgstr "Could not use the clipboard to paste."
+
+#: addon\globalPlugins\xeTranslate\gui_texto.py:374
+msgid "No se pudo pegar. La traducción está en el portapapeles."
+msgstr "Could not paste. The translation is on the clipboard."
 
 #. Translators: Unknown size.
 #: addon\globalPlugins\xeTranslate\idiomas.py:33
@@ -1715,11 +1724,11 @@ msgstr "{m} min {s} s"
 msgid "{s} s"
 msgstr "{s} s"
 
-#: addon\globalPlugins\xeTranslate\interceptor.py:351
+#: addon\globalPlugins\xeTranslate\interceptor.py:368 addon\globalPlugins\xeTranslate\__init__.py:489
 msgid "El núcleo de traducción no está disponible."
 msgstr "The translation core is not available."
 
-#: addon\globalPlugins\xeTranslate\interceptor.py:372
+#: addon\globalPlugins\xeTranslate\interceptor.py:393 addon\globalPlugins\xeTranslate\interceptor.py:398
 msgid "No se pudo completar la traducción."
 msgstr "The translation could not be completed."
 
@@ -1729,321 +1738,312 @@ msgid "XeTranslate (traductor simultáneo)"
 msgstr "XeTranslate (simultaneous translator)"
 
 #. Translators: Announced when simultaneous translation is turned off.
-#: addon\globalPlugins\xeTranslate\__init__.py:137
+#: addon\globalPlugins\xeTranslate\__init__.py:140
 msgid "Traducción simultánea desactivada"
 msgstr "Simultaneous translation disabled"
 
 #. Translators: Warning when there is no installed model for the configured languages.
-#: addon\globalPlugins\xeTranslate\__init__.py:167
+#: addon\globalPlugins\xeTranslate\__init__.py:170
 #, python-brace-format
-msgid ""
-"No hay modelos instalados para traducir a {d}. Abra el gestor de modelos."
+msgid "No hay modelos instalados para traducir a {d}. Abra el gestor de modelos."
 msgstr "There are no installed models to translate into {d}. Open the model manager."
 
 #. Translators: Announced when simultaneous translation is turned on.
-#: addon\globalPlugins\xeTranslate\__init__.py:170
+#: addon\globalPlugins\xeTranslate\__init__.py:173
 #, python-brace-format
 msgid "Traducción simultánea activada: {o} a {d}"
 msgstr "Simultaneous translation enabled: {o} to {d}"
 
 #. Translators: Download milestone announcement.
-#: addon\globalPlugins\xeTranslate\__init__.py:225
+#: addon\globalPlugins\xeTranslate\__init__.py:228
 #, python-brace-format
 msgid "{m}: {p} %"
 msgstr "{m}: {p} %"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:234
+#: addon\globalPlugins\xeTranslate\__init__.py:237
 msgid "Catálogo actualizado."
 msgstr "Catalog updated."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:236
+#: addon\globalPlugins\xeTranslate\__init__.py:239
 #, python-brace-format
 msgid "Paquete exportado: {m}"
 msgstr "Package exported: {m}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:239
+#: addon\globalPlugins\xeTranslate\__init__.py:242
 #, python-brace-format
 msgid "Modelo instalado: {m}"
 msgstr "Model installed: {m}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:243
+#: addon\globalPlugins\xeTranslate\__init__.py:246
 #, python-brace-format
 msgid "Cancelado: {m}"
 msgstr "Cancelled: {m}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:247
+#: addon\globalPlugins\xeTranslate\__init__.py:250
 #, python-brace-format
 msgid "Error en {m}: {e}"
 msgstr "Error in {m}: {e}"
 
 #. Translators: Items of the add-on menu in the NVDA Tools menu.
-#: addon\globalPlugins\xeTranslate\__init__.py:257
+#: addon\globalPlugins\xeTranslate\__init__.py:260
 msgid "&Activar o desactivar la traducción simultánea"
 msgstr "&Toggle simultaneous translation"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:259
+#: addon\globalPlugins\xeTranslate\__init__.py:262
 msgid "&Opciones..."
 msgstr "&Options..."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:260
+#: addon\globalPlugins\xeTranslate\__init__.py:263
 msgid "&Documentación"
 msgstr "&Documentation"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:261
+#: addon\globalPlugins\xeTranslate\__init__.py:264
+msgid "&Escribir traducido..."
+msgstr "&Write translated..."
+
+#: addon\globalPlugins\xeTranslate\__init__.py:265
 msgid "Asignar &teclas (gestos de entrada)..."
 msgstr "Assign &keys (input gestures)..."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:262
+#: addon\globalPlugins\xeTranslate\__init__.py:266
 msgid "A&cerca de XeTranslate..."
 msgstr "&About XeTranslate..."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:285
+#: addon\globalPlugins\xeTranslate\__init__.py:291
 #, python-brace-format
 msgid "XeTranslate {v}: traductor simultáneo offline para NVDA."
 msgstr "XeTranslate {v}: offline simultaneous translator for NVDA."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:286
+#: addon\globalPlugins\xeTranslate\__init__.py:292
 #, python-brace-format
 msgid "Autor: {autor}."
 msgstr "Author: {autor}."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:287
+#: addon\globalPlugins\xeTranslate\__init__.py:293
 msgid "Copyright (C) 2026 Héctor J. Benítez Corredera."
 msgstr "Copyright (C) 2026 Héctor J. Benítez Corredera."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:288
+#: addon\globalPlugins\xeTranslate\__init__.py:294
 #, python-brace-format
 msgid "Página del proyecto y código fuente: {url}"
 msgstr "Project page and source code: {url}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:290
-msgid ""
-"Este programa es software libre: puede redistribuirlo y modificarlo según "
-"los términos de la Licencia Pública General de GNU publicada por la Free "
-"Software Foundation, versión 2 o (a su elección) cualquier versión posterior "
-"(GPL-2.0-or-later), la misma familia de licencias que NVDA. Se distribuye "
-"sin ninguna garantía. Consulte COPYING.txt."
+#: addon\globalPlugins\xeTranslate\__init__.py:296
+msgid "Este programa es software libre: puede redistribuirlo y modificarlo según los términos de la Licencia Pública General de GNU publicada por la Free Software Foundation, versión 2 o (a su elección) cualquier versión posterior (GPL-2.0-or-later), la misma familia de licencias que NVDA. Se distribuye sin ninguna garantía. Consulte COPYING.txt."
 msgstr "This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2 or (at your option) any later version (GPL-2.0-or-later), the same license family as NVDA. It is distributed without any warranty. See COPYING.txt."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:295
+#: addon\globalPlugins\xeTranslate\__init__.py:301
 #, python-brace-format
 msgid "Núcleo nativo: {v}"
 msgstr "Native core: {v}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:296
-msgid ""
-"Componentes de terceros enlazados en XeTranslate.dll: CTranslate2 (MIT), "
-"oneDNN (Apache 2.0), SentencePiece (Apache 2.0), fastText (MIT), zstd (BSD), "
-"miniz (MIT), nlohmann/json (MIT), cpu_features (Apache 2.0), spdlog (MIT); "
-"tokenizador Moses y BPE portados de sacremoses (MIT) y subword-nmt (MIT). "
-"Textos completos en AVISOS_TERCEROS.txt."
+#: addon\globalPlugins\xeTranslate\__init__.py:302
+msgid "Componentes de terceros enlazados en XeTranslate.dll: CTranslate2 (MIT), oneDNN (Apache 2.0), SentencePiece (Apache 2.0), fastText (MIT), zstd (BSD), miniz (MIT), nlohmann/json (MIT), cpu_features (Apache 2.0), spdlog (MIT); tokenizador Moses y BPE portados de sacremoses (MIT) y subword-nmt (MIT). Textos completos en AVISOS_TERCEROS.txt."
 msgstr "Third-party components linked into XeTranslate.dll: CTranslate2 (MIT), oneDNN (Apache 2.0), SentencePiece (Apache 2.0), fastText (MIT), zstd (BSD), miniz (MIT), nlohmann/json (MIT), cpu_features (Apache 2.0), spdlog (MIT); Moses tokenizer and BPE ported from sacremoses (MIT) and subword-nmt (MIT). Full texts in AVISOS_TERCEROS.txt."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:301
-msgid ""
-"Modelos (se descargan desde sus autores, no se incluyen): Firefox "
-"Translations de Mozilla (MPL 2.0), OPUS-MT de la Universidad de Helsinki (CC-"
-"BY 4.0), Argos Translate (licencia de cada paquete) y fastText lid.176 (CC "
-"BY-SA 3.0)."
+#: addon\globalPlugins\xeTranslate\__init__.py:307
+msgid "Modelos (se descargan desde sus autores, no se incluyen): Firefox Translations de Mozilla (MPL 2.0), OPUS-MT de la Universidad de Helsinki (CC-BY 4.0), Argos Translate (licencia de cada paquete) y fastText lid.176 (CC BY-SA 3.0)."
 msgstr "Models (downloaded from their authors, not included): Firefox Translations by Mozilla (MPL 2.0), OPUS-MT by the University of Helsinki (CC-BY 4.0), Argos Translate (license of each package) and fastText lid.176 (CC BY-SA 3.0)."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:307
+#: addon\globalPlugins\xeTranslate\__init__.py:313
 msgid "Acerca de XeTranslate"
 msgstr "About XeTranslate"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:325
+#: addon\globalPlugins\xeTranslate\__init__.py:331
 msgid "Manual de XeTranslate"
 msgstr "XeTranslate manual"
 
 #. Translators: Description of the command that enters the command layer.
-#: addon\globalPlugins\xeTranslate\__init__.py:364
-msgid ""
-"Capa de órdenes de XeTranslate; después pulse una letra (H muestra la ayuda)"
+#: addon\globalPlugins\xeTranslate\__init__.py:373
+msgid "Capa de órdenes de XeTranslate; después pulse una letra (H muestra la ayuda)"
 msgstr "XeTranslate command layer; then press a letter (H shows the help)"
 
 #. Translators: Description of the toggle command.
-#: addon\globalPlugins\xeTranslate\__init__.py:383
+#: addon\globalPlugins\xeTranslate\__init__.py:392
 msgid "Activa o desactiva la traducción simultánea"
 msgstr "Toggles simultaneous translation"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:405
+#: addon\globalPlugins\xeTranslate\__init__.py:414
 msgid "No hay modelos instalados."
 msgstr "There are no installed models."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:411
+#: addon\globalPlugins\xeTranslate\__init__.py:420
 msgid "Origen"
 msgstr "Source"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:411
+#: addon\globalPlugins\xeTranslate\__init__.py:420
 msgid "Destino"
 msgstr "Target"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:414
+#: addon\globalPlugins\xeTranslate\__init__.py:423
 msgid "Cambia al siguiente idioma de origen instalado (incluye automático)"
 msgstr "Switches to the next installed source language (includes automatic)"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:418
+#: addon\globalPlugins\xeTranslate\__init__.py:427
 msgid "Cambia al siguiente idioma de destino instalado"
 msgstr "Switches to the next installed target language"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:422
+#: addon\globalPlugins\xeTranslate\__init__.py:431
 msgid "Intercambia los idiomas de origen y destino"
 msgstr "Swaps the source and target languages"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:427
-msgid ""
-"Con el origen automático no se puede intercambiar; elija un idioma de origen."
+#: addon\globalPlugins\xeTranslate\__init__.py:436
+msgid "Con el origen automático no se puede intercambiar; elija un idioma de origen."
 msgstr "The languages cannot be swapped with automatic source; choose a source language."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:432
-#: addon\globalPlugins\xeTranslate\__init__.py:501
+#: addon\globalPlugins\xeTranslate\__init__.py:441 addon\globalPlugins\xeTranslate\__init__.py:540
 #, python-brace-format
 msgid "{o} a {d}"
 msgstr "{o} to {d}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:434
+#: addon\globalPlugins\xeTranslate\__init__.py:443
 msgid "Repite el último texto original antes de traducirlo"
 msgstr "Repeats the last original text before translation"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:436
-#: addon\globalPlugins\xeTranslate\__init__.py:440
+#: addon\globalPlugins\xeTranslate\__init__.py:445 addon\globalPlugins\xeTranslate\__init__.py:449
 msgid "Nada que repetir"
 msgstr "Nothing to repeat"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:438
+#: addon\globalPlugins\xeTranslate\__init__.py:447
 msgid "Repite la última traducción"
 msgstr "Repeats the last translation"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:453
-msgid "No se pudo traducir."
-msgstr "Could not translate."
+#. Translators: Titles of the translation result dialog.
+#: addon\globalPlugins\xeTranslate\__init__.py:471
+msgid "XeTranslate: traducción de la selección"
+msgstr "XeTranslate: translation of the selection"
 
-#. Translators: Announced while translating a selection or the clipboard.
-#: addon\globalPlugins\xeTranslate\__init__.py:456
-msgid "Traduciendo..."
-msgstr "Translating..."
+#: addon\globalPlugins\xeTranslate\__init__.py:472
+msgid "XeTranslate: traducción del portapapeles"
+msgstr "XeTranslate: translation of the clipboard"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:459
+#: addon\globalPlugins\xeTranslate\__init__.py:473
+msgid "Traducción terminada y copiada al portapapeles."
+msgstr "Translation finished and copied to the clipboard."
+
+#. Translators: Announced after the translation was copied to the clipboard.
+#: addon\globalPlugins\xeTranslate\__init__.py:481
+msgid "Copiada al portapapeles"
+msgstr "Copied to the clipboard"
+
+#: addon\globalPlugins\xeTranslate\__init__.py:494
+msgid "Escribe un texto en su idioma y lo pega traducido en el campo enfocado"
+msgstr "Writes a text in your language and pastes it translated into the focused field"
+
+#: addon\globalPlugins\xeTranslate\__init__.py:498
 msgid "Traduce el texto seleccionado"
 msgstr "Translates the selected text"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:472
+#: addon\globalPlugins\xeTranslate\__init__.py:511
 msgid "No hay texto seleccionado."
 msgstr "There is no selected text."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:476
+#: addon\globalPlugins\xeTranslate\__init__.py:515
 msgid "Traduce el texto del portapapeles"
 msgstr "Translates the clipboard text"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:483
+#: addon\globalPlugins\xeTranslate\__init__.py:522
 msgid "El portapapeles no contiene texto."
 msgstr "The clipboard does not contain text."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:487
+#: addon\globalPlugins\xeTranslate\__init__.py:526
 msgid "Abre el gestor de modelos de XeTranslate"
 msgstr "Opens the XeTranslate model manager"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:491
+#: addon\globalPlugins\xeTranslate\__init__.py:530
 msgid "Abre las opciones de XeTranslate"
 msgstr "Opens the XeTranslate options"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:495
+#: addon\globalPlugins\xeTranslate\__init__.py:534
 msgid "Anuncia el estado de la traducción, los idiomas y el modelo en uso"
 msgstr "Reports the translation state, the languages and the model in use"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:500
+#: addon\globalPlugins\xeTranslate\__init__.py:539
 msgid "Traducción activada"
 msgstr "Translation enabled"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:500
+#: addon\globalPlugins\xeTranslate\__init__.py:539
 msgid "Traducción desactivada"
 msgstr "Translation disabled"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:504
+#: addon\globalPlugins\xeTranslate\__init__.py:543
 #, python-brace-format
 msgid "perfil de {a}: {m}"
 msgstr "profile for {a}: {m}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:504
+#: addon\globalPlugins\xeTranslate\__init__.py:543
 msgid "siempre"
 msgstr "always"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:504
+#: addon\globalPlugins\xeTranslate\__init__.py:543
 msgid "nunca"
 msgstr "never"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:508
+#: addon\globalPlugins\xeTranslate\__init__.py:547
 #, python-brace-format
 msgid "modelo: {m}"
 msgstr "model: {m}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:510
+#: addon\globalPlugins\xeTranslate\__init__.py:549
 msgid "sin modelo instalado para este par"
 msgstr "no installed model for this pair"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:512
+#: addon\globalPlugins\xeTranslate\__init__.py:551
 #, python-brace-format
 msgid "último aviso: {a}"
 msgstr "last warning: {a}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:515
-msgid ""
-"Cambia el modo de traducción para la aplicación actual: general, siempre o "
-"nunca"
+#: addon\globalPlugins\xeTranslate\__init__.py:554
+msgid "Cambia el modo de traducción para la aplicación actual: general, siempre o nunca"
 msgstr "Changes the translation mode for the current application: general, always or never"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:519
+#: addon\globalPlugins\xeTranslate\__init__.py:558
 msgid "No se ha detectado ninguna aplicación."
 msgstr "No application has been detected."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:531
+#: addon\globalPlugins\xeTranslate\__init__.py:570
 msgid "según la configuración general"
 msgstr "following the general setting"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:531
+#: addon\globalPlugins\xeTranslate\__init__.py:570
 msgid "siempre traducir"
 msgstr "always translate"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:531
+#: addon\globalPlugins\xeTranslate\__init__.py:570
 msgid "nunca traducir"
 msgstr "never translate"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:532
+#: addon\globalPlugins\xeTranslate\__init__.py:571
 #, python-brace-format
 msgid "{a}: {t}"
 msgstr "{a}: {t}"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:534
+#: addon\globalPlugins\xeTranslate\__init__.py:573
 msgid "Detecta el idioma del último texto original"
 msgstr "Detects the language of the last original text"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:538
+#: addon\globalPlugins\xeTranslate\__init__.py:577
 msgid "Nada que detectar"
 msgstr "Nothing to detect"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:546
+#: addon\globalPlugins\xeTranslate\__init__.py:585
 msgid "Idioma indeterminado"
 msgstr "Undetermined language"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:548
+#: addon\globalPlugins\xeTranslate\__init__.py:587
 #, python-brace-format
 msgid "{l}, confianza {c} %"
 msgstr "{l}, confidence {c} %"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:550
+#: addon\globalPlugins\xeTranslate\__init__.py:589
 msgid "Muestra las teclas de la capa de órdenes"
 msgstr "Shows the keys of the command layer"
 
-#: addon\globalPlugins\xeTranslate\__init__.py:553
-msgid ""
-"Capa de XeTranslate (pulse la tecla que haya asignado a la capa y después): "
-"T activar o desactivar; O origen; D destino; I intercambiar idiomas; R "
-"repetir original; U repetir traducción; S traducir selección; C traducir "
-"portapapeles; M gestor de modelos; A opciones; E estado; P modo para esta "
-"aplicación; L detectar idioma; H esta ayuda."
-msgstr "XeTranslate layer (press the key you assigned to the layer and then): T toggle; O source; D target; I swap languages; R repeat original; U repeat translation; S translate selection; C translate clipboard; M model manager; A options; E state; P mode for this application; L detect language; H this help."
+#: addon\globalPlugins\xeTranslate\__init__.py:592
+msgid "Capa de XeTranslate (pulse la tecla que haya asignado a la capa y después): T activar o desactivar; O origen; D destino; I intercambiar idiomas; R repetir original; U repetir traducción; S traducir selección; C traducir portapapeles; M gestor de modelos; A opciones; E estado; P modo para esta aplicación; L detectar idioma; W escribir traducido; H esta ayuda."
+msgstr "XeTranslate layer (press the key you assigned to the layer and then): T toggle; O source; D target; I swap languages; R repeat original; U repeat translation; S translate selection; C translate clipboard; M model manager; A options; E state; P mode for this application; L detect language; W write translated; H this help."
 
-#: addon\globalPlugins\xeTranslate\__init__.py:558
+#: addon\globalPlugins\xeTranslate\__init__.py:597
 msgid "Ayuda de XeTranslate"
 msgstr "XeTranslate help"
 
@@ -2056,23 +2056,30 @@ msgstr "XeTranslate: offline simultaneous translator"
 #: buildVars.py:19
 msgid ""
 "Traduce en tiempo real, sin conexión, todo lo que NVDA verbaliza.\n"
-"Usa modelos neuronales de Firefox Translations (Mozilla), OPUS-MT "
-"(Universidad de Helsinki) y Argos Translate,\n"
-"ejecutados localmente por un núcleo nativo de 64 bits (XeTranslate.dll). "
-"Incluye detección de idioma, gestor de\n"
-"modelos con descargas por lotes que se pueden pausar, reanudar y cancelar, "
-"perfiles por aplicación, glosario y\n"
+"Usa modelos neuronales de Firefox Translations (Mozilla), OPUS-MT (Universidad de Helsinki) y Argos Translate,\n"
+"ejecutados localmente por un núcleo nativo de 64 bits (XeTranslate.dll). Incluye detección de idioma, gestor de\n"
+"modelos con descargas por lotes que se pueden pausar, reanudar y cancelar, perfiles por aplicación, glosario y\n"
 "ayuda Control+H en todas las opciones. El texto nunca sale del equipo."
-msgstr "Translates in real time, offline, everything NVDA speaks.\nIt uses neural models from Firefox Translations (Mozilla), OPUS-MT (University of Helsinki) and Argos Translate,\nrun locally by a native 64-bit core (XeTranslate.dll). It includes language detection, a model manager\nwith batch downloads that can be paused, resumed and cancelled, per-application profiles, a glossary and\nControl+H help on every option. Your text never leaves your computer."
+msgstr ""
+"Translates in real time, offline, everything NVDA speaks.\n"
+"It uses neural models from Firefox Translations (Mozilla), OPUS-MT (University of Helsinki) and Argos Translate,\n"
+"run locally by a native 64-bit core (XeTranslate.dll). It includes language detection, a model manager\n"
+"with batch downloads that can be paused, resumed and cancelled, per-application profiles, a glossary and\n"
+"Control+H help on every option. Your text never leaves your computer."
 
 #. Translators: What's new in this version.
 #: buildVars.py:26
 msgid ""
-"Primera versión: traducción simultánea offline de la voz de NVDA con tres "
-"familias de modelos\n"
-"(Firefox, OPUS-MT y Argos) y rutas encadenadas a través del inglés; gestor "
-"de modelos con casillas, lectura por columnas,\n"
-"descargas por lotes con pausa, reanudación y detalle de errores; detección "
-"de idioma; perfiles por aplicación; glosario;\n"
-"ayuda Control+H en todas las opciones."
-msgstr "First version: offline simultaneous translation of NVDA speech with three model families\n(Firefox, OPUS-MT and Argos) and chained routes through English; model manager with checkboxes, column reading,\nbatch downloads with pause, resume and error details; language detection; per-application profiles; glossary;\nControl+H help on every option."
+"Corregido: traducir la selección o el portapapeles fallaba con «Trabajo desconocido o ya liberado».\n"
+"Corregido: con el gestor de modelos abierto no se traducía nada en otras aplicaciones.\n"
+"Corregido: el modelo preferido no se respetaba tras reiniciar NVDA.\n"
+"Nuevo: «Escribir traducido», para escribir en su idioma y pegar la traducción en el campo enfocado.\n"
+"Nuevo: la traducción de la selección y del portapapeles puede mostrarse en un diálogo con el original y copiarse.\n"
+"Nuevo: sonidos propios al activar, desactivar y en la capa de órdenes, y aviso sonoro mientras se traduce un texto largo de la selección, el portapapeles o lo escrito."
+msgstr ""
+"Fixed: translating the selection or the clipboard failed with “Unknown or already released job”.\n"
+"Fixed: nothing was translated in other applications while the model manager was open.\n"
+"Fixed: the preferred model was not honored after restarting NVDA.\n"
+"New: “Write translated”, to type in your language and paste the translation into the focused field.\n"
+"New: the translation of the selection and the clipboard can be shown in a dialog with the original and copied.\n"
+"New: own sounds when enabling, disabling and in the command layer, and a sound while a long text from the selection, the clipboard or a written text is being translated."

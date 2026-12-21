@@ -21,12 +21,14 @@ Usa modelos neuronales de Firefox Translations (Mozilla), OPUS-MT (Universidad d
 ejecutados localmente por un núcleo nativo de 64 bits (XeTranslate.dll). Incluye detección de idioma, gestor de
 modelos con descargas por lotes que se pueden pausar, reanudar y cancelar, perfiles por aplicación, glosario y
 ayuda Control+H en todas las opciones. El texto nunca sale del equipo."""),
-	addon_version="1.0.0",
+	addon_version="1.0.1",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Primera versión: traducción simultánea offline de la voz de NVDA con tres familias de modelos
-(Firefox, OPUS-MT y Argos) y rutas encadenadas a través del inglés; gestor de modelos con casillas, lectura por columnas,
-descargas por lotes con pausa, reanudación y detalle de errores; detección de idioma; perfiles por aplicación; glosario;
-ayuda Control+H en todas las opciones."""),
+	addon_changelog=_("""Corregido: traducir la selección o el portapapeles fallaba con «Trabajo desconocido o ya liberado».
+Corregido: con el gestor de modelos abierto no se traducía nada en otras aplicaciones.
+Corregido: el modelo preferido no se respetaba tras reiniciar NVDA.
+Nuevo: «Escribir traducido», para escribir en su idioma y pegar la traducción en el campo enfocado.
+Nuevo: la traducción de la selección y del portapapeles puede mostrarse en un diálogo con el original y copiarse.
+Nuevo: sonidos propios al activar, desactivar y en la capa de órdenes, y aviso sonoro mientras se traduce un texto largo de la selección, el portapapeles o lo escrito."""),
 	addon_author="Héctor J. Benítez Corredera <xebolax@gmail.com>",
 	addon_url="https://github.com/hxebolax/XeTranslate",
 	addon_sourceURL="https://github.com/hxebolax/XeTranslate",

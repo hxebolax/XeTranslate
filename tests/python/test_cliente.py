@@ -88,6 +88,17 @@ class PruebasTraduccion(unittest.TestCase):
 		t, _info = xt.translate_with_model(FIREFOX_ES_EN, "El archivo no se pudo abrir porque está dañado.")
 		self.assertIn("file", t.lower())
 
+	def test_preferido_con_codigos_sin_normalizar(self):
+		# Regresión 1.0.1: el complemento guarda la clave con los códigos del modelo ("eng>spa"); al
+		# reiniciar se enviaba así y el núcleo, que busca "en>es", ignoraba el preferido.
+		original = xt.get_config().get("preferred_models", {})
+		try:
+			for modelo, clave in ((ARGOS_EN_ES, "en>es"), (OPUS_EN_ES, "eng>spa"), (FIREFOX_EN_ES, "en-US>es_ES")):
+				xt.configure(preferred_models={clave: modelo})
+				self.assertEqual(xt.active_model("en", "es")["stages"][0]["model"], modelo, clave)
+		finally:
+			xt.configure(preferred_models=original)
+
 	def test_pivote_entre_modelos(self):
 		r = xt.resolve_route("fr", "es")
 		self.assertFalse(r["direct"])

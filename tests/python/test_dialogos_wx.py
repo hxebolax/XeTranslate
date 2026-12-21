@@ -60,6 +60,9 @@ def _instalarGui():
 	gui.mainFrame = None
 	sys.modules["gui"] = gui
 	sys.modules["ui"] = types.SimpleNamespace(message=lambda m: None)
+	sys.modules.setdefault("core", types.SimpleNamespace(callLater=lambda ms, f, *a: None))
+	sys.modules.setdefault("winUser", types.SimpleNamespace(setForegroundWindow=lambda h: None))
+	sys.modules.setdefault("nvwave", types.SimpleNamespace(playWaveFile=lambda *a, **k: None))
 
 
 @unittest.skipIf(wx is None, "wxPython no disponible")
@@ -81,11 +84,12 @@ class PruebasDialogos(unittest.TestCase):
 			builtins._ = gettext.translation("nvda", ruta, languages=[idioma]).gettext
 		cls.idioma = idioma
 		pkg = "xeTranslate"
-		for m in ("controles", "gui_gestor", "gui_ajustes"):
+		for m in ("controles", "gui_gestor", "gui_ajustes", "gui_texto"):
 			sys.modules.pop(f"{pkg}.{m}", None)
 		cls.controles = importlib.import_module(f"{pkg}.controles")
 		cls.gestor = importlib.import_module(f"{pkg}.gui_gestor")
 		cls.ajustes = importlib.import_module(f"{pkg}.gui_ajustes")
+		cls.texto = importlib.import_module(f"{pkg}.gui_texto")
 		cls.dichos = []
 		cls.controles.configurarVoz(lambda t, i=False: cls.dichos.append(t))
 		conf = sys.modules["config"].conf["xeTranslate"]
@@ -194,7 +198,8 @@ class PruebasDialogos(unittest.TestCase):
 			self.assertTrue(self.dichos[-1].startswith(esperado), self.dichos[-1])
 		finally:
 			panel.Destroy()
-		for clase in (self.ajustes.DialogoAvanzado, self.ajustes.DialogoPerfiles, self.ajustes.DialogoGlosario):
+		for clase in (self.ajustes.DialogoAvanzado, self.ajustes.DialogoPerfiles, self.ajustes.DialogoGlosario,
+				self.ajustes.DialogoHerramientas):
 			d = clase(self.frame, self.plugin)
 			try:
 				self._revisar(d, teclas=())
@@ -209,6 +214,35 @@ class PruebasDialogos(unittest.TestCase):
 			self._nombresCtrlH(d)
 		finally:
 			d.Destroy()
+
+	def test_dialogos_de_texto(self):
+		d = self.texto.DialogoResultado(self.frame, self.plugin, "Open the file", "Abra el archivo", "en", "es",
+			"XeTranslate", "")
+		try:
+			self._revisar(d, teclas=())
+			self._ayudas(d)
+			self._nombresCtrlH(d)
+			self.assertEqual(d.txtTraduccion.GetValue(), "Abra el archivo")
+			self.assertEqual(d._destinos[d.destino.GetSelection()], "es")
+		finally:
+			d.Destroy()
+		conf = sys.modules["config"].conf["xeTranslate"]
+		conf["escribirDestino"] = ""
+		d = self.texto.DialogoEscribir(self.frame, self.plugin, None, 0)
+		try:
+			self._revisar(d, teclas=())
+			self._ayudas(d)
+			self._nombresCtrlH(d)
+			# Sin destino recordado se propone el inglés si está instalado.
+			self.assertEqual(d._idiomas(), ("auto", "en"))
+			self.assertIn("en", d._destinos)
+		finally:
+			d.Destroy()
+
+	def test_sonidos_existen(self):
+		sonidos = importlib.import_module("xeTranslate.sonidos")
+		for archivo in set(sonidos.ARCHIVOS.values()):
+			self.assertTrue(os.path.isfile(os.path.join(sonidos.CARPETA, archivo)), archivo)
 
 
 if __name__ == "__main__":
