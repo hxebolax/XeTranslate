@@ -1,4 +1,4 @@
-// motor_marian.cpp - Inferencia de estudiantes Marian (Transformer + SSRU, intgemm8) de Firefox.
+// motor_marian.cpp - Inferencia de estudiantes Marian (Transformer + SSRU, int8): Firefox y OPUS-MT tiny.
 // Copyright (C) 2026 Héctor J. Benítez Corredera <xebolax@gmail.com>. Licencia GPL-2.0-or-later (ver COPYING.txt).
 #include "motor_marian.h"
 
@@ -145,8 +145,10 @@ struct MotorMarian::Impl {
 	int cabezas = 8;
 	int capas_enc = 0;
 	int capas_dec = 0;
-	int64_t vocab = 0;
-	MatrizQ wemb;                   // [vocab x d], también capa de salida (tied-embeddings-all)
+	int64_t vocab = 0;              // vocabulario de destino
+	MatrizQ wemb;                   // [vocab x d], también capa de salida (tied-embeddings o tied-embeddings-all)
+	MatrizQ wemb_origen;            // embeddings del codificador si son distintos (vacía si se comparten)
+	bool swish = false;             // activación de las FFN: relu (Firefox) o swish (OPUS-MT tiny)
 	std::vector<float> logit_b;     // [vocab]
 	struct Atencion {
 		MatrizQ wq, wk, wv, wo;
@@ -196,9 +198,23 @@ struct MotorMarian::Impl {
 		return v;
 	}
 
-	void embedding(int id, float* salida) const {
-		const float f = 1.0f / wemb.escala;
-		const int8_t* fila = wemb.w.data() + static_cast<int64_t>(id) * d;
+	const MatrizQ& tabla_origen() const { return wemb_origen.w.empty() ? wemb : wemb_origen; }
+
+	void activar(std::vector<float>& h) const {
+		if (swish) {
+			for (float& z : h) {
+				z *= sigmoide(z);
+			}
+		} else {
+			for (float& z : h) {
+				z = std::max(z, 0.0f);
+			}
+		}
+	}
+
+	void embedding(const MatrizQ& tabla, int id, float* salida) const {
+		const float f = 1.0f / tabla.escala;
+		const int8_t* fila = tabla.w.data() + static_cast<int64_t>(id) * d;
 		for (int64_t j = 0; j < d; ++j) {
 			salida[j] = static_cast<float>(fila[j]) * f;
 		}
@@ -291,7 +307,7 @@ MotorMarian::MotorMarian(const fs::path& modelo, const fs::path& spm_o, const fs
 	auto obtener = [&](const std::string& n) -> const Elemento& {
 		auto it = items.find(n);
 		if (it == items.end()) {
-			throw Error(XT_E_INCOMPATIBLE, "Falta el tensor '" + n + "' en el modelo de Firefox.");
+			throw Error(XT_E_INCOMPATIBLE, "Falta el tensor '" + n + "' en el modelo Marian.");
 		}
 		return it->second;
 	};
@@ -322,10 +338,17 @@ MotorMarian::MotorMarian(const fs::path& modelo, const fs::path& spm_o, const fs
 	exigir("type", "transformer");
 	exigir("transformer-decoder-autoreg", "rnn");
 	exigir("dec-cell", "ssru");
-	exigir("transformer-ffn-activation", "relu");
+	m.swish = cfg["transformer-ffn-activation"] == "swish";
+	if (!m.swish) {
+		exigir("transformer-ffn-activation", "relu");
+	}
 	exigir("transformer-preprocess", "\"\"");
 	exigir("transformer-postprocess", "dan");
-	exigir("tied-embeddings-all", "true");
+	// Embeddings compartidos por los dos lados o, si no, los de destino compartidos con la capa de salida.
+	const bool separados = cfg["tied-embeddings-all"] != "true";
+	if (separados) {
+		exigir("tied-embeddings", "true");
+	}
 	if (cfg["transformer-postprocess-emb"] != "d" || (cfg.count("layer-normalization") && cfg["layer-normalization"] != "false")) {
 		throw Error(XT_E_INCOMPATIBLE, "Variante de modelo Marian no soportada.");
 	}
@@ -366,15 +389,14 @@ MotorMarian::MotorMarian(const fs::path& modelo, const fs::path& spm_o, const fs
 		std::memcpy(v.data(), e.datos.data(), static_cast<size_t>(tam * 4));
 		return v;
 	};
-	{
-		const auto& e = obtener("Wemb");
+	auto embeddings_de = [&](const std::string& nombre) {
+		const auto& e = obtener(nombre);
 		if (e.forma.size() != 2 || e.forma[1] != m.d) {
 			throw Error(XT_E_CORRUPT, "Embeddings con forma inesperada.");
 		}
-		m.vocab = e.forma[0];
 		// Wemb se guarda en orden [vocab][d] (no traspuesta), con el multiplicador al final.
 		MatrizQ q;
-		q.n = m.vocab;
+		q.n = e.forma[0];
 		q.k = m.d;
 		const int64_t total = elementos(e);
 		if (e.tipo != kTipoIntgemm8 || static_cast<int64_t>(e.datos.size()) < total + 4) {
@@ -382,7 +404,15 @@ MotorMarian::MotorMarian(const fs::path& modelo, const fs::path& spm_o, const fs
 		}
 		q.w.assign(reinterpret_cast<const int8_t*>(e.datos.data()), reinterpret_cast<const int8_t*>(e.datos.data()) + total);
 		std::memcpy(&q.escala, e.datos.data() + total, 4);
-		m.wemb = std::move(q);
+		if (!(q.escala > 0.0f) || !std::isfinite(q.escala)) {
+			throw Error(XT_E_CORRUPT, "Multiplicador de cuantización no válido en '" + nombre + "'.");
+		}
+		return q;
+	};
+	m.wemb = embeddings_de(separados ? "decoder_Wemb" : "Wemb");
+	m.vocab = m.wemb.n;
+	if (separados) {
+		m.wemb_origen = embeddings_de("encoder_Wemb");
 	}
 	m.logit_b = vector("decoder_ff_logit_out_b", m.vocab);
 	auto atencion_de = [&](const std::string& p) {
@@ -447,6 +477,10 @@ MotorMarian::MotorMarian(const fs::path& modelo, const fs::path& spm_o, const fs
 	auto& spd = m.mismo_vocab ? m.sp_origen : m.sp_destino;
 	m.eos_origen = m.sp_origen.PieceToId("</s>");
 	m.eos_destino = spd.PieceToId("</s>");
+	if (m.sp_origen.GetPieceSize() != m.tabla_origen().n) {
+		throw Error(XT_E_CORRUPT, "El vocabulario de origen no coincide con el modelo (" + std::to_string(m.sp_origen.GetPieceSize()) +
+			" frente a " + std::to_string(m.tabla_origen().n) + ").");
+	}
 	if (spd.GetPieceSize() != m.vocab) {
 		throw Error(XT_E_CORRUPT, "El vocabulario no coincide con el modelo (" + std::to_string(spd.GetPieceSize()) + " frente a " +
 			std::to_string(m.vocab) + ").");
@@ -515,7 +549,7 @@ std::vector<std::string> MotorMarian::traducir(const std::vector<std::string>& f
 		// ---- codificador
 		std::vector<float> x(static_cast<size_t>(s * d));
 		for (int64_t i = 0; i < s; ++i) {
-			m.embedding(ids[static_cast<size_t>(i)], &x[static_cast<size_t>(i * d)]);
+			m.embedding(m.tabla_origen(), ids[static_cast<size_t>(i)], &x[static_cast<size_t>(i * d)]);
 			const auto pos = m.posicion(i);
 			for (int64_t j = 0; j < d; ++j) {
 				x[static_cast<size_t>(i * d + j)] = x[static_cast<size_t>(i * d + j)] * raiz + pos[static_cast<size_t>(j)];
@@ -540,9 +574,7 @@ std::vector<std::string> MotorMarian::traducir(const std::vector<std::string>& f
 			const auto& f = capa.ffn;
 			std::vector<float> h(static_cast<size_t>(s * f.w1.n));
 			lineal(x.data(), s, f.w1, f.b1.data(), h.data(), t);
-			for (float& z : h) {
-				z = std::max(z, 0.0f);
-			}
+			m.activar(h);
 			lineal(h.data(), s, f.w2, f.b2.data(), o.data(), t);
 			for (size_t i = 0; i < x.size(); ++i) {
 				x[i] += o[i];
@@ -620,7 +652,7 @@ std::vector<std::string> MotorMarian::traducir(const std::vector<std::string>& f
 			if (anterior < 0) {
 				std::fill(y.begin(), y.end(), 0.0f);
 			} else {
-				m.embedding(anterior, y.data());
+				m.embedding(m.wemb, anterior, y.data());
 			}
 			const auto pos = m.posicion(static_cast<int64_t>(paso));
 			for (int64_t j = 0; j < d; ++j) {
@@ -649,9 +681,7 @@ std::vector<std::string> MotorMarian::traducir(const std::vector<std::string>& f
 				// FFN.
 				std::vector<float> h(static_cast<size_t>(capa.ffn.w1.n));
 				lineal(y.data(), 1, capa.ffn.w1, capa.ffn.b1.data(), h.data(), t);
-				for (float& z : h) {
-					z = std::max(z, 0.0f);
-				}
+				m.activar(h);
 				lineal(h.data(), 1, capa.ffn.w2, capa.ffn.b2.data(), oo.data(), t);
 				for (int64_t j = 0; j < d; ++j) {
 					y[static_cast<size_t>(j)] += oo[static_cast<size_t>(j)];

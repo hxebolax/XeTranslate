@@ -412,6 +412,150 @@ std::vector<std::pair<std::string, std::string>> leer_config_marian(const fs::pa
 	return parsear_yaml_plano(a.texto_config());
 }
 
+bool es_marian_ssru(const fs::path& npz) {
+	for (const auto& [k, v] : leer_config_marian(npz)) {
+		if (k == "transformer-decoder-autoreg") {
+			return v == "rnn";
+		}
+	}
+	return false;
+}
+
+ResultadoConversion cuantizar_marian_ssru(const fs::path& npz_ruta, const fs::path& salida, const Cancelacion* c) {
+	constexpr uint64_t kFloat32 = 0x0404;   // marian::Type::float32
+	constexpr uint64_t kIntgemm8 = 0x4101;  // marian::Type::intgemm8
+	constexpr uint64_t kInt8 = 0x0101;      // marian::Type::int8 (configuración embebida)
+	ArchivoNpz npz(npz_ruta);
+	const std::string yml = npz.texto_config();
+	std::map<std::string, std::string> cfg;
+	for (auto& [k, v] : parsear_yaml_plano(yml)) {
+		cfg[k] = v;
+	}
+	if (cfg["type"] != "transformer" || cfg["transformer-decoder-autoreg"] != "rnn" || cfg["dec-cell"] != "ssru") {
+		throw Error(XT_E_INCOMPATIBLE, "El modelo no es un estudiante Marian con decodificador SSRU.");
+	}
+	const int capas_enc = std::atoi(cfg["enc-depth"].c_str());
+	const int capas_dec = std::atoi(cfg["dec-depth"].c_str());
+	if (capas_enc <= 0 || capas_enc > 32 || capas_dec <= 0 || capas_dec > 32) {
+		throw Error(XT_E_CORRUPT, "Configuración del modelo fuera de rango.");
+	}
+	struct Tensor {
+		std::string nombre;
+		uint64_t tipo;
+		std::vector<int32_t> forma;
+		std::string datos;
+	};
+	std::vector<Tensor> tensores;
+	ResultadoConversion r;
+	{
+		std::string b = yml;
+		b.push_back('\0');
+		const auto n = static_cast<int32_t>(b.size());
+		tensores.push_back({"special:model.yml", kInt8, {n}, std::move(b)});
+	}
+	auto matriz = [&](const std::string& nombre, bool trasponer) {
+		comprobar_cancelacion(c);
+		const Npy m = npz.tensor(nombre);
+		if (m.forma.size() != 2) {
+			throw Error(XT_E_CORRUPT, "El tensor '" + nombre + "' no es una matriz.");
+		}
+		const std::vector<float> w = trasponer ? transponer(m) : m.datos;
+		float amax = 0.0f;
+		for (float x : w) {
+			amax = std::max(amax, std::fabs(x));
+		}
+		if (!std::isfinite(amax)) {
+			throw Error(XT_E_CORRUPT, "El tensor '" + nombre + "' tiene valores no válidos.");
+		}
+		const float escala = amax > 0.0f ? 127.0f / amax : 1.0f;
+		std::string datos(w.size() + sizeof(float), '\0');
+		for (size_t i = 0; i < w.size(); ++i) {
+			datos[i] = static_cast<char>(static_cast<int8_t>(std::nearbyintf(w[i] * escala)));
+		}
+		std::memcpy(&datos[w.size()], &escala, sizeof(float));
+		r.parametros += w.size();
+		tensores.push_back({nombre, kIntgemm8, {static_cast<int32_t>(m.forma[0]), static_cast<int32_t>(m.forma[1])}, std::move(datos)});
+		return m.forma[0];
+	};
+	auto vector = [&](const std::string& nombre) {
+		const Npy m = npz.tensor(nombre);
+		std::vector<int32_t> forma(m.forma.begin(), m.forma.end());
+		r.parametros += m.datos.size();
+		tensores.push_back({nombre, kFloat32, std::move(forma), bytes_de(m.datos)});
+	};
+	r.vocabulario_compartido = npz.contiene("Wemb");
+	if (r.vocabulario_compartido) {
+		r.vocab_origen = r.vocab_destino = matriz("Wemb", false);
+	} else {
+		r.vocab_origen = matriz("encoder_Wemb", false);
+		r.vocab_destino = matriz("decoder_Wemb", false);
+	}
+	vector("decoder_ff_logit_out_b");
+	auto atencion = [&](const std::string& p) {
+		for (const char* x : {"_Wq", "_Wk", "_Wv", "_Wo"}) {
+			matriz(p + x, true);
+		}
+		for (const char* x : {"_bq", "_bk", "_bv", "_bo", "_Wo_ln_scale", "_Wo_ln_bias"}) {
+			vector(p + x);
+		}
+	};
+	auto ffn = [&](const std::string& p) {
+		matriz(p + "_W1", true);
+		matriz(p + "_W2", true);
+		for (const char* x : {"_b1", "_b2", "_ffn_ln_scale", "_ffn_ln_bias"}) {
+			vector(p + x);
+		}
+	};
+	for (int i = 1; i <= capas_enc; ++i) {
+		const std::string p = "encoder_l" + std::to_string(i);
+		atencion(p + "_self");
+		ffn(p + "_ffn");
+	}
+	for (int i = 1; i <= capas_dec; ++i) {
+		const std::string p = "decoder_l" + std::to_string(i);
+		matriz(p + "_rnn_W", true);
+		matriz(p + "_rnn_Wf", true);
+		vector(p + "_rnn_bf");
+		vector(p + "_rnn_ffn_ln_scale");
+		vector(p + "_rnn_ffn_ln_bias");
+		atencion(p + "_context");
+		ffn(p + "_ffn");
+	}
+	// Formato binario de Marian (common/binary.cpp): versión, cabeceras, nombres, formas, relleno a 256 y datos.
+	std::string cab;
+	cab += escalar<uint64_t>(1);
+	cab += escalar<uint64_t>(tensores.size());
+	for (const auto& t : tensores) {
+		cab += escalar<uint64_t>(t.nombre.size() + 1);
+		cab += escalar<uint64_t>(t.tipo);
+		cab += escalar<uint64_t>(t.forma.size());
+		cab += escalar<uint64_t>(t.datos.size());
+	}
+	for (const auto& t : tensores) {
+		cab += t.nombre;
+		cab.push_back('\0');
+	}
+	for (const auto& t : tensores) {
+		for (int32_t x : t.forma) {
+			cab += escalar<int32_t>(x);
+		}
+	}
+	const uint64_t relleno = (256 - (cab.size() + 8) % 256) % 256;
+	cab += escalar<uint64_t>(relleno);
+	cab.append(static_cast<size_t>(relleno), '\0');
+	std::ofstream f(salida, std::ios::binary | std::ios::trunc);
+	f.write(cab.data(), static_cast<std::streamsize>(cab.size()));
+	for (const auto& t : tensores) {
+		f.write(t.datos.data(), static_cast<std::streamsize>(t.datos.size()));
+	}
+	f.close();
+	if (!f) {
+		throw Error(XT_E_DISK_FULL, "Error al escribir el modelo cuantizado (¿disco lleno?).");
+	}
+	r.arquitectura = "Marian transformer " + std::to_string(capas_enc) + " capas + SSRU " + std::to_string(capas_dec) + " capas, int8";
+	return r;
+}
+
 ResultadoConversion convertir_marian(const fs::path& npz_ruta, const std::vector<fs::path>& vocabularios,
 	const fs::path& salida, const Cancelacion* c) {
 	if (vocabularios.empty() || vocabularios.size() > 2) {

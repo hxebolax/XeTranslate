@@ -31,6 +31,13 @@ std::vector<std::pair<std::string, std::string>> leer_config_marian(const fs::pa
 ResultadoConversion convertir_marian(const fs::path& npz, const std::vector<fs::path>& vocabularios,
 	const fs::path& carpeta_salida, const Cancelacion* c);
 
+/// Cierto si el .npz es un estudiante «tiny» con decodificador SSRU (lo ejecuta el motor Marian propio).
+bool es_marian_ssru(const fs::path& npz);
+
+/// Cuantiza a int8 un .npz con decodificador SSRU y lo guarda en el formato binario de Marian que lee
+/// MotorMarian (el mismo de los modelos de Firefox).
+ResultadoConversion cuantizar_marian_ssru(const fs::path& npz, const fs::path& salida_bin, const Cancelacion* c);
+
 /// Carga un vocabulario Marian en YAML (réplica de load_vocab de la referencia).
 std::vector<std::string> cargar_vocab_marian(const fs::path& yml);
 

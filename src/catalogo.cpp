@@ -157,6 +157,36 @@ EntradaCatalogo entrada_desde_json(const nlohmann::json& j) {
 			e.integrado = true;
 			v.push_back(e);
 		}
+		{
+			const std::string repo = "solavr/small100-ctranslate2-int8";
+			const std::string rev = "3c5af8e17d5c4f35bda849b7ffceaa1dfc62eb84";
+			EntradaCatalogo e;
+			e.id = "small100:330M@int8";
+			e.proveedor = "small100";
+			e.familia = "small100";
+			e.motor = "ctranslate2";
+			e.origen = "*";
+			e.destino = "*";
+			e.version = "330M";
+			e.variante = "int8";
+			e.url = "https://huggingface.co/" + repo;
+			e.licencia = "MIT (SMaLL-100, Alireza Mohammadshahi y otros; destilado de M2M-100 de Meta AI).";
+			e.tokenizador = "spm";
+			e.compatibilidad = "compatible";
+			e.nombre = "SMaLL-100: 100 idiomas, traducción directa entre todos ellos";
+			e.notas = "Modelo multilingüe de 330 millones de parámetros destilado de M2M-100, más ligero y rápido que él y con los mismos 100 idiomas. Se usa cuando no hay un modelo bilingüe para el par. Conversión a CTranslate2 int8 de solavr.";
+			e.archivos = nlohmann::json::array({
+				archivo(repo, rev, "model.bin", 338727246, "24e8b51720b7267cfd8faacedce50128bf11c4327f039632a494deb5e1c421f6"),
+				archivo(repo, rev, "sentencepiece.bpe.model", 2423393, "d8f7c76ed2a5e0822be39f0a4f95a55eb19c78f4593ce609e2edbc2aea4d380a"),
+				archivo(repo, rev, "shared_vocabulary.json", 2924622, "18916ac68f9ac8fbd5250ca603dcb3861aac8672924d93a8dadc82eb3147f941"),
+				archivo(repo, rev, "config.json", 233, "72901fbd8abd89fb5cf4a388f26fc681f5c4c58a1e1a88b30b879f107270e7ee"),
+			});
+			for (const auto& f : e.archivos) {
+				e.tamano += f.value("size", uint64_t{0});
+			}
+			e.integrado = true;
+			v.push_back(e);
+		}
 		return v;
 	}
 
@@ -243,12 +273,23 @@ void Catalogo::cargar() {
 			return;
 		}
 		std::vector<EntradaCatalogo> v;
+		std::set<std::string> ids;
 		for (const auto& x : j.at("entries")) {
 			EntradaCatalogo e = entrada_desde_json(x);
 			// Catálogos guardados por versiones anteriores marcaban BPE como incompatible.
 			if (e.proveedor == "argos" && e.tokenizador == "bpe" && e.compatibilidad == "incompatible") {
 				e.compatibilidad = "compatible";
 				e.motivo.clear();
+			}
+			// ... y los tiny con SSRU, que ahora ejecuta el motor Marian propio.
+			if (e.proveedor == "opusmt" && e.variante == "tiny" && e.compatibilidad == "incompatible" &&
+				e.motivo.find("SSRU") != std::string::npos) {
+				e.motor = "marian";
+				e.compatibilidad = "compatible";
+				e.motivo.clear();
+			}
+			if (!ids.insert(e.id).second) {
+				continue;  // los catálogos de versiones anteriores podían traer paquetes repetidos
 			}
 			v.push_back(std::move(e));
 		}
@@ -326,8 +367,9 @@ void clasificar_opus(EntradaCatalogo& e, const std::string& archivo) {
 	const std::string a = minusculas_ascii(archivo);
 	if (a.find("tiny") != std::string::npos) {
 		e.variante = "tiny";
-		e.compatibilidad = "incompatible";
-		e.motivo = "Los modelos tiny usan un decodificador SSRU que CTranslate2 no admite.";
+		e.motor = "marian";
+		e.compatibilidad = "compatible";
+		e.notas = "Modelo tiny: muy rápido y ligero, con algo menos de calidad. Se cuantiza a int8 al instalar y lo ejecuta el motor Marian propio de XeTranslate.";
 	} else if (a.find("transformer-big") != std::string::npos) {
 		e.variante = "big";
 		e.compatibilidad = "compatible";
@@ -362,6 +404,117 @@ std::string nombre_grupo_opus(const std::string& g, const std::string& ingles) {
 	};
 	auto it = nombres.find(g);
 	return it != nombres.end() ? it->second : ingles;
+}
+
+/// Modelos OPUS-MT «tiny» de Helsinki-NLP en Hugging Face (Transformer pequeño, unos 66 MB de descarga).
+std::vector<EntradaCatalogo> descubrir_opus_tiny(const Cancelacion* c, const std::string& fecha) {
+	const auto lista = nlohmann::json::parse(http_get_texto(
+		"https://huggingface.co/api/models?author=Helsinki-NLP&search=tiny&limit=1000", 8ull << 20, c));
+	std::vector<EntradaCatalogo> r;
+	if (!lista.is_array()) {
+		return r;
+	}
+	const std::string autor = "Helsinki-NLP/";
+	for (const auto& m : lista) {
+		const std::string id = m.value("id", m.value("modelId", ""));
+		if (!empieza_por(id, autor + "opus-mt")) {
+			continue;
+		}
+		std::string licencia;
+		for (const auto& t : m.value("tags", nlohmann::json::array())) {
+			if (t.is_string() && empieza_por(t.get<std::string>(), "license:")) {
+				licencia = t.get<std::string>().substr(8);
+			}
+		}
+		if (licencia.empty()) {
+			continue;  // sin licencia publicada no se ofrece (a 2026-12-22, coreano -> inglés)
+		}
+		EntradaCatalogo e;
+		const std::string nombre = id.substr(autor.size());
+		const std::string pre = "opus-mt_tiny_";
+		if (nombre == "opus-mt-caenes-eo_tiny") {
+			e.origen = "*";
+			e.destino = "eo";
+			e.grupo = "caenes";
+			e.nombre = "catalán, inglés y español → esperanto";
+		} else if (nombre == "opus-mt-eo-caenes_tiny") {
+			e.origen = "eo";
+			e.destino = "*";
+			e.grupo = "caenes";
+			e.nombre = "esperanto → catalán, inglés y español";
+		} else if (empieza_por(nombre, pre)) {
+			const std::string par = nombre.substr(pre.size());
+			const auto g = par.find('-');
+			if (g == std::string::npos) {
+				continue;
+			}
+			e.origen = normalizar_idioma(par.substr(0, g));
+			e.destino = normalizar_idioma(par.substr(g + 1));
+			if (e.origen.empty() || e.destino.empty() || e.origen == e.destino) {
+				continue;
+			}
+		} else {
+			continue;
+		}
+		e.id = "opusmt:hf/" + nombre;
+		e.proveedor = "opusmt";
+		e.familia = "opusmt";
+		e.motor = "ctranslate2";
+		e.version = "tiny";
+		e.variante = "tiny";
+		e.url = "https://huggingface.co/" + id;
+		e.licencia = (licencia == "apache-2.0" ? "Apache-2.0" : licencia == "cc-by-4.0" ? "CC-BY 4.0" : licencia) + " (Helsinki-NLP, OPUS-MT tiny)";
+		e.tokenizador = "spm";
+		e.compatibilidad = "compatible";
+		e.tamano = 69534786;  // aproximado: el exacto se conoce al instalar
+		e.fecha = fecha;
+		e.notas = "Modelo tiny: rápido y ligero, con algo menos de calidad que los OPUS-MT normales. Se convierte a CTranslate2 int8 al instalar.";
+		r.push_back(std::move(e));
+	}
+	return r;
+}
+
+/// Modelos de Softcatalà en Hugging Face: del catalán y al catalán, ya en formato CTranslate2.
+std::vector<EntradaCatalogo> descubrir_softcatala(const Cancelacion* c, const std::string& fecha) {
+	const auto lista = nlohmann::json::parse(http_get_texto(
+		"https://huggingface.co/api/models?author=softcatala&search=translate-&limit=1000", 8ull << 20, c));
+	std::vector<EntradaCatalogo> r;
+	if (!lista.is_array()) {
+		return r;
+	}
+	const std::string pre = "softcatala/translate-";
+	for (const auto& m : lista) {
+		const std::string id = m.value("id", m.value("modelId", ""));
+		if (!empieza_por(id, pre)) {
+			continue;
+		}
+		const std::string par = id.substr(pre.size());
+		const auto g = par.find('-');
+		if (g == std::string::npos) {
+			continue;
+		}
+		EntradaCatalogo e;
+		e.origen = normalizar_idioma(par.substr(0, g));
+		e.destino = normalizar_idioma(par.substr(g + 1));
+		if (e.origen.empty() || e.destino.empty() || e.origen == e.destino) {
+			continue;
+		}
+		e.id = "softcatala:" + par;
+		e.proveedor = "softcatala";
+		e.familia = "softcatala";
+		e.motor = "ctranslate2";
+		e.version = "1";
+		e.variante = "base";
+		e.url = "https://huggingface.co/" + id;
+		e.licencia = "MIT (Softcatalà)";
+		e.tokenizador = "spm";
+		e.compatibilidad = "compatible";
+		e.tamano = 72400000;  // aproximado: el exacto se conoce al instalar
+		e.fecha = fecha;
+		e.notas = "Modelo de Softcatalà especializado en el catalán, ligero y rápido.";
+		r.push_back(std::move(e));
+	}
+	return r;
 }
 
 std::vector<EntradaCatalogo> descubrir_hplt(const Cancelacion* c, const std::string& fecha) {
@@ -419,6 +572,7 @@ std::vector<EntradaCatalogo> descubrir_hplt(const Cancelacion* c, const std::str
 std::vector<EntradaCatalogo> descubrir_opus(const Cancelacion* c, const std::string& fecha) {
 	const std::string texto = http_get_texto(kUrlTatoeba, 32ull << 20, c);
 	std::vector<EntradaCatalogo> r;
+	std::map<std::string, size_t> vistos;
 	std::istringstream in(texto);
 	std::string linea;
 	while (std::getline(in, linea)) {
@@ -490,6 +644,15 @@ std::vector<EntradaCatalogo> descubrir_opus(const Cancelacion* c, const std::str
 		if (e.notas.empty()) {
 			e.notas = "Paquete Marian original; se convierte a CTranslate2 int8 al instalar.";
 		}
+		// El índice repite algunos paquetes con distintas puntuaciones: se queda la mejor.
+		const auto visto = vistos.find(e.id);
+		if (visto != vistos.end()) {
+			if (e.chrf > r[visto->second].chrf) {
+				r[visto->second] = std::move(e);
+			}
+			continue;
+		}
+		vistos[e.id] = r.size();
 		r.push_back(std::move(e));
 	}
 	if (r.empty()) {
@@ -744,6 +907,23 @@ void Catalogo::actualizar(const Cancelacion* c, const std::function<void(double,
 		errores.push_back(std::string("HPLT: ") + e.what());
 	} catch (const std::exception& e) {
 		errores.push_back(std::string("HPLT: ") + e.what());
+	}
+	const std::pair<const char*, std::vector<EntradaCatalogo> (*)(const Cancelacion*, const std::string&)> hugging[] = {
+		{"OPUS-MT tiny", descubrir_opus_tiny}, {"Softcatalà", descubrir_softcatala}};
+	for (const auto& [nombre, descubrir] : hugging) {
+		comprobar_cancelacion(c);
+		progreso(0.14, std::string("Descargando índice de modelos ") + nombre + " (Hugging Face)...");
+		try {
+			auto v = descubrir(c, fecha);
+			nuevas.insert(nuevas.end(), v.begin(), v.end());
+		} catch (const Error& e) {
+			if (e.codigo() == XT_E_CANCELLED) {
+				throw;
+			}
+			errores.push_back(std::string(nombre) + ": " + e.what());
+		} catch (const std::exception& e) {
+			errores.push_back(std::string(nombre) + ": " + e.what());
+		}
 	}
 	for (auto& m : entradas_multilingues()) {
 		m.fecha = fecha;

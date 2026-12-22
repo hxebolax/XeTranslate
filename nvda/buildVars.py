@@ -23,7 +23,7 @@ Traduce también la selección, el portapapeles, lo que usted escribe, archivos 
 subtítulos, archivos de traducción de programas y muchos más), páginas web enteras y el texto de la pantalla con
 reconocimiento de texto. Incluye diccionarios sin conexión, gestor de modelos, perfiles por aplicación, glosario y
 ayuda Control+H en todas las opciones. El texto nunca sale del equipo."""),
-	addon_version="1.1.2",
+	addon_version="1.1.3",
 	# Translators: What's new in this version.
 	addon_changelog=_("""Nuevo (1.1.2): interfaz y manual en turco, gracias a Umut KORKMAZ.
 Nuevo (1.1.2): con Windows bloqueado no se traduce ni se guarda nada (aporte de AAyoubelbakhti).

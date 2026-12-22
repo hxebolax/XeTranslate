@@ -35,7 +35,7 @@ struct ManifiestoModelo {
 	std::string prefijo_origen;             // token de idioma destino (">>spa<<") si el modelo lo exige
 	std::string preproceso = "ninguno";     // "opusmt" aplica la normalización de preprocess.sh
 		uint64_t tamano_disco = 0;
-		// Modelos multilingües: "" (bilingüe), "nllb", "m2m100" o "marian" (OPUS-MT de grupo con >>xxx<<).
+		// Modelos multilingües: "" (bilingüe), "nllb", "m2m100", "small100" o "marian" (OPUS-MT de grupo con >>xxx<<).
 		// origen/destino valen "*" cuando el modelo admite varios idiomas en ese lado; las listas y los
 		// símbolos de idioma se leen del vocabulario del propio modelo al instalarlo.
 		std::string multilingue;
@@ -123,6 +123,11 @@ public:
 	std::map<std::string, double> ultimo_uso_;  // reloj_ms del último uso de cada modelo cargado
 	std::map<std::string, std::shared_future<std::shared_ptr<ModeloCargado>>> cargando_;
 };
+
+/// Escribe vmap.txt (mapa de vocabulario de CTranslate2) en la carpeta de un modelo multilingüe: las piezas de
+/// letra latina, los signos y los números. Al traducir entre idiomas de escritura latina, el motor solo puntúa
+/// esas piezas y tarda bastante menos. No hace nada si el vocabulario no se puede leer.
+void escribir_mapa_vocabulario(const fs::path& carpeta_ct2);
 
 /// Normalización de entrada usada por los paquetes OPUS-MT (réplica de preprocess.sh).
 std::string preprocesar_opusmt(std::string_view texto);

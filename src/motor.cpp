@@ -4,12 +4,15 @@
 
 #include <algorithm>
 #include <fstream>
+#include <set>
+#include <sstream>
 
 #include <ctranslate2/logging.h>
 #include <ctranslate2/models/model_reader.h>
 #include <ctranslate2/translator.h>
 #include <sentencepiece_processor.h>
 
+#include "detector.h"
 #include "idiomas.h"
 #include "moses.h"
 #include "motor_marian.h"
@@ -168,6 +171,77 @@ std::string preprocesar_opusmt(std::string_view texto) {
 	return recortar(r);
 }
 
+namespace {
+
+/// Modelos multilingües con símbolos de idioma en el vocabulario (los OPUS-MT de grupo van aparte).
+bool es_multilingue_ct2(const std::string& tipo) {
+	return tipo == "nllb" || tipo == "m2m100" || tipo == "small100";
+}
+
+/// Cierto si la pieza no tiene letras de escrituras distintas de la latina.
+bool pieza_latina(const std::string& pieza) {
+	const std::string e = escritura_dominante(pieza);
+	if (!e.empty() && e != "Latn") {
+		return false;
+	}
+	// escritura_dominante mira la mayoría: una sola letra de otra escritura también excluye la pieza.
+	for (size_t i = 0; i < pieza.size();) {
+		const char32_t c = leer_cp(pieza, i);
+		if (c >= 0x370 && !(c >= 0x1E00 && c <= 0x1EFF) && !(c >= 0x2000 && c <= 0x2BFF)) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/// Cierto si el idioma se escribe sin duda en letra latina en los modelos multilingües.
+bool idioma_latino(const std::string& codigo) {
+	static const std::set<std::string> dudosos = {"az", "bs", "ku", "sr", "tk", "uz", "tt", "kk", "mn", "ha", "ff", "ms"};
+	const InfoIdioma* info = buscar_idioma(codigo);
+	return info && info->escritura && std::string(info->escritura) == "Latn" && !dudosos.count(idioma_base(codigo));
+}
+
+} // namespace
+
+void escribir_mapa_vocabulario(const fs::path& dir) {
+	try {
+		std::error_code ec;
+		std::vector<std::string> tokens;
+		const fs::path json = dir / L"shared_vocabulary.json";
+		if (fs::exists(json, ec)) {
+			tokens = nlohmann::json::parse(leer_archivo(json, 64ull << 20)).get<std::vector<std::string>>();
+		} else {
+			std::istringstream in(leer_archivo(dir / L"shared_vocabulary.txt", 64ull << 20));
+			std::string l;
+			while (std::getline(in, l)) {
+				if (!l.empty() && l.back() == '\r') {
+					l.pop_back();
+				}
+				tokens.push_back(l);
+			}
+		}
+		// Una sola regla, con clave vacía: esas piezas son siempre candidatas.
+		std::string mapa = "\t";
+		size_t n = 0;
+		for (const auto& tk : tokens) {
+			if (tk.empty() || tk.find_first_of(" \t\r\n") != std::string::npos || !pieza_latina(tk)) {
+				continue;
+			}
+			if (n++) {
+				mapa.push_back(' ');
+			}
+			mapa += tk;
+		}
+		if (n < 1000 || n + 1000 > tokens.size()) {
+			return;  // vocabulario inesperado o sin nada que ahorrar
+		}
+		mapa.push_back('\n');
+		escribir_atomico(dir / L"vmap.txt", mapa);
+	} catch (const std::exception&) {
+		// Es solo una mejora de velocidad: sin el archivo el modelo funciona igual.
+	}
+}
+
 struct ModeloCargado::Impl {
 	std::unique_ptr<ctranslate2::Translator> traductor;
 	sentencepiece::SentencePieceProcessor sp_origen;
@@ -179,6 +253,7 @@ struct ModeloCargado::Impl {
 	std::unique_ptr<Bpe> bpe;
 	// Modelos de Firefox (Marian + SSRU), con motor propio.
 	std::unique_ptr<MotorMarian> marian;
+	bool con_mapa = false;  // hay vmap.txt: vocabulario de salida reducido para escrituras latinas
 };
 
 static void cargar_spm(sentencepiece::SentencePieceProcessor& sp, const fs::path& p) {
@@ -227,6 +302,13 @@ ModeloCargado::ModeloCargado(const ManifiestoModelo& m, const OpcionesMotor& op)
 		}
 	}
 	const fs::path dir = man_.carpeta / a_wide(man_.carpeta_ct2);
+	if (es_multilingue_ct2(man_.multilingue)) {
+		std::error_code ec;
+		if (!fs::exists(dir / L"vmap.txt", ec)) {
+			escribir_mapa_vocabulario(dir);  // instalado con una versión anterior
+		}
+		impl_->con_mapa = fs::exists(dir / L"vmap.txt", ec);
+	}
 	auto crear = [&](ctranslate2::ComputeType tipo) {
 		ctranslate2::models::ModelLoader cargador(std::make_shared<LectorUnicode>(dir));
 		cargador.device = ctranslate2::Device::CPU;
@@ -290,6 +372,15 @@ std::vector<std::string> ModeloCargado::tokenizar(const std::string& texto, cons
 		piezas.push_back("</s>");
 		return piezas;
 	}
+	if (man_.multilingue == "small100") {
+		// SMaLL-100: el símbolo del idioma de DESTINO va en la entrada; la salida no lleva prefijo.
+		if (piezas.size() > 500) {
+			piezas.resize(500);
+		}
+		piezas.insert(piezas.begin(), simbolo(op.destino));
+		piezas.push_back("</s>");
+		return piezas;
+	}
 	if (man_.multilingue == "marian" && !man_.idiomas_destino.empty()) {
 		// OPUS-MT de grupo: el idioma de destino se indica con >>xxx<< al principio. (Se mira la lista de
 		// idiomas, no destino == "*": el modelo se carga con la copia de la ruta, que ya tiene el destino concreto.)
@@ -312,6 +403,14 @@ std::vector<std::string> ModeloCargado::prefijo_destino(const OpcionesDecodifica
 std::vector<std::string> ModeloCargado::traducir(const std::vector<std::string>& frases, const OpcionesDecodificacion& op,
 	const Cancelacion* c, std::vector<float>* puntuaciones) {
 	if (impl_->marian) {
+		if (man_.preproceso == "opusmt") {
+			std::vector<std::string> limpias;
+			limpias.reserve(frases.size());
+			for (const auto& f : frases) {
+				limpias.push_back(preprocesar_opusmt(f));
+			}
+			return impl_->marian->traducir(limpias, op.max_longitud, c, puntuaciones, op.rango_inicial);
+		}
 		return impl_->marian->traducir(frases, op.max_longitud, c, puntuaciones, op.rango_inicial);
 	}
 	if (puntuaciones) {
@@ -346,6 +445,11 @@ std::vector<std::string> ModeloCargado::traducir(const std::vector<std::string>&
 	to.repetition_penalty = op.penalizacion_repeticion;
 	to.no_repeat_ngram_size = op.sin_repetir_ngramas;
 	to.disable_unk = true;
+	// Con origen y destino en letra latina no hace falta puntuar las piezas de otras escrituras.
+	to.use_vmap = impl_->con_mapa && idioma_latino(op.destino) &&
+		std::all_of(lote.begin(), lote.end(), [](const std::vector<std::string>& l) {
+			return std::all_of(l.begin(), l.end(), [](const std::string& p) { return pieza_latina(p); });
+		});
 	// La puntuación (log-probabilidad media) cuesta casi nada y da la confianza de cada traducción.
 	to.return_scores = puntuaciones != nullptr;
 	if (c && to.beam_size == 1) {
@@ -405,7 +509,7 @@ std::vector<std::string> ModeloCargado::traducir(const std::vector<std::string>&
 				// Motor voraz: cada alternativa empieza por uno de los primeros tokens más probables.
 				for (size_t k = 0; k < n + 3 && r.size() < n; ++k) {
 					std::vector<float> p;
-					auto t = impl_->marian->traducir({frase}, op0.max_longitud, c, &p, k);
+					auto t = impl_->marian->traducir({man_.preproceso == "opusmt" ? preprocesar_opusmt(frase) : frase}, op0.max_longitud, c, &p, k);
 					const float pu = p.empty() ? 0.0f : p[0];
 					// Forzar un primer token poco probable puede dar frases sin sentido: solo se aceptan las
 					// alternativas cercanas en probabilidad a la mejor.

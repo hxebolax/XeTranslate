@@ -39,7 +39,7 @@ struct Config {
 	size_t cache_entradas = 4000;            // cache_entries (0 = sin caché)
 	bool pivote = true;                      // pivot_enabled
 	std::string idioma_pivote = "en";        // pivot_language
-	std::vector<std::string> familias = {"firefox", "opusmt", "argos", "hplt", "nllb", "m2m100"};  // family_preference
+	std::vector<std::string> familias = {"firefox", "softcatala", "opusmt", "argos", "hplt", "nllb", "small100", "m2m100"};  // family_preference
 	std::map<std::string, std::string> preferidos;            // preferred_models: "en>es" -> id
 	std::set<std::string> bloqueados;                         // blocked_models
 	double umbral_deteccion = 0.45;          // detect_threshold
@@ -201,7 +201,8 @@ public:
 	/// Modelos multilingües CTranslate2 de Hugging Face (NLLB-200, M2M100): idiomas leídos del vocabulario.
 	void instalar_multilingue(Tarea& t, const EntradaCatalogo& e);
 	/// Modelos Marian de HPLT (Hugging Face): se descargan y se convierten a CTranslate2 int8.
-	void instalar_hplt(Tarea& t, const EntradaCatalogo& e);
+	void instalar_softcatala(Tarea& t, const EntradaCatalogo& e);
+	void instalar_hf_marian(Tarea& t, const EntradaCatalogo& e);
 	void preparar_fasttext(Tarea& t, const EntradaCatalogo& e, const fs::path& archivo, const fs::path& staging, nlohmann::json& man);
 	void probar_y_activar(Tarea& t, const fs::path& staging, nlohmann::json& man);
 	fs::path carpeta_modelo(const std::string& id) const;

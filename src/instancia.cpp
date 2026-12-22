@@ -350,8 +350,8 @@ nlohmann::json Instancia::capacidades() {
 	j["version"] = XT_VERSION_STRING;
 	j["arch"] = "x64";
 	j["engines"] = {"ctranslate2", "marian"};
-	j["families"] = {"firefox", "opusmt", "argos", "hplt", "nllb", "m2m100"};
-	j["providers"] = {"firefox", "opusmt", "argos", "hplt", "nllb", "m2m100", "fasttext"};
+	j["families"] = {"firefox", "softcatala", "opusmt", "argos", "hplt", "nllb", "small100", "m2m100"};
+	j["providers"] = {"firefox", "softcatala", "opusmt", "argos", "hplt", "nllb", "small100", "m2m100", "fasttext"};
 	j["detector"] = {{"builtin", true}, {"fasttext_loaded", detector_.fasttext_disponible()}};
 	j["cpu"] = {{"brand", recortar(marca)}, {"logical_processors", si.dwNumberOfProcessors}, {"sse4_1", sse41},
 		{"sse4_2", sse42}, {"avx", avx}, {"fma", fma}, {"avx2", avx2}, {"avx512f", avx512f}, {"avx512bw", avx512bw},
@@ -774,21 +774,25 @@ nlohmann::json Instancia::listar_motores() {
 	r["cpu"] = cpu_isa();
 	r["engines"] = nlohmann::json::array();
 	r["engines"].push_back({{"id", "ctranslate2"}, {"version", "4.9.4"}, {"backend", "oneDNN 3.7 (estático)"},
-		{"families", {"opusmt", "argos", "hplt", "nllb", "m2m100"}}, {"quantization", {"int8", "float32"}}});
+		{"families", {"softcatala", "opusmt", "argos", "hplt", "nllb", "small100", "m2m100"}}, {"quantization", {"int8", "float32"}}});
 	r["engines"].push_back({{"id", "marian"}, {"version", "nativo XeTranslate"}, {"backend", "oneDNN int8"},
-		{"families", {"firefox"}}, {"quantization", {"intgemm8"}}, {"architectures", {"transformer + SSRU"}}});
+		{"families", {"firefox", "opusmt"}}, {"quantization", {"intgemm8"}}, {"architectures", {"transformer + SSRU"}}});
 	r["engines"].push_back({{"id", "fasttext"}, {"version", "0.9.2+"}, {"families", {"detector"}}});
 	r["families"] = nlohmann::json::array();
 	r["families"].push_back({{"id", "firefox"}, {"name", "Firefox Translations (Mozilla)"}, {"engine", "marian"},
 		{"provider", "firefox"}, {"format", "Marian intgemm8 + shortlist + SentencePiece, adjuntos zstd"}});
 	r["families"].push_back({{"id", "opusmt"}, {"name", "OPUS-MT (Helsinki-NLP)"}, {"engine", "ctranslate2"},
-		{"provider", "opusmt"}, {"format", "Marian .npz convertido a CTranslate2 int8 en la instalación"}});
+		{"provider", "opusmt"}, {"format", "Marian .npz convertido a CTranslate2 int8 en la instalación; los tiny con SSRU, cuantizados para el motor Marian"}});
 	r["families"].push_back({{"id", "argos"}, {"name", "Argos Translate"}, {"engine", "ctranslate2"},
 		{"provider", "argos"}, {"format", "Paquete CTranslate2 + SentencePiece"}});
 	r["families"].push_back({{"id", "hplt"}, {"name", "HPLT (High Performance Language Technologies)"}, {"engine", "ctranslate2"},
 		{"provider", "hplt"}, {"format", "Marian .npz de Hugging Face convertido a CTranslate2 int8 en la instalación"}});
 	r["families"].push_back({{"id", "nllb"}, {"name", "NLLB-200 (Meta)"}, {"engine", "ctranslate2"},
 		{"provider", "nllb"}, {"format", "CTranslate2 int8 multilingüe + SentencePiece, revisión de Hugging Face fijada"}});
+	r["families"].push_back({{"id", "softcatala"}, {"name", "Softcatalà"}, {"engine", "ctranslate2"},
+		{"provider", "softcatala"}, {"format", "CTranslate2 + SentencePiece, del catalán y al catalán"}});
+	r["families"].push_back({{"id", "small100"}, {"name", "SMaLL-100"}, {"engine", "ctranslate2"},
+		{"provider", "small100"}, {"format", "CTranslate2 int8 multilingüe + SentencePiece, revisión de Hugging Face fijada"}});
 	r["families"].push_back({{"id", "m2m100"}, {"name", "M2M-100 (Meta)"}, {"engine", "ctranslate2"},
 		{"provider", "m2m100"}, {"format", "CTranslate2 int8 multilingüe + SentencePiece, revisión de Hugging Face fijada"}});
 	return r;
@@ -887,12 +891,16 @@ void Instancia::tarea_descarga(Tarea& t, const EntradaCatalogo& e) {
 		instalar_firefox(t, e);
 		return;
 	}
-	if (e.proveedor == "nllb" || e.proveedor == "m2m100") {
+	if (e.proveedor == "nllb" || e.proveedor == "m2m100" || e.proveedor == "small100") {
 		instalar_multilingue(t, e);
 		return;
 	}
-	if (e.proveedor == "hplt") {
-		instalar_hplt(t, e);
+	if (e.proveedor == "softcatala") {
+		instalar_softcatala(t, e);
+		return;
+	}
+	if (e.proveedor == "hplt" || (e.proveedor == "opusmt" && empieza_por(e.url, "https://huggingface.co/"))) {
+		instalar_hf_marian(t, e);
 		return;
 	}
 	std::string ext = ".zip";
@@ -1145,6 +1153,20 @@ std::string canonico_nllb(const std::string& simbolo) {
 	return info && info->escritura && std::string(info->escritura).empty() ? base : std::string{};
 }
 
+/// Líneas de un archivo de texto UTF-8, sin la última si está vacía.
+std::vector<std::string> leer_lineas(const fs::path& p) {
+	std::vector<std::string> r;
+	std::istringstream in(leer_archivo(p, 64ull << 20));
+	std::string l;
+	while (std::getline(in, l)) {
+		if (!l.empty() && l.back() == '\r') {
+			l.pop_back();
+		}
+		r.push_back(l);
+	}
+	return r;
+}
+
 /// Idiomas que admite un modelo multilingüe, leídos de su vocabulario: código canónico -> símbolo.
 std::map<std::string, std::string> idiomas_de_vocabulario(const fs::path& vocab, const std::string& tipo, size_t* desconocidos) {
 	std::map<std::string, std::string> r;
@@ -1185,7 +1207,7 @@ std::map<std::string, std::string> idiomas_de_vocabulario(const fs::path& vocab,
 				continue;
 			}
 			canon = canonico_nllb(tk);
-		} else if (tipo == "m2m100") {
+		} else if (tipo == "m2m100" || tipo == "small100") {
 			// __xx__ o __xxx__
 			if (tk.size() < 6 || tk.size() > 7 || tk.compare(0, 2, "__") != 0 || tk.compare(tk.size() - 2, 2, "__") != 0) {
 				continue;
@@ -1245,6 +1267,7 @@ void Instancia::instalar_multilingue(Tarea& t, const EntradaCatalogo& e) {
 			{"multilingual", e.proveedor}, {"src_langs", idiomas}, {"tgt_langs", idiomas}, {"lang_tokens", tokens},
 			{"unknown_languages", desconocidos}, {"tokenizer", {{"type", "spm"}, {"source", "sentencepiece.bpe.model"}}},
 			{"ct2_dir", "."}, {"downloaded_files", e.archivos}};
+		escribir_mapa_vocabulario(staging);
 		probar_y_activar(t, staging, man);
 	} catch (...) {
 		fs::remove_all(staging, ec);
@@ -1253,19 +1276,80 @@ void Instancia::instalar_multilingue(Tarea& t, const EntradaCatalogo& e) {
 	fs::remove_all(tmp, ec);
 }
 
-void Instancia::instalar_hplt(Tarea& t, const EntradaCatalogo& e) {
-	const std::string prefijo = "https://huggingface.co/";
-	if (!empieza_por(e.url, prefijo + "HPLT/")) {
-		throw Error(XT_E_CORRUPT, "Dirección de modelo HPLT no válida.");
-	}
-	const std::string repo = e.url.substr(prefijo.size());
+namespace {
+const std::string kHuggingFace = "https://huggingface.co/";
+
+/// Datos de un repositorio de modelos de Hugging Face: revisión actual y archivos con tamaño y SHA-256 (LFS).
+nlohmann::json consultar_hugging(Tarea& t, const std::string& repo, std::string& rev) {
 	t.etapa("descargando", "Consultando los archivos del modelo en Hugging Face...");
-	const auto info = nlohmann::json::parse(http_get_texto("https://huggingface.co/api/models/" + repo + "?blobs=true", 4ull << 20,
-		&t.cancelacion));
-	const std::string rev = info.value("sha", "");
+	auto info = nlohmann::json::parse(http_get_texto(kHuggingFace + "api/models/" + repo + "?blobs=true", 4ull << 20, &t.cancelacion));
+	rev = info.value("sha", "");
 	if (rev.size() != 40) {
 		throw Error(XT_E_CORRUPT, "Hugging Face no indicó la revisión del modelo.");
 	}
+	return info;
+}
+} // namespace
+
+void Instancia::instalar_softcatala(Tarea& t, const EntradaCatalogo& e) {
+	if (!empieza_por(e.url, kHuggingFace + "softcatala/")) {
+		throw Error(XT_E_CORRUPT, "Dirección de modelo de Softcatalà no válida.");
+	}
+	const std::string repo = e.url.substr(kHuggingFace.size());
+	std::string rev;
+	const auto info = consultar_hugging(t, repo, rev);
+	nlohmann::json archivos = nlohmann::json::array();
+	bool modelo = false;
+	bool spm = false;
+	bool vocab = false;
+	uint64_t total = 0;
+	for (const auto& f : info.value("siblings", nlohmann::json::array())) {
+		const std::string n = f.value("rfilename", "");
+		const bool es_vocab = n == "shared_vocabulary.txt" || n == "shared_vocabulary.json";
+		if (n != "model.bin" && n != "sp_m.model" && n != "config.json" && n != "README.md" && n != "model_description.txt" && !es_vocab) {
+			continue;
+		}
+		const std::string sha = f.value("lfs", nlohmann::json::object()).value("sha256", "");
+		if ((n == "model.bin" || n == "sp_m.model") && sha.empty()) {
+			throw Error(XT_E_CORRUPT, "Hugging Face no publicó la suma SHA-256 de " + n + ".");
+		}
+		modelo = modelo || n == "model.bin";
+		spm = spm || n == "sp_m.model";
+		vocab = vocab || es_vocab;
+		total += f.value("size", uint64_t{0});
+		archivos.push_back({{"name", n}, {"url", kHuggingFace + repo + "/resolve/" + rev + "/" + n},
+			{"size", f.value("size", uint64_t{0})}, {"sha256", sha}});
+	}
+	if (!modelo || !spm || !vocab) {
+		throw Error(XT_E_INCOMPATIBLE, "El modelo de Softcatalà no tiene todos sus archivos.");
+	}
+	const std::string base = nombre_seguro(e.id);
+	const fs::path tmp = dir_tmp_ / a_wide(base);
+	const fs::path staging = dir_modelos_ / a_wide(base + ".staging-" + std::to_string(GetTickCount64()));
+	std::error_code ec;
+	try {
+		descargar_archivos(t, archivos, tmp, staging);
+		nlohmann::json man = {{"schema", 1}, {"id", e.id}, {"provider", "softcatala"}, {"family", "softcatala"}, {"engine", "ctranslate2"},
+			{"src", e.origen}, {"tgt", e.destino}, {"version", e.version}, {"variant", e.variante}, {"license", e.licencia},
+			{"installed_at", fecha_utc_iso()}, {"source_url", e.url}, {"revision", rev}, {"download_size", total},
+			{"tokenizer", {{"type", "spm"}, {"source", "sp_m.model"}, {"target", "sp_m.model"}}}, {"ct2_dir", "."},
+			{"preprocess", "opusmt"}, {"downloaded_files", archivos}};
+		probar_y_activar(t, staging, man);
+	} catch (...) {
+		fs::remove_all(staging, ec);
+		throw;
+	}
+	fs::remove_all(tmp, ec);
+}
+
+void Instancia::instalar_hf_marian(Tarea& t, const EntradaCatalogo& e) {
+	const std::string& prefijo = kHuggingFace;
+	if (!empieza_por(e.url, prefijo + (e.proveedor == "hplt" ? "HPLT/" : "Helsinki-NLP/"))) {
+		throw Error(XT_E_CORRUPT, "Dirección de modelo de Hugging Face no válida.");
+	}
+	const std::string repo = e.url.substr(prefijo.size());
+	std::string rev;
+	const auto info = consultar_hugging(t, repo, rev);
 	std::string npz;
 	std::string spm_o;
 	std::string spm_d;
@@ -1281,10 +1365,19 @@ void Instancia::instalar_hplt(Tarea& t, const EntradaCatalogo& e) {
 			npz = n;
 		}
 	}
+	bool vocab_unico = false;  // OPUS-MT tiny: vocab.spm es el vocabulario compartido de Marian
+	for (const auto& f : info.value("siblings", nlohmann::json::array())) {
+		vocab_unico = vocab_unico || f.value("rfilename", "") == "vocab.spm";
+	}
 	for (const auto& f : info.value("siblings", nlohmann::json::array())) {
 		const std::string n = f.value("rfilename", "");
 		if (n == npz) {
 			agregar(f);
+		} else if (vocab_unico) {
+			if (n == "vocab.spm") {
+				spm_o = n;
+				agregar(f);
+			}
 		} else if (n == "source.spm") {
 			spm_o = n;
 			agregar(f);
@@ -1304,7 +1397,7 @@ void Instancia::instalar_hplt(Tarea& t, const EntradaCatalogo& e) {
 		}
 	}
 	if (npz.empty() || spm_o.empty()) {
-		throw Error(XT_E_INCOMPATIBLE, "El modelo HPLT no tiene pesos Marian (.npz) o SentencePiece (.spm).");
+		throw Error(XT_E_INCOMPATIBLE, "El modelo no tiene pesos Marian (.npz) o SentencePiece (.spm).");
 	}
 	for (const auto& f : archivos) {
 		if (f.value("sha256", "").empty()) {
@@ -1333,13 +1426,25 @@ void Instancia::instalar_hplt(Tarea& t, const EntradaCatalogo& e) {
 		for (const auto& f : archivos) {
 			total += f.value("size", uint64_t{0});
 		}
-		nlohmann::json man = {{"schema", 1}, {"id", e.id}, {"provider", "hplt"}, {"family", "hplt"}, {"engine", "ctranslate2"},
+		nlohmann::json man = {{"schema", 1}, {"id", e.id}, {"provider", e.proveedor}, {"family", e.familia}, {"engine", "ctranslate2"},
 			{"src", e.origen}, {"tgt", e.destino}, {"version", e.version}, {"variant", e.variante}, {"license", e.licencia},
 			{"installed_at", fecha_utc_iso()}, {"source_url", e.url}, {"revision", rev}, {"download_size", total},
 			{"tokenizer", {{"type", "spm"}, {"source", "source.spm"}, {"target", "target.spm"}}}, {"ct2_dir", "model"},
 			{"preprocess", "opusmt"}, {"architecture", rc.arquitectura}, {"parameters", rc.parametros},
 			{"shared_vocabulary", rc.vocabulario_compartido}, {"downloaded_files", archivos},
 			{"converted_by", std::string("XeTranslate ") + XT_VERSION_STRING + " (conversor Marian nativo, int8)"}};
+		if (e.grupo == "caenes") {
+			// Tiny del esperanto: tres idiomas (catalán, inglés y español) en un lado, como dice su README.
+			man["multilingual"] = "marian";
+			man["name"] = e.nombre;
+			const nlohmann::json tres = {"ca", "en", "es"};
+			if (e.destino == "*") {
+				man["tgt_langs"] = tres;
+				man["lang_tokens"] = {{"ca", ">>cat<<"}, {"en", ">>eng<<"}, {"es", ">>spa<<"}};
+			} else {
+				man["src_langs"] = tres;
+			}
+		}
 		probar_y_activar(t, staging, man);
 	} catch (...) {
 		fs::remove_all(staging, ec);
@@ -1671,12 +1776,36 @@ void Instancia::preparar_opusmt(Tarea& t, const EntradaCatalogo& e, const fs::pa
 			zip.extraer(*z, staging / a_wide(extra), &t.cancelacion);
 		}
 	}
-	t.etapa("convirtiendo", "Convirtiendo el modelo Marian a CTranslate2 (int8)...");
-	ResultadoConversion rc = convertir_marian(trabajo / L"model.npz", rutas_vocab, staging / L"model", &t.cancelacion);
+	const bool ssru = es_marian_ssru(trabajo / L"model.npz");
+	ResultadoConversion rc;
 	std::error_code ec;
+	if (ssru) {
+		// Estudiante tiny con decodificador SSRU: lo ejecuta el motor Marian propio, que usa los identificadores
+		// de SentencePiece. Se comprueba que el vocabulario de Marian sigue exactamente ese orden.
+		t.etapa("convirtiendo", "Cuantizando el modelo Marian tiny (int8)...");
+		const fs::path spms[] = {staging / L"source.spm", staging / L"target.spm"};
+		for (size_t i = 0; i < rutas_vocab.size(); ++i) {
+			auto lineas = leer_lineas(rutas_vocab[i]);
+			for (auto& l : lineas) {
+				l = l.substr(0, l.find('\t'));
+			}
+			if (lineas != cargar_vocab_marian(spms[i])) {
+				throw Error(XT_E_INCOMPATIBLE, "El vocabulario del modelo tiny no coincide con su SentencePiece.");
+			}
+		}
+		if (e.origen == "*" || e.destino == "*" || !token.empty()) {
+			throw Error(XT_E_INCOMPATIBLE, "Los modelos tiny con SSRU de varios idiomas no son compatibles.");
+		}
+		rc = cuantizar_marian_ssru(trabajo / L"model.npz", staging / L"model.intgemm.bin", &t.cancelacion);
+		man["engine"] = "marian";
+		man["model_file"] = "model.intgemm.bin";
+	} else {
+		t.etapa("convirtiendo", "Convirtiendo el modelo Marian a CTranslate2 (int8)...");
+		rc = convertir_marian(trabajo / L"model.npz", rutas_vocab, staging / L"model", &t.cancelacion);
+		man["ct2_dir"] = "model";
+	}
 	fs::remove_all(trabajo, ec);
 	man["tokenizer"] = {{"type", "spm"}, {"source", "source.spm"}, {"target", "target.spm"}};
-	man["ct2_dir"] = "model";
 	man["preprocess"] = "opusmt";
 	man["source_prefix"] = token;
 	if (e.destino == "*" || e.origen == "*") {
@@ -1697,7 +1826,7 @@ void Instancia::preparar_opusmt(Tarea& t, const EntradaCatalogo& e, const fs::pa
 	man["architecture"] = rc.arquitectura;
 	man["parameters"] = rc.parametros;
 	man["shared_vocabulary"] = rc.vocabulario_compartido;
-	man["converted_by"] = std::string("XeTranslate ") + XT_VERSION_STRING + " (conversor Marian nativo, equivalente a CTranslate2 4.6.0, int8)";
+	man["converted_by"] = std::string("XeTranslate ") + XT_VERSION_STRING + (ssru ? " (cuantizador Marian SSRU nativo, int8)" : " (conversor Marian nativo, equivalente a CTranslate2 4.6.0, int8)");
 }
 
 void Instancia::preparar_fasttext(Tarea& t, const EntradaCatalogo& e, const fs::path& archivo, const fs::path& staging,

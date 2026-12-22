@@ -137,7 +137,7 @@ Ruta Instancia::resolver_ruta(const std::string& o0, const std::string& d0, uint
 				}
 			}
 		}
-		// 2. Orden: coincidencia exacta del código, preferencia de familia, variante base (más rápida), chrF.
+		// 2. Orden: coincidencia exacta del código, preferencia de familia, variante (de la más rápida a la más lenta), chrF.
 		auto rango_familia = [&](const std::string& f) {
 			auto it = std::find(c.familias.begin(), c.familias.end(), f);
 			return it == c.familias.end() ? 99 : static_cast<int>(it - c.familias.begin());
@@ -157,10 +157,12 @@ Ruta Instancia::resolver_ruta(const std::string& o0, const std::string& d0, uint
 			if (rango_familia(x->familia) != rango_familia(y->familia)) {
 				return rango_familia(x->familia) < rango_familia(y->familia);
 			}
-			const bool bx = x->variante == "big";
-			const bool by = y->variante == "big";
-			if (bx != by) {
-				return !bx;
+			// Primero los más rápidos: tiny, normal y grande.
+			auto rango_variante = [](const ManifiestoModelo* m) {
+				return m->variante == "big" ? 2 : m->variante == "tiny" && m->familia == "opusmt" ? 0 : 1;
+			};
+			if (rango_variante(x) != rango_variante(y)) {
+				return rango_variante(x) < rango_variante(y);
 			}
 			return x->bruto.value("chrf", 0.0) > y->bruto.value("chrf", 0.0);
 		});
