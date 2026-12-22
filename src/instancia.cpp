@@ -350,8 +350,8 @@ nlohmann::json Instancia::capacidades() {
 	j["version"] = XT_VERSION_STRING;
 	j["arch"] = "x64";
 	j["engines"] = {"ctranslate2", "marian"};
-	j["families"] = {"firefox", "opusmt", "argos"};
-	j["providers"] = {"firefox", "opusmt", "argos", "fasttext"};
+	j["families"] = {"firefox", "opusmt", "argos", "hplt", "nllb", "m2m100"};
+	j["providers"] = {"firefox", "opusmt", "argos", "hplt", "nllb", "m2m100", "fasttext"};
 	j["detector"] = {{"builtin", true}, {"fasttext_loaded", detector_.fasttext_disponible()}};
 	j["cpu"] = {{"brand", recortar(marca)}, {"logical_processors", si.dwNumberOfProcessors}, {"sse4_1", sse41},
 		{"sse4_2", sse42}, {"avx", avx}, {"fma", fma}, {"avx2", avx2}, {"avx512f", avx512f}, {"avx512bw", avx512bw},
@@ -605,11 +605,17 @@ nlohmann::json Instancia::listar_idiomas() {
 	std::set<std::string> instalados_o;
 	std::set<std::string> instalados_d;
 	for (const auto& e : catalogo_.entradas()) {
-		if (e.origen == "*" || e.compatibilidad == "incompatible") {
+		if (e.compatibilidad == "incompatible") {
 			continue;
 		}
-		uso[e.origen].first++;
-		uso[e.destino].second++;
+		// «*» no es un idioma: lo usan los modelos multilingües y los OPUS-MT de grupo (por ejemplo
+		// inglés → *). Sus idiomas reales se cuentan al instalarlos, con su lista de idiomas.
+		if (e.origen != "*") {
+			uso[e.origen].first++;
+		}
+		if (e.destino != "*") {
+			uso[e.destino].second++;
+		}
 	}
 	for (const auto& m : instalados()) {
 		if (m.motor == "fasttext") {
@@ -646,8 +652,10 @@ nlohmann::json Instancia::listar_pares() {
 		std::set<std::string> familias;
 	};
 	std::map<std::pair<std::string, std::string>, Par> pares;
+	// Solo pares de modelos bilingües: los multilingües y los OPUS-MT de grupo tienen «*» en un lado y
+	// sus idiomas se ven en xt_language_list (installed_as_source / installed_as_target).
 	for (const auto& e : catalogo_.entradas()) {
-		if (e.origen == "*" || e.compatibilidad == "incompatible") {
+		if (e.origen == "*" || e.destino == "*" || e.compatibilidad == "incompatible") {
 			continue;
 		}
 		auto& p = pares[{e.origen, e.destino}];
@@ -655,7 +663,7 @@ nlohmann::json Instancia::listar_pares() {
 		p.familias.insert(e.familia);
 	}
 	for (const auto& m : instalados()) {
-		if (m.motor == "fasttext") {
+		if (m.motor == "fasttext" || m.origen == "*" || m.destino == "*") {
 			continue;
 		}
 		auto& p = pares[{m.origen, m.destino}];
@@ -766,7 +774,7 @@ nlohmann::json Instancia::listar_motores() {
 	r["cpu"] = cpu_isa();
 	r["engines"] = nlohmann::json::array();
 	r["engines"].push_back({{"id", "ctranslate2"}, {"version", "4.9.4"}, {"backend", "oneDNN 3.7 (estático)"},
-		{"families", {"opusmt", "argos"}}, {"quantization", {"int8", "float32"}}});
+		{"families", {"opusmt", "argos", "hplt", "nllb", "m2m100"}}, {"quantization", {"int8", "float32"}}});
 	r["engines"].push_back({{"id", "marian"}, {"version", "nativo XeTranslate"}, {"backend", "oneDNN int8"},
 		{"families", {"firefox"}}, {"quantization", {"intgemm8"}}, {"architectures", {"transformer + SSRU"}}});
 	r["engines"].push_back({{"id", "fasttext"}, {"version", "0.9.2+"}, {"families", {"detector"}}});
@@ -777,6 +785,12 @@ nlohmann::json Instancia::listar_motores() {
 		{"provider", "opusmt"}, {"format", "Marian .npz convertido a CTranslate2 int8 en la instalación"}});
 	r["families"].push_back({{"id", "argos"}, {"name", "Argos Translate"}, {"engine", "ctranslate2"},
 		{"provider", "argos"}, {"format", "Paquete CTranslate2 + SentencePiece"}});
+	r["families"].push_back({{"id", "hplt"}, {"name", "HPLT (High Performance Language Technologies)"}, {"engine", "ctranslate2"},
+		{"provider", "hplt"}, {"format", "Marian .npz de Hugging Face convertido a CTranslate2 int8 en la instalación"}});
+	r["families"].push_back({{"id", "nllb"}, {"name", "NLLB-200 (Meta)"}, {"engine", "ctranslate2"},
+		{"provider", "nllb"}, {"format", "CTranslate2 int8 multilingüe + SentencePiece, revisión de Hugging Face fijada"}});
+	r["families"].push_back({{"id", "m2m100"}, {"name", "M2M-100 (Meta)"}, {"engine", "ctranslate2"},
+		{"provider", "m2m100"}, {"format", "CTranslate2 int8 multilingüe + SentencePiece, revisión de Hugging Face fijada"}});
 	return r;
 }
 
@@ -792,6 +806,20 @@ nlohmann::json Instancia::listar_variantes(const std::string& o0, const std::str
 	v["src"] = o;
 	v["tgt"] = d;
 	v["variants"] = r["entries"];
+	// También los modelos multilingües y de grupo instalados que tienen los dos idiomas (en el catálogo
+	// llevan «*» y el filtro por par exacto no los encuentra).
+	for (const auto& m : instalados()) {
+		if (m.motor == "fasttext" || (m.origen != "*" && m.destino != "*") || !m.admite_origen(o) || !m.admite_destino(d)) {
+			continue;
+		}
+		nlohmann::json e = info_modelo(m.id)["catalog"];
+		if (e.is_null() || e.empty()) {
+			e = {{"id", m.id}, {"provider", m.proveedor}, {"family", m.familia}, {"engine", m.motor}};
+		}
+		e["installed"] = true;
+		e["multilingual"] = true;
+		v["variants"].push_back(e);
+	}
 	try {
 		v["active"] = modelo_activo(o, d);
 	} catch (const Error&) {

@@ -129,7 +129,8 @@ XT_API xt_status XT_CALL xt_stats(xt_handle h, char** out_json);
    devuelve el identificador de tarea para consultar con xt_task_status. */
 XT_API xt_status XT_CALL xt_catalog_refresh(xt_handle h, const char* options_json, int64_t* out_task);
 /* Lista el catálogo local (última copia válida). filter_json opcional:
-   {"provider":"opusmt","src":"en","tgt":"es","installed":true,"compatible":true} */
+   {"provider":"opusmt","src":"en","tgt":"es","installed":true,"compatible":true}
+   Documentación completa de todas las funciones y formatos JSON: docs/API.md. */
 XT_API xt_status XT_CALL xt_catalog_list(xt_handle h, const char* filter_json, char** out_json);
 XT_API xt_status XT_CALL xt_language_list(xt_handle h, char** out_json);
 XT_API xt_status XT_CALL xt_pair_list(xt_handle h, char** out_json);
@@ -167,7 +168,7 @@ XT_API xt_status XT_CALL xt_task_pause(xt_handle h, int64_t task_or_group_id);
 XT_API xt_status XT_CALL xt_task_resume(xt_handle h, int64_t task_id, int64_t* out_task);
 
 /* --------------------------------------------------------- detección */
-/* options_json opcional: {"hint":"en","candidates":["en","es"],"min_chars":3} */
+/* options_json opcional: {"hint":"en","candidates":["en","es"],"min_letters":2,"threshold":0.45} */
 XT_API xt_status XT_CALL xt_detect(xt_handle h, const char* text, int32_t text_len, const char* options_json, char** out_json);
 XT_API xt_status XT_CALL xt_detect_segments(xt_handle h, const char* text, int32_t text_len, const char* options_json, char** out_json);
 
@@ -204,7 +205,8 @@ XT_API xt_status XT_CALL xt_cancel_group(xt_handle h, int64_t group);
 XT_API xt_status XT_CALL xt_release_job(xt_handle h, int64_t job);
 
 /* ------------------------------------------------- glosario y caché */
-/* JSON: [{"src":"en","tgt":"es","from":"Home","to":"Inicio","app":"","whole":true,"case":false}] */
+/* JSON: [{"src":"en","tgt":"es","from":"Home","to":"Inicio","mode":"exact","whole":true,"case":false}]
+   mode: "exact" (tramo completo), "output" (corrige la salida) o "term" (protege el término dentro de la frase). */
 XT_API xt_status XT_CALL xt_glossary_set(xt_handle h, const char* entries_json);
 XT_API xt_status XT_CALL xt_glossary_import(xt_handle h, const char* file_path, int32_t* out_count);
 XT_API xt_status XT_CALL xt_glossary_remove(xt_handle h, const char* src, const char* tgt, const char* from_text);
