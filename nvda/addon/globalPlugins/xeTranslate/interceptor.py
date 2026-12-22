@@ -88,6 +88,13 @@ def _vocabularioNVDA() -> set:
 	return palabras
 
 
+def _vozSilenciada() -> bool:
+	try:
+		return speech.getState().speechMode in (speech.SpeechMode.off, speech.SpeechMode.beeps)
+	except Exception:
+		return False
+
+
 class Interceptor:
 	"""Filtro de voz con cola ordenada de traducciones aplazadas."""
 
@@ -229,6 +236,8 @@ class Interceptor:
 		return True
 
 	def _filtrar(self, secuencia):
+		if _vozSilenciada():
+			return secuencia
 		ctx = self.plugin.contextoActual()
 		if ctx is None:
 			return secuencia
