@@ -131,8 +131,21 @@ def _buildVars():
 	return buildVars.addon_info
 
 
-def _traduccionIngles(texto: str) -> str:
-	ruta = os.path.join(RAIZ, "nvda", "addon", "locale", "en", "LC_MESSAGES", "nvda.po")
+def _traducciones(texto: str) -> dict:
+	"""{idioma: traducción} de un texto en todos los nvda.po del complemento que lo tengan traducido."""
+	carpeta = os.path.join(RAIZ, "nvda", "addon", "locale")
+	res = {}
+	for idioma in sorted(os.listdir(carpeta)):
+		ruta = os.path.join(carpeta, idioma, "LC_MESSAGES", "nvda.po")
+		if os.path.isfile(ruta):
+			t = _traduccionIngles(texto, ruta)
+			if t:
+				res[idioma.replace("-", "_")] = t
+	return res
+
+
+def _traduccionIngles(texto: str, ruta: str = "") -> str:
+	ruta = ruta or os.path.join(RAIZ, "nvda", "addon", "locale", "en", "LC_MESSAGES", "nvda.po")
 	try:
 		sys.path.insert(0, os.path.join(RAIZ, "adjuntos", "herramientas", "venv", "Lib", "site-packages"))
 		import polib
@@ -154,7 +167,11 @@ def crearManifiesto(paquete: str) -> dict:
 		datos = f.read()
 	info = _buildVars()
 	novedadesEs = info["addon_changelog"].strip()
-	novedadesEn = _traduccionIngles(info["addon_changelog"]) or novedadesEs
+	# Las novedades van en todos los idiomas traducidos: el actualizador muestra las del idioma de NVDA
+	# (con «en» y «es» de reserva), y la firma las cubre todas.
+	novedades = {"es": novedadesEs}
+	novedades.update(_traducciones(info["addon_changelog"]))
+	novedades.setdefault("en", novedadesEs)
 	return {
 		"addon": nombre,
 		"version": version,
@@ -162,7 +179,7 @@ def crearManifiesto(paquete: str) -> dict:
 		"tamano": len(datos),
 		"sha256": hashlib.sha256(datos).hexdigest(),
 		"nvdaMinimo": minimo,
-		"novedades": {"es": novedadesEs, "en": novedadesEn},
+		"novedades": novedades,
 	}
 
 

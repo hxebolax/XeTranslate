@@ -46,7 +46,15 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 * Per-application profiles, a glossary of custom terms (also terms kept inside sentences), list configuration, and exporting and importing the configuration.
 * A translation memory per application kept between sessions, and automatic unloading of unused models from memory.
 * **Control+H** help on every option.
-* Spanish and English interface, translatable into other languages.
+* Interface and manual in Spanish, English and Turkish, translatable into other languages.
+
+## What's new in version 1.1.2
+
+* **Turkish**: interface and manual in Turkish, thanks to Umut KORKMAZ.
+* **Lock screen**: while Windows is locked nothing is translated or saved (neither in the history nor in the translation memory). Contribution by AAyoubelbakhti.
+* **NVDA speech modes**: with speech off or in beeps mode nothing is translated needlessly (and the beep plays on time); in on-demand mode, the commands that speak say the translation instead of staying silent.
+* **Translation memory**: changing the options that affect the result (keep the target language, mixed languages, threshold, language filter or assumed language) also clears the copy saved on disk.
+* Version 1.1.1 fixed a “*” language appearing in the language lists and the manager not showing NLLB-200 and M2M-100 as variants.
 
 ## What's new in version 1.1
 
@@ -470,7 +478,9 @@ Each entry states the source language (or “Any”), the target language and wh
 
 When NVDA is about to speak, XeTranslate receives the text before the synthesizer. If the translation is already in memory, it is spoken instantly. Otherwise the original speech is postponed for a few milliseconds while the DLL translates in the background, and then the translation is spoken in the same order, with all pauses, pitch changes and say all indexes. Pressing Control, moving the focus or any other speech cancellation discards what is pending: a cancelled message never comes back. If something fails or takes too long, the original is read once.
 
-Password fields, character-by-character spelling, NVDA's own interface and its add-ons, and anything on the secure desktop are never translated.
+Password fields, character-by-character spelling, NVDA's own interface and its add-ons, anything on the secure desktop and anything while Windows is locked (lock screen) are never translated.
+
+With NVDA speech off or in beeps mode nothing is translated, because NVDA would not say it. In the on-demand speech mode, NVDA only speaks with the commands that ask for it (for example, reporting the title); then XeTranslate waits for the translation for at most a second and a half and, if it does not arrive in time, the original is said. The XeTranslate commands that only serve to say something (status, repeat the original or the translation, detect the language and copy the last translation) also speak in that mode.
 
 ## Where data is stored
 
@@ -478,7 +488,7 @@ Models, the catalog, the glossary, the dictionaries and the per-application tran
 
 ## Interface language
 
-The add-on follows the NVDA language: Spanish or English for now. To translate it into another language, use the `xeTranslate.pot` template from the repository with Poedit (see docs/Traducciones.md in the project).
+The add-on follows the NVDA language: Spanish, English or Turkish (translation by Umut KORKMAZ). To translate it into another language, use the `xeTranslate.pot` template from the repository with Poedit (see docs/Traducciones.md in the project).
 
 ## Privacy
 

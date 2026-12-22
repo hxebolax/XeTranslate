@@ -12,6 +12,15 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 
 ---
 
+## Novedades de la versión 1.1.2
+
+* **Turco**: interfaz y manual en turco, gracias a Umut KORKMAZ.
+* **Pantalla de bloqueo**: con Windows bloqueado no se traduce ni se guarda nada. Aporte de [AAyoubelbakhti](https://github.com/AAyoubelbakhti).
+* **Modos de voz de NVDA**: con la voz desactivada o en pitidos no se traduce para nada; en el modo «a petición», las órdenes que hablan dicen la traducción en lugar de quedarse mudas.
+* **Memoria de traducciones**: al cambiar las opciones que afectan al resultado se borra también la copia guardada en disco.
+* Comentarios para traductores en todas las órdenes (aporte de AAyoubelbakhti) y núcleo recompilado.
+* La 1.1.1 corrigió el idioma «*» de las listas de idiomas y mostró NLLB-200 y M2M-100 como variantes en el gestor.
+
 ## Novedades de la versión 1.1
 
 * **Tres familias de modelos nuevas**: HPLT, NLLB-200 y M2M-100, y los modelos de grupo de OPUS-MT. Con NLLB-200 o M2M-100 se traduce directamente entre cualquier par de sus idiomas, sin pasar por el inglés.
@@ -91,7 +100,7 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 * Perfiles por aplicación: traducir siempre, nunca o según la configuración general, con idiomas propios.
 * Glosario de términos fijos (por ejemplo, «Home» se dirá siempre «Inicio»), correcciones de la salida y términos que se respetan dentro de las frases.
 * Exportar e importar toda la configuración, y opción para borrar todo rastro del complemento al desinstalarlo.
-* Interfaz y manual en español e inglés, traducible a otros idiomas.
+* Interfaz y manual en español, inglés y turco (traducción de Umut KORKMAZ), traducible a otros idiomas.
 
 **Privacidad**
 
@@ -207,7 +216,7 @@ powershell -ExecutionPolicy Bypass -File scripts\Todo.ps1 -SinRed
 
 ### Traducir la interfaz
 
-Las cadenas originales están en español y ya hay traducción al inglés (`nvda/addon/locale/en/LC_MESSAGES/nvda.po` y manual en `nvda/addon/doc/en/readme.md`). El manual en español se edita en `nvda/readme.md`: SCons lo copia a `nvda/addon/doc/es/readme.md` al empaquetar, así que deben ser iguales. `scripts\Empaquetar.ps1` genera `dist/xeTranslate.pot`; cree `nvda/addon/locale/<idioma>/LC_MESSAGES/nvda.po` con Poedit y vuelva a empaquetar. Detalles en [docs/Traducciones.md](docs/Traducciones.md).
+Las cadenas originales están en español y hay traducciones al inglés y al turco (`nvda/addon/locale/<idioma>/LC_MESSAGES/nvda.po` y manuales en `nvda/addon/doc/<idioma>/readme.md`). El manual en español se edita en `nvda/readme.md`: SCons lo copia a `nvda/addon/doc/es/readme.md` al empaquetar, así que deben ser iguales. `scripts\Empaquetar.ps1` genera `dist/xeTranslate.pot`; cree `nvda/addon/locale/<idioma>/LC_MESSAGES/nvda.po` con Poedit y vuelva a empaquetar. Detalles en [docs/Traducciones.md](docs/Traducciones.md).
 
 ### Añadir un proveedor o un motor
 

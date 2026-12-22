@@ -550,6 +550,54 @@ class PruebasInterceptor(unittest.TestCase):
 		self.assertIn("archivo", lista[1].lower())
 		self.assertEqual(lista[2], "Nombre del archivo")  # ya en español: se conserva
 
+	def _modoVoz(self, modo, script=None):
+		"""Simula speech.getState().speechMode y la orden en curso de NVDA."""
+		import enum
+		sp = sys.modules["speech"]
+
+		class SpeechMode(enum.IntEnum):
+			off = 0
+			beeps = 1
+			talk = 2
+			onDemand = 3
+		estado = types.SimpleNamespace(speechMode=getattr(SpeechMode, modo))
+		anteriores = {k: sys.modules.get(k) for k in ("scriptHandler", "inputCore", "speech.sayAll")}
+		sp.SpeechMode, sp.getState = SpeechMode, lambda: estado
+		sys.modules["scriptHandler"] = types.SimpleNamespace(getCurrentScript=lambda: script)
+		sys.modules["inputCore"] = types.SimpleNamespace(manager=types.SimpleNamespace(isInputHelpActive=False))
+		sys.modules["speech.sayAll"] = types.SimpleNamespace(SayAllHandler=types.SimpleNamespace(isRunning=lambda: False, startedFromScript=False))
+
+		def restaurar():
+			del sp.SpeechMode, sp.getState
+			for k, v in anteriores.items():
+				if v is None:
+					sys.modules.pop(k, None)
+				else:
+					sys.modules[k] = v
+		self.addCleanup(restaurar)
+
+	def test_voz_desactivada_o_pitidos_no_traduce(self):
+		for modo in ("off", "beeps"):
+			self._modoVoz(modo)
+			self.assertEqual(self.it._filtrar(["Open the file"]), ["Open the file"])
+			self.assertFalse(self.it._pendientes)
+			self.doCleanups()
+
+	def test_modo_a_peticion(self):
+		# Fuera de una orden que habla a petición, NVDA descartará la frase: no se traduce.
+		self._modoVoz("onDemand", script=None)
+		self.assertEqual(self.it._filtrar(["Open the file"]), ["Open the file"])
+		self.assertFalse(self.it._pendientes)
+		self.doCleanups()
+		# Dentro de una orden con speakOnDemand: se traduce sin aplazar (aplazada se perdería).
+		orden = lambda g: None
+		orden.speakOnDemand = True
+		self._modoVoz("onDemand", script=orden)
+		r = self.it._filtrar(["Open the file"])
+		self.assertTrue(r and r != ["Open the file"], r)
+		self.assertIn("archivo", " ".join(x for x in r if isinstance(x, str)).lower())
+		self.assertFalse(self.it._pendientes)
+
 	def test_exportar_importar_configuracion(self):
 		configuracion = sys.modules["xeTranslate.configuracion"]
 		ruta = os.path.join(TMP, "config.json")

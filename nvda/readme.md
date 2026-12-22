@@ -46,7 +46,15 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 * Perfiles por aplicación, glosario de términos fijos (también términos que se respetan dentro de las frases), configuración de las listas, y exportar e importar la configuración.
 * Memoria de traducciones por aplicación que se conserva entre sesiones, y descarga automática de la memoria de los modelos que no se usan.
 * Ayuda con **Control+H** en todas las opciones.
-* Interfaz en español e inglés, traducible a otros idiomas.
+* Interfaz y manual en español, inglés y turco, traducible a otros idiomas.
+
+## Novedades de la versión 1.1.2
+
+* **Turco**: interfaz y manual en turco, gracias a Umut KORKMAZ.
+* **Pantalla de bloqueo**: con Windows bloqueado no se traduce ni se guarda nada (ni en el historial ni en la memoria de traducciones). Aporte de AAyoubelbakhti.
+* **Modos de voz de NVDA**: con la voz desactivada o en pitidos ya no se traduce para nada (y el pitido suena en su momento); en el modo «a petición», las órdenes que hablan dicen la traducción en lugar de quedarse mudas.
+* **Memoria de traducciones**: al cambiar las opciones que afectan al resultado (conservar el idioma destino, idiomas mezclados, umbral, filtro de idiomas o idioma supuesto) se borra también la copia guardada en disco.
+* La versión 1.1.1 corrigió que en las listas de idiomas apareciera un idioma «*» y que el gestor no mostrara NLLB-200 y M2M-100 como variantes.
 
 ## Novedades de la versión 1.1
 
@@ -469,7 +477,9 @@ Cada entrada indica el idioma de origen (o «Cualquiera»), el de destino y si d
 
 Cuando NVDA va a hablar, XeTranslate recibe el texto antes que el sintetizador. Si la traducción ya está en la memoria, se dice al instante. Si no, la voz original se aplaza unas milésimas mientras la DLL traduce en segundo plano, y después se dice la traducción en el mismo orden, con todas las pausas, cambios de tono e índices de lectura continua. Pulsar Control, cambiar de foco o cualquier otra cancelación de la voz descarta lo pendiente: nunca reaparece un mensaje cancelado. Si algo falla o tarda demasiado, se lee el original una sola vez.
 
-Nunca se traducen los campos de contraseña, el deletreo letra a letra, la propia interfaz de NVDA y sus complementos, ni nada en el escritorio seguro.
+Nunca se traducen los campos de contraseña, el deletreo letra a letra, la propia interfaz de NVDA y sus complementos, nada en el escritorio seguro ni nada mientras Windows está bloqueado (pantalla de bloqueo).
+
+Con la voz de NVDA desactivada o en modo pitidos no se traduce nada, porque NVDA no lo diría. En el modo de voz «a petición», NVDA solo habla con las órdenes que lo piden (por ejemplo, decir el título); entonces XeTranslate espera la traducción como mucho un segundo y medio y, si no llega a tiempo, se dice el original. Las órdenes de XeTranslate que solo sirven para decir algo (estado, repetir el original o la traducción, detectar el idioma y copiar la última traducción) hablan también en ese modo.
 
 ## Dónde se guardan los datos
 
@@ -477,7 +487,7 @@ Los modelos, el catálogo, el glosario, los diccionarios y la memoria de traducc
 
 ## Idioma de la interfaz
 
-El complemento usa el idioma de NVDA: español o inglés de momento. Para traducirlo a otro idioma, use la plantilla `xeTranslate.pot` del repositorio con Poedit (ver docs/Traducciones.md en el proyecto).
+El complemento usa el idioma de NVDA: español, inglés o turco (traducción de Umut KORKMAZ). Para traducirlo a otro idioma, use la plantilla `xeTranslate.pot` del repositorio con Poedit (ver docs/Traducciones.md en el proyecto).
 
 ## Privacidad
 

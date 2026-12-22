@@ -244,7 +244,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		"""Opciones que cambian el resultado de una traducción ya guardada en la caché."""
 		c = configuracion.conf()
 		return (c["familia"], c["pivote"], c["haz"], c["preferidos"],
-			c["conservarDestino"], c["mezclaIdiomas"], c["umbralDeteccion"])
+			c["conservarDestino"], c["mezclaIdiomas"], c["umbralDeteccion"],
+			# También cambian lo guardado: un texto en un idioma filtrado se guarda sin traducir, y el
+			# idioma supuesto decide si se traduce un texto que no se detecta.
+			c["filtroIdiomas"], c["idiomasFiltro"], c["origenReserva"])
 
 	# ------------------------------------------------------------ cambios de configuración
 	def alCambiarConfiguracion(self) -> None:
@@ -516,6 +519,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			# Toda salida de la capa suena: antes, al ejecutar una orden, la capa se cerraba en silencio.
 			self._salirCapa(sonido="salirCapa")
 			s(gesture)
+		# Se conserva la marca de NVDA para el modo de voz «a petición».
+		envoltorio.speakOnDemand = getattr(s, "speakOnDemand", False)
 		return envoltorio
 
 	def _salirCapa(self, sonido: str = "") -> None:
@@ -604,12 +609,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.interceptor.anunciar(_("{o} a {d}").format(o=nombreIdioma(destino), d=nombreIdioma(origen)))
 
 	# Translators: Description of the command that repeats the last original text.
-	@script(description=_("Repite el último texto original antes de traducirlo"))
+	@script(description=_("Repite el último texto original antes de traducirlo"), speakOnDemand=True)
 	def script_repetirOriginal(self, gesture):
 		self.interceptor.anunciar(self.interceptor.ultimoOriginal or _("Nada que repetir"))
 
 	# Translators: Description of the command that repeats the last translation.
-	@script(description=_("Repite la última traducción"))
+	@script(description=_("Repite la última traducción"), speakOnDemand=True)
 	def script_repetirTraduccion(self, gesture):
 		self.interceptor.anunciar(self.interceptor.ultimaTraduccion or _("Nada que repetir"))
 
@@ -937,7 +942,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.abrirOpciones()
 
 	# Translators: Description of the command that announces the translation status.
-	@script(description=_("Anuncia el estado de la traducción, los idiomas y el modelo en uso"))
+	@script(description=_("Anuncia el estado de la traducción, los idiomas y el modelo en uso"), speakOnDemand=True)
 	def script_estado(self, gesture):
 		c = configuracion.conf()
 		origen = c["origen"] or "auto"
@@ -983,7 +988,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.interceptor.anunciar(_("{a}: {t}").format(a=app, t=texto))
 
 	# Translators: Description of the command that detects the language of the last original text.
-	@script(description=_("Detecta el idioma del último texto original"))
+	@script(description=_("Detecta el idioma del último texto original"), speakOnDemand=True)
 	def script_detectar(self, gesture):
 		texto = self.interceptor.ultimoOriginal
 		if not texto or not self.nucleo.xt:
@@ -1014,7 +1019,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		funciones.alternarBilingue(self)
 
 	# Translators: Description of the command that copies the last translation to the clipboard.
-	@script(description=_("Copia la última traducción al portapapeles"))
+	@script(description=_("Copia la última traducción al portapapeles"), speakOnDemand=True)
 	def script_copiarUltima(self, gesture):
 		funciones.copiarUltima(self)
 

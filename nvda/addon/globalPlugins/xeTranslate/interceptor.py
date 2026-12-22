@@ -89,10 +89,38 @@ def _vocabularioNVDA() -> set:
 
 
 def _vozSilenciada() -> bool:
+	"""Voz de NVDA desactivada o en pitidos: speech.speak no dirá nada, así que no se traduce.
+	(NVDA aplica filter_speechSequence antes de mirar el modo de voz.)"""
 	try:
 		return speech.getState().speechMode in (speech.SpeechMode.off, speech.SpeechMode.beeps)
 	except Exception:
 		return False
+
+
+def _modoAPeticion() -> bool:
+	try:
+		return speech.getState().speechMode == speech.SpeechMode.onDemand
+	except Exception:
+		return False
+
+
+def _hablaAPeticion() -> bool:
+	"""En modo de voz «a petición», la misma condición que usa speech.speak de NVDA para hablar:
+	una orden marcada con speakOnDemand, la ayuda de entrada o una lectura continua iniciada por una orden."""
+	try:
+		import inputCore
+		from scriptHandler import getCurrentScript
+		from speech.sayAll import SayAllHandler
+		s = getCurrentScript()
+		return bool((s and getattr(s, "speakOnDemand", False)) or inputCore.manager.isInputHelpActive
+			or (SayAllHandler.isRunning() and SayAllHandler.startedFromScript))
+	except Exception:
+		return True
+
+
+# Espera máxima, en modo «a petición», a que llegue una traducción: allí no se puede aplazar la voz,
+# porque al reinyectarla desde el temporizador ya no hay ninguna orden en curso y NVDA la descartaría.
+ESPERA_A_PETICION_MS = 1500
 
 
 class Interceptor:
@@ -238,6 +266,9 @@ class Interceptor:
 	def _filtrar(self, secuencia):
 		if _vozSilenciada():
 			return secuencia
+		aPeticion = _modoAPeticion()
+		if aPeticion and not _hablaAPeticion():
+			return secuencia  # NVDA la va a descartar: no se traduce para nada
 		ctx = self.plugin.contextoActual()
 		if ctx is None:
 			return secuencia
@@ -273,7 +304,9 @@ class Interceptor:
 			return secuencia
 		prioridad, nivel = self._parametrosLlamada()
 		espera = int(c["esperaSincrona"])
-		if espera > 0 and not self._pendientes:
+		if aPeticion:
+			espera = max(espera, min(ESPERA_A_PETICION_MS, int(c["tiempoMaximo"])))
+		if espera > 0 and (aPeticion or not self._pendientes):
 			# Espera breve y acotada (opcional): si llega a tiempo se evita aplazar la voz.
 			try:
 				if trabajo.wait(espera) >= JOB_DONE:
@@ -284,6 +317,14 @@ class Interceptor:
 					return secuencia
 			except XeTranslateError:
 				trabajo.release()
+				return secuencia
+			if aPeticion:
+				# No llegó a tiempo: se dice el original (aplazarla la dejaría muda).
+				try:
+					trabajo.cancel()
+					trabajo.release()
+				except XeTranslateError:
+					pass
 				return secuencia
 		self._pendientes.append(Pendiente(trabajo, list(secuencia), indices, prioridad, nivel, self._generacion, ctx))
 		self._asegurarTemporizador()

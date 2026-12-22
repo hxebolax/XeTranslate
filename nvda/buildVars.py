@@ -23,9 +23,15 @@ Traduce también la selección, el portapapeles, lo que usted escribe, archivos 
 subtítulos, archivos de traducción de programas y muchos más), páginas web enteras y el texto de la pantalla con
 reconocimiento de texto. Incluye diccionarios sin conexión, gestor de modelos, perfiles por aplicación, glosario y
 ayuda Control+H en todas las opciones. El texto nunca sale del equipo."""),
-	addon_version="1.1.1",
+	addon_version="1.1.2",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Corregido (1.1.1): en las listas de idiomas de las opciones ya no aparece un idioma «*» (venía de los modelos de grupo
+	addon_changelog=_("""Nuevo (1.1.2): interfaz y manual en turco, gracias a Umut KORKMAZ.
+Nuevo (1.1.2): con Windows bloqueado no se traduce ni se guarda nada (aporte de AAyoubelbakhti).
+Mejorado (1.1.2): con la voz de NVDA desactivada o en pitidos ya no se traduce para nada, y en el modo de voz
+«a petición» las órdenes que hablan dicen la traducción en vez de quedarse mudas.
+Corregido (1.1.2): al cambiar opciones que afectan al resultado (conservar el idioma destino, idiomas mezclados,
+umbral, filtro de idiomas o idioma supuesto) se borra también la memoria de traducciones guardada en disco.
+Corregido (1.1.1): en las listas de idiomas de las opciones ya no aparece un idioma «*» (venía de los modelos de grupo
 de OPUS-MT al actualizar el catálogo).
 Corregido (1.1.1): el gestor muestra NLLB-200 y M2M-100 como variantes de los pares que traducen, y el núcleo informa de
 las familias HPLT, NLLB-200 y M2M-100.

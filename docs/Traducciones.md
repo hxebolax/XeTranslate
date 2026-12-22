@@ -8,4 +8,12 @@ Las cadenas originales del complemento están en español (idioma base `es` en `
 4. Para traducir el manual, cree `nvda/addon/doc/<idioma>/readme.md`.
 5. Vuelva a ejecutar `scripts/Empaquetar.ps1`: SCons compila los `.po` a `.mo` y los manifiestos traducidos.
 
+Idiomas disponibles: español (base), inglés (`en`) y turco (`tr`, de Umut KORKMAZ).
+
+Antes de publicar una versión, compruebe cada idioma:
+
+* `msgfmt --check` sin errores y todas las cadenas traducidas frente a la plantilla (incluida `nvda/buildVars.py`: resumen, descripción y novedades del manifiesto).
+* Las letras de acceso sin repetir en ninguna ventana: `XT_IDIOMA=<idioma> python tests/python/test_dialogos_wx.py` las revisa (en idiomas distintos del español y el inglés fallan además las comprobaciones de textos concretos, que se pueden ignorar).
+* El manual con los mismos apartados que el español y las letras de acceso de su idioma.
+
 Los nombres de idiomas se muestran con `languageHandler.getLanguageDescription` de NVDA, así que salen automáticamente en el idioma de la interfaz de NVDA.

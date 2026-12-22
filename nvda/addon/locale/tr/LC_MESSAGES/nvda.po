@@ -1,0 +1,4845 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xeTranslate\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 12:46+0100\n"
+"PO-Revision-Date: 2026-12-22 12:30+0100\n"
+"Last-Translator: Umut KORKMAZ <umutkork@gmail.com>\n"
+"Language-Team: Umut KORKMAZ <umutkork@gmail.com>\n"
+"Language: tr_TR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.10\n"
+"X-Poedit-Basepath: .\n"
+
+#. Translators: Category of the add-on commands in the Input Gestures dialog.
+#: addon/globalPlugins/xeTranslate/__init__.py:52
+msgid "XeTranslate (traductor simultáneo)"
+msgstr "XeTranslate (anlık çevirici)"
+
+#. Translators: Announced when simultaneous translation is turned off.
+#: addon/globalPlugins/xeTranslate/__init__.py:175
+msgid "Traducción simultánea desactivada"
+msgstr "Anlık çeviri devre dışı"
+
+#. Translators: Warning when there is no installed model for the configured
+#. languages.
+#: addon/globalPlugins/xeTranslate/__init__.py:187
+#, python-brace-format
+msgid ""
+"No hay modelos instalados para traducir a {d}. Abra el gestor de modelos."
+msgstr "{d} diline çeviri için kurulu model yok. Model yöneticisini açın."
+
+#. Translators: Announced when simultaneous translation is turned on.
+#: addon/globalPlugins/xeTranslate/__init__.py:190
+#, python-brace-format
+msgid "Traducción simultánea activada: {o} a {d}"
+msgstr "Anlık çeviri etkin: {o} dilinden {d} diline"
+
+#. Translators: Download milestone announcement.
+#: addon/globalPlugins/xeTranslate/__init__.py:308
+#, python-brace-format
+msgid "{m}: {p} %"
+msgstr "{m}: %{p}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:317
+msgid "Catálogo actualizado."
+msgstr "Katalog güncellendi."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:319
+#, python-brace-format
+msgid "Paquete exportado: {m}"
+msgstr "Paket dışa aktarıldı: {m}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:322
+#, python-brace-format
+msgid "Modelo instalado: {m}"
+msgstr "Model kuruldu: {m}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:326
+#, python-brace-format
+msgid "Cancelado: {m}"
+msgstr "İptal edildi: {m}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:328
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:761
+#, python-brace-format
+msgid "En pausa: {m}"
+msgstr "Duraklatıldı: {m}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:330
+#, python-brace-format
+msgid "Error en {m}: {e}"
+msgstr "{m} için hata: {e}"
+
+#. Translators: Items of the add-on menu in the NVDA Tools menu.
+#: addon/globalPlugins/xeTranslate/__init__.py:344
+msgid "&Activar o desactivar la traducción simultánea"
+msgstr "Anlık çeviriyi &aç veya kapat"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:345
+msgid "&Escribir traducido..."
+msgstr "Çevrilecek metin &yaz..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:346
+msgid "Traducir un a&rchivo..."
+msgstr "&Dosya çevir..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:347
+msgid "Traducir un te&xto largo..."
+msgstr "&Uzun metin çevir..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:348
+msgid "&Historial de traducciones..."
+msgstr "Çeviri &geçmişi..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:350
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:158
+msgid "&Gestor de modelos..."
+msgstr "&Model yöneticisi..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:351
+msgid "Diccio&narios sin conexión..."
+msgstr "Çevrimdışı söz&lükler..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:352
+msgid "&Opciones..."
+msgstr "&Seçenekler..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:353
+msgid "Asignar &teclas (gestos de entrada)..."
+msgstr "&Tuş ata (girdi hareketleri)..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:355
+msgid "B&uscar actualizaciones..."
+msgstr "Güncellemeleri &kontrol et..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:356
+msgid "&Documentación"
+msgstr "&Belgeler"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:357
+msgid "&Invítame a un café si te gusta mi trabajo"
+msgstr "Çalışmamı beğendiyseniz bana bir kahve &ısmarlayın"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:358
+msgid "A&cerca de XeTranslate..."
+msgstr "XeTranslate &hakkında..."
+
+#. Translators: Announced when translations or documentation were updated from
+#. GitHub.
+#: addon/globalPlugins/xeTranslate/__init__.py:415
+msgid ""
+"Se han actualizado las traducciones o la documentación de XeTranslate. "
+"Reinicie NVDA para verlas."
+msgstr ""
+"XeTranslate çevirileri veya belgeleri güncellendi. Görmek için NVDA’yı "
+"yeniden başlatın."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:448
+#, python-brace-format
+msgid "XeTranslate {v}: traductor simultáneo offline para NVDA."
+msgstr "XeTranslate {v}: NVDA için çevrimdışı anlık çevirici."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:449
+#, python-brace-format
+msgid "Autor: {autor}."
+msgstr "Yazar: {autor}."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:450
+msgid "Copyright (C) 2026 Héctor J. Benítez Corredera."
+msgstr "Telif hakkı (C) 2026 Héctor J. Benítez Corredera."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:451
+#, python-brace-format
+msgid "Página del proyecto y código fuente: {url}"
+msgstr "Proje sayfası ve kaynak kodu: {url}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:453
+msgid ""
+"Este programa es software libre: puede redistribuirlo y modificarlo según "
+"los términos de la Licencia Pública General de GNU publicada por la Free "
+"Software Foundation, versión 2 o (a su elección) cualquier versión posterior"
+" (GPL-2.0-or-later), la misma familia de licencias que NVDA. Se distribuye "
+"sin ninguna garantía. Consulte COPYING.txt."
+msgstr ""
+"Bu program özgür yazılımdır: Free Software Foundation tarafından yayımlanan "
+"GNU Genel Kamu Lisansı’nın 2. sürümü veya (tercihinize göre) sonraki "
+"herhangi bir sürümü (GPL-2.0-or-later) koşulları altında yeniden dağıtabilir"
+" ve değiştirebilirsiniz; bu, NVDA ile aynı lisans ailesidir. Hiçbir garanti "
+"verilmeden dağıtılır. COPYING.txt dosyasına bakın."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:458
+#, python-brace-format
+msgid "Núcleo nativo: {v}"
+msgstr "Yerel çekirdek: {v}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:459
+msgid ""
+"Componentes de terceros enlazados en XeTranslate.dll: CTranslate2 (MIT), "
+"oneDNN (Apache 2.0), SentencePiece (Apache 2.0), fastText (MIT), zstd (BSD),"
+" miniz (MIT), nlohmann/json (MIT), cpu_features (Apache 2.0), spdlog (MIT); "
+"tokenizador Moses y BPE portados de sacremoses (MIT) y subword-nmt (MIT). "
+"Textos completos en AVISOS_TERCEROS.txt."
+msgstr ""
+"XeTranslate.dll içine bağlanan üçüncü taraf bileşenleri: CTranslate2 (MIT), "
+"oneDNN (Apache 2.0), SentencePiece (Apache 2.0), fastText (MIT), zstd (BSD),"
+" miniz (MIT), nlohmann/json (MIT), cpu_features (Apache 2.0), spdlog (MIT); "
+"sacremoses (MIT) ve subword-nmt (MIT) projelerinden uyarlanan Moses ve BPE "
+"belirteçleyicisi. Tam metinler AVISOS_TERCEROS.txt dosyasındadır."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:464
+msgid ""
+"Modelos (se descargan desde sus autores, no se incluyen): Firefox "
+"Translations de Mozilla (MPL 2.0), OPUS-MT de la Universidad de Helsinki "
+"(CC-BY 4.0), Argos Translate (licencia de cada paquete), HPLT (CC-BY 4.0), "
+"NLLB-200 de Meta (CC-BY-NC 4.0, solo uso no comercial), M2M-100 de Meta "
+"(MIT) y fastText lid.176 (CC BY-SA 3.0)."
+msgstr ""
+"Modeller (yazarlarından indirilir, pakete dahil değildir): Mozilla'nın "
+"Firefox Translations (MPL 2.0), Helsinki Üniversitesi'nin OPUS-MT (CC-BY "
+"4.0), Argos Translate (her paketin kendi lisansı), HPLT (CC-BY 4.0), "
+"Meta'nın NLLB-200 (CC-BY-NC 4.0, yalnızca ticari olmayan kullanım), Meta'nın"
+" M2M-100 (MIT) ve fastText lid.176 (CC BY-SA 3.0)."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:468
+msgid ""
+"Diccionarios FreeDict (se descargan aparte): cada uno con su licencia libre,"
+" normalmente GPL."
+msgstr ""
+"FreeDict sözlükleri (ayrıca indirilir): her birinin kendi özgür lisansı "
+"vardır, genellikle GPL."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:469
+msgid ""
+"Sonidos: OpenGameArt.org, licencia CC0 (dominio público); detalle en "
+"sonidos/CREDITOS.txt."
+msgstr ""
+"Sesler: OpenGameArt.org, CC0 lisansı (kamu malı); ayrıntılar "
+"sonidos/CREDITOS.txt dosyasında."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:473
+msgid "Acerca de XeTranslate"
+msgstr "XeTranslate hakkında"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:491
+msgid "Manual de XeTranslate"
+msgstr "XeTranslate kullanıcı rehberi"
+
+#. Translators: Shown when the native core could not be loaded.
+#: addon/globalPlugins/xeTranslate/__init__.py:497
+#: addon/globalPlugins/xeTranslate/__init__.py:561
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:114
+#, python-brace-format
+msgid "El núcleo de traducción no está disponible: {e}"
+msgstr "Çeviri çekirdeği kullanılamıyor: {e}"
+
+#. Translators: Description of the command that enters the command layer.
+#: addon/globalPlugins/xeTranslate/__init__.py:535
+msgid ""
+"Capa de órdenes de XeTranslate; después pulse una letra (H muestra la ayuda)"
+msgstr ""
+"XeTranslate komut katmanı; ardından bir harfe basın (H yardımı gösterir)"
+
+#. Translators: Description of the toggle command.
+#: addon/globalPlugins/xeTranslate/__init__.py:557
+msgid "Activa o desactiva la traducción simultánea"
+msgstr "Anlık çeviriyi açar veya kapatır"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:579
+msgid "No hay modelos instalados."
+msgstr "Kurulu model yok."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:585
+msgid "Origen"
+msgstr "Kaynak"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:585
+msgid "Destino"
+msgstr "Hedef"
+
+#. Translators: Description of the command that cycles through the installed
+#. source languages.
+#: addon/globalPlugins/xeTranslate/__init__.py:589
+msgid "Cambia al siguiente idioma de origen instalado (incluye automático)"
+msgstr "Sonraki kurulu kaynak dile geçer (otomatik dahil)"
+
+#. Translators: Description of the command that cycles through the installed
+#. target languages.
+#: addon/globalPlugins/xeTranslate/__init__.py:594
+msgid "Cambia al siguiente idioma de destino instalado"
+msgstr "Sonraki kurulu hedef dile geçer"
+
+#. Translators: Description of the command that swaps the source and target
+#. languages.
+#: addon/globalPlugins/xeTranslate/__init__.py:599
+msgid "Intercambia los idiomas de origen y destino"
+msgstr "Kaynak ve hedef dilleri birbiriyle değiştirir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:604
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:247
+msgid ""
+"Con el origen automático no se puede intercambiar; elija un idioma de "
+"origen."
+msgstr "Kaynak dil otomatikken diller değiştirilemez; bir kaynak dil seçin."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:609
+#: addon/globalPlugins/xeTranslate/__init__.py:951
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:256
+#, python-brace-format
+msgid "{o} a {d}"
+msgstr "{o} dilinden {d} diline"
+
+#. Translators: Description of the command that repeats the last original
+#. text.
+#: addon/globalPlugins/xeTranslate/__init__.py:612
+msgid "Repite el último texto original antes de traducirlo"
+msgstr "Son özgün metni çevrilmeden önceki haliyle yineler"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:614
+#: addon/globalPlugins/xeTranslate/__init__.py:619
+msgid "Nada que repetir"
+msgstr "Yinelenecek bir şey yok"
+
+#. Translators: Description of the command that repeats the last translation.
+#: addon/globalPlugins/xeTranslate/__init__.py:617
+msgid "Repite la última traducción"
+msgstr "Son çeviriyi yineler"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:635
+#: addon/globalPlugins/xeTranslate/funciones.py:151
+#: addon/globalPlugins/xeTranslate/gui_texto.py:140
+#: addon/globalPlugins/xeTranslate/gui_texto.py:313
+#: addon/globalPlugins/xeTranslate/gui_texto.py:319
+msgid "No se pudo traducir."
+msgstr "Çevrilemedi."
+
+#. Translators: Titles of the translation result dialog.
+#: addon/globalPlugins/xeTranslate/__init__.py:641
+msgid "XeTranslate: traducción de la selección"
+msgstr "XeTranslate: seçimin çevirisi"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:642
+msgid "XeTranslate: traducción del portapapeles"
+msgstr "XeTranslate: panonun çevirisi"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:643
+msgid "Traducción terminada y copiada al portapapeles."
+msgstr "Çeviri tamamlandı ve panoya kopyalandı."
+
+#. Translators: Announced after the translation was copied to the clipboard.
+#: addon/globalPlugins/xeTranslate/__init__.py:651
+msgid "Copiada al portapapeles"
+msgstr "Panoya kopyalandı"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:653
+msgid "traducción de la selección"
+msgstr "seçim çevirisi"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:653
+msgid "traducción del portapapeles"
+msgstr "pano çevirisi"
+
+#. Translators: Announced while translating a selection or the clipboard.
+#: addon/globalPlugins/xeTranslate/__init__.py:656
+#: addon/globalPlugins/xeTranslate/gui_texto.py:132
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:160
+msgid "Traduciendo..."
+msgstr "Çevriliyor..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:662
+#: addon/globalPlugins/xeTranslate/__init__.py:724
+msgid "traducción de un archivo"
+msgstr "dosya çevirisi"
+
+#. Translators: Announced when another long translation is still running.
+#: addon/globalPlugins/xeTranslate/__init__.py:664
+#, python-brace-format
+msgid ""
+"Espere: ya hay una traducción en curso ({a}). Cuando termine podrá empezar "
+"otra."
+msgstr ""
+"Bekleyin: zaten devam eden bir çeviri var ({a}). O bittiğinde başka bir tane"
+" başlatabilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:666
+msgid "Puede ver su progreso o cancelarla en Traducir un archivo."
+msgstr ""
+"İlerlemesini Dosya çevir penceresinde görebilir veya iptal edebilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:701
+#: addon/globalPlugins/xeTranslate/__init__.py:708
+#: addon/globalPlugins/xeTranslate/__init__.py:894
+#: addon/globalPlugins/xeTranslate/interceptor.py:463
+#: addon/globalPlugins/xeTranslate/interceptor.py:505
+msgid "El núcleo de traducción no está disponible."
+msgstr "Çeviri çekirdeği kullanılamıyor."
+
+#. Translators: Description of the command that opens the long text dialog.
+#: addon/globalPlugins/xeTranslate/__init__.py:714
+msgid ""
+"Abre el diálogo para escribir o pegar un texto largo, traducirlo y guardarlo"
+" con formato"
+msgstr ""
+"Uzun bir metin yazmak veya yapıştırmak, çevirmek ve biçimlendirilmiş olarak "
+"kaydetmek için iletişim kutusunu açar"
+
+#. Translators: Description of the command that translates a whole file.
+#: addon/globalPlugins/xeTranslate/__init__.py:719
+msgid ""
+"Traduce un archivo completo (libros, documentos, subtítulos...) a otro "
+"idioma"
+msgstr ""
+"Bir dosyanın tamamını (kitaplar, belgeler, altyazılar...) başka bir dile "
+"çevirir"
+
+#. Translators: Announced when a file translation starts.
+#: addon/globalPlugins/xeTranslate/__init__.py:730
+#, python-brace-format
+msgid "Traduciendo {f}. Puede seguir trabajando: le avisaré al terminar."
+msgstr ""
+"{f} çevriliyor. Çalışmaya devam edebilirsiniz: bittiğinde haber vereceğim."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:752
+msgid "La carpeta no tiene archivos que se puedan traducir."
+msgstr "Klasörde çevrilebilecek dosya yok."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:754
+msgid "traducción de una carpeta"
+msgstr "bir klasörün çevirisi"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:760
+#, python-brace-format
+msgid ""
+"Traduciendo {n} archivos de la carpeta. Puede seguir trabajando: le avisaré "
+"al terminar."
+msgstr ""
+"Klasördeki {n} dosya çevriliyor. Çalışmaya devam edebilirsiniz: bittiğinde "
+"size haber vereceğim."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:774
+#, python-brace-format
+msgid "Comparación: {f}"
+msgstr "Karşılaştırma: {f}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:774
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:555
+#: addon/globalPlugins/xeTranslate/gui_extras.py:82
+msgid "Original"
+msgstr "Özgün metin"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:774
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:555
+#: addon/globalPlugins/xeTranslate/gui_extras.py:82
+#: addon/globalPlugins/xeTranslate/gui_extras.py:159
+msgid "Traducción"
+msgstr "Çeviri"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:829
+msgid "Cancelando la traducción..."
+msgstr "Çeviri iptal ediliyor..."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:835
+#, python-brace-format
+msgid "Archivo {i} de {n} ({f}): "
+msgstr "Dosya {i} / {n} ({f}): "
+
+#: addon/globalPlugins/xeTranslate/__init__.py:868
+#, python-brace-format
+msgid "Traducción de la carpeta cancelada: {c} de {n} archivos traducidos."
+msgstr "Klasör çevirisi iptal edildi: {n} dosyadan {c} tanesi çevrildi."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:870
+#, python-brace-format
+msgid "Carpeta traducida: {c} de {n} archivos. Guardados en {s}."
+msgstr "Klasör çevrildi: {n} dosyadan {c} tanesi. Kaydedildiği yer: {s}."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:873
+#, python-brace-format
+msgid "Con errores: {e}"
+msgstr "Hatalı olanlar: {e}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:877
+#, python-brace-format
+msgid "Traducción de {f} cancelada. No se ha guardado nada."
+msgstr "{f} çevirisi iptal edildi. Hiçbir şey kaydedilmedi."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:879
+#, python-brace-format
+msgid "No se pudo traducir {f}: {e}"
+msgstr "{f} çevrilemedi: {e}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:881
+#, python-brace-format
+msgid "Traducción terminada: {f} ({n} fragmentos en {t}). Guardada en {s}."
+msgstr ""
+"Çeviri tamamlandı: {f} ({t} içinde {n} parça). {s} konumuna kaydedildi."
+
+#. Translators: Description of the command that types a text and pastes it
+#. translated.
+#: addon/globalPlugins/xeTranslate/__init__.py:900
+msgid "Escribe un texto en su idioma y lo pega traducido en el campo enfocado"
+msgstr ""
+"Kendi dilinizde bir metin yazmanızı sağlar ve çevirisini odaklanılan alana "
+"yapıştırır"
+
+#. Translators: Description of the command that translates the selected text.
+#: addon/globalPlugins/xeTranslate/__init__.py:905
+msgid "Traduce el texto seleccionado"
+msgstr "Seçili metni çevirir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:918
+msgid "No hay texto seleccionado."
+msgstr "Seçili metin yok."
+
+#. Translators: Description of the command that translates the clipboard text.
+#: addon/globalPlugins/xeTranslate/__init__.py:923
+msgid "Traduce el texto del portapapeles"
+msgstr "Panodaki metni çevirir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:930
+msgid "El portapapeles no contiene texto."
+msgstr "Pano metin içermiyor."
+
+#. Translators: Description of the command that opens the model manager.
+#: addon/globalPlugins/xeTranslate/__init__.py:935
+msgid "Abre el gestor de modelos de XeTranslate"
+msgstr "XeTranslate model yöneticisini açar"
+
+#. Translators: Description of the command that opens the add-on settings.
+#: addon/globalPlugins/xeTranslate/__init__.py:940
+msgid "Abre las opciones de XeTranslate"
+msgstr "XeTranslate seçeneklerini açar"
+
+#. Translators: Description of the command that announces the translation
+#. status.
+#: addon/globalPlugins/xeTranslate/__init__.py:945
+msgid "Anuncia el estado de la traducción, los idiomas y el modelo en uso"
+msgstr "Çevirinin durumunu, dilleri ve kullanılan modeli duyurur"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:950
+msgid "Traducción activada"
+msgstr "Çeviri etkin"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:950
+msgid "Traducción desactivada"
+msgstr "Çeviri devre dışı"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:954
+#, python-brace-format
+msgid "perfil de {a}: {m}"
+msgstr "{a} profili: {m}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:954
+msgid "siempre"
+msgstr "her zaman"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:954
+msgid "nunca"
+msgstr "hiçbir zaman"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:958
+#, python-brace-format
+msgid "modelo: {m}"
+msgstr "model: {m}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:960
+msgid "sin modelo instalado para este par"
+msgstr "bu dil çifti için kurulu model yok"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:962
+#, python-brace-format
+msgid "último aviso: {a}"
+msgstr "son uyarı: {a}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:965
+#, python-brace-format
+msgid "archivo en curso: {e}"
+msgstr "devam eden dosya: {e}"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:965
+msgid "preparando"
+msgstr "hazırlanıyor"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:967
+#, python-brace-format
+msgid "en curso: {a}"
+msgstr "devam ediyor: {a}"
+
+#. Translators: Description of the command that changes the profile of the
+#. current application.
+#: addon/globalPlugins/xeTranslate/__init__.py:971
+msgid ""
+"Cambia el modo de traducción para la aplicación actual: general, siempre o "
+"nunca"
+msgstr ""
+"Geçerli uygulamanın çeviri kipini değiştirir: genel, her zaman veya hiçbir "
+"zaman"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:975
+msgid "No se ha detectado ninguna aplicación."
+msgstr "Hiçbir uygulama algılanmadı."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:987
+msgid "según la configuración general"
+msgstr "genel yapılandırmaya göre"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:987
+msgid "siempre traducir"
+msgstr "her zaman çevir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:987
+msgid "nunca traducir"
+msgstr "hiçbir zaman çevirme"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:988
+#, python-brace-format
+msgid "{a}: {t}"
+msgstr "{a}: {t}"
+
+#. Translators: Description of the command that detects the language of the
+#. last original text.
+#: addon/globalPlugins/xeTranslate/__init__.py:991
+msgid "Detecta el idioma del último texto original"
+msgstr "Son özgün metnin dilini algılar"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:995
+msgid "Nada que detectar"
+msgstr "Algılanacak bir şey yok"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1003
+msgid "Idioma indeterminado"
+msgstr "Belirlenemeyen dil"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1005
+#, python-brace-format
+msgid "{l}, confianza {c} %"
+msgstr "{l}, güven %{c}"
+
+#. Translators: Description of the command that toggles bilingual mode.
+#: addon/globalPlugins/xeTranslate/__init__.py:1017
+msgid ""
+"Activa o desactiva el modo bilingüe: dice el original y después la "
+"traducción"
+msgstr ""
+"İki dilli kipi açar veya kapatır: önce özgün metni, sonra çeviriyi söyler"
+
+#. Translators: Description of the command that copies the last translation to
+#. the clipboard.
+#: addon/globalPlugins/xeTranslate/__init__.py:1022
+msgid "Copia la última traducción al portapapeles"
+msgstr "Son çeviriyi panoya kopyalar"
+
+#. Translators: Description of the command that shows the translation history.
+#: addon/globalPlugins/xeTranslate/__init__.py:1027
+msgid "Muestra el historial de traducciones"
+msgstr "Çeviri geçmişini gösterir"
+
+#. Translators: Description of the command that shows alternative
+#. translations.
+#: addon/globalPlugins/xeTranslate/__init__.py:1032
+msgid "Muestra otras traducciones posibles del último texto"
+msgstr "Son metnin diğer olası çevirilerini gösterir"
+
+#. Translators: Description of the command that translates the last text again
+#. with more quality.
+#: addon/globalPlugins/xeTranslate/__init__.py:1037
+msgid "Vuelve a traducir el último texto con más calidad (más lento)"
+msgstr "Son metni daha yüksek kaliteyle yeniden çevirir (daha yavaş)"
+
+#. Translators: Description of the command that runs OCR on the navigator
+#. object.
+#: addon/globalPlugins/xeTranslate/__init__.py:1042
+msgid "Reconoce el texto del objeto del navegador (OCR) y lo traduce"
+msgstr "Nesne sunucusundaki nesnenin metnini tanır (OCR) ve çevirir"
+
+#. Translators: Description of the command that runs OCR on the current
+#. window.
+#: addon/globalPlugins/xeTranslate/__init__.py:1047
+msgid "Reconoce el texto de la ventana actual (OCR) y lo traduce"
+msgstr "Geçerli pencerenin metnini tanır (OCR) ve çevirir"
+
+#. Translators: Description of the command that runs OCR on the whole screen.
+#: addon/globalPlugins/xeTranslate/__init__.py:1052
+msgid "Reconoce el texto de toda la pantalla (OCR) y lo traduce"
+msgstr "Tüm ekranın metnini tanır (OCR) ve çevirir"
+
+#. Translators: Description of the command that toggles game mode.
+#: addon/globalPlugins/xeTranslate/__init__.py:1057
+msgid ""
+"Activa o desactiva el modo juego: traduce el texto nuevo que aparece en la "
+"ventana (OCR repetido)"
+msgstr ""
+"Oyun kipini açar veya kapatır: pencerede beliren yeni metni çevirir "
+"(tekrarlanan OCR)"
+
+#. Translators: Description of the command that looks up a word in the offline
+#. dictionary.
+#: addon/globalPlugins/xeTranslate/__init__.py:1062
+msgid ""
+"Busca en el diccionario sin conexión la palabra seleccionada o la del cursor"
+" de revisión"
+msgstr ""
+"Seçili sözcüğü veya inceleme imlecindeki sözcüğü çevrimdışı sözlükte arar"
+
+#. Translators: Description of the command that translates the whole browse
+#. mode page.
+#: addon/globalPlugins/xeTranslate/__init__.py:1067
+msgid ""
+"Traduce la página completa del modo exploración y la muestra en una ventana"
+msgstr "Tarama kipindeki sayfanın tamamını çevirir ve bir pencerede gösterir"
+
+#. Translators: Description of the command that opens the offline dictionary
+#. manager.
+#: addon/globalPlugins/xeTranslate/__init__.py:1072
+msgid "Abre el gestor de diccionarios sin conexión"
+msgstr "Çevrimdışı sözlük yöneticisini açar"
+
+#. Translators: Description of the command that shows the keys of the command
+#. layer.
+#: addon/globalPlugins/xeTranslate/__init__.py:1077
+msgid "Muestra las teclas de la capa de órdenes"
+msgstr "Komut katmanının tuşlarını gösterir"
+
+#. Translators: Keys of the command layer help, one per line.
+#: addon/globalPlugins/xeTranslate/__init__.py:1082
+msgid "activar o desactivar la traducción"
+msgstr "çeviriyi aç veya kapat"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1083
+msgid "siguiente idioma de origen instalado"
+msgstr "sonraki kurulu kaynak dil"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1084
+msgid "siguiente idioma de destino instalado"
+msgstr "sonraki kurulu hedef dil"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1085
+msgid "intercambiar los idiomas de origen y destino"
+msgstr "kaynak ve hedef dilleri değiştir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1086
+msgid "repetir el último texto original"
+msgstr "son özgün metni yinele"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1087
+msgid "repetir la última traducción"
+msgstr "son çeviriyi yinele"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1088
+msgid "traducir la selección"
+msgstr "seçimi çevir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1089
+msgid "traducir el portapapeles"
+msgstr "panoyu çevir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1090
+#: addon/globalPlugins/xeTranslate/gui_texto.py:289
+msgid "escribir traducido"
+msgstr "çevrilecek metin yazma"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1091
+msgid "traducir un archivo"
+msgstr "dosya çevir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1092
+msgid "traducir un texto largo"
+msgstr "uzun metin çevir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1093
+msgid "gestor de modelos"
+msgstr "model yöneticisi"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1094
+msgid "opciones"
+msgstr "seçenekler"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1095
+msgid "estado, idiomas y modelo en uso"
+msgstr "durum, diller ve kullanılan model"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1096
+msgid "modo para la aplicación actual"
+msgstr "geçerli uygulama için kip"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1097
+msgid "detectar el idioma del último texto original"
+msgstr "son özgün metnin dilini algıla"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1098
+msgid "modo bilingüe: original y traducción"
+msgstr "iki dilli kip: özgün metin ve çeviri"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1099
+msgid "copiar la última traducción"
+msgstr "son çeviriyi kopyala"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1100
+msgid "historial de traducciones"
+msgstr "çeviri geçmişi"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1101
+msgid "alternativas de la última traducción"
+msgstr "son çevirinin alternatifleri"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1102
+msgid "volver a traducir con más calidad"
+msgstr "daha yüksek kaliteyle yeniden çevir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1103
+msgid "reconocer y traducir el objeto del navegador (OCR)"
+msgstr "nesne sunucusundaki nesneyi tanı ve çevir (OCR)"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1104
+msgid "reconocer y traducir la ventana (OCR)"
+msgstr "pencereyi tanı ve çevir (OCR)"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1105
+msgid "reconocer y traducir la pantalla (OCR)"
+msgstr "ekranı tanı ve çevir (OCR)"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1106
+msgid "modo juego: traducir el texto nuevo de la ventana"
+msgstr "oyun kipi: penceredeki yeni metni çevir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1107
+msgid "buscar la palabra en el diccionario"
+msgstr "sözcüğü sözlükte ara"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1108
+msgid "traducir la página completa"
+msgstr "sayfanın tamamını çevir"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1109
+msgid "gestor de diccionarios"
+msgstr "sözlük yöneticisi"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1110
+msgid "esta ayuda"
+msgstr "bu yardım"
+
+#. Translators: Introduction of the command layer help.
+#: addon/globalPlugins/xeTranslate/__init__.py:1113
+msgid ""
+"Pulse la tecla que haya asignado a la capa de órdenes y después una de estas"
+" letras. Cualquier otra tecla, o la de la capa otra vez, la cierra."
+msgstr ""
+"Komut katmanına atadığınız tuşa, ardından bu harflerden birine basın. Başka "
+"herhangi bir tuş veya yeniden katman tuşu katmanı kapatır."
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1116
+msgid "Capa de órdenes de XeTranslate"
+msgstr "XeTranslate komut katmanı"
+
+#: addon/globalPlugins/xeTranslate/__init__.py:1118
+msgid "Ayuda de XeTranslate"
+msgstr "XeTranslate yardımı"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:73
+msgid "La respuesta del servidor es demasiado grande."
+msgstr "Sunucunun yanıtı çok büyük."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:80
+msgid "La firma de la actualización no es válida."
+msgstr "Güncellemenin imzası geçerli değil."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:83
+msgid "La actualización firmada no corresponde a XeTranslate."
+msgstr "İmzalanan güncelleme XeTranslate’e ait değil."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:85
+msgid "La versión firmada no coincide con la publicada."
+msgstr "İmzalanan sürüm, yayımlanan sürümle eşleşmiyor."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:87
+msgid "La dirección del paquete no es la esperada."
+msgstr "Paketin adresi beklenen adres değil."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:89
+msgid "El tamaño firmado del paquete no es válido."
+msgstr "Paketin imzalanan boyutu geçerli değil."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:91
+msgid "El SHA-256 firmado del paquete no es válido."
+msgstr "Paketin imzalanan SHA-256 değeri geçerli değil."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:111
+msgid "El manifiesto no procede de la versión esperada."
+msgstr "Bildirim dosyası beklenen sürümden gelmiyor."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:132
+msgid "El paquete descargado es mayor de lo firmado."
+msgstr "İndirilen paket, imzalanandan daha büyük."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:137
+msgid "El paquete descargado no coincide con el firmado (tamaño o SHA-256)."
+msgstr "İndirilen paket, imzalanan paketle eşleşmiyor (boyut veya SHA-256)."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:146
+msgid "Esta versión no incluye notas de novedades."
+msgstr "Bu sürüm yenilik notları içermiyor."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:235
+msgid "Ya se están buscando actualizaciones."
+msgstr "Güncellemeler zaten kontrol ediliyor."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:239
+#: addon/globalPlugins/xeTranslate/gui_extras.py:330
+msgid ""
+"La conexión a Internet está desactivada en las opciones de XeTranslate."
+msgstr "XeTranslate seçeneklerinde İnternet bağlantısı devre dışı bırakılmış."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:240
+#: addon/globalPlugins/xeTranslate/actualizador.py:263
+#: addon/globalPlugins/xeTranslate/actualizador.py:273
+msgid "Buscar actualizaciones"
+msgstr "Güncellemeleri kontrol et"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:244
+msgid "Buscando actualizaciones..."
+msgstr "Güncellemeler kontrol ediliyor..."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:261
+msgid ""
+"No se pudo conectar con GitHub. Compruebe la conexión e inténtelo más tarde."
+msgstr ""
+"GitHub’a bağlanılamadı. Bağlantınızı kontrol edip daha sonra tekrar deneyin."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:272
+#, python-brace-format
+msgid "Tiene la última versión de XeTranslate ({v})."
+msgstr "XeTranslate’in en son sürümünü kullanıyorsunuz ({v})."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:288
+msgid "El paquete descargado no es la versión esperada de XeTranslate."
+msgstr "İndirilen paket, beklenen XeTranslate sürümü değil."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:290
+msgid "Esta versión necesita una versión más moderna de NVDA."
+msgstr "Bu sürüm, NVDA’nın daha yeni bir sürümünü gerektiriyor."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:293
+msgid "Reinicie NVDA para terminar una instalación de XeTranslate pendiente."
+msgstr ""
+"Bekleyen bir XeTranslate kurulumunu tamamlamak için NVDA’yı yeniden "
+"başlatın."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:299
+#: addon/globalPlugins/xeTranslate/actualizador.py:443
+msgid "NVDA no pudo instalar el paquete."
+msgstr "NVDA paketi kuramadı."
+
+#. Translators: Title of the dialog shown when a new version of the add-on is
+#. available.
+#: addon/globalPlugins/xeTranslate/actualizador.py:334
+msgid "XeTranslate: nueva versión disponible"
+msgstr "XeTranslate: yeni sürüm mevcut"
+
+#. Translators: Summary of the new version dialog.
+#: addon/globalPlugins/xeTranslate/actualizador.py:341
+#, python-brace-format
+msgid ""
+"Hay una nueva versión de XeTranslate: {nueva}. Tiene instalada la {actual}. "
+"Tamaño de la descarga: {mb} MB."
+msgstr ""
+"XeTranslate’in yeni bir sürümü var: {nueva}. Kurulu sürüm: {actual}. İndirme"
+" boyutu: {mb} MB."
+
+#. Translators: Labels of the new version dialog.
+#: addon/globalPlugins/xeTranslate/actualizador.py:344
+msgid "&Versión:"
+msgstr "&Sürüm:"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:346
+msgid "&Novedades de esta versión:"
+msgstr "Bu sürümdeki &yenilikler:"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:348
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:112
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:67
+msgid "Progreso:"
+msgstr "İlerleme:"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:349
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:113
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:146
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:68
+msgid "Progreso"
+msgstr "İlerleme"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:350
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:114
+#: addon/globalPlugins/xeTranslate/gui_extras.py:230
+#: addon/globalPlugins/xeTranslate/gui_texto.py:89
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:69
+msgid "&Estado:"
+msgstr "&Durum:"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:351
+msgid ""
+"Pulse «Descargar e instalar» para actualizar. La firma y el SHA-256 del "
+"paquete se comprueban antes de instalarlo."
+msgstr ""
+"Güncellemek için \"İndir ve kur\" düğmesine basın. Paketin imzası ve SHA-256"
+" değeri kurulumdan önce kontrol edilir."
+
+#. Translators: Buttons of the new version dialog.
+#: addon/globalPlugins/xeTranslate/actualizador.py:354
+msgid "&Descargar e instalar"
+msgstr "İndir ve &kur"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:355
+msgid "&Recordar más tarde"
+msgstr "Daha sonra &hatırlat"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:356
+msgid "&Omitir esta versión"
+msgstr "Bu sürümü &atla"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:364
+msgid "Versión nueva, versión instalada y tamaño de la descarga."
+msgstr "Yeni sürüm, kurulu sürüm ve indirme boyutu."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:365
+msgid ""
+"Qué cambia en la nueva versión: novedades y correcciones. Puede recorrerlo "
+"con las flechas."
+msgstr ""
+"Yeni sürümde nelerin değiştiği: yenilikler ve düzeltmeler. Ok tuşlarıyla "
+"dolaşabilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:366
+msgid "Porcentaje descargado de la nueva versión."
+msgstr "Yeni sürümün indirilen yüzdesi."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:367
+msgid ""
+"Qué está haciendo el actualizador: descargando, comprobando o instalando, o "
+"el error si lo hay."
+msgstr ""
+"Güncelleyicinin ne yaptığı: indiriyor, kontrol ediyor veya kuruyor; hata "
+"varsa hata."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:368
+msgid ""
+"Descarga la nueva versión, comprueba que es auténtica y está completa, la "
+"instala y le ofrece reiniciar NVDA. Se conservan los modelos y la "
+"configuración."
+msgstr ""
+"Yeni sürümü indirir, özgün ve eksiksiz olduğunu kontrol eder, kurar ve "
+"NVDA’yı yeniden başlatmayı önerir. Modeller ve yapılandırma korunur."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:370
+msgid ""
+"Cierra sin instalar. Se volverá a avisar en la próxima comprobación. Si hay "
+"una descarga en curso, la cancela."
+msgstr ""
+"Kurmadan kapatır. Bir sonraki kontrolde yeniden bildirilir. Devam eden bir "
+"indirme varsa iptal eder."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:371
+msgid ""
+"No volver a avisar de esta versión. Podrá instalarla cuando quiera con "
+"«Buscar actualizaciones»."
+msgstr ""
+"Bu sürümü bir daha bildirmez. \"Güncellemeleri kontrol et\" ile istediğiniz "
+"zaman kurabilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:390
+msgid "Descargando..."
+msgstr "İndiriliyor..."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:414
+#, python-brace-format
+msgid "Descargando: {p} %"
+msgstr "İndiriliyor: %{p}"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:432
+msgid "No se pudo descargar: compruebe la conexión."
+msgstr "İndirilemedi: bağlantınızı kontrol edin."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:433
+#: addon/globalPlugins/xeTranslate/actualizador.py:444
+#, python-brace-format
+msgid "Error: {e}"
+msgstr "Hata: {e}"
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:438
+msgid "Descarga verificada. Instalando..."
+msgstr "İndirme doğrulandı. Kuruluyor..."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:457
+msgid "La actualización está instalada. Reinicie NVDA para usarla."
+msgstr "Güncelleme kuruldu. Kullanmak için NVDA’yı yeniden başlatın."
+
+#: addon/globalPlugins/xeTranslate/actualizador.py:457
+msgid "XeTranslate"
+msgstr "XeTranslate"
+
+#. Translators: Spoken after the add-on translations and documentation were
+#. updated from GitHub.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:707
+#, python-brace-format
+msgid ""
+"Recursos del complemento {nombre} actualizados. Reinicie NVDA para aplicar "
+"todos los cambios."
+msgstr ""
+"{nombre} eklentisinin kaynakları güncellendi. Tüm değişikliklerin "
+"uygulanması için NVDA’yı yeniden başlatın."
+
+#. Translators: Spoken when the add-on resources are already up to date.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:709
+msgid "Los recursos ya están actualizados."
+msgstr "Kaynaklar zaten güncel."
+
+#. Translators: Spoken when updating the add-on resources failed.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:711
+#, python-brace-format
+msgid "Error al actualizar los recursos del complemento {nombre}."
+msgstr "{nombre} eklentisinin kaynakları güncellenirken hata oluştu."
+
+#. Translators: Spoken while checking for resource updates.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:713
+msgid "Comprobando actualizaciones de recursos..."
+msgstr "Kaynak güncellemeleri kontrol ediliyor..."
+
+#. Translators: Submenu of the NVDA Tools menu shared by the add-ons that use
+#. this updater.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:975
+msgid "Actualizar recursos del complemento"
+msgstr "Eklenti kaynaklarını güncelle"
+
+#. Translators: Help text of the resource updater submenu.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:992
+msgid "Opciones para actualizar los recursos del complemento"
+msgstr "Eklenti kaynaklarını güncelleme seçenekleri"
+
+#. Translators: Help text of the menu item that updates one add-on's
+#. resources.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1005
+#, python-brace-format
+msgid "Actualizar recursos de {nombre}"
+msgstr "{nombre} kaynaklarını güncelle"
+
+#. Translators: Title of the resource update progress dialog.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1029
+msgid "Actualizando recursos"
+msgstr "Kaynaklar güncelleniyor"
+
+#. Translators: Initial message of the resource update progress dialog.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1031
+msgid "Preparando actualización..."
+msgstr "Güncelleme hazırlanıyor..."
+
+#. Translators: Progress message while downloading resources; {p} is a
+#. percentage.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1069
+#, python-brace-format
+msgid "Descargando recursos... {p} %"
+msgstr "Kaynaklar indiriliyor... %{p}"
+
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1072
+msgid "Instalando traducciones..."
+msgstr "Çeviriler kuruluyor..."
+
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1074
+msgid "Instalando documentación..."
+msgstr "Belgeler kuruluyor..."
+
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1076
+msgid "Comprobando actualizaciones..."
+msgstr "Güncellemeler kontrol ediliyor..."
+
+#. Translators: Result of a resource update; {n} is the number of files.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1118
+#, python-brace-format
+msgid "Se actualizaron {n} archivos."
+msgstr "{n} dosya güncellendi."
+
+#. Translators: List of updated languages.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1121
+#, python-brace-format
+msgid "Idiomas: {lista}"
+msgstr "Diller: {lista}"
+
+#. Translators: List of updated documentation languages.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1124
+#, python-brace-format
+msgid "Documentación: {lista}"
+msgstr "Belgeler: {lista}"
+
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1125
+msgid "Reinicie NVDA para aplicar todos los cambios."
+msgstr "Tüm değişikliklerin uygulanması için NVDA’yı yeniden başlatın."
+
+#. Translators: Title of the message shown after a successful resource update.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1131
+msgid "Actualización completada"
+msgstr "Güncelleme tamamlandı"
+
+#. Translators: Title of the message shown when there were no resource
+#. changes.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1140
+msgid "Sin cambios"
+msgstr "Değişiklik yok"
+
+#. Translators: Shown when no resource update was found or there was a
+#. connection error.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1147
+msgid "No se encontraron actualizaciones o hubo un error de conexión."
+msgstr "Güncelleme bulunamadı veya bir bağlantı hatası oluştu."
+
+#. Translators: Title of the resource update result message.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1149
+msgid "Actualización"
+msgstr "Güncelleme"
+
+#. Translators: Shown when updating resources failed; {e} is the error.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1175
+#, python-brace-format
+msgid ""
+"Error al actualizar recursos:\n"
+"\n"
+"{e}"
+msgstr ""
+"Kaynaklar güncellenirken hata oluştu:\n"
+"\n"
+"{e}"
+
+#. Translators: Title of the resource update error message.
+#: addon/globalPlugins/xeTranslate/actualizadorRecursos.py:1177
+msgid "Error de actualización"
+msgstr "Güncelleme hatası"
+
+#: addon/globalPlugins/xeTranslate/configuracion.py:287
+msgid "El archivo no es una configuración exportada por XeTranslate."
+msgstr "Dosya, XeTranslate tarafından dışa aktarılmış bir yapılandırma değil."
+
+#: addon/globalPlugins/xeTranslate/controles.py:117
+msgid "No hay ningún control enfocado."
+msgstr "Odaklanılan bir kontrol yok."
+
+#: addon/globalPlugins/xeTranslate/controles.py:132
+msgid "este control"
+msgstr "bu kontrol"
+
+#: addon/globalPlugins/xeTranslate/controles.py:134
+#, python-brace-format
+msgid "Ayuda sobre {nombre}: {ayuda}"
+msgstr "{nombre} hakkında yardım: {ayuda}"
+
+#: addon/globalPlugins/xeTranslate/controles.py:136
+#, python-brace-format
+msgid "{nombre}. No hay ayuda detallada para este control."
+msgstr "{nombre}. Bu kontrol için ayrıntılı yardım yok."
+
+#: addon/globalPlugins/xeTranslate/controles.py:152
+msgid "&Aceptar"
+msgstr "&Tamam"
+
+#: addon/globalPlugins/xeTranslate/controles.py:153
+#: addon/globalPlugins/xeTranslate/gui_texto.py:214
+msgid "&Cancelar"
+msgstr "İ&ptal"
+
+#: addon/globalPlugins/xeTranslate/controles.py:155
+msgid "Guarda los cambios y cierra."
+msgstr "Değişiklikleri kaydeder ve kapatır."
+
+#: addon/globalPlugins/xeTranslate/controles.py:156
+msgid "Cierra sin guardar los cambios. También con Escape."
+msgstr "Değişiklikleri kaydetmeden kapatır. Escape ile de yapılabilir."
+
+#: addon/globalPlugins/xeTranslate/controles.py:221
+#, python-brace-format
+msgid "Todos marcados: {n}"
+msgstr "Tümü işaretlendi: {n}"
+
+#: addon/globalPlugins/xeTranslate/controles.py:221
+msgid "Todos desmarcados"
+msgstr "Tümünün işareti kaldırıldı"
+
+#: addon/globalPlugins/xeTranslate/controles.py:227
+#, python-brace-format
+msgid "Fila {n}"
+msgstr "Satır {n}"
+
+#: addon/globalPlugins/xeTranslate/controles.py:232
+msgid "Sin datos"
+msgstr "Veri yok"
+
+#. Translators: Column titles of the model list (also used in the list
+#. configuration dialog).
+#: addon/globalPlugins/xeTranslate/controles.py:316
+msgid "Par de idiomas"
+msgstr "Dil çifti"
+
+#: addon/globalPlugins/xeTranslate/controles.py:317
+msgid "Proveedor"
+msgstr "Sağlayıcı"
+
+#: addon/globalPlugins/xeTranslate/controles.py:318
+msgid "Versión"
+msgstr "Sürüm"
+
+#: addon/globalPlugins/xeTranslate/controles.py:319
+#: addon/globalPlugins/xeTranslate/gui_extras.py:228
+msgid "Tamaño"
+msgstr "Boyut"
+
+#: addon/globalPlugins/xeTranslate/controles.py:320
+#: addon/globalPlugins/xeTranslate/gui_extras.py:228
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:146
+msgid "Estado"
+msgstr "Durum"
+
+#: addon/globalPlugins/xeTranslate/controles.py:321
+msgid "Calidad chrF"
+msgstr "ChrF kalitesi"
+
+#. Translators: Title of the list configuration dialog.
+#: addon/globalPlugins/xeTranslate/controles.py:340
+msgid "XeTranslate: configurar las listas"
+msgstr "XeTranslate: listeleri yapılandır"
+
+#: addon/globalPlugins/xeTranslate/controles.py:344
+msgid ""
+"Al moverse por las columnas de una lista (flechas izquierda y derecha, o Control+1 a 9),\n"
+"elija qué quiere oír de cada celda:"
+msgstr ""
+"Bir listenin sütunlarında dolaşırken (sol ve sağ ok tuşları veya Control+1 - 9),\n"
+"her hücreden ne duymak istediğinizi seçin:"
+
+#: addon/globalPlugins/xeTranslate/controles.py:346
+msgid "Decir el número de &fila («Fila 3»)"
+msgstr "Satır &numarasını söyle (\"Satır 3\")"
+
+#: addon/globalPlugins/xeTranslate/controles.py:347
+msgid "Decir el &nombre de la columna («Estado»)"
+msgstr "Sütun &adını söyle (\"Durum\")"
+
+#: addon/globalPlugins/xeTranslate/controles.py:348
+msgid "Decir el con&tenido de la celda"
+msgstr "Hücre &içeriğini söyle"
+
+#: addon/globalPlugins/xeTranslate/controles.py:352
+msgid ""
+"Antepone «Fila» y su número al leer una celda. Útil para saber en qué "
+"posición está; desactívelo si prefiere oír menos."
+msgstr ""
+"Bir hücre okunurken başına \"Satır\" sözcüğünü ve numarasını ekler. "
+"Konumunuzu bilmek için yararlıdır; daha az şey duymak isterseniz kapatın."
+
+#: addon/globalPlugins/xeTranslate/controles.py:354
+msgid ""
+"Dice el título de la columna antes del contenido. Aconsejado mientras "
+"aprende qué columna es cada una."
+msgstr ""
+"İçerikten önce sütun başlığını söyler. Hangi sütunun ne olduğunu öğrenirken "
+"önerilir."
+
+#: addon/globalPlugins/xeTranslate/controles.py:356
+msgid ""
+"Dice el texto de la celda. Si desactiva las tres opciones, se dirá "
+"igualmente el contenido."
+msgstr ""
+"Hücrenin metnini söyler. Üç seçeneği de kapatırsanız içerik yine de "
+"söylenir."
+
+#: addon/globalPlugins/xeTranslate/controles.py:357
+msgid "Si desactiva las tres, se dirá igualmente el contenido."
+msgstr "Üçünü de kapatırsanız içerik yine de söylenir."
+
+#: addon/globalPlugins/xeTranslate/controles.py:361
+msgid "Columnas del &gestor de modelos (Espacio las muestra u oculta):"
+msgstr "Model &yöneticisinin sütunları (Aralık gösterir veya gizler):"
+
+#: addon/globalPlugins/xeTranslate/controles.py:365
+msgid ""
+"Marque las columnas que quiere ver en la lista de modelos y ordénelas con "
+"los botones Subir y Bajar. La columna «Par de idiomas» siempre se muestra. "
+"Menos columnas significa lecturas más cortas."
+msgstr ""
+"Model listesinde görmek istediğiniz sütunları işaretleyin ve Yukarı ve Aşağı"
+" düğmeleriyle sıralayın. \"Dil çifti\" sütunu her zaman gösterilir. Daha az "
+"sütun, daha kısa okuma demektir."
+
+#: addon/globalPlugins/xeTranslate/controles.py:370
+msgid "S&ubir"
+msgstr "Y&ukarı"
+
+#: addon/globalPlugins/xeTranslate/controles.py:371
+msgid "&Bajar"
+msgstr "Aşa&ğı"
+
+#: addon/globalPlugins/xeTranslate/controles.py:372
+msgid "&Restablecer"
+msgstr "&Sıfırla"
+
+#: addon/globalPlugins/xeTranslate/controles.py:373
+msgid "Mueve la columna seleccionada una posición hacia la izquierda."
+msgstr "Seçili sütunu bir konum sola taşır."
+
+#: addon/globalPlugins/xeTranslate/controles.py:374
+msgid "Mueve la columna seleccionada una posición hacia la derecha."
+msgstr "Seçili sütunu bir konum sağa taşır."
+
+#: addon/globalPlugins/xeTranslate/controles.py:375
+msgid "Vuelve a las columnas y lecturas de fábrica."
+msgstr "Fabrika sütunlarına ve okuma ayarlarına döner."
+
+#: addon/globalPlugins/xeTranslate/controles.py:403
+#, python-brace-format
+msgid "{col}, posición {n}"
+msgstr "{col}, konum {n}"
+
+#: addon/globalPlugins/xeTranslate/controles.py:413
+msgid "Valores de fábrica restablecidos"
+msgstr "Fabrika ayarları geri yüklendi"
+
+#. Translators: Announced when the bilingual mode is turned on or off.
+#: addon/globalPlugins/xeTranslate/funciones.py:64
+msgid "Modo bilingüe activado: original y traducción"
+msgstr "İki dilli kip açık: özgün metin ve çeviri"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:64
+msgid "Modo bilingüe desactivado"
+msgstr "İki dilli kip kapalı"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:70
+msgid "Todavía no hay ninguna traducción."
+msgstr "Henüz hiç çeviri yok."
+
+#. Translators: Announced after copying the last translation.
+#: addon/globalPlugins/xeTranslate/funciones.py:74
+msgid "Última traducción copiada al portapapeles"
+msgstr "Son çeviri panoya kopyalandı"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:76
+msgid "No se pudo copiar al portapapeles."
+msgstr "Panoya kopyalanamadı."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:85
+msgid "Todavía no hay ningún texto traducido."
+msgstr "Henüz hiçbir metin çevrilmedi."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:88
+msgid "El último texto es demasiado largo para buscar alternativas."
+msgstr "Son metin, alternatif aramak için çok uzun."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:90
+msgid "traducción con más calidad"
+msgstr "daha yüksek kaliteli çeviri"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:90
+msgid "alternativas de traducción"
+msgstr "çeviri alternatifleri"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:109
+msgid "No se encontraron alternativas."
+msgstr "Alternatif bulunamadı."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:114
+msgid "más calidad"
+msgstr "daha yüksek kalite"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:121
+msgid "Buscando alternativas..."
+msgstr "Alternatifler aranıyor..."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:121
+msgid "Traduciendo con más calidad..."
+msgstr "Daha yüksek kaliteyle çevriliyor..."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:129
+#: addon/globalPlugins/xeTranslate/funciones.py:174
+#: addon/globalPlugins/xeTranslate/ocr_archivos.py:49
+msgid ""
+"El reconocimiento de texto de Windows no está disponible en este equipo."
+msgstr "Windows metin tanıma özelliği bu bilgisayarda kullanılamıyor."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:146
+msgid "No se ha encontrado texto."
+msgstr "Metin bulunamadı."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:156
+msgid "XeTranslate: traducción del texto reconocido"
+msgstr "XeTranslate: tanınan metnin çevirisi"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:160
+msgid "traducción del texto reconocido"
+msgstr "tanınan metnin çevirisi"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:161
+msgid "Traduciendo el texto reconocido..."
+msgstr "Tanınan metin çevriliyor..."
+
+#. Translators: Announced when the game mode (repeated OCR) is turned off.
+#: addon/globalPlugins/xeTranslate/funciones.py:171
+msgid "Modo juego desactivado"
+msgstr "Oyun kipi kapalı"
+
+#. Translators: Announced when the game mode is turned on.
+#: addon/globalPlugins/xeTranslate/funciones.py:193
+msgid ""
+"Modo juego activado: se traducirá el texto nuevo que aparezca en esta "
+"ventana"
+msgstr "Oyun kipi açık: bu pencerede beliren yeni metin çevrilecek"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:222
+msgid "No hay ninguna palabra seleccionada ni bajo el cursor de revisión."
+msgstr "Seçili ya da inceleme imlecinin altında bir sözcük yok."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:225
+msgid "Seleccione una sola palabra o expresión corta."
+msgstr "Tek bir sözcük veya kısa bir ifade seçin."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:242
+#, python-brace-format
+msgid ""
+"No hay ningún diccionario de {o} a {d}. Instálelo en Herramientas, "
+"XeTranslate, Diccionarios."
+msgstr ""
+"{o} dilinden {d} diline sözlük yok. Araçlar, XeTranslate, Çevrimdışı "
+"sözlükler bölümünden yükleyin."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:249
+msgid "No se pudo leer el diccionario."
+msgstr "Sözlük okunamadı."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:252
+#, python-brace-format
+msgid "«{p}» no está en el diccionario."
+msgstr "“{p}” sözlükte yok."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:255
+#, python-brace-format
+msgid "{p} ({o} a {d})"
+msgstr "{p} ({o} → {d})"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:256
+#, python-brace-format
+msgid "Diccionario FreeDict: {n}"
+msgstr "FreeDict sözlüğü: {n}"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:345
+msgid ""
+"Esta orden traduce páginas en modo exploración (navegadores web, "
+"documentos)."
+msgstr ""
+"Bu komut tarama kipindeki sayfaları çevirir (web tarayıcıları, belgeler)."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:349
+msgid "Página"
+msgstr "Sayfa"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:352
+msgid "No se pudo leer la página."
+msgstr "Sayfa okunamadı."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:355
+msgid "La página no tiene texto."
+msgstr "Sayfada metin yok."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:359
+msgid ""
+"La página es demasiado grande para traducirla de una vez. Guárdela y use "
+"Traducir un archivo."
+msgstr ""
+"Sayfa tek seferde çevrilemeyecek kadar büyük. Kaydedin ve Dosya çevir "
+"seçeneğini kullanın."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:362
+msgid "traducción de la página"
+msgstr "sayfanın çevirisi"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:368
+msgid "No se pudo traducir la página."
+msgstr "Sayfa çevrilemedi."
+
+#: addon/globalPlugins/xeTranslate/funciones.py:370
+#, python-brace-format
+msgid "{t} (traducida al {d})"
+msgstr "{t} ({d} diline çevrildi)"
+
+#: addon/globalPlugins/xeTranslate/funciones.py:378
+#, python-brace-format
+msgid "Traduciendo la página ({n} bloques)..."
+msgstr "Sayfa çevriliyor ({n} blok)..."
+
+#. Translators: Marks a language that has installed models.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:46
+#, python-brace-format
+msgid "{idioma} (instalado)"
+msgstr "{idioma} (kurulu)"
+
+#. Translators: Title of the add-on settings category.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:69
+msgid "XeTranslate (traductor)"
+msgstr "XeTranslate (çevirici)"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:110
+msgid ""
+"Pestañas de las opciones de XeTranslate. Flechas izquierda y derecha, o "
+"Control+AvPág y Control+RePág desde cualquier control del panel, cambian de "
+"pestaña."
+msgstr ""
+"XeTranslate seçeneklerinin sekmeleri. Sol ve sağ oklar ya da panelin "
+"herhangi bir denetiminden Control+Page Down ve Control+Page Up sekmeyi "
+"değiştirir."
+
+#. Translators: Title of a tab of the settings panel.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:144
+msgid "General"
+msgstr "Genel"
+
+#. Translators: Label of the source language choice.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:147
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:558
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:103
+#: addon/globalPlugins/xeTranslate/gui_texto.py:201
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:60
+msgid "Idioma de &origen:"
+msgstr "&Kaynak dil:"
+
+#. Translators: Empty target means "the NVDA interface language".
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:149
+#, python-brace-format
+msgid "Idioma de NVDA ({l})"
+msgstr "NVDA dili ({l})"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:151
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:560
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:107
+#: addon/globalPlugins/xeTranslate/gui_texto.py:205
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:64
+msgid "Idioma de &destino:"
+msgstr "&Hedef dil:"
+
+#. Translators: First option of the fallback language: keep the original text.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:153
+msgid "No suponer: conservar el original"
+msgstr "Tahmin etme: özgün metni koru"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:154
+msgid "Si no se detecta el &idioma, suponer:"
+msgstr "&Dil algılanamazsa şunu varsay:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:155
+msgid "Activar la traducción al i&niciar NVDA"
+msgstr "NVDA &başladığında çeviriyi etkinleştir"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:156
+msgid "Permitir la conexión a Inte&rnet para descargar modelos y diccionarios"
+msgstr "Modelleri ve sözlükleri indirmek için İnte&rnet bağlantısına izin ver"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:159
+msgid "Diccionarios sin cone&xión..."
+msgstr "Çevrimdışı &sözlükler..."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:162
+msgid ""
+"Idioma del texto que se va a traducir. «Automático» detecta el idioma de "
+"cada frase, lo más cómodo si lee contenido en varios idiomas. Elija un "
+"idioma fijo si siempre lee en el mismo: es algo más rápido y fiable con "
+"textos muy cortos."
+msgstr ""
+"Çevrilecek metnin dili. \"Otomatik\" her cümlenin dilini algılar; birkaç "
+"dilde içerik okuyorsanız en rahat seçenektir. Her zaman aynı dilde "
+"okuyorsanız sabit bir dil seçin: biraz daha hızlıdır ve çok kısa metinlerde "
+"daha güvenilirdir."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:165
+msgid ""
+"Idioma al que se traduce. Por defecto, el de la interfaz de NVDA. Necesita "
+"al menos un modelo instalado que llegue a este idioma (directamente o a "
+"través del inglés)."
+msgstr ""
+"Çevirinin yapılacağı dil. Varsayılan olarak NVDA arayüzünün dilidir. Bu dile"
+" (doğrudan veya İngilizce üzerinden) ulaşan en az bir kurulu model gerekir."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:167
+msgid ""
+"Qué idioma suponer cuando la detección no está segura, por ejemplo con "
+"palabras sueltas como «OK». «Conservar el original» deja ese texto sin "
+"traducir. Aconsejado: el idioma que más lee, normalmente inglés."
+msgstr ""
+"Algılama emin olamadığında, örneğin \"OK\" gibi tek sözcüklerde, hangi dilin"
+" varsayılacağı. \"Özgün metni koru\" o metni çevirmeden bırakır. Önerilen: "
+"en çok okuduğunuz dil, genellikle İngilizce."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:169
+msgid ""
+"Si se marca, la traducción simultánea queda activa cada vez que arranca "
+"NVDA. Si no, se activa desde el menú Herramientas, XeTranslate, o con la "
+"tecla que usted asigne en Gestos de entrada."
+msgstr ""
+"İşaretlenirse NVDA her başladığında anlık çeviri etkin olur. İşaretlenmezse "
+"Araçlar menüsünde XeTranslate altından veya Girdi hareketleri’nde atadığınız"
+" tuşla etkinleştirilir."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:171
+msgid ""
+"Permite que XeTranslate use Internet, solo para actualizar los catálogos y "
+"descargar modelos, diccionarios y actualizaciones. Si lo desmarca, nada sale"
+" del equipo. La traducción nunca usa Internet."
+msgstr ""
+"XeTranslate'in İnternet'i yalnızca katalogları güncellemek ve modelleri, "
+"sözlükleri ve güncellemeleri indirmek için kullanmasına izin verir. "
+"İşaretini kaldırırsanız bilgisayardan hiçbir şey çıkmaz. Çeviri hiçbir zaman"
+" İnternet kullanmaz."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:173
+msgid ""
+"Abre el gestor de modelos para descargar, quitar, verificar, exportar o "
+"importar modelos de idioma."
+msgstr ""
+"Dil modellerini indirmek, kaldırmak, doğrulamak, dışa veya içe aktarmak için"
+" model yöneticisini açar."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:174
+msgid ""
+"Abre el gestor de diccionarios bilingües sin conexión (FreeDict) para "
+"consultar palabras sueltas."
+msgstr ""
+"Tek tek sözcüklere bakmak için çevrimdışı iki dilli sözlük (FreeDict) "
+"yöneticisini açar."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:180
+msgid "Traducción simultánea"
+msgstr "Anlık çeviri"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:181
+msgid "Detectar idiomas &mezclados frase a frase"
+msgstr "Karışık dilleri cümle &cümle algıla"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:182
+msgid "Conser&var lo que ya está en el idioma destino"
+msgstr "Hedef dilde olan metni kor&u"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:183
+msgid "No traducir &roles y estados que NVDA ya dice en su idioma"
+msgstr "NVDA’nın kendi dilinde zaten söylediği &rol ve durumları çevirme"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:184
+msgid "Cam&biar la voz al idioma destino"
+msgstr "&Sesi hedef dile değiştir"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:185
+msgid "Traducir la &lectura continua"
+msgstr "Sürekli &okumayı çevir"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:186
+msgid "Mostrar la traducción en braill&e"
+msgstr "Çeviriyi brai&lle ekranında göster"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:187
+msgid "Modo bili&ngüe: decir el original y después la traducción"
+msgstr "İki dilli ki&p: önce özgün metni, sonra çeviriyi söyle"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:188
+msgid "Traducir &solo los mensajes y notificaciones"
+msgstr "Yalnızca iletileri ve &bildirimleri çevir"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:189
+msgid "&Filtro de idiomas:"
+msgstr "Dil &filtresi:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:190
+msgid "Traducir todos los idiomas"
+msgstr "Tüm dilleri çevir"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:190
+msgid "No traducir nunca los idiomas marcados"
+msgstr "İşaretli dilleri asla çevirme"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:190
+msgid "Traducir solo los idiomas marcados"
+msgstr "Yalnızca işaretli dilleri çevir"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:192
+msgid "Idiomas del fil&tro:"
+msgstr "Filtre &dilleri:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:194
+msgid ""
+"Detecta el idioma de cada frase por separado, para textos que mezclan "
+"idiomas. Aconsejado: activado."
+msgstr ""
+"Dilleri karışık metinler için her cümlenin dilini ayrı ayrı algılar. "
+"Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:195
+msgid ""
+"No traduce lo que ya está en el idioma destino, aunque haya elegido un "
+"idioma de origen fijo. Aconsejado: activado."
+msgstr ""
+"Sabit bir kaynak dil seçmiş olsanız bile hedef dilde olan metni çevirmez. "
+"Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:197
+msgid ""
+"Evita volver a traducir palabras que NVDA ya dice en su idioma, como «botón»"
+" o «marcado». Aconsejado: activado."
+msgstr ""
+"\"düğme\" veya \"işaretli\" gibi NVDA’nın kendi dilinde zaten söylediği "
+"sözcükleri yeniden çevirmeyi önler. Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:198
+msgid ""
+"Cambia la voz del sintetizador al idioma de la traducción, para que se "
+"pronuncie bien. Necesita que el sintetizador tenga una voz de ese idioma. "
+"Aconsejado: activado."
+msgstr ""
+"Doğru telaffuz için konuşma sentezleyicisinin sesini çeviri diline "
+"değiştirir. Sentezleyicide o dilde bir ses bulunmalıdır. Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:200
+msgid ""
+"Traduce también la lectura continua (NVDA+Flecha abajo). Desactívelo si "
+"quiere leer documentos largos en su idioma original."
+msgstr ""
+"Sürekli okumayı da (NVDA+Aşağı ok) çevirir. Uzun belgeleri özgün dilinde "
+"okumak istiyorsanız kapatın."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:202
+msgid ""
+"Muestra en la línea braille el texto traducido. Desactivado por defecto: el "
+"braille se queda con el original."
+msgstr ""
+"Çevrilen metni braille ekranında gösterir. Varsayılan olarak kapalıdır: "
+"braille ekranında özgün metin kalır."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:203
+msgid ""
+"Dice primero el texto original y después su traducción. Útil para aprender "
+"un idioma o comprobar la traducción. También se cambia con la letra B de la "
+"capa de órdenes."
+msgstr ""
+"Önce özgün metni, sonra çevirisini söyler. Bir dil öğrenmek veya çeviriyi "
+"denetlemek için yararlıdır. Komut katmanının B harfiyle de değiştirilebilir."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:205
+msgid ""
+"Traduce solo los avisos y notificaciones (mensajes de NVDA, de las "
+"aplicaciones y notificaciones de Windows) y deja en su idioma la navegación "
+"por menús, botones y documentos."
+msgstr ""
+"Yalnızca uyarıları ve bildirimleri (NVDA'nın, uygulamaların iletileri ve "
+"Windows bildirimleri) çevirir; menüler, düğmeler ve belgelerde gezinmeyi "
+"kendi dilinde bırakır."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:207
+msgid ""
+"Permite no traducir nunca ciertos idiomas (por ejemplo, uno que usted "
+"entiende) o traducir solo algunos. Los idiomas se marcan en la lista "
+"siguiente. Se aplica a la voz simultánea y a la página completa."
+msgstr ""
+"Bazı dilleri asla çevirmemenizi (örneğin anladığınız bir dili) ya da "
+"yalnızca bazılarını çevirmenizi sağlar. Diller sonraki listede işaretlenir. "
+"Anlık konuşmaya ve sayfanın tamamına uygulanır."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:209
+msgid ""
+"Idiomas a los que se aplica el filtro. Espacio marca o desmarca; Control+A "
+"marca todos."
+msgstr ""
+"Filtrenin uygulandığı diller. Boşluk işaretler veya işareti kaldırır; "
+"Control+A hepsini işaretler."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:214
+msgid "Detección y tiempos"
+msgstr "Algılama ve süreler"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:216
+msgid "&Umbral de confianza de la detección (%):"
+msgstr "Algılama &güven eşiği (%):"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:217
+msgid "Le&tras mínimas para traducir un texto:"
+msgstr "Bir metni çevirmek için en az h&arf sayısı:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:218
+msgid "Tiempo má&ximo de espera de una traducción (milisegundos):"
+msgstr "Bir çeviri için en &fazla bekleme süresi (milisaniye):"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:219
+msgid "Espera síncrona (milisegundos; 0 = nunca blo&quear NVDA):"
+msgstr "Eşzamanlı bekleme (milisani&ye; 0 = NVDA’yı asla engelleme):"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:221
+msgid ""
+"Seguridad mínima que debe tener la detección para fiarse del idioma "
+"detectado. Más alto: menos errores pero más textos sin traducir. Aconsejado:"
+" 45."
+msgstr ""
+"Algılanan dile güvenmek için algılamanın sahip olması gereken en düşük "
+"kesinlik. Daha yüksek: daha az hata, ancak çevrilmeyen metin artar. "
+"Önerilen: 45."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:223
+msgid ""
+"Los textos con menos letras que este número no se traducen (por ejemplo, "
+"letras sueltas). Aconsejado: 2."
+msgstr ""
+"Bu sayıdan az harf içeren metinler çevrilmez (örneğin tek harfler). "
+"Önerilen: 2."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:224
+msgid ""
+"Si una traducción tarda más de este tiempo, se lee el texto original para no"
+" dejarle en silencio. Aconsejado: 2500 milisegundos."
+msgstr ""
+"Bir çeviri bu süreden uzun sürerse sizi sessizlikte bırakmamak için özgün "
+"metin okunur. Önerilen: 2500 milisaniye."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:226
+msgid ""
+"Tiempo que NVDA puede esperar una traducción antes de seguir. 0 significa "
+"que NVDA nunca se detiene esperando, lo más seguro y aconsejado. Valores de "
+"30 a 80 pueden sonar más fluidos en equipos rápidos."
+msgstr ""
+"NVDA’nın devam etmeden önce bir çeviriyi bekleyebileceği süre. 0, NVDA’nın "
+"hiç bekleyip durmayacağı anlamına gelir; en güvenli ve önerilen değerdir. 30"
+" ile 80 arasındaki değerler hızlı bilgisayarlarda daha akıcı duyulabilir."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:231
+msgid "Sonidos"
+msgstr "Sesler"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:232
+msgid "&Sonidos al activar y desactivar y en la capa de órdenes"
+msgstr "Açıp kapatırken ve komut katmanında &sesler"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:233
+msgid "Re&producir un sonido mientras se traduce un texto largo"
+msgstr "Uzun bir metin çevrilirken ses &çal"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:234
+msgid "A&viso sonoro cuando una traducción parece dudosa"
+msgstr "Bir çeviri &kuşkulu göründüğünde sesli uyarı"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:236
+msgid ""
+"Sonidos al activar y desactivar la traducción, al entrar y salir de la capa "
+"de órdenes, al terminar descargas y traducciones largas, y en los errores. "
+"Aconsejado: activado."
+msgstr ""
+"Çeviriyi açıp kapatırken, komut katmanına girip çıkarken, indirmeler ve uzun"
+" çeviriler bittiğinde ve hatalarda sesler. Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:238
+msgid ""
+"Cuando traduce la selección, el portapapeles o un texto escrito y la "
+"traducción tarda (por ejemplo, un texto largo), suena un aviso suave que se "
+"repite hasta que termina. La traducción simultánea de la voz nunca suena. "
+"Aconsejado: activado."
+msgstr ""
+"Seçimi, panoyu veya yazılan bir metni çevirirken çeviri uzun sürerse "
+"(örneğin uzun bir metinde), bitene kadar yinelenen hafif bir uyarı sesi "
+"çalar. Konuşmanın anlık çevirisinde asla ses çalmaz. Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:241
+msgid ""
+"Suena un aviso corto cuando el modelo tiene poca confianza en su traducción "
+"(por ejemplo, con texto sin sentido o en un idioma mal detectado). Puede "
+"pedir alternativas con la letra N de la capa de órdenes."
+msgstr ""
+"Model çevirisinden pek emin olmadığında (örneğin anlamsız metinde veya "
+"yanlış algılanan bir dilde) kısa bir uyarı sesi çalar. Komut katmanının N "
+"harfiyle alternatifler isteyebilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:246
+msgid "Herramientas"
+msgstr "Araçlar"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:248
+msgid ""
+"Mostrar en un diálogo la traducción de la &selección y del texto reconocido"
+msgstr "&Seçimin ve tanınan metnin çevirisini bir iletişim kutusunda göster"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:249
+msgid "Mostrar en un diálogo la traducción del &portapapeles"
+msgstr "Pa&nonun çevirisini bir iletişim kutusunda göster"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:250
+msgid "C&opiar también la traducción al portapapeles"
+msgstr "Çeviriyi panoya da &kopyala"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:251
+msgid "&Restaurar el portapapeles después de pegar un texto escrito"
+msgstr "Yazılan metin yapıştırıldıktan sonra panoyu &geri yükle"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:252
+msgid "&Número de alternativas de traducción:"
+msgstr "Çeviri alternatiflerinin sa&yısı:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:253
+msgid "Traducciones que guarda el &historial (0 = ninguna):"
+msgstr "Geçmişte &tutulan çeviriler (0 = hiçbiri):"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:256
+msgid "&Idioma del reconocimiento de texto (OCR):"
+msgstr "Metin tanıma (OCR) d&ili:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:257
+msgid "Según el idioma de origen"
+msgstr "Kaynak dile göre"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:258
+msgid "Intervalo del &modo juego (milisegundos):"
+msgstr "Oyun kipi &aralığı (milisaniye):"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:260
+msgid ""
+"Al traducir el texto seleccionado o el reconocido con OCR, abre un diálogo "
+"con el original y la traducción, donde puede leerlos con calma, copiarlos o "
+"traducir a otro idioma. Desmarcado: NVDA dice la traducción."
+msgstr ""
+"Seçili metni veya OCR ile tanınan metni çevirirken, özgün metni ve çeviriyi "
+"içeren bir iletişim kutusu açar; orada bunları rahatça okuyabilir, "
+"kopyalayabilir veya başka bir dile çevirebilirsiniz. İşaretsiz: NVDA "
+"çeviriyi söyler."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:262
+msgid ""
+"Igual que la opción anterior, pero para la traducción del portapapeles."
+msgstr "Önceki seçenekle aynı, ancak pano çevirisi için."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:263
+msgid ""
+"Deja la traducción de la selección o del portapapeles en el portapapeles, "
+"lista para pegarla donde quiera. Desmarcado: el portapapeles no se toca."
+msgstr ""
+"Seçimin veya panonun çevirisini, istediğiniz yere yapıştırmaya hazır olarak "
+"panoda bırakır. İşaretli değilse panoya dokunulmaz."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:265
+msgid ""
+"La función «Escribir traducido» usa el portapapeles para pegar. Marcado, "
+"después de pegar vuelve a dejar en el portapapeles lo que tenía antes (si "
+"era texto). Aconsejado: activado."
+msgstr ""
+"\"Çevrilecek metin yaz\" işlevi yapıştırmak için panoyu kullanır. "
+"İşaretliyse yapıştırdıktan sonra panoda önceden bulunan içeriği (metin ise) "
+"geri koyar. Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:267
+msgid ""
+"Cuántas traducciones distintas se piden al buscar alternativas (letra N de "
+"la capa) o al volver a traducir con más calidad (letra Q). Más alternativas "
+"tardan un poco más. Aconsejado: 4."
+msgstr ""
+"Alternatif ararken (katmanın N harfi) veya daha yüksek kaliteyle yeniden "
+"çevirirken (Q harfi) kaç farklı çeviri istenir. Daha çok alternatif biraz "
+"daha uzun sürer. Önerilen: 4."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:269
+msgid ""
+"Cuántas traducciones recientes se recuerdan en el historial (letra Y de la "
+"capa). Solo se guardan en memoria, nunca en disco. 0 desactiva el historial."
+" Aconsejado: 100."
+msgstr ""
+"Geçmişin kaç son çeviriyi hatırladığı (katmanın Y harfi). Yalnızca bellekte "
+"tutulur, asla diske yazılmaz. 0 geçmişi kapatır. Önerilen: 100."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:271
+msgid ""
+"Idioma que usa el reconocimiento de texto de Windows. «Según el idioma de "
+"origen» usa el del origen si está instalado en Windows y, si no, el "
+"configurado en NVDA. Solo aparecen los idiomas de OCR instalados."
+msgstr ""
+"Windows metin tanımanın kullandığı dil. “Kaynak dile göre”, Windows'ta "
+"yüklüyse kaynak dili, değilse NVDA'da yapılandırılan dili kullanır. Yalnızca"
+" yüklü OCR dilleri görünür."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:273
+msgid ""
+"Cada cuánto tiempo el modo juego vuelve a leer la ventana para buscar texto "
+"nuevo. Menos tiempo avisa antes pero usa más procesador. Aconsejado: 1500."
+msgstr ""
+"Oyun kipinin yeni metin aramak için pencereyi ne sıklıkta yeniden okuduğu. "
+"Daha kısa süre daha erken haber verir ama daha çok işlemci kullanır. "
+"Önerilen: 1500."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:278
+msgid "Motor y memoria"
+msgstr "Motor ve bellek"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:280
+msgid "&Haz de búsqueda (1 = más rápido, más = algo mejor):"
+msgstr "&Arama ışını (1 = en hızlı, daha fazlası = biraz daha iyi):"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:281
+msgid "Hilos por &modelo:"
+msgstr "&Model başına iş parçacığı:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:282
+msgid "Traducciones &simultáneas:"
+msgstr "&Eşzamanlı çeviriler:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:283
+msgid "Modelos cargados a la ve&z:"
+msgstr "Aynı anda &yüklü model sayısı:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:284
+msgid "Entradas de la caché de &traducciones:"
+msgstr "Çeviri ön belleği &girdileri:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:285
+msgid "&Guardar las traducciones de cada aplicación entre sesiones"
+msgstr "Her uygulamanın çevirilerini oturumlar arasında &sakla"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:286
+msgid ""
+"&Descargar de la memoria los modelos sin uso tras (minutos; 0 = nunca):"
+msgstr ""
+"Kullanılmayan modelleri bellekten şu süre sonra &boşalt (dakika; 0 = asla):"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:287
+msgid "Permitir rutas con idioma &pivote (dos modelos encadenados)"
+msgstr "Pi&vot dilli yollara izin ver (zincirleme iki model)"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:288
+msgid "&Familia preferida si hay varias:"
+msgstr "Birden fazla varsa tercih edilen ai&le:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:291
+msgid ""
+"Cuántas alternativas explora el traductor. 1 es lo más rápido y permite "
+"cancelar al instante; 2 o más puede mejorar un poco la calidad a costa de "
+"rapidez. Aconsejado para traducción simultánea: 1."
+msgstr ""
+"Çeviricinin kaç seçeneği inceleyeceği. 1 en hızlısıdır ve anında iptale "
+"olanak tanır; 2 veya daha fazlası hız pahasına kaliteyi biraz artırabilir. "
+"Anlık çeviri için önerilen: 1."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:293
+msgid ""
+"Copias del modelo que traducen a la vez (comparten la memoria de los pesos)."
+" Más copias ayudan con lectura continua en procesadores con muchos núcleos. "
+"Aconsejado: 1."
+msgstr ""
+"Modelin aynı anda çeviri yapan kopyaları (ağırlık belleğini paylaşırlar). "
+"Daha fazla kopya, çok çekirdekli işlemcilerde sürekli okumaya yardımcı olur."
+" Önerilen: 1."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:295
+msgid "Traducciones que se procesan en paralelo. Aconsejado: 2."
+msgstr "Paralel olarak işlenen çeviriler. Önerilen: 2."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:296
+msgid ""
+"Cuántos modelos se mantienen cargados en memoria. Más modelos cambian de "
+"idioma sin esperas pero usan más memoria (unos 75 a 140 MB cada uno; los "
+"multilingües NLLB y M2M100, unos 600). Aconsejado: 2."
+msgstr ""
+"Bellekte kaç modelin yüklü kalacağı. Daha çok model beklemeden dil "
+"değiştirir ama daha çok bellek kullanır (her biri yaklaşık 75 ile 140 MB; "
+"çok dilli NLLB ve M2M100 yaklaşık 600). Önerilen: 2."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:298
+msgid ""
+"Cuántas traducciones recientes se recuerdan para repetirlas al instante. 0 "
+"desactiva la memoria. Aconsejado: 4000."
+msgstr ""
+"Anında yinelemek için kaç son çevirinin hatırlanacağı. 0 bu belleği devre "
+"dışı bırakır. Önerilen: 4000."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:299
+msgid ""
+"Guarda en disco lo que ya se tradujo en cada aplicación, para que los menús "
+"y botones se digan traducidos al instante también después de reiniciar NVDA."
+" Se borra al cambiar de modelo o de glosario. Aconsejado: activado."
+msgstr ""
+"Her uygulamada çevrilmiş olanı diske kaydeder; böylece menüler ve düğmeler "
+"NVDA yeniden başlatıldıktan sonra da anında çevrilmiş olarak söylenir. Model"
+" veya sözlükçe değiştiğinde temizlenir. Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:302
+msgid ""
+"Libera la memoria de los modelos que no se han usado durante estos minutos; "
+"se vuelven a cargar solos al necesitarlos (la primera frase tarda un poco "
+"más). 0 los mantiene siempre cargados. Aconsejado: 15."
+msgstr ""
+"Bu kadar dakika kullanılmayan modellerin belleğini boşaltır; gerektiğinde "
+"kendiliğinden yeniden yüklenirler (ilk cümle biraz daha uzun sürer). 0 "
+"onları her zaman yüklü tutar. Önerilen: 15."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:304
+msgid ""
+"Si no hay un modelo directo, permite traducir encadenando dos (por ejemplo "
+"francés → inglés → español). Aconsejado: activado."
+msgstr ""
+"Doğrudan bir model yoksa iki modeli zincirleyerek çeviriye izin verir "
+"(örneğin Fransızca → İngilizce → İspanyolca). Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:306
+msgid ""
+"Qué familia usar cuando hay varios modelos para el mismo par. Firefox: la "
+"más rápida y ligera, aconsejada. OPUS-MT, Argos y HPLT: alternativas. Los "
+"multilingües (NLLB, M2M100) se usan solo si no hay otro."
+msgstr ""
+"Aynı çift için birden çok model olduğunda hangi ailenin kullanılacağı. "
+"Firefox: en hızlı ve en hafif, önerilen. OPUS-MT, Argos ve HPLT: seçenekler."
+" Çok dilliler (NLLB, M2M100) yalnızca başka model yoksa kullanılır."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:311
+msgid "Descargas y actualizaciones"
+msgstr "İndirmeler ve güncellemeler"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:313
+msgid "&Descargas simultáneas:"
+msgstr "Eşzamanlı &indirmeler:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:314
+msgid "A&visos de las descargas:"
+msgstr "İndirme &bildirimleri:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:315
+msgid "Ninguno"
+msgstr "Hiçbiri"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:315
+msgid "Al terminar o fallar"
+msgstr "Bittiğinde veya başarısız olduğunda"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:315
+msgid "Cada 25 % y al terminar"
+msgstr "Her %25’te ve bittiğinde"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:316
+msgid "Buscar act&ualizaciones del complemento automáticamente"
+msgstr "Eklenti güncellemelerini otomatik olarak &kontrol et"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:317
+msgid "Actualizar &idiomas y documentación automáticamente"
+msgstr "&Dilleri ve belgeleri otomatik olarak güncelle"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:319
+msgid "Cuántos modelos se descargan a la vez. Aconsejado: 2."
+msgstr "Aynı anda kaç modelin indirileceği. Önerilen: 2."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:320
+msgid ""
+"Qué avisos por voz da NVDA sobre las descargas: ninguno, al terminar o "
+"fallar, o también cada 25 %."
+msgstr ""
+"NVDA’nın indirmelerle ilgili hangi sesli bildirimleri vereceği: hiçbiri, "
+"bittiğinde veya başarısız olduğunda ya da ayrıca her %25’te."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:321
+msgid ""
+"Si está marcado, XeTranslate comprueba una vez al día (y al poco de arrancar"
+" NVDA) si hay una versión nueva en GitHub y, si la hay, muestra sus "
+"novedades y ofrece instalarla. Si lo desmarca, solo se busca cuando use "
+"«Buscar actualizaciones» en el menú del complemento. Aconsejado: activado."
+msgstr ""
+"İşaretliyse XeTranslate günde bir kez (ve NVDA başladıktan kısa süre sonra) "
+"GitHub’da yeni sürüm olup olmadığını kontrol eder; varsa yeniliklerini "
+"gösterir ve kurmayı önerir. İşareti kaldırırsanız yalnızca eklenti "
+"menüsündeki \"Güncellemeleri kontrol et\" seçeneğini kullandığınızda kontrol"
+" edilir. Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:324
+msgid ""
+"Descarga automáticamente las traducciones de la interfaz y los manuales "
+"nuevos o corregidos en cuanto se publican, sin esperar a una versión nueva "
+"del complemento (por ejemplo, cuando alguien añade un idioma). Se comprueba "
+"como mucho una vez al día. Aconsejado: activado."
+msgstr ""
+"Yeni veya düzeltilmiş arayüz çevirilerini ve rehberleri, eklentinin yeni bir"
+" sürümünü beklemeden yayımlanır yayımlanmaz otomatik olarak indirir (örneğin"
+" biri bir dil eklediğinde). En fazla günde bir kez kontrol edilir. Önerilen:"
+" açık."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:330
+msgid "Perfiles y copias"
+msgstr "Profiller ve yedek"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:332
+msgid "Per&files por aplicación..."
+msgstr "Uygulamaya göre &profiller..."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:333
+msgid "Términos fi&jos (glosario)..."
+msgstr "Sabit &terimler (sözlükçe)..."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:334
+msgid "Configurar listas &y columnas..."
+msgstr "Listeleri &ve sütunları yapılandır..."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:335
+msgid "&Exportar la configuración..."
+msgstr "Yapılandırmayı &dışa aktar..."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:336
+msgid "I&mportar la configuración..."
+msgstr "Yapılandırmayı &içe aktar..."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:338
+msgid ""
+"&Borrar todo rastro de XeTranslate al desinstalarlo (configuración, gestos y"
+" datos)"
+msgstr ""
+"Kaldırırken XeTranslate'in tüm i&zlerini sil (ayarlar, hareketler ve "
+"veriler)"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:340
+msgid ""
+"Permite que una aplicación concreta traduzca siempre, nunca o según la "
+"configuración general, con idiomas propios."
+msgstr ""
+"Belirli bir uygulamanın kendi dilleriyle her zaman, hiçbir zaman veya genel "
+"yapılandırmaya göre çeviri yapmasını sağlar."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:341
+msgid ""
+"Traducciones fijas que tienen prioridad, por ejemplo «Home» se dirá siempre "
+"«Inicio», o nombres que deben respetarse dentro de cualquier frase."
+msgstr ""
+"Önceliği olan sabit çeviriler; örneğin “Home” her zaman “Ana sayfa” olarak "
+"söylenir, ya da her cümlede korunması gereken adlar."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:343
+msgid ""
+"Elige qué se dice al moverse por las columnas de las listas (fila, nombre de"
+" la columna, contenido) y qué columnas muestra el gestor de modelos y en qué"
+" orden."
+msgstr ""
+"Liste sütunlarında dolaşırken ne söyleneceğini (satır, sütun adı, içerik) ve"
+" model yöneticisinin hangi sütunları hangi sırada göstereceğini seçer."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:345
+msgid ""
+"Guarda en un archivo todas las opciones de XeTranslate, los perfiles, los "
+"modelos preferidos y el glosario, para tener una copia o llevarlos a otro "
+"equipo. Los modelos no se incluyen."
+msgstr ""
+"Tüm XeTranslate seçeneklerini, profilleri, tercih edilen modelleri ve "
+"sözlükçeyi bir dosyaya kaydeder; bir yedek tutmak veya başka bir bilgisayara"
+" taşımak için. Modeller dahil değildir."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:347
+msgid ""
+"Carga las opciones, perfiles y glosario desde un archivo exportado antes. "
+"Las opciones que no existan o no sean válidas se ignoran."
+msgstr ""
+"Seçenekleri, profilleri ve sözlükçeyi daha önce dışa aktarılmış bir dosyadan"
+" yükler. Var olmayan veya geçerli olmayan seçenekler yok sayılır."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:349
+msgid ""
+"Si está marcada cuando quite el complemento en la tienda de complementos, al"
+" reiniciar NVDA se borra todo lo de XeTranslate: su sección de la "
+"configuración de NVDA (nvda.ini y los perfiles), las teclas que le asignó en"
+" Gestos de entrada y la carpeta «xeTranslate» de la configuración de usuario"
+" con los modelos, diccionarios, memoria de traducciones y glosario. Al "
+"actualizar el complemento nunca se borra nada. Desmarcada (por defecto), "
+"todo se conserva para una reinstalación."
+msgstr ""
+"Eklenti Mağazası'ndan eklentiyi kaldırırken işaretliyse, NVDA yeniden "
+"başladığında XeTranslate'e ait her şey silinir: NVDA yapılandırmasındaki "
+"bölümü (nvda.ini ve profiller), Girdi hareketlerinde ona atadığınız tuşlar "
+"ve kullanıcı yapılandırmasındaki modelleri, sözlükleri, çeviri belleğini ve "
+"sözlükçeyi içeren “xeTranslate” klasörü. Eklenti güncellenirken hiçbir şey "
+"silinmez. İşaretsiz (varsayılan): yeniden kurulum için her şey korunur."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:406
+msgid "Exportar la configuración de XeTranslate"
+msgstr "XeTranslate yapılandırmasını dışa aktar"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:407
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:422
+msgid "Configuración de XeTranslate (*.json)|*.json"
+msgstr "XeTranslate yapılandırması (*.json)|*.json"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:416
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:429
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:660
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:670
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:256
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:390
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:505
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:530
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:558
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:570
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:613
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:627
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:648
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:661
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:763
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:845
+msgid "Error"
+msgstr "Hata"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:418
+#, python-brace-format
+msgid "Configuración exportada: {n} opciones."
+msgstr "Yapılandırma dışa aktarıldı: {n} seçenek."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:421
+msgid "Importar la configuración de XeTranslate"
+msgstr "XeTranslate yapılandırmasını içe aktar"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:429
+#, python-brace-format
+msgid "No se pudo importar la configuración: {e}"
+msgstr "Yapılandırma içe aktarılamadı: {e}"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:436
+#, python-brace-format
+msgid "Configuración importada: {n} opciones."
+msgstr "Yapılandırma içe aktarıldı: {n} seçenek."
+
+#. Translators: Title of the per-application profiles dialog.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:446
+msgid "XeTranslate: perfiles por aplicación"
+msgstr "XeTranslate: uygulamaya göre profiller"
+
+#. Translators: Label of the profile list.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:451
+msgid "Perfi&les:"
+msgstr "Pro&filler:"
+
+#. Translators: Translation mode of a profile.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:453
+msgid "&Traducción en esta aplicación:"
+msgstr "Bu uygulamada &çeviri:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:454
+msgid "Según la configuración general"
+msgstr "Genel yapılandırmaya göre"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:454
+msgid "Siempre activa"
+msgstr "Her zaman etkin"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:454
+msgid "Nunca"
+msgstr "Hiçbir zaman"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:455
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:457
+msgid "Usar el general"
+msgstr "Genel ayarı kullan"
+
+#. Translators: Label of the source language filter.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:456
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:82
+msgid "&Origen:"
+msgstr "&Kaynak:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:458
+msgid "&Destino:"
+msgstr "&Hedef:"
+
+#. Translators: Buttons of the profile dialog.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:461
+msgid "Añadir apl&icación..."
+msgstr "&Uygulama ekle..."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:462
+msgid "&Quitar perfil"
+msgstr "Profili ka&ldır"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:469
+msgid ""
+"Aplicaciones con un comportamiento propio. Elija una para ver y cambiar su "
+"configuración."
+msgstr ""
+"Kendine özgü davranışı olan uygulamalar. Yapılandırmasını görmek ve "
+"değiştirmek için birini seçin."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:470
+msgid ""
+"«Según la configuración general» sigue el atajo de activar y desactivar; "
+"«Siempre activa» traduce en esta aplicación aunque la traducción general "
+"esté desactivada; «Nunca» no traduce aquí."
+msgstr ""
+"\"Genel yapılandırmaya göre\" etkinleştirme ve devre dışı bırakma kısayolunu"
+" izler; \"Her zaman etkin\" genel çeviri kapalı olsa bile bu uygulamada "
+"çeviri yapar; \"Hiçbir zaman\" burada çeviri yapmaz."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:472
+msgid ""
+"Idioma de origen solo para esta aplicación. «Usar el general» toma el de las"
+" opciones."
+msgstr ""
+"Yalnızca bu uygulama için kaynak dil. \"Genel ayarı kullan\" seçeneklerdeki "
+"dili alır."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:473
+msgid ""
+"Idioma de destino solo para esta aplicación. «Usar el general» toma el de "
+"las opciones."
+msgstr ""
+"Yalnızca bu uygulama için hedef dil. \"Genel ayarı kullan\" seçeneklerdeki "
+"dili alır."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:474
+msgid ""
+"Añade una aplicación por el nombre de su módulo de NVDA. Se propone la "
+"última aplicación usada."
+msgstr ""
+"NVDA modül adıyla bir uygulama ekler. Son kullanılan uygulama önerilir."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:475
+msgid ""
+"Quita el perfil de la aplicación elegida; volverá a usar la configuración "
+"general."
+msgstr ""
+"Seçilen uygulamanın profilini kaldırır; uygulama yeniden genel "
+"yapılandırmayı kullanır."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:521
+msgid ""
+"Nombre de la aplicación (módulo de NVDA, por ejemplo «firefox» o «winword»):"
+msgstr "Uygulamanın adı (NVDA modülü, örneğin \"firefox\" veya \"winword\"):"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:522
+msgid "Añadir aplicación"
+msgstr "Uygulama ekle"
+
+#. Translators: Title of the glossary dialog.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:549
+msgid "XeTranslate: términos fijos (glosario)"
+msgstr "XeTranslate: sabit terimler (sözlükçe)"
+
+#. Translators: Label of the glossary list.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:554
+msgid "&Entradas:"
+msgstr "&Girdiler:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:555
+msgid "Idiomas"
+msgstr "Diller"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:555
+msgid "Modo"
+msgstr "Kip"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:557
+msgid "Cualquiera"
+msgstr "Herhangi biri"
+
+#. Translators: Labels of the translation result dialog.
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:562
+#: addon/globalPlugins/xeTranslate/gui_texto.py:81
+msgid "&Texto original:"
+msgstr "&Özgün metin:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:563
+msgid "T&raducción:"
+msgstr "Çevi&ri:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:564
+msgid "&Modo:"
+msgstr "&Kip:"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:565
+msgid "Sustituir el texto completo antes de traducir"
+msgstr "Çevirmeden önce metnin tamamını değiştir"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:565
+msgid "Corregir palabras en la traducción"
+msgstr "Çevirideki sözcükleri düzelt"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:566
+msgid "Respetar el término dentro de las frases"
+msgstr "Terimi cümlelerin içinde koru"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:568
+msgid "Distinguir ma&yúsculas"
+msgstr "&Büyük/küçük harfe duyarlı"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:570
+msgid "A&ñadir"
+msgstr "&Ekle"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:571
+msgid "&Quitar"
+msgstr "Ka&ldır"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:572
+msgid "&Importar..."
+msgstr "İçe &aktar..."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:580
+msgid ""
+"Términos fijos guardados. Flechas izquierda y derecha leen cada columna."
+msgstr "Kaydedilen sabit terimler. Sol ve sağ ok tuşları her sütunu okur."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:581
+msgid ""
+"Idioma del texto original al que se aplica la entrada. «Cualquiera» la "
+"aplica sea cual sea el origen."
+msgstr ""
+"Girdinin uygulanacağı özgün metnin dili. \"Herhangi biri\", kaynak dil ne "
+"olursa olsun uygular."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:582
+msgid "Idioma de la traducción al que se aplica la entrada."
+msgstr "Girdinin uygulanacağı çevirinin dili."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:583
+msgid "Texto tal como aparece en el original, por ejemplo «Home»."
+msgstr "Özgün metinde göründüğü biçimiyle metin, örneğin \"Home\"."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:584
+msgid "Cómo debe decirse, por ejemplo «Inicio»."
+msgstr "Nasıl söylenmesi gerektiği, örneğin \"Giriş\"."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:585
+msgid ""
+"«Sustituir el texto completo» se usa cuando todo el fragmento coincide "
+"(ideal para nombres de botones). «Corregir palabras en la traducción» cambia"
+" una palabra dentro de cualquier traducción. «Respetar el término dentro de "
+"las frases» protege una palabra o nombre al traducir (por ejemplo, el nombre"
+" de un programa) y la pone como usted indique, sin estropear el resto de la "
+"frase."
+msgstr ""
+"“Metnin tamamını değiştir”, parçanın tamamı eşleştiğinde kullanılır (düğme "
+"adları için ideal). “Çevirideki sözcükleri düzelt”, herhangi bir çevirinin "
+"içindeki bir sözcüğü değiştirir. “Terimi cümlelerin içinde koru”, çevirirken"
+" bir sözcüğü veya adı korur (örneğin bir programın adı) ve cümlenin geri "
+"kalanını bozmadan sizin belirttiğiniz biçimde yazar."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:589
+msgid ""
+"Si se marca, «Home» y «home» se consideran distintos. Aconsejado: "
+"desmarcado."
+msgstr "İşaretlenirse \"Home\" ve \"home\" farklı kabul edilir. Önerilen: işaretsiz."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:590
+msgid "Añade la entrada con los datos escritos arriba."
+msgstr "Yukarıya yazılan bilgilerle girdiyi ekler."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:591
+msgid "Quita la entrada seleccionada en la lista."
+msgstr "Listede seçili girdiyi kaldırır."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:592
+msgid ""
+"Añade entradas desde un archivo JSON o de texto tabulado: origen, destino, "
+"original y traducción."
+msgstr ""
+"Bir JSON veya sekmeyle ayrılmış metin dosyasından girdi ekler: kaynak, "
+"hedef, özgün metin ve çeviri."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:607
+msgid "cualquiera"
+msgstr "herhangi biri"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:609
+msgid "Sustituir"
+msgstr "Değiştir"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:609
+msgid "Corregir salida"
+msgstr "Çıktıyı düzelt"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:609
+msgid "Respetar término"
+msgstr "Terimi koru"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:618
+msgid "Escriba el texto original."
+msgstr "Özgün metni yazın."
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:618
+msgid "Glosario"
+msgstr "Sözlükçe"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:631
+msgid "Añadido"
+msgstr "Eklendi"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:641
+msgid ""
+"Importar glosario (JSON o texto tabulado: origen, destino, original, "
+"traducción)"
+msgstr ""
+"Sözlükçe içe aktar (JSON veya sekmeyle ayrılmış metin: kaynak, hedef, özgün "
+"metin, çeviri)"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:642
+msgid "Glosarios (*.json;*.txt;*.tsv)|*.json;*.txt;*.tsv"
+msgstr "Sözlükçeler (*.json;*.txt;*.tsv)|*.json;*.txt;*.tsv"
+
+#: addon/globalPlugins/xeTranslate/gui_ajustes.py:664
+#, python-brace-format
+msgid "Importadas {n} entradas."
+msgstr "{n} girdi içe aktarıldı."
+
+#. Translators: Names of file formats in the file translation dialog.
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:33
+msgid "OpenDocument texto"
+msgstr "OpenDocument metin"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:34
+msgid "OpenDocument plano"
+msgstr "Düz OpenDocument"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:35
+msgid "OpenDocument hoja y presentación"
+msgstr "OpenDocument hesap tablosu ve sunu"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:36
+msgid "Texto"
+msgstr "Metin"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:37
+msgid "Letras LRC"
+msgstr "LRC şarkı sözleri"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:45
+msgid "Todos los formatos admitidos"
+msgstr "Desteklenen tüm biçimler"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:48
+msgid "Imágenes (con reconocimiento de texto)"
+msgstr "Görüntüler (metin tanıma ile)"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:62
+#, python-brace-format
+msgid "Reconociendo el texto (OCR): página {h} de {t}."
+msgstr "Metin tanınıyor (OCR): sayfa {h} / {t}."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:64
+msgid "Leyendo el archivo..."
+msgstr "Dosya okunuyor..."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:66
+msgid "Detectando el idioma del documento..."
+msgstr "Belgenin dili algılanıyor..."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:68
+msgid "Guardando el archivo traducido..."
+msgstr "Çevrilen dosya kaydediliyor..."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:69
+#, python-brace-format
+msgid "Traduciendo: {p} % ({s} de {t} fragmentos)."
+msgstr "Çevriliyor: %{p} ({t} parçadan {s} tanesi)."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:71
+#, python-brace-format
+msgid "Quedan unos {t}."
+msgstr "Yaklaşık {t} kaldı."
+
+#. Translators: Title of the file translation dialog.
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:93
+msgid "XeTranslate: traducir un archivo"
+msgstr "XeTranslate: dosya çevir"
+
+#. Translators: Labels of the file translation dialog.
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:99
+msgid "&Qué traducir:"
+msgstr "&Neyi çevireceksiniz:"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:99
+msgid "Un archivo"
+msgstr "Tek bir dosya"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:99
+msgid "Todos los archivos de una carpeta"
+msgstr "Bir klasördeki tüm dosyalar"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:101
+msgid "&Archivo o carpeta que quiere traducir:"
+msgstr "Çevirmek istediğiniz dos&ya veya klasör:"
+
+#. Translators: Automatic source language detection.
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:104
+#: addon/globalPlugins/xeTranslate/gui_texto.py:202
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:61
+#: addon/globalPlugins/xeTranslate/idiomas.py:19
+msgid "Automático (detectar)"
+msgstr "Otomatik (algıla)"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:109
+msgid "&Guardar la traducción en:"
+msgstr "Çevi&riyi şuraya kaydet:"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:110
+msgid "Crear también una com&paración del original y la traducción (HTML)"
+msgstr "Özgün metin ile çevirinin bir karşılaştır&masını da oluştur (HTML)"
+
+#. Translators: Buttons of the file translation dialog.
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:117
+msgid "E&xaminar..."
+msgstr "&Gözat..."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:118
+msgid "Ca&mbiar destino..."
+msgstr "Hedefi de&ğiştir..."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:119
+msgid "&Formatos admitidos..."
+msgstr "Desteklenen &biçimler..."
+
+#. Translators: Buttons of the long text translation dialog.
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:122
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:73
+msgid "&Traducir"
+msgstr "&Çevir"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:123
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:74
+msgid "&Cancelar la traducción"
+msgstr "Çeviriyi &iptal et"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:124
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:325
+msgid "A&brir el archivo traducido"
+msgstr "Çevrilen dosyayı &aç"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:125
+msgid "Abrir &la carpeta"
+msgstr "K&lasörü aç"
+
+#. Translators: Close button.
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:126
+#: addon/globalPlugins/xeTranslate/gui_extras.py:89
+#: addon/globalPlugins/xeTranslate/gui_extras.py:167
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:163
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:886
+#: addon/globalPlugins/xeTranslate/gui_texto.py:96
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:79
+msgid "Ce&rrar"
+msgstr "Kapa&t"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:133
+msgid ""
+"Elija si quiere traducir un solo archivo o todos los archivos admitidos de "
+"una carpeta y sus subcarpetas, que se guardan en otra carpeta con la misma "
+"estructura."
+msgstr ""
+"Tek bir dosyayı mı yoksa bir klasör ile alt klasörlerindeki tüm desteklenen "
+"dosyaları mı çevirmek istediğinizi seçin; çeviriler aynı yapıyla başka bir "
+"klasöre kaydedilir."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:135
+msgid ""
+"Ruta del archivo (o de la carpeta) que quiere traducir. Escríbala o pulse "
+"«Examinar». Admite libros (EPUB, FB2), documentos (Word, OpenDocument, RTF, "
+"texto, Markdown, PDF), hojas y presentaciones, páginas web, subtítulos, "
+"archivos de localización e imágenes y PDF escaneados (con reconocimiento de "
+"texto); «Formatos admitidos» los enumera todos."
+msgstr ""
+"Çevirmek istediğiniz dosyanın (veya klasörün) yolu. Yazın ya da “Gözat” "
+"düğmesine basın. Kitapları (EPUB, FB2), belgeleri (Word, OpenDocument, RTF, "
+"metin, Markdown, PDF), elektronik tabloları ve sunuları, web sayfalarını, "
+"altyazıları, yerelleştirme dosyalarını ve görüntüler ile taranmış PDF'leri "
+"(metin tanıma ile) destekler; “Desteklenen biçimler” hepsini listeler."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:139
+msgid ""
+"Además del archivo traducido, guarda una página HTML con una tabla: cada "
+"fragmento original junto a su traducción, para revisarla con las órdenes de "
+"tabla de NVDA (Control+Alt+flechas)."
+msgstr ""
+"Çevrilen dosyanın yanı sıra bir tablo içeren bir HTML sayfası kaydeder: her "
+"özgün parçanın yanında çevirisi bulunur; NVDA'nın tablo komutlarıyla "
+"(Control+Alt+oklar) gözden geçirmek için."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:141
+msgid ""
+"Idioma del archivo. «Automático» lo detecta una vez con una muestra de todo "
+"el documento."
+msgstr ""
+"Dosyanın dili. \"Otomatik\", belgenin tamamından alınan bir örnekle dili bir"
+" kez algılar."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:142
+msgid ""
+"Idioma al que se traducirá el archivo. Se recuerda para la próxima vez."
+msgstr "Dosyanın çevrileceği dil. Bir sonraki sefer için hatırlanır."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:143
+msgid ""
+"Dónde se guardará el archivo traducido. Por defecto, junto al original, con "
+"el código del idioma entre paréntesis, por ejemplo «libro (en).epub». Nunca "
+"se sobrescribe el original. Los PDF y las imágenes se guardan como documento"
+" nuevo (HTML; puede cambiar la extensión a .docx, .odt, .rtf, .txt, .md o "
+".epub). Con una carpeta, es la carpeta donde se guardan las traducciones."
+msgstr ""
+"Çevrilen dosyanın kaydedileceği yer. Varsayılan olarak özgün dosyanın "
+"yanına, dil kodu parantez içinde olacak şekilde, örneğin “kitap (tr).epub”. "
+"Özgün dosyanın üzerine asla yazılmaz. PDF'ler ve görüntüler yeni bir belge "
+"olarak kaydedilir (HTML; uzantıyı .docx, .odt, .rtf, .txt, .md veya .epub "
+"olarak değiştirebilirsiniz). Bir klasörle, çevirilerin kaydedileceği "
+"klasördür."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:147
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:91
+msgid "Porcentaje del texto ya traducido."
+msgstr "Çevrilmiş olan metnin yüzdesi."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:148
+msgid ""
+"Qué está haciendo la traducción, cuánto lleva y cuánto falta "
+"aproximadamente; al terminar, el resultado o el error."
+msgstr ""
+"Çevirinin ne yaptığı, ne kadar sürdüğü ve yaklaşık ne kadar kaldığı; "
+"bittiğinde sonuç veya hata."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:150
+msgid "Elige el archivo que quiere traducir."
+msgstr "Çevirmek istediğiniz dosyayı seçer."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:151
+msgid "Elige otra carpeta o nombre para el archivo traducido."
+msgstr "Çevrilen dosya için başka bir klasör veya ad seçer."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:152
+msgid "Muestra todos los formatos que se pueden traducir."
+msgstr "Çevrilebilecek tüm biçimleri gösterir."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:153
+msgid ""
+"Empieza a traducir. Puede cerrar este diálogo y seguir trabajando: NVDA le "
+"avisará al terminar."
+msgstr ""
+"Çevirmeye başlar. Bu iletişim kutusunu kapatıp çalışmaya devam "
+"edebilirsiniz: bittiğinde NVDA haber verir."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:154
+msgid "Detiene la traducción en curso. No se guarda ningún archivo a medias."
+msgstr "Devam eden çeviriyi durdurur. Yarım kalmış hiçbir dosya kaydedilmez."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:155
+msgid "Abre el archivo traducido con el programa que tenga asociado."
+msgstr "Çevrilen dosyayı ilişkili programla açar."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:156
+msgid "Abre la carpeta donde se guardó el archivo traducido."
+msgstr "Çevrilen dosyanın kaydedildiği klasörü açar."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:157
+msgid ""
+"Cierra el diálogo. Si hay una traducción en curso, continúa y NVDA avisará "
+"al terminar."
+msgstr ""
+"İletişim kutusunu kapatır. Devam eden bir çeviri varsa sürer ve bittiğinde "
+"NVDA haber verir."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:219
+msgid "Elija la carpeta que quiere traducir"
+msgstr "Çevirmek istediğiniz klasörü seçin"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:226
+msgid "Elija el archivo que quiere traducir"
+msgstr "Çevirmek istediğiniz dosyayı seçin"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:237
+msgid "Elija la carpeta donde guardar las traducciones"
+msgstr "Çevirilerin kaydedileceği klasörü seçin"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:243
+msgid "Guardar la traducción como"
+msgstr "Çeviriyi farklı kaydet"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:253
+#, python-brace-format
+msgid "Imágenes (con reconocimiento de texto): {e}"
+msgstr "Görüntüler (metin tanıma ile): {e}"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:254
+msgid ""
+"XeTranslate traduce estos formatos sin programas externos, conservando su "
+"estructura y su formato:"
+msgstr ""
+"XeTranslate bu biçimleri, yapılarını ve biçimlendirmelerini koruyarak harici"
+" programlar olmadan çevirir:"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:255
+msgid ""
+"Los PDF con texto se leen directamente; los PDF escaneados y las imágenes se"
+" leen con el reconocimiento de texto de Windows. Su traducción se guarda "
+"como documento nuevo (HTML, Word, OpenDocument...), porque un PDF no se "
+"puede reescribir conservando su diseño. No se admiten documentos antiguos de"
+" Word (.doc): conviértalos antes a DOCX, ODT, RTF o texto con su procesador "
+"de textos."
+msgstr ""
+"Metin içeren PDF'ler doğrudan okunur; taranmış PDF'ler ve görüntüler Windows"
+" metin tanıma ile okunur. Çevirileri yeni bir belge olarak kaydedilir (HTML,"
+" Word, OpenDocument...), çünkü bir PDF düzeni korunarak yeniden yazılamaz. "
+"Eski Word belgeleri (.doc) desteklenmez: önce kelime işlemcinizle DOCX, ODT,"
+" RTF veya metne dönüştürün."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:259
+msgid "Formatos admitidos"
+msgstr "Desteklenen biçimler"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:271
+msgid "Elija una carpeta que exista."
+msgstr "Var olan bir klasör seçin."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:273
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:291
+#: addon/globalPlugins/xeTranslate/gui_texto.py:261
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:143
+msgid ""
+"No hay ningún idioma de destino instalado. Descargue un modelo en el gestor "
+"de modelos."
+msgstr "Kurulu hiçbir hedef dil yok. Model yöneticisinden bir model indirin."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:275
+msgid "Indique dónde guardar las traducciones."
+msgstr "Çevirilerin nereye kaydedileceğini belirtin."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:277
+msgid ""
+"Las traducciones no pueden guardarse en la misma carpeta que los originales."
+" Elija otra."
+msgstr ""
+"Çeviriler, özgün dosyalarla aynı klasöre kaydedilemez. Başka bir klasör "
+"seçin."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:279
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:297
+msgid "Traducir un archivo"
+msgstr "Dosya çevir"
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:287
+msgid "Elija un archivo que exista."
+msgstr "Var olan bir dosya seçin."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:289
+msgid ""
+"Ese formato no está admitido. Pulse «Formatos admitidos» para ver la lista."
+msgstr ""
+"Bu biçim desteklenmiyor. Listeyi görmek için \"Desteklenen biçimler\" "
+"düğmesine basın."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:293
+msgid "Indique dónde guardar la traducción."
+msgstr "Çevirinin nereye kaydedileceğini belirtin."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:295
+msgid ""
+"El archivo traducido no puede sustituir al original. Elija otro nombre."
+msgstr "Çevrilen dosya özgün dosyanın yerine geçemez. Başka bir ad seçin."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:314
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:157
+msgid "Preparando..."
+msgstr "Hazırlanıyor..."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:318
+msgid "Elija un archivo y pulse «Traducir»."
+msgstr "Bir dosya seçip \"Çevir\" düğmesine basın."
+
+#: addon/globalPlugins/xeTranslate/gui_archivo.py:324
+msgid "A&brir la carpeta traducida"
+msgstr "Çevrilen klasörü &aç"
+
+#. Translators: Announced after copying text to the clipboard.
+#: addon/globalPlugins/xeTranslate/gui_extras.py:65
+#: addon/globalPlugins/xeTranslate/gui_texto.py:124
+msgid "Copiado al portapapeles"
+msgstr "Panoya kopyalandı"
+
+#. Translators: Title of the translation history dialog.
+#: addon/globalPlugins/xeTranslate/gui_extras.py:74
+msgid "XeTranslate: historial de traducciones"
+msgstr "XeTranslate: çeviri geçmişi"
+
+#. Translators: Labels of the history dialog.
+#: addon/globalPlugins/xeTranslate/gui_extras.py:80
+msgid "&Buscar en el historial:"
+msgstr "&Geçmişte ara:"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:81
+msgid "&Traducciones (la más reciente primero):"
+msgstr "Çe&viriler (en yenisi önce):"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:82
+msgid "Aplicación"
+msgstr "Uygulama"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:82
+msgid "Hora"
+msgstr "Saat"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:82
+#: addon/globalPlugins/xeTranslate/gui_extras.py:160
+msgid "Confianza"
+msgstr "Güven"
+
+#. Translators: Buttons of the translation result dialog.
+#: addon/globalPlugins/xeTranslate/gui_extras.py:85
+#: addon/globalPlugins/xeTranslate/gui_texto.py:93
+msgid "&Copiar traducción"
+msgstr "Çeviriyi &kopyala"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:86
+#: addon/globalPlugins/xeTranslate/gui_texto.py:94
+msgid "Copiar &original"
+msgstr "Özg&ün metni kopyala"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:87
+msgid "Copiar to&do"
+msgstr "Tümünü k&opyala"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:88
+msgid "&Vaciar historial"
+msgstr "Geçmişi te&mizle"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:92
+msgid ""
+"Escriba una palabra para ver solo las traducciones que la contienen, en el "
+"original o en la traducción."
+msgstr ""
+"Yalnızca özgün metinde veya çeviride içeren çevirileri görmek için bir "
+"sözcük yazın."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:93
+msgid ""
+"Últimas traducciones, simultáneas y pedidas. Flechas izquierda y derecha "
+"leen cada columna. Intro copia la traducción."
+msgstr ""
+"Son çeviriler, anlık ve istenen. Sol ve sağ oklar her sütunu okur. Enter "
+"çeviriyi kopyalar."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:95
+msgid "Copia la traducción elegida al portapapeles."
+msgstr "Seçilen çeviriyi panoya kopyalar."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:96
+msgid "Copia el texto original elegido al portapapeles."
+msgstr "Seçilen özgün metni panoya kopyalar."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:97
+msgid ""
+"Copia todas las entradas que se ven en la lista, con original y traducción, "
+"al portapapeles."
+msgstr ""
+"Listede görünen tüm girdileri, özgün metin ve çeviriyle birlikte panoya "
+"kopyalar."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:98
+msgid ""
+"Borra el historial. Solo se guarda en memoria: también se vacía al reiniciar"
+" NVDA."
+msgstr ""
+"Geçmişi temizler. Yalnızca bellekte tutulur: NVDA yeniden başladığında da "
+"temizlenir."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:99
+#: addon/globalPlugins/xeTranslate/gui_extras.py:172
+#: addon/globalPlugins/xeTranslate/gui_texto.py:110
+msgid "Cierra este diálogo. También con Escape."
+msgstr "Bu iletişim kutusunu kapatır. Escape ile de yapılabilir."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:119
+msgid "dudosa"
+msgstr "kuşkulu"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:119
+msgid "normal"
+msgstr "normal"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:137
+msgid "¿Vaciar el historial de traducciones?"
+msgstr "Çeviri geçmişi temizlensin mi?"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:137
+msgid "Historial"
+msgstr "Geçmiş"
+
+#. Translators: Title of the alternative translations dialog.
+#: addon/globalPlugins/xeTranslate/gui_extras.py:151
+msgid "XeTranslate: alternativas de traducción"
+msgstr "XeTranslate: çeviri alternatifleri"
+
+#. Translators: Labels of the alternatives dialog.
+#: addon/globalPlugins/xeTranslate/gui_extras.py:156
+msgid "Texto &original:"
+msgstr "Özgün &metin:"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:158
+msgid "&Alternativas (de más a menos probable):"
+msgstr "&Alternatifler (en olasıdan en az olasıya):"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:166
+msgid "&Copiar la elegida"
+msgstr "Seçileni &kopyala"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:169
+msgid "El texto que se ha vuelto a traducir."
+msgstr "Yeniden çevrilen metin."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:170
+msgid ""
+"Otras traducciones posibles del mismo texto, la más probable primero. Intro "
+"copia la elegida."
+msgstr ""
+"Aynı metnin diğer olası çevirileri, en olası olan önce. Enter seçileni "
+"kopyalar."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:171
+msgid "Copia la alternativa elegida al portapapeles."
+msgstr "Seçilen alternatifi panoya kopyalar."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:195
+msgid "la mejor"
+msgstr "en iyisi"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:197
+msgid "alta"
+msgstr "yüksek"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:199
+msgid "media"
+msgstr "orta"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:200
+msgid "baja"
+msgstr "düşük"
+
+#. Translators: Title of the offline dictionaries dialog.
+#: addon/globalPlugins/xeTranslate/gui_extras.py:211
+msgid "XeTranslate: diccionarios sin conexión (FreeDict)"
+msgstr "XeTranslate: çevrimdışı sözlükler (FreeDict)"
+
+#. Translators: Labels of the dictionaries dialog.
+#. Translators: Label of the view filter of the model manager.
+#: addon/globalPlugins/xeTranslate/gui_extras.py:223
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:94
+msgid "&Mostrar:"
+msgstr "&Göster:"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:224
+msgid "Instalados"
+msgstr "Yüklü olanlar"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:224
+msgid "De mis idiomas (origen o destino configurados)"
+msgstr "Dillerim (yapılandırılan kaynak veya hedef)"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:224
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:89
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:264
+msgid "Todos"
+msgstr "Tümü"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:226
+msgid "&Buscar idioma:"
+msgstr "Dil a&ra:"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:227
+msgid "&Diccionarios:"
+msgstr "Sö&zlükler:"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:228
+msgid "Diccionario"
+msgstr "Sözlük"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:228
+msgid "Palabras"
+msgstr "Sözcükler"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:231
+msgid ""
+"Los diccionarios de FreeDict tienen licencias libres propias (normalmente "
+"GPL); la de cada uno queda en su carpeta."
+msgstr ""
+"FreeDict sözlüklerinin kendi özgür lisansları vardır (genellikle GPL); her "
+"birinin lisansı kendi klasöründe tutulur."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:233
+msgid "Actualizar el &catálogo"
+msgstr "K&ataloğu güncelle"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:234
+msgid "Desca&rgar"
+msgstr "İ&ndir"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:235
+msgid "E&liminar"
+msgstr "&Kaldır"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:236
+msgid "Cerr&ar"
+msgstr "Kapa&t"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:239
+msgid ""
+"Qué diccionarios ver: solo los instalados, los que traducen desde o hacia "
+"sus idiomas configurados, o todos."
+msgstr ""
+"Hangi sözlüklerin görüleceği: yalnızca yüklü olanlar, yapılandırdığınız "
+"dillerden veya dillere çevirenler ya da hepsi."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:240
+msgid "Escriba el nombre o el código de un idioma para filtrar la lista."
+msgstr "Listeyi filtrelemek için bir dilin adını veya kodunu yazın."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:241
+msgid ""
+"Diccionarios bilingües de FreeDict. Flechas izquierda y derecha leen cada "
+"columna. Intro descarga o elimina."
+msgstr ""
+"FreeDict iki dilli sözlükleri. Sol ve sağ oklar her sütunu okur. Enter "
+"indirir veya kaldırır."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:242
+msgid "Progreso de la descarga o resultado de la última acción."
+msgstr "İndirmenin ilerlemesi veya son işlemin sonucu."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:243
+msgid ""
+"Descarga de freedict.org la lista actualizada de diccionarios. Necesita la "
+"conexión a Internet permitida en las opciones."
+msgstr ""
+"Güncel sözlük listesini freedict.org adresinden indirir. Seçeneklerde "
+"İnternet bağlantısına izin verilmiş olması gerekir."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:244
+msgid ""
+"Descarga el diccionario elegido, comprueba su suma SHA-512 y lo instala. "
+"Funciona después sin conexión."
+msgstr ""
+"Seçilen sözlüğü indirir, SHA-512 toplamını denetler ve yükler. Ardından "
+"çevrimdışı çalışır."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:245
+msgid "Elimina el diccionario elegido del equipo."
+msgstr "Seçilen sözlüğü bilgisayardan kaldırır."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:246
+msgid ""
+"Cierra este diálogo. Una descarga en curso se cancela. También con Escape."
+msgstr ""
+"Bu iletişim kutusunu kapatır. Süren bir indirme iptal edilir. Escape ile de "
+"kapanır."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:301
+msgid "instalado"
+msgstr "yüklü"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:301
+msgid "no instalado"
+msgstr "yüklü değil"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:330
+#: addon/globalPlugins/xeTranslate/gui_extras.py:404
+msgid "Diccionarios"
+msgstr "Sözlükler"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:348
+msgid "Descargando el catálogo de FreeDict..."
+msgstr "FreeDict kataloğu indiriliyor..."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:353
+#, python-brace-format
+msgid "No se pudo descargar el catálogo: {e}"
+msgstr "Katalog indirilemedi: {e}"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:357
+#, python-brace-format
+msgid "Catálogo actualizado: {n} diccionarios."
+msgstr "Katalog güncellendi: {n} sözlük."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:373
+#, python-brace-format
+msgid "Descargando {d}..."
+msgstr "{d} indiriliyor..."
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:380
+#, python-brace-format
+msgid "Descargando {d}: {p} %"
+msgstr "{d} indiriliyor: % {p}"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:384
+#, python-brace-format
+msgid "{p} %"
+msgstr "% {p}"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:390
+#, python-brace-format
+msgid "No se pudo instalar {d}: {e}"
+msgstr "{d} yüklenemedi: {e}"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:393
+#, python-brace-format
+msgid "Diccionario instalado: {d}"
+msgstr "Sözlük yüklendi: {d}"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:404
+#, python-brace-format
+msgid "¿Eliminar el diccionario {d}?"
+msgstr "{d} sözlüğü kaldırılsın mı?"
+
+#: addon/globalPlugins/xeTranslate/gui_extras.py:410
+#, python-brace-format
+msgid "Diccionario eliminado: {d}"
+msgstr "Sözlük kaldırıldı: {d}"
+
+#. Translators: Provider name for the language detector.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:41
+msgid "Detector fastText"
+msgstr "FastText algılayıcısı"
+
+#. Translators: Title of the model manager dialog.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:67
+msgid "XeTranslate: gestor de modelos"
+msgstr "XeTranslate: model yöneticisi"
+
+#. Translators: Label of the target language filter.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:84
+msgid "D&estino:"
+msgstr "&Hedef:"
+
+#. Translators: Label of the provider filter.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:88
+msgid "&Proveedor:"
+msgstr "&Sağlayıcı:"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:89
+msgid "Detector de idioma"
+msgstr "Dil algılayıcı"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:95
+msgid "Recomendados e instalados"
+msgstr "Önerilenler ve kurulu olanlar"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:95
+msgid "Solo instalados"
+msgstr "Yalnızca kurulu olanlar"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:95
+msgid "Solo disponibles"
+msgstr "Yalnızca kullanılabilir olanlar"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:95
+msgid "Todos los compatibles"
+msgstr "Uyumlu olanların tümü"
+
+#. Translators: Label of the text search field.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:99
+msgid "&Buscar:"
+msgstr "&Ara:"
+
+#. Translators: Label of the model list.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:103
+msgid ""
+"Mode&los (Espacio marca; Ctrl+A marca todos, Ctrl+Mayús+A los desmarca):"
+msgstr ""
+"Mode&ller (Aralık işaretler; Ctrl+A tümünü işaretler, Ctrl+Shift+A "
+"işaretleri kaldırır):"
+
+#. Translators: Label of the read-only summary field.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:112
+msgid "&Zona de resumen:"
+msgstr "Ö&zet alanı:"
+
+#. Translators: Button that downloads the checked models.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:119
+msgid "Descar&gar marcados"
+msgstr "İşaretlileri in&dir"
+
+#. Translators: Button that removes the checked models.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:121
+msgid "&Quitar marcados"
+msgstr "İşaretl&ileri kaldır"
+
+#. Translators: Button that cancels all active downloads.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:123
+msgid "&Cancelar descargas"
+msgstr "İndirmeleri i&ptal et"
+
+#. Translators: Button that refreshes the catalog from the providers.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:125
+msgid "Act&ualizar catálogo"
+msgstr "Katalo&ğu güncelle"
+
+#. Translators: Button that shows details and license of the focused model.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:129
+msgid "&Información"
+msgstr "&Bilgi"
+
+#. Translators: Button that makes the focused model the preferred one for its
+#. pair.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:131
+msgid "Usar como pre&ferido"
+msgstr "Ter&cih edilen olarak kullan"
+
+#. Translators: Button that verifies the integrity of the focused model.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:133
+msgid "&Verificar"
+msgstr "D&oğrula"
+
+#. Translators: Button that exports the focused model to an offline package.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:135
+msgid "E&xportar..."
+msgstr "Dışa akta&r..."
+
+#. Translators: Button that imports an offline model package.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:137
+msgid "Impor&tar..."
+msgstr "İ&çe aktar..."
+
+#. Translators: Label of the list of downloads and tasks.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:142
+msgid "Descargas &y tareas:"
+msgstr "İndirmeler &ve görevler:"
+
+#. Translators: Column titles of the download list.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:146
+msgid "Modelo"
+msgstr "Model"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:146
+msgid "Velocidad"
+msgstr "Hız"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:146
+msgid "Restante"
+msgstr "Kalan"
+
+#. Translators: Buttons acting on the focused download.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:152
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:852
+msgid "Pau&sar"
+msgstr "D&uraklat"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:153
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:853
+msgid "Rea&nudar"
+msgstr "Sürd&ür"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:154
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:855
+msgid "&Detalle del error"
+msgstr "Hata a&yrıntısı"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:155
+msgid "Limpiar &historial..."
+msgstr "Geç&mişi temizle..."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:208
+msgid ""
+"Muestra solo los modelos que traducen desde este idioma. «Todos» quita el "
+"filtro. No cambia nada de lo instalado; solo lo que ve en la lista."
+msgstr ""
+"Yalnızca bu dilden çeviri yapan modelleri gösterir. \"Tümü\" filtreyi "
+"kaldırır. Kurulu olanlarda hiçbir şeyi değiştirmez; yalnızca listede "
+"gördüklerinizi değiştirir."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:210
+msgid ""
+"Muestra solo los modelos que traducen hacia este idioma. Al abrir se elige "
+"el idioma de destino configurado, que suele ser lo que necesita."
+msgstr ""
+"Yalnızca bu dile çeviri yapan modelleri gösterir. Açılışta yapılandırılmış "
+"hedef dil seçilir; genellikle ihtiyacınız olan budur."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:212
+msgid ""
+"Filtra por la procedencia de los modelos. Firefox: los más rápidos y "
+"ligeros, aconsejados para la traducción simultánea. OPUS-MT: la mayor "
+"variedad de idiomas. Argos: alternativa con buena calidad. Detector: mejora "
+"la detección automática del idioma."
+msgstr ""
+"Modelleri kaynağına göre filtreler. Firefox: en hızlı ve en hafif modeller, "
+"anlık çeviri için önerilir. OPUS-MT: en geniş dil çeşitliliği. Argos: iyi "
+"kaliteli bir seçenek. Algılayıcı: otomatik dil algılamayı iyileştirir."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:215
+msgid ""
+"«Recomendados e instalados» enseña, por cada par y proveedor, la mejor "
+"opción para empezar. «Todos los compatibles» añade variantes grandes, más "
+"lentas. Aconsejado: Recomendados."
+msgstr ""
+"\"Önerilenler ve kurulu olanlar\", her dil çifti ve sağlayıcı için "
+"başlangıçta en iyi seçeneği gösterir. \"Uyumlu olanların tümü\" daha büyük "
+"ve daha yavaş varyantları da ekler. Önerilen: Önerilenler."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:217
+msgid ""
+"Escriba parte del nombre de un idioma o del identificador para filtrar la "
+"lista mientras escribe."
+msgstr ""
+"Yazdıkça listeyi filtrelemek için bir dil adının veya tanımlayıcının bir "
+"bölümünü yazın."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:218
+msgid ""
+"Lista de modelos. Espacio marca o desmarca; Control+A marca todos y "
+"Control+Mayúsculas+A los desmarca; Intro abre la información; flechas "
+"izquierda y derecha o Control+1 a 9 leen cada columna. Después use Descargar"
+" marcados o Quitar marcados."
+msgstr ""
+"Model listesi. Aralık işaretler veya işareti kaldırır; Control+A tümünü "
+"işaretler, Control+Shift+A işaretleri kaldırır; Enter bilgiyi açar; sol ve "
+"sağ ok tuşları veya Control+1 - 9 her sütunu okur. Sonra İşaretlileri indir "
+"veya İşaretlileri kaldır düğmesini kullanın."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:221
+msgid ""
+"Resumen de la lista: cuántos modelos hay, cuántos ha marcado, si el par "
+"elegido necesita dos modelos encadenados y la fecha del catálogo."
+msgstr ""
+"Liste özeti: kaç model olduğu, kaçını işaretlediğiniz, seçilen dil çiftinin "
+"zincirleme iki model gerektirip gerektirmediği ve kataloğun tarihi."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:223
+msgid ""
+"Descarga e instala los modelos marcados (o el enfocado si no hay marcas). "
+"Necesita Internet solo durante la descarga; después funcionan sin conexión. "
+"Puede seguir trabajando mientras descarga."
+msgstr ""
+"İşaretli modelleri (işaret yoksa odaklanılanı) indirip kurar. Yalnızca "
+"indirme sırasında İnternet gerekir; sonrasında çevrimdışı çalışır. İndirme "
+"sürerken çalışmaya devam edebilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:225
+msgid ""
+"Borra del disco los modelos instalados que haya marcado. Pide confirmación. "
+"Podrá volver a descargarlos cuando quiera."
+msgstr ""
+"İşaretlediğiniz kurulu modelleri diskten siler. Onay ister. İstediğiniz "
+"zaman yeniden indirebilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:227
+msgid ""
+"Detiene todas las descargas en curso. Podrá reanudarlas después desde la "
+"lista de descargas."
+msgstr ""
+"Devam eden tüm indirmeleri durdurur. Daha sonra indirme listesinden "
+"sürdürebilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:228
+msgid ""
+"Consulta en Internet los modelos que ofrecen Firefox, OPUS-MT y Argos. "
+"Aconsejado de vez en cuando para ver idiomas nuevos. No envía ningún texto "
+"suyo."
+msgstr ""
+"Firefox, OPUS-MT ve Argos’un sunduğu modelleri İnternet’ten sorgular. Yeni "
+"dilleri görmek için ara sıra yapmanız önerilir. Size ait hiçbir metin "
+"göndermez."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:230
+msgid ""
+"Muestra los detalles del modelo enfocado: origen, tamaño, licencia y "
+"atribución. También con Intro en la lista."
+msgstr ""
+"Odaklanılan modelin ayrıntılarını gösterir: kaynak, boyut, lisans ve atıf. "
+"Listede Enter ile de yapılabilir."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:231
+msgid ""
+"Si tiene varios modelos para el mismo par, este será el que se use. Sin "
+"preferido, XeTranslate elige el más rápido según la familia preferida de las"
+" opciones."
+msgstr ""
+"Aynı dil çifti için birden fazla modeliniz varsa bu model kullanılır. Tercih"
+" belirtilmezse XeTranslate, seçeneklerdeki tercih edilen aileye göre en "
+"hızlısını seçer."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:233
+msgid ""
+"Comprueba que los archivos del modelo enfocado no están dañados. Si falla, "
+"quítelo y vuelva a descargarlo."
+msgstr ""
+"Odaklanılan modelin dosyalarının bozuk olmadığını kontrol eder. Başarısız "
+"olursa modeli kaldırıp yeniden indirin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:234
+msgid ""
+"Guarda el modelo enfocado en un archivo .xtmodel para instalarlo en otro "
+"equipo sin Internet."
+msgstr ""
+"Odaklanılan modeli, İnternet olmayan başka bir bilgisayara kurmak için bir "
+".xtmodel dosyasına kaydeder."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:235
+msgid ""
+"Instala un modelo desde un archivo .xtmodel creado con Exportar. No necesita"
+" Internet."
+msgstr ""
+"Dışa aktar ile oluşturulmuş bir .xtmodel dosyasından model kurar. İnternet "
+"gerektirmez."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:236
+msgid ""
+"Todas las descargas y tareas: en curso, en pausa, con error y completadas, "
+"con su progreso, velocidad y tiempo restante. Se actualiza sola sin mover el"
+" cursor. Intro muestra el detalle de un error; la tecla Aplicaciones abre un"
+" menú con las acciones posibles para la descarga enfocada."
+msgstr ""
+"Tüm indirmeler ve görevler: devam eden, duraklatılmış, hatalı ve tamamlanmış"
+" olanlar; ilerleme, hız ve kalan süreyle birlikte. İmleci oynatmadan "
+"kendiliğinden güncellenir. Enter bir hatanın ayrıntısını gösterir; "
+"Uygulamalar tuşu, odaklanılan indirme için yapılabilecek işlemleri içeren "
+"bir menü açar."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:239
+msgid ""
+"Detiene la descarga enfocada conservando lo ya descargado. Solo disponible "
+"mientras está en cola o en curso. Útil si necesita la conexión para otra "
+"cosa."
+msgstr ""
+"Odaklanılan indirmeyi, indirilen kısmı koruyarak durdurur. Yalnızca "
+"sıradayken veya devam ederken kullanılabilir. Bağlantıya başka bir iş için "
+"ihtiyacınız varsa yararlıdır."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:241
+msgid ""
+"Continúa la descarga enfocada desde donde se quedó (en pausa, cancelada o "
+"con error). Si el servidor ya no permite continuar, empieza de nuevo "
+"automáticamente."
+msgstr ""
+"Odaklanılan indirmeyi kaldığı yerden sürdürür (duraklatılmış, iptal edilmiş "
+"veya hatalı). Sunucu artık sürdürmeye izin vermiyorsa otomatik olarak baştan"
+" başlar."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:243
+msgid ""
+"Explica en lenguaje llano qué ha fallado en la descarga enfocada y qué puede"
+" hacer."
+msgstr ""
+"Odaklanılan indirmede neyin ters gittiğini ve ne yapabileceğinizi sade bir "
+"dille açıklar."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:244
+msgid ""
+"Quita entradas terminadas de la lista: completadas, con error o canceladas, "
+"en pausa, o todas. No borra ningún modelo instalado."
+msgstr ""
+"Sona ermiş girdileri listeden kaldırır: tamamlanan, hatalı veya iptal "
+"edilen, duraklatılan ya da tümü. Kurulu hiçbir modeli silmez."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:246
+msgid "Cierra el gestor. Las descargas continúan y NVDA avisará al terminar."
+msgstr "Yöneticiyi kapatır. İndirmeler sürer ve bittiğinde NVDA haber verir."
+
+#. Translators: Description of the language detector entry.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:351
+msgid "Detección de idioma (176 idiomas)"
+msgstr "Dil algılama (176 dil)"
+
+#. Translators: Name of the NLLB-200 multilingual model in the model manager.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:354
+msgid "NLLB-200: 200 idiomas, traducción directa entre ellos"
+msgstr "NLLB-200: 200 dil, aralarında doğrudan çeviri"
+
+#. Translators: Name of the M2M-100 multilingual model in the model manager.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:357
+msgid "M2M-100: 100 idiomas, traducción directa entre ellos"
+msgstr "M2M-100: 100 dil, aralarında doğrudan çeviri"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:362
+#, python-brace-format
+msgid "{o} → {d} (modelo de grupo)"
+msgstr "{o} → {d} (grup modeli)"
+
+#. Translators: Model state: waiting in the download queue.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:370
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:388
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:697
+msgid "En cola"
+msgstr "Sırada"
+
+#. Translators: Model state with progress percentage.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:374
+#, python-brace-format
+msgid "{etapa} {p} %"
+msgstr "{etapa} %{p}"
+
+#. Translators: Model state.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:378
+msgid "Instalado"
+msgstr "Kurulu"
+
+#. Translators: Model state with reason.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:381
+#, python-brace-format
+msgid "No compatible: {motivo}"
+msgstr "Uyumlu değil: {motivo}"
+
+#. Translators: Model state.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:383
+msgid "Disponible"
+msgstr "Kullanılabilir"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:388
+msgid "Descargando"
+msgstr "İndiriliyor"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:388
+msgid "Verificando"
+msgstr "Doğrulanıyor"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:389
+msgid "Extrayendo"
+msgstr "Ayıklanıyor"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:389
+msgid "Convirtiendo"
+msgstr "Dönüştürülüyor"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:389
+msgid "Probando"
+msgstr "Sınanıyor"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:390
+msgid "Activando"
+msgstr "Etkinleştiriliyor"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:390
+msgid "Terminado"
+msgstr "Bitti"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:390
+msgid "Cancelado"
+msgstr "İptal edildi"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:391
+msgid "Exportando"
+msgstr "Dışa aktarılıyor"
+
+#. Translators: Summary line of the model manager.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:447
+#, python-brace-format
+msgid "{n} modelos en la lista, {m} marcados, {i} instalados en total."
+msgstr "Listede {n} model, {m} işaretli, toplam {i} kurulu."
+
+#. Translators: The pair is covered by chaining two installed models.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:456
+#, python-brace-format
+msgid "Este par requiere dos modelos: se traducirá a través de {p}."
+msgstr "Bu dil çifti iki model gerektiriyor: {p} üzerinden çevrilecek."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:459
+#, python-brace-format
+msgid "Par instalado: {m}."
+msgstr "Kurulu dil çifti: {m}."
+
+#. Translators: No direct model exists for the pair.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:463
+msgid ""
+"No hay modelo directo para este par; instale dos modelos que pasen por otro "
+"idioma (por ejemplo, el inglés)."
+msgstr ""
+"Bu dil çifti için doğrudan model yok; başka bir dil (örneğin İngilizce) "
+"üzerinden geçen iki model kurun."
+
+#. Translators: Date of the last catalog update.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:466
+#, python-brace-format
+msgid "Catálogo actualizado: {f}."
+msgstr "Katalog güncellendi: {f}."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:466
+msgid "Catálogo sin actualizar: pulse Actualizar catálogo."
+msgstr "Katalog güncellenmemiş: Kataloğu güncelle düğmesine basın."
+
+#. Translators: Nothing to download.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:493
+msgid "Marque con Espacio los modelos disponibles que quiera descargar."
+msgstr ""
+"İndirmek istediğiniz kullanılabilir modelleri Aralık tuşuyla işaretleyin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:493
+msgid "Descargar"
+msgstr "İndir"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:497
+#, python-brace-format
+msgid ""
+"Se descargarán {n} modelos ({t}{extra}). Necesita conexión a Internet; "
+"después funcionarán sin conexión. ¿Continuar?"
+msgstr ""
+"{n} model indirilecek ({t}{extra}). İnternet bağlantısı gerekir; sonrasında "
+"çevrimdışı çalışırlar. Devam edilsin mi?"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:499
+#, python-brace-format
+msgid " más {k} de tamaño desconocido"
+msgstr " artı boyutu bilinmeyen {k}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:500
+msgid "Descargar modelos"
+msgstr "Modelleri indir"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:519
+msgid "Marque con Espacio los modelos instalados que quiera quitar."
+msgstr "Kaldırmak istediğiniz kurulu modelleri Aralık tuşuyla işaretleyin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:519
+msgid "Quitar"
+msgstr "Kaldır"
+
+#. Translators: Confirmation before deleting models.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:523
+#, python-brace-format
+msgid ""
+"Se borrarán del disco estos {n} modelos. No se puede deshacer; podrá volver a descargarlos.\n"
+"\n"
+"{lista}\n"
+"\n"
+"¿Quitar los modelos?"
+msgstr ""
+"Bu {n} model diskten silinecek. Bu işlem geri alınamaz; yeniden indirebilirsiniz.\n"
+"\n"
+"{lista}\n"
+"\n"
+"Modeller kaldırılsın mı?"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:525
+msgid "Quitar modelos"
+msgstr "Modelleri kaldır"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:535
+#, python-brace-format
+msgid "Quitados {n} modelos; liberados {t}."
+msgstr "{n} model kaldırıldı; {t} boşaltıldı."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:537
+#, python-brace-format
+msgid "No se pudieron quitar: {l}"
+msgstr "Kaldırılamayanlar: {l}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:545
+msgid "No hay descargas activas."
+msgstr "Devam eden indirme yok."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:545
+msgid "Cancelar descargas"
+msgstr "İndirmeleri iptal et"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:552
+#, python-brace-format
+msgid "Cancelando {n} descargas."
+msgstr "{n} indirme iptal ediliyor."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:561
+msgid "Actualizando el catálogo..."
+msgstr "Katalog güncelleniyor..."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:575
+#, python-brace-format
+msgid "Identificador: {v}"
+msgstr "Tanımlayıcı: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:576
+#, python-brace-format
+msgid "Par: {v}"
+msgstr "Dil çifti: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:577
+#, python-brace-format
+msgid "Proveedor: {v}"
+msgstr "Sağlayıcı: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:578
+#, python-brace-format
+msgid "Versión: {v}"
+msgstr "Sürüm: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:579
+#, python-brace-format
+msgid "Variante: {v}"
+msgstr "Varyant: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:580
+#, python-brace-format
+msgid "Estado: {v}"
+msgstr "Durum: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:581
+#, python-brace-format
+msgid "Licencia: {v}"
+msgstr "Lisans: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:582
+#, python-brace-format
+msgid "Origen de la descarga: {v}"
+msgstr "İndirme kaynağı: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:583
+#, python-brace-format
+msgid "Tamaño de la descarga: {v}"
+msgstr "İndirme boyutu: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:587
+#, python-brace-format
+msgid "Ocupa en disco: {v}"
+msgstr "Diskte kapladığı alan: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:588
+#, python-brace-format
+msgid "Carpeta: {v}"
+msgstr "Klasör: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:589
+#, python-brace-format
+msgid "Arquitectura: {v}"
+msgstr "Mimari: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:590
+#, python-brace-format
+msgid "Cálculo: {v}"
+msgstr "Hesaplama: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:591
+#, python-brace-format
+msgid "Instalado: {v}"
+msgstr "Kurulum: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:592
+#, python-brace-format
+msgid "SHA-256 de la descarga: {v}"
+msgstr "İndirmenin SHA-256 değeri: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:593
+#, python-brace-format
+msgid "Cargado en memoria: {v}"
+msgstr "Belleğe yüklü: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:593
+msgid "sí"
+msgstr "evet"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:593
+msgid "no"
+msgstr "hayır"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:596
+#, python-brace-format
+msgid "Notas: {v}"
+msgstr "Notlar: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:598
+#, python-brace-format
+msgid "Motivo: {v}"
+msgstr "Neden: {v}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:600
+msgid "Texto de la licencia:"
+msgstr "Lisans metni:"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:602
+msgid "Atribución (README):"
+msgstr "Atıf (README):"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:603
+msgid "Información del modelo"
+msgstr "Model bilgisi"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:608
+msgid "Sitúese en un modelo de traducción instalado."
+msgstr "Kurulu bir çeviri modelinin üzerine gelin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:608
+msgid "Usar como preferido"
+msgstr "Tercih edilen olarak kullan"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:616
+#, python-brace-format
+msgid "Preferido para {par}: {m}"
+msgstr "{par} için tercih edilen: {m}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:621
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:637
+msgid "Sitúese en un modelo instalado."
+msgstr "Kurulu bir modelin üzerine gelin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:621
+msgid "Verificar"
+msgstr "Doğrula"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:630
+msgid "correcto"
+msgstr "doğru"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:632
+msgid "Verificación"
+msgstr "Doğrulama"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:637
+msgid "Exportar"
+msgstr "Dışa aktar"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:640
+msgid "Exportar paquete de modelo"
+msgstr "Model paketini dışa aktar"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:641
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:653
+msgid "Paquetes de XeTranslate (*.xtmodel)|*.xtmodel"
+msgstr "XeTranslate paketleri (*.xtmodel)|*.xtmodel"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:653
+msgid "Importar paquete de modelo"
+msgstr "Model paketini içe aktar"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:691
+#, python-brace-format
+msgid "Espacio libre en disco: {l}. Ocupado por los modelos: {o}."
+msgstr "Diskteki boş alan: {l}. Modellerin kapladığı alan: {o}."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:697
+msgid "En curso"
+msgstr "Devam ediyor"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:697
+msgid "Completada"
+msgstr "Tamamlandı"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:698
+msgid "Cancelada"
+msgstr "İptal edildi"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:698
+msgid "Con error"
+msgstr "Hatalı"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:698
+msgid "En pausa"
+msgstr "Duraklatıldı"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:707
+msgid "Catálogo"
+msgstr "Katalog"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:709
+#, python-brace-format
+msgid "{a} de {b} ({p} %)"
+msgstr "{a} / {b} (%{p})"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:711
+#, python-brace-format
+msgid "{a} de {b}"
+msgstr "{a} / {b}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:773
+#, python-brace-format
+msgid "Reanudando: {m}"
+msgstr "Sürdürülüyor: {m}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:775
+msgid "No se pudo reanudar"
+msgstr "Sürdürülemedi"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:791
+msgid "La descarga se canceló."
+msgstr "İndirme iptal edildi."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:791
+msgid "Pulse Reanudar para continuar donde se quedó."
+msgstr "Kaldığı yerden devam etmek için Sürdür düğmesine basın."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:792
+msgid "La conexión a Internet de XeTranslate está desactivada."
+msgstr "XeTranslate’in İnternet bağlantısı devre dışı."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:793
+msgid ""
+"Actívela en Opciones, «Permitir conexión a Internet para descargar modelos»,"
+" y pulse Reanudar."
+msgstr ""
+"Seçeneklerde \"Model indirmek için İnternet bağlantısına izin ver\" ayarını "
+"açın ve Sürdür düğmesine basın."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:794
+msgid ""
+"Hubo un problema de red o del servidor (sin conexión, corte o servidor "
+"ocupado)."
+msgstr ""
+"Bir ağ veya sunucu sorunu oluştu (bağlantı yok, kesinti veya sunucu meşgul)."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:795
+msgid "Compruebe su conexión y pulse Reanudar: se continuará donde se quedó."
+msgstr ""
+"Bağlantınızı kontrol edip Sürdür düğmesine basın: kaldığı yerden devam "
+"edilir."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:796
+msgid "El servidor ya no ofrece este archivo."
+msgstr "Sunucu artık bu dosyayı sunmuyor."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:797
+msgid ""
+"Pulse Actualizar catálogo para obtener la versión vigente y descárguela de "
+"nuevo."
+msgstr ""
+"Güncel sürümü almak için Kataloğu güncelle düğmesine basın ve yeniden "
+"indirin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:798
+msgid ""
+"El archivo descargado está dañado o no coincide con la suma de control "
+"publicada."
+msgstr "İndirilen dosya bozuk veya yayımlanan sağlama toplamıyla eşleşmiyor."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:799
+msgid ""
+"Limpie esta entrada y vuelva a descargar el modelo; se descargará de cero."
+msgstr ""
+"Bu girdiyi temizleyip modeli yeniden indirin; sıfırdan indirilecektir."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:800
+msgid "Este modelo no es compatible con XeTranslate."
+msgstr "Bu model XeTranslate ile uyumlu değil."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:800
+msgid "Elija otro modelo para el mismo par de idiomas."
+msgstr "Aynı dil çifti için başka bir model seçin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:801
+msgid "No queda espacio suficiente en el disco."
+msgstr "Diskte yeterli boş alan kalmadı."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:801
+msgid ""
+"Libere espacio (por ejemplo, quitando modelos que no use) y pulse Reanudar."
+msgstr ""
+"Yer açın (örneğin kullanmadığınız modelleri kaldırarak) ve Sürdür düğmesine "
+"basın."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:802
+msgid "No hay memoria suficiente."
+msgstr "Yeterli bellek yok."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:802
+msgid "Cierre otros programas y vuelva a intentarlo."
+msgstr "Diğer programları kapatıp tekrar deneyin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:803
+msgid "No se pudo escribir en el disco."
+msgstr "Diske yazılamadı."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:803
+msgid ""
+"Compruebe los permisos de la carpeta de configuración de NVDA y vuelva a "
+"intentarlo."
+msgstr "NVDA yapılandırma klasörünün izinlerini kontrol edip tekrar deneyin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:804
+msgid "Se agotó el tiempo de espera."
+msgstr "Zaman aşımına uğradı."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:804
+msgid "Pulse Reanudar."
+msgstr "Sürdür düğmesine basın."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:806
+msgid "Se produjo un error inesperado."
+msgstr "Beklenmeyen bir hata oluştu."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:806
+msgid "Pulse Reanudar o vuelva a descargar el modelo."
+msgstr "Sürdür düğmesine basın veya modeli yeniden indirin."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:807
+msgid "Detalle técnico"
+msgstr "Teknik ayrıntı"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:815
+#, python-brace-format
+msgid "Modelo: {m}"
+msgstr "Model: {m}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:816
+#, python-brace-format
+msgid "Estado: {e}"
+msgstr "Durum: {e}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:817
+#, python-brace-format
+msgid "Etapa en la que ocurrió: {e}"
+msgstr "Hatanın oluştuğu aşama: {e}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:818
+#, python-brace-format
+msgid "Descargado: {a} de {b}"
+msgstr "İndirilen: {a} / {b}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:819
+#, python-brace-format
+msgid "Código de error: {c}"
+msgstr "Hata kodu: {c}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:823
+msgid "Detalle del error"
+msgstr "Hata ayrıntısı"
+
+#. Translators: Items of the menu to clear the download history.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:829
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:862
+msgid "Limpiar &completadas"
+msgstr "&Tamamlananları temizle"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:829
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:862
+msgid "Limpiar con &error o canceladas"
+msgstr "&Hatalı veya iptal edilenleri temizle"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:830
+msgid "Limpiar en &pausa (descarta lo descargado)"
+msgstr "&Duraklatılanları temizle (indirilen kısmı siler)"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:830
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:863
+msgid "Limpiar &todas las terminadas"
+msgstr "&Sona erenlerin tümünü temizle"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:843
+#, python-brace-format
+msgid "Quitadas {n} entradas del historial."
+msgstr "Geçmişten {n} girdi kaldırıldı."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:854
+msgid "&Cancelar esta descarga"
+msgstr "Bu indirmeyi &iptal et"
+
+#. Translators: Label of a read-only text field.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:883
+msgid "&Detalles:"
+msgstr "A&yrıntılar:"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:894
+msgid ""
+"Texto de solo lectura: recórralo con las flechas. Escape o Cerrar vuelven a "
+"la ventana anterior."
+msgstr ""
+"Salt okunur metin: ok tuşlarıyla dolaşın. Escape veya Kapat önceki pencereye"
+" döner."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py:895
+msgid "Cierra esta ventana y vuelve a la anterior. También con Escape."
+msgstr "Bu pencereyi kapatır ve öncekine döner. Escape ile de kapanır."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:82
+msgid "Tra&ducción:"
+msgstr "Çe&viri:"
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:86
+msgid "&Idioma de destino:"
+msgstr "&Hedef dil:"
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:89
+#: addon/globalPlugins/xeTranslate/gui_texto.py:140
+msgid "Traducción terminada."
+msgstr "Çeviri tamamlandı."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:95
+msgid "&Volver a traducir"
+msgstr "Ye&niden çevir"
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:103
+msgid ""
+"El texto tal como estaba antes de traducirlo. Puede recorrerlo con las "
+"flechas y seleccionarlo."
+msgstr ""
+"Metnin çevrilmeden önceki hali. Ok tuşlarıyla dolaşabilir ve seçebilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:104
+msgid ""
+"La traducción. Puede recorrerla con las flechas, seleccionarla y copiarla."
+msgstr "Çeviri. Ok tuşlarıyla dolaşabilir, seçebilir ve kopyalayabilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:105
+msgid ""
+"Idioma de la traducción. Elija otro y pulse «Volver a traducir» para "
+"traducir el original a ese idioma."
+msgstr ""
+"Çeviri dili. Başka bir dil seçip \"Yeniden çevir\" düğmesine basarak özgün "
+"metni o dile çevirin."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:106
+msgid ""
+"Resultado de la última traducción o avisos, por ejemplo si el texto ya "
+"estaba en el idioma de destino."
+msgstr ""
+"Son çevirinin sonucu veya uyarılar; örneğin metin zaten hedef dildeyse."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:107
+msgid "Copia la traducción al portapapeles."
+msgstr "Çeviriyi panoya kopyalar."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:108
+msgid "Copia el texto original al portapapeles."
+msgstr "Özgün metni panoya kopyalar."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:109
+msgid ""
+"Traduce de nuevo el texto original al idioma elegido en «Idioma de destino»."
+msgstr "Özgün metni \"Hedef dil\" alanında seçilen dile yeniden çevirir."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:143
+msgid "nueva traducción del resultado"
+msgstr "sonucun yeniden çevirisi"
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:146
+msgid "Hay otra traducción en curso."
+msgstr "Devam eden başka bir çeviri var."
+
+#. Translators: Title of the "write translated" dialog.
+#: addon/globalPlugins/xeTranslate/gui_texto.py:190
+msgid "XeTranslate: escribir traducido"
+msgstr "XeTranslate: çevrilecek metin yaz"
+
+#. Translators: Labels of the "write translated" dialog.
+#: addon/globalPlugins/xeTranslate/gui_texto.py:199
+msgid "&Texto que quiere escribir:"
+msgstr "&Yazmak istediğiniz metin:"
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:208
+msgid "Vista &previa de la traducción:"
+msgstr "Çeviri ö&n izlemesi:"
+
+#. Translators: Buttons of the "write translated" dialog.
+#: addon/globalPlugins/xeTranslate/gui_texto.py:212
+msgid "&Aceptar (traducir y pegar)"
+msgstr "&Tamam (çevir ve yapıştır)"
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:213
+msgid "&Ver traducción"
+msgstr "Çeviriyi &gör"
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:222
+msgid ""
+"Escriba aquí en su idioma lo que quiere enviar. Intro añade una línea nueva;"
+" Control+Intro acepta: traduce y pega el texto en el campo donde estaba."
+msgstr ""
+"Göndermek istediğiniz metni buraya kendi dilinizde yazın. Enter yeni satır "
+"ekler; Control+Enter onaylar: metni çevirip bulunduğunuz alana yapıştırır."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:224
+msgid ""
+"Idioma en el que escribe. «Automático» lo detecta; con textos muy cortos es "
+"más fiable elegirlo."
+msgstr ""
+"Yazdığınız dil. \"Otomatik\" dili algılar; çok kısa metinlerde dili seçmek "
+"daha güvenilirdir."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:225
+msgid ""
+"Idioma al que se traducirá lo que escriba antes de pegarlo. Se recuerda para"
+" la próxima vez."
+msgstr ""
+"Yazdıklarınızın yapıştırılmadan önce çevrileceği dil. Bir sonraki sefer için"
+" hatırlanır."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:226
+msgid ""
+"Muestra la traducción cuando pulsa «Ver traducción», para revisarla antes de"
+" pegarla."
+msgstr ""
+"\"Çeviriyi gör\" düğmesine bastığınızda, yapıştırmadan önce gözden "
+"geçirmeniz için çeviriyi gösterir."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:227
+msgid ""
+"Traduce el texto, cierra el diálogo y pega la traducción en el campo que "
+"tenía el foco. También con Control+Intro."
+msgstr ""
+"Metni çevirir, iletişim kutusunu kapatır ve çeviriyi odaktaki alana "
+"yapıştırır. Control+Enter ile de yapılabilir."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:229
+msgid "Traduce el texto y lo muestra en la vista previa sin pegarlo."
+msgstr "Metni çevirir ve yapıştırmadan ön izlemede gösterir."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:230
+msgid "Cierra sin pegar nada. También con Escape."
+msgstr "Hiçbir şey yapıştırmadan kapatır. Escape ile de yapılabilir."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:257
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:139
+msgid "Escriba primero el texto."
+msgstr "Önce metni yazın."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:262
+msgid "Escribir traducido"
+msgstr "Çevrilecek metin yaz"
+
+#. Translators: Announced when the focused control is not a text field.
+#: addon/globalPlugins/xeTranslate/gui_texto.py:337
+msgid ""
+"El foco no estaba en un campo de texto. La traducción se ha copiado al "
+"portapapeles."
+msgstr "Odak bir metin alanında değildi. Çeviri panoya kopyalandı."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:365
+msgid ""
+"No se pudo volver al campo de texto. La traducción se ha copiado al "
+"portapapeles."
+msgstr "Metin alanına geri dönülemedi. Çeviri panoya kopyalandı."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:379
+msgid "No se pudo usar el portapapeles para pegar."
+msgstr "Yapıştırmak için pano kullanılamadı."
+
+#: addon/globalPlugins/xeTranslate/gui_texto.py:385
+msgid "No se pudo pegar. La traducción está en el portapapeles."
+msgstr "Yapıştırılamadı. Çeviri panoda."
+
+#. Translators: Title of the long text translation dialog.
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:49
+msgid "XeTranslate: traducir un texto largo"
+msgstr "XeTranslate: uzun metin çevir"
+
+#. Translators: Labels of the long text translation dialog.
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:57
+msgid "Texto origina&l:"
+msgstr "Öz&gün metin:"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:58
+msgid "Te&xto traducido:"
+msgstr "Çevrilen &metin:"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:70
+msgid "Escriba o pegue el texto, o ábralo de un archivo, y pulse «Traducir»."
+msgstr ""
+"Metni yazın, yapıştırın veya bir dosyadan açın ve \"Çevir\" düğmesine basın."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:75
+msgid "A&brir archivo..."
+msgstr "D&osya aç..."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:76
+msgid "&Guardar la traducción..."
+msgstr "Çeviriyi ka&ydet..."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:77
+msgid "Copi&ar traducción"
+msgstr "Çeviriyi ko&pyala"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:78
+msgid "&Intercambiar idiomas"
+msgstr "Dilleri d&eğiştir"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:86
+msgid ""
+"Escriba o pegue aquí el texto que quiere traducir, de cualquier longitud. "
+"Cada línea se traduce por separado y se conservan las líneas en blanco, los "
+"títulos que empiezan por # y las viñetas."
+msgstr ""
+"Çevirmek istediğiniz herhangi bir uzunluktaki metni buraya yazın veya "
+"yapıştırın. Her satır ayrı çevrilir; boş satırlar, # ile başlayan başlıklar "
+"ve madde işaretleri korunur."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:88
+msgid ""
+"La traducción aparece aquí. Puede revisarla y corregirla antes de copiarla o"
+" guardarla."
+msgstr ""
+"Çeviri burada görünür. Kopyalamadan veya kaydetmeden önce gözden geçirip "
+"düzeltebilirsiniz."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:89
+msgid ""
+"Idioma del texto original. «Automático» lo detecta con una muestra de todo "
+"el texto."
+msgstr ""
+"Özgün metnin dili. \"Otomatik\", metnin tamamından alınan bir örnekle "
+"algılar."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:90
+msgid "Idioma al que se traduce. Se recuerda para la próxima vez."
+msgstr "Çevirinin yapılacağı dil. Bir sonraki sefer için hatırlanır."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:92
+msgid ""
+"Qué está haciendo la traducción, cuánto lleva y cuánto falta "
+"aproximadamente."
+msgstr "Çevirinin ne yaptığı, ne kadar sürdüğü ve yaklaşık ne kadar kaldığı."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:93
+msgid ""
+"Traduce el texto original. Mientras dura, suena un aviso suave si está "
+"activado en las opciones."
+msgstr ""
+"Özgün metni çevirir. Seçeneklerde etkinse işlem sürerken hafif bir uyarı "
+"sesi çalar."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:94
+msgid "Detiene la traducción en curso; el texto traducido no cambia."
+msgstr "Devam eden çeviriyi durdurur; çevrilen metin değişmez."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:95
+msgid ""
+"Carga en «Texto original» el texto de un archivo de cualquier formato "
+"admitido: EPUB, Word, OpenDocument, RTF, texto, subtítulos y muchos más."
+msgstr ""
+"Desteklenen herhangi bir biçimdeki bir dosyanın metnini \"Özgün metin\" "
+"alanına yükler: EPUB, Word, OpenDocument, RTF, metin, altyazı ve daha pek "
+"çoğu."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:97
+msgid ""
+"Guarda la traducción en un archivo nuevo con formato: texto, Word, "
+"OpenDocument, RTF, HTML, EPUB o Markdown. Elija el formato en el tipo de "
+"archivo del diálogo de guardar."
+msgstr ""
+"Çeviriyi biçimlendirilmiş yeni bir dosyaya kaydeder: metin, Word, "
+"OpenDocument, RTF, HTML, EPUB veya Markdown. Biçimi kaydetme iletişim "
+"kutusundaki dosya türünden seçin."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:99
+msgid "Copia toda la traducción al portapapeles."
+msgstr "Çevirinin tamamını panoya kopyalar."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:100
+msgid ""
+"Intercambia los idiomas de origen y destino y, si ya hay traducción, también"
+" los dos textos."
+msgstr ""
+"Kaynak ve hedef dilleri, çeviri varsa iki metni de birbiriyle değiştirir."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:101
+msgid "Cierra el diálogo. Si hay una traducción en curso, se cancela."
+msgstr "İletişim kutusunu kapatır. Devam eden bir çeviri varsa iptal edilir."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:144
+msgid "Traducir un texto largo"
+msgstr "Uzun metin çevir"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:146
+msgid "traducción de un texto largo"
+msgstr "uzun metin çevirisi"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:176
+msgid "Traducción cancelada."
+msgstr "Çeviri iptal edildi."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:178
+#, python-brace-format
+msgid "No se pudo traducir: {e}"
+msgstr "Çevrilemedi: {e}"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:182
+#, python-brace-format
+msgid "Traducción terminada: {n} caracteres en {t}."
+msgstr "Çeviri tamamlandı: {t} içinde {n} karakter."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:190
+msgid "Cancelando..."
+msgstr "İptal ediliyor..."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:194
+msgid "Abrir un archivo de texto"
+msgstr "Metin dosyası aç"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:203
+msgid "Abrir archivo"
+msgstr "Dosya aç"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:209
+#, python-brace-format
+msgid "Cargado {f}: {n} fragmentos de texto."
+msgstr "{f} yüklendi: {n} metin parçası."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:215
+msgid "No hay traducción para guardar."
+msgstr "Kaydedilecek çeviri yok."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:219
+msgid "traducción"
+msgstr "çeviri"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:220
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:232
+msgid "Guardar la traducción"
+msgstr "Çeviriyi kaydet"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:232
+#, python-brace-format
+msgid "No se pudo guardar: {e}"
+msgstr "Kaydedilemedi: {e}"
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:234
+#, python-brace-format
+msgid "Guardada en {r}."
+msgstr "{r} konumuna kaydedildi."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:235
+msgid "Traducción guardada."
+msgstr "Çeviri kaydedildi."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:240
+msgid "Traducción copiada al portapapeles."
+msgstr "Çeviri panoya kopyalandı."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:242
+msgid "No hay traducción para copiar."
+msgstr "Kopyalanacak çeviri yok."
+
+#: addon/globalPlugins/xeTranslate/gui_textolargo.py:258
+msgid "No hay modelos instalados para traducir en sentido contrario."
+msgstr "Ters yönde çeviri için kurulu model yok."
+
+#. Translators: Unknown size.
+#: addon/globalPlugins/xeTranslate/idiomas.py:33
+msgid "desconocido"
+msgstr "bilinmiyor"
+
+#: addon/globalPlugins/xeTranslate/idiomas.py:34
+msgid "GB"
+msgstr "GB"
+
+#: addon/globalPlugins/xeTranslate/idiomas.py:34
+msgid "MB"
+msgstr "MB"
+
+#: addon/globalPlugins/xeTranslate/idiomas.py:34
+msgid "KB"
+msgstr "KB"
+
+#: addon/globalPlugins/xeTranslate/idiomas.py:37
+#, python-brace-format
+msgid "{n} bytes"
+msgstr "{n} bayt"
+
+#. Translators: Remaining time in minutes and seconds.
+#: addon/globalPlugins/xeTranslate/idiomas.py:47
+#, python-brace-format
+msgid "{m} min {s} s"
+msgstr "{m} dk {s} sn"
+
+#: addon/globalPlugins/xeTranslate/idiomas.py:48
+#, python-brace-format
+msgid "{s} s"
+msgstr "{s} sn"
+
+#: addon/globalPlugins/xeTranslate/interceptor.py:485
+#: addon/globalPlugins/xeTranslate/interceptor.py:490
+#: addon/globalPlugins/xeTranslate/interceptor.py:538
+#: addon/globalPlugins/xeTranslate/interceptor.py:543
+msgid "No se pudo completar la traducción."
+msgstr "Çeviri tamamlanamadı."
+
+#: addon/globalPlugins/xeTranslate/interceptor.py:532
+msgid "traducción pedida"
+msgstr "istenen çeviri"
+
+#: addon/globalPlugins/xeTranslate/ocr.py:80
+msgid "La zona no es visible."
+msgstr "Alan görünür değil."
+
+#: addon/globalPlugins/xeTranslate/ocr.py:83
+msgid "La zona es demasiado grande para el OCR."
+msgstr "Alan OCR için çok büyük."
+
+#: addon/globalPlugins/xeTranslate/ocr.py:88
+#, python-brace-format
+msgid "No se pudo capturar la pantalla: {e}"
+msgstr "Ekran yakalanamadı: {e}"
+
+#: addon/globalPlugins/xeTranslate/ocr.py:92
+#: addon/globalPlugins/xeTranslate/ocr.py:158
+msgid "El reconocimiento de texto falló."
+msgstr "Metin tanıma başarısız oldu."
+
+#: addon/globalPlugins/xeTranslate/ocr.py:103
+msgid "El objeto del navegador no es visible."
+msgstr "Nesne sunucusundaki nesne görünür değil."
+
+#: addon/globalPlugins/xeTranslate/ocr.py:111
+msgid "La ventana no es visible."
+msgstr "Pencere görünür değil."
+
+#: addon/globalPlugins/xeTranslate/ocr.py:119
+msgid "No se pudo obtener el tamaño de la pantalla."
+msgstr "Ekran boyutu alınamadı."
+
+#: addon/globalPlugins/xeTranslate/ocr.py:134
+msgid "No se pudo abrir la imagen."
+msgstr "Görüntü açılamadı."
+
+#: addon/globalPlugins/xeTranslate/ocr_archivos.py:58
+msgid "El PDF no tiene texto ni imágenes JPEG que se puedan reconocer."
+msgstr "PDF'de tanınabilecek metin veya JPEG görüntü yok."
+
+#: addon/globalPlugins/xeTranslate/ocr_archivos.py:77
+msgid "No se ha reconocido ningún texto."
+msgstr "Hiçbir metin tanınmadı."
+
+#. Translators: Summary of the add-on shown in the add-on store and the add-
+#. ons manager.
+#: buildVars.py:17
+msgid "XeTranslate: traductor simultáneo offline"
+msgstr "XeTranslate: çevrimdışı anlık çevirici"
+
+#. Translators: Long description of the add-on.
+#: buildVars.py:19
+msgid ""
+"Traduce en tiempo real, sin conexión, todo lo que NVDA verbaliza.\n"
+"Usa modelos neuronales de seis familias (Firefox Translations, OPUS-MT, Argos Translate, HPLT, NLLB-200 y M2M-100),\n"
+"más de 2000 modelos para más de 200 idiomas, ejecutados localmente por un núcleo nativo de 64 bits (XeTranslate.dll).\n"
+"Traduce también la selección, el portapapeles, lo que usted escribe, archivos y carpetas completos (EPUB, Word, PDF,\n"
+"subtítulos, archivos de traducción de programas y muchos más), páginas web enteras y el texto de la pantalla con\n"
+"reconocimiento de texto. Incluye diccionarios sin conexión, gestor de modelos, perfiles por aplicación, glosario y\n"
+"ayuda Control+H en todas las opciones. El texto nunca sale del equipo."
+msgstr ""
+"NVDA'nın seslendirdiği her şeyi gerçek zamanlı ve çevrimdışı olarak çevirir.\n"
+"Altı ailenin (Firefox Translations, OPUS-MT, Argos Translate, HPLT, NLLB-200 ve M2M-100) nöral modellerini,\n"
+"200'den fazla dil için 2000'den fazla modeli, 64 bit yerel bir çekirdekle (XeTranslate.dll) yerel olarak çalıştırır.\n"
+"Seçimi, panoyu, yazdıklarınızı, dosyaları ve klasörlerin tamamını (EPUB, Word, PDF,\n"
+"altyazılar, program çeviri dosyaları ve çok daha fazlası), web sayfalarının tamamını ve ekrandaki metni metin\n"
+"tanıma ile de çevirir. Çevrimdışı sözlükler, model yöneticisi, uygulamaya göre profiller, sözlükçe ve\n"
+"tüm seçeneklerde Control+H yardımı içerir. Metin asla bilgisayardan çıkmaz."
+
+#. Translators: What's new in this version.
+#: buildVars.py:28
+msgid ""
+"Nuevo (1.1.2): interfaz y manual en turco, gracias a Umut KORKMAZ.\n"
+"Nuevo (1.1.2): con Windows bloqueado no se traduce ni se guarda nada (aporte de AAyoubelbakhti).\n"
+"Mejorado (1.1.2): con la voz de NVDA desactivada o en pitidos ya no se traduce para nada, y en el modo de voz\n"
+"«a petición» las órdenes que hablan dicen la traducción en vez de quedarse mudas.\n"
+"Corregido (1.1.2): al cambiar opciones que afectan al resultado (conservar el idioma destino, idiomas mezclados,\n"
+"umbral, filtro de idiomas o idioma supuesto) se borra también la memoria de traducciones guardada en disco.\n"
+"Corregido (1.1.1): en las listas de idiomas de las opciones ya no aparece un idioma «*» (venía de los modelos de grupo\n"
+"de OPUS-MT al actualizar el catálogo).\n"
+"Corregido (1.1.1): el gestor muestra NLLB-200 y M2M-100 como variantes de los pares que traducen, y el núcleo informa de\n"
+"las familias HPLT, NLLB-200 y M2M-100.\n"
+"Nuevo: familias de modelos HPLT, NLLB-200 y M2M-100 y modelos de grupo de OPUS-MT; con NLLB-200 o M2M-100 se traduce\n"
+"directamente entre cualquier par de sus idiomas, sin pasar por el inglés.\n"
+"Nuevo: opciones ordenadas en pestañas.\n"
+"Nuevo: modo bilingüe, alternativas, volver a traducir con más calidad y aviso sonoro de traducción dudosa.\n"
+"Nuevo: reconocimiento de texto (OCR) y traducción del objeto del navegador, la ventana o la pantalla, y modo juego.\n"
+"Nuevo: diccionarios sin conexión (FreeDict), traducción de la página completa e historial de traducciones.\n"
+"Nuevo: filtro de idiomas y opción de traducir solo los mensajes y notificaciones.\n"
+"Nuevo: traducción de PDF, imágenes y carpetas completas, con comparación del original y la traducción; en los .po se\n"
+"respetan los marcadores, las letras de acceso y las formas plurales.\n"
+"Nuevo: memoria de traducciones por aplicación entre sesiones y descarga de la memoria de los modelos sin uso.\n"
+"Nuevo: términos del glosario que se respetan dentro de las frases, exportar e importar la configuración, y opción para\n"
+"borrar todo rastro del complemento al desinstalarlo.\n"
+"Mejorado: sonidos nuevos libres de derechos para cada momento; ahora también suena al salir de la capa de órdenes.\n"
+"Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los marcadores de programación al traducir."
+msgstr ""
+"Yeni (1.1.2): Umut KORKMAZ sayesinde Türkçe arayüz ve kılavuz.\n"
+"Yeni (1.1.2): Windows kilitliyken hiçbir şey çevrilmez ve kaydedilmez (AAyoubelbakhti'nin katkısı).\n"
+"İyileştirildi (1.1.2): NVDA konuşması kapalıyken veya bip kipindeyken boşuna çeviri yapılmaz; isteğe bağlı\n"
+"konuşma kipinde konuşan komutlar sessiz kalmak yerine çeviriyi söyler.\n"
+"Düzeltildi (1.1.2): sonucu etkileyen seçenekler (hedef dili koru, karışık diller, eşik, dil filtresi veya\n"
+"varsayılan dil) değiştirildiğinde diske kaydedilmiş çeviri belleği de temizlenir.\n"
+"Düzeltildi (1.1.1): seçeneklerin dil listelerinde artık “*” adlı bir dil görünmüyor (katalog güncellendikten sonra\n"
+"OPUS-MT grup modellerinden geliyordu).\n"
+"Düzeltildi (1.1.1): yönetici, NLLB-200 ve M2M-100'ü çevirdikleri çiftlerin varyantları olarak gösterir; çekirdek\n"
+"HPLT, NLLB-200 ve M2M-100 ailelerini bildirir.\n"
+"Yeni: HPLT, NLLB-200 ve M2M-100 model aileleri ile OPUS-MT grup modelleri; NLLB-200 veya M2M-100 ile dilleri\n"
+"arasındaki her çifti İngilizceden geçmeden doğrudan çevirirsiniz.\n"
+"Yeni: sekmelere ayrılmış seçenekler.\n"
+"Yeni: iki dilli kip, alternatifler, daha yüksek kaliteyle yeniden çevirme ve kuşkulu çeviri için sesli uyarı.\n"
+"Yeni: nesne sunucusundaki nesnenin, pencerenin veya ekranın metin tanıması (OCR) ve çevirisi, oyun kipi.\n"
+"Yeni: çevrimdışı sözlükler (FreeDict), sayfanın tamamının çevirisi ve çeviri geçmişi.\n"
+"Yeni: dil filtresi ve yalnızca iletileri ve bildirimleri çevirme seçeneği.\n"
+"Yeni: PDF'lerin, görüntülerin ve klasörlerin tamamının çevirisi, özgün metin ile çevirinin karşılaştırmasıyla; .po\n"
+"dosyalarında yer tutucular, erişim tuşları ve çoğul biçimler korunur.\n"
+"Yeni: oturumlar arasında uygulamaya göre çeviri belleği ve kullanılmayan modellerin bellekten boşaltılması.\n"
+"Yeni: cümlelerin içinde korunan sözlükçe terimleri, yapılandırmayı dışa ve içe aktarma ve eklentiyi\n"
+"kaldırırken tüm izlerini silme seçeneği.\n"
+"İyileştirildi: her an için telifsiz yeni sesler; komut katmanından çıkarken de ses çalar.\n"
+"İyileştirildi: CTranslate2 4.9.4 ile çekirdek, 78 dil daha ve çeviri sırasında programlama yer tutucularının korunması."
