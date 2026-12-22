@@ -21,6 +21,7 @@ from __future__ import annotations
 import os
 import time
 
+import config
 import nvwave
 import wx
 from logHandler import log
@@ -55,6 +56,14 @@ def reproducir(nombre: str, forzar: bool = False) -> None:
 			nvwave.playWaveFile(ruta, asynchronous=True)
 	except Exception:
 		log.debugWarning("XeTranslate: no se pudo reproducir el sonido %s", nombre, exc_info=True)
+
+
+def _progresoAudible() -> bool:
+	try:
+		modo = config.conf["presentation"]["progressBarUpdates"]["progressBarOutputMode"]
+	except Exception:
+		return True
+	return modo in ("beep", "both")
 
 
 class AvisoTraduciendo:
@@ -110,6 +119,8 @@ class AvisoTraduciendo:
 			if not configuracion.conf()["sonidoTraduciendo"]:
 				return
 		except Exception:
+			return
+		if not _progresoAudible():
 			return
 		ahora = time.monotonic()
 		if (ahora - min(self._esperas.values())) * 1000 < self.RETRASO_MS:
