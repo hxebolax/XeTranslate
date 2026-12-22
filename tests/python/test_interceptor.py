@@ -76,6 +76,9 @@ SONIDOS = []
 
 def _instalarSimulacion(datos):
 	mods = {}
+	# Cada batería usa su carpeta: los módulos ya importados recordarían la de la anterior.
+	for nombre in [n for n in sys.modules if n == "xeTranslate" or n.startswith("xeTranslate.")]:
+		del sys.modules[nombre]
 
 	def mod(nombre, **attrs):
 		m = types.ModuleType(nombre)
@@ -90,6 +93,11 @@ def _instalarSimulacion(datos):
 	mod("nvwave", playWaveFile=lambda ruta, asynchronous=True, **k: SONIDOS.append(os.path.basename(ruta)))
 	mod("api", getFocusObject=lambda: None)
 	mod("braille", handler=types.SimpleNamespace(message=lambda m: None))
+
+	mod("core", callLater=lambda ms, f, *a: None)
+	mod("baseObject", AutoPropertyObject=types.SimpleNamespace(invalidateCaches=lambda: None))
+	mod("winUser", setForegroundWindow=lambda h: None, getAsyncKeyState=lambda vk: 0)
+	mod("textInfos", UNIT_WORD="word", UNIT_LINE="line", UNIT_PARAGRAPH="paragraph", POSITION_ALL="all", POSITION_SELECTION="selection")
 
 	class _Rol(enum.Enum):
 		BUTTON = "botón"
@@ -602,7 +610,8 @@ class PruebasInterceptor(unittest.TestCase):
 		configuracion = sys.modules["xeTranslate.configuracion"]
 		ruta = os.path.join(TMP, "config.json")
 		self._con(haz=3, modoBilingue=True)
-		n = configuracion.exportar(ruta, [{"src": "en", "tgt": "es", "from": "Home", "to": "Inicio", "mode": "term"}])
+		n = configuracion.exportar(ruta, [{"src": "en", "tgt": "es", "from": "Home", "to": "Inicio", "mode": "term"}],
+			[{"from": "Close", "to": "Cerrar", "tgt": "es", "src": "*", "app": ""}])
 		self.assertEqual(n, len(configuracion.ESPECIFICACION))
 		conf["haz"] = 1
 		conf["modoBilingue"] = False
@@ -615,12 +624,13 @@ class PruebasInterceptor(unittest.TestCase):
 		with open(ruta, "w", encoding="utf-8") as f:
 			_json.dump(datos, f)
 		maxAntes = conf["maxModelos"]
-		aplicadas, glosario = configuracion.importar(ruta)
+		aplicadas, glosario, correcciones = configuracion.importar(ruta)
 		self.assertEqual(conf["haz"], 3)
 		self.assertTrue(conf["modoBilingue"])
 		self.assertEqual(conf["maxModelos"], maxAntes)
 		self.assertEqual(aplicadas, len(configuracion.ESPECIFICACION) - 2)
 		self.assertEqual(glosario[0]["mode"], "term")
+		self.assertEqual(correcciones[0]["to"], "Cerrar")
 		with open(ruta, "w", encoding="utf-8") as f:
 			f.write("{}")
 		with self.assertRaises(ValueError):

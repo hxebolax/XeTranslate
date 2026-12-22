@@ -80,6 +80,14 @@ class TestMotoresNuevos(unittest.TestCase):
 		self.assertIn("ordenador", self.xt.translate("Der Computer muss neu gestartet werden.", "de", "es").lower())
 		self.assertTrue(os.path.exists(os.path.join(m["path"], "vmap.txt")))
 
+	def test_small100_con_idiomas_fijos(self):
+		"""«id|origen>destino» fija el par de un modelo multilingüe (medida de velocidad y comparaciones)."""
+		m = self.modelo("small100")["id"]
+		t = str(self.xt.translate_with_model(m, "The house is big.", 0, src="en", tgt="es"))
+		self.assertIn("casa", t.lower())
+		with self.assertRaises(Exception):
+			self.xt.translate_with_model(m, "The house is big.", 0, src="en", tgt="xx")
+
 	def test_verificar(self):
 		for m in self.xt.installed()["models"]:
 			self.assertTrue(self.xt.verify(m["id"]).get("ok"), m["id"])

@@ -17,6 +17,8 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CONFIG = tempfile.mkdtemp(prefix="xt_nvda_")
 DICHO: list = []  # lo que llega al sintetizador, después de los filtros
 
+SONIDOS: list = []  # archivos de sonido que habría reproducido NVDA
+
 
 def disponible() -> bool:
 	return os.path.isfile(os.path.join(NVDA, "library.zip")) and sys.version_info[:2] == (3, 13)
@@ -55,6 +57,22 @@ def arrancar(idioma: str = "es"):
 	return logHandler
 
 
+def prepararComplementos(datosModelos: str, braille: str = "") -> None:
+	"""Copia el complemento (y, si se indica, el de la línea braille virtual) a la configuración temporal."""
+	import shutil
+	addons = os.path.join(CONFIG, "addons")
+	os.makedirs(addons)
+	destino = os.path.join(addons, "xeTranslate")
+	shutil.copytree(os.path.join(RAIZ, "nvda", "addon"), destino, ignore=shutil.ignore_patterns("__pycache__"))
+	shutil.copy(os.path.join(RAIZ, "build", "XeTranslate.dll"), os.path.join(destino, "globalPlugins", "xeTranslate"))
+	if braille:
+		shutil.copytree(braille, os.path.join(addons, os.path.basename(braille)), ignore=shutil.ignore_patterns("__pycache__"))
+	if datosModelos:
+		shutil.copytree(datosModelos, os.path.join(CONFIG, "xeTranslate"), ignore=shutil.ignore_patterns("tmp"))
+	with open(os.path.join(CONFIG, "nvda.ini"), "w", encoding="utf-8") as f:
+		f.write("[xeTranslate]\n\tred = False\n[update]\n\tautoCheck = False\n[speech]\n\tsynth = silence\n")
+
+
 def iniciarSubsistemas():
 	"""Los mismos subsistemas que inicializa NVDA en core.main, menos los que tocan el sistema (ganchos de teclado,
 	eventos, sintetizador real). Devuelve la aplicación wx."""
@@ -76,23 +94,41 @@ def iniciarSubsistemas():
 	import config
 	config.conf["speech"]["synth"] = "silence"
 	config.conf["speech"]["autoLanguageSwitching"] = True
+	import speechDictHandler
+	speechDictHandler.initialize()
 	import synthDriverHandler
 	synthDriverHandler.initialize()
+	synthDriverHandler.setSynth("silence")
 	import speech
 	speech.initialize()
-	import tones, nvwave  # noqa: F401, E401
+	import nvwave
+	nvwave.playWaveFile = lambda archivo, *a, **k: SONIDOS.append(os.path.basename(archivo))  # sin salida de audio
 	import braille
 	config.conf["braille"]["display"] = "noBraille"
 	config.conf["braille"]["cursorBlink"] = False
 	braille.initialize()
 	import braille.input
 	braille.input.initialize()
-	import ctypes
-	import NVDAHelper
-	import NVDAState
-	NVDAHelper.localLib = ctypes.cdll.LoadLibrary(NVDAState.ReadPaths.nvdaHelperLocalDll)
 	import inputCore
 	inputCore.initialize()
+	import ctypes
+	import watchdog
+	# El original pasa por nvdaHelperLocal, que no se inicializa aquí porque inyecta código en otros programas.
+	enviar = ctypes.WinDLL("user32").SendMessageW
+	enviar.argtypes = (ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p)
+	enviar.restype = ctypes.c_ssize_t
+	watchdog.cancellableSendMessage = lambda h, m, w, l, flags=0, timeout=0: enviar(h, m, w, l)
+	import keyboardHandler  # noqa: F401  registra el origen de gestos «kb»
+	import api
+	import IAccessibleHandler  # noqa: F401  antes que NVDAObjects.IAccessible (importación circular)
+	import NVDAObjects.IAccessible
+	import gui
+	gui.initialize()  # ventana y menú de NVDA, sin mostrarse
+	escritorio = NVDAObjects.IAccessible.getNVDAObjectFromEvent(__import__("winUser").getDesktopWindow(), -4, 0)
+	api.setDesktopObject(escritorio)
+	api.setForegroundObject(escritorio)
+	api.setFocusObject(escritorio)
+	api.setNavigatorObject(escritorio)
 	import speech.extensions
 	speech.extensions.pre_speech.register(_oir)
 	return app

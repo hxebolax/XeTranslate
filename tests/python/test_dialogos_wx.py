@@ -85,7 +85,8 @@ class PruebasDialogos(unittest.TestCase):
 			builtins._ = gettext.translation("nvda", ruta, languages=[idioma]).gettext
 		cls.idioma = idioma
 		pkg = "xeTranslate"
-		for m in ("controles", "gui_gestor", "gui_ajustes", "gui_texto", "gui_archivo", "gui_textolargo", "actualizador", "gui_extras"):
+		for m in ("controles", "gui_gestor", "gui_ajustes", "gui_texto", "gui_archivo", "gui_textolargo", "actualizador", "gui_extras",
+				"gui_correcciones", "gui_asistente", "ordenes", "vigilantes"):
 			sys.modules.pop(f"{pkg}.{m}", None)
 		cls.controles = importlib.import_module(f"{pkg}.controles")
 		cls.gestor = importlib.import_module(f"{pkg}.gui_gestor")
@@ -95,6 +96,9 @@ class PruebasDialogos(unittest.TestCase):
 		cls.textolargo = importlib.import_module(f"{pkg}.gui_textolargo")
 		cls.act = importlib.import_module(f"{pkg}.actualizador")
 		cls.extras = importlib.import_module(f"{pkg}.gui_extras")
+		cls.correcciones = importlib.import_module(f"{pkg}.gui_correcciones")
+		cls.asistente = importlib.import_module(f"{pkg}.gui_asistente")
+		cls.memoria = importlib.import_module(f"{pkg}.memoria")
 		cls.historial = importlib.import_module(f"{pkg}.historial")
 		cls.dichos = []
 		cls.controles.configurarVoz(lambda t, i=False: cls.dichos.append(t))
@@ -102,14 +106,17 @@ class PruebasDialogos(unittest.TestCase):
 		conf.update({"listaFila": True, "listaCabecera": True, "listaContenido": True,
 			"columnasGestor": "par,proveedor,version,tamano,estado,calidad"})
 		interceptor = types.SimpleNamespace(anunciar=lambda t, i=False: cls.dichos.append(t), limpiarCache=lambda *a: None,
-			historial=cls.historial.Historial(), ultimaTraduccion="")
+			historial=cls.historial.Historial(), ultimaTraduccion="", correcciones=cls.memoria.Correcciones(),
+			recordadas=lambda: [{"app": "notepad", "src": "*", "tgt": "es", "from": "Save", "to": "Guardar"}])
 		interceptor.historial.anadir("notepad", "en", "es", "Open the file", "Abra el archivo")
 		interceptor.historial.anadir("firefox", "en", "es", "Save changes?", "¿Guardar los cambios?", True)
 		cls.plugin = types.SimpleNamespace(nucleo=ti.nucleo, interceptor=interceptor, ventanaAbierta=0, ultimaApp="notepad",
 			vigilarTareas=lambda: None, alCambiarModelos=lambda: None, alCambiarConfiguracion=lambda: None,
 			guardarPreferido=lambda *a: None, abrirGestor=lambda: None, suscribirArchivo=lambda d: None,
 			archivoEnCurso=lambda: False, progresoArchivo=None, ultimoResultado=None, ultimoArchivo="", textoResultado=lambda: "",
-			abrirDiccionarios=lambda: None, _borrarCaches=lambda: None)
+			abrirDiccionarios=lambda: None, _borrarCaches=lambda: None, ignorarPortapapeles=lambda s=2: None,
+			abrirAsistente=lambda: None, abrirVelocidad=lambda: None, abrirCorrecciones=lambda *a: None, activo=False,
+			empezarAccion=lambda n: True, terminarAccion=lambda: None)
 		cls.ajustes.PanelAjustes.plugin = cls.plugin
 		cls.frame = sys.modules["wx"].Frame(None)
 
@@ -244,9 +251,9 @@ class PruebasDialogos(unittest.TestCase):
 		panel = self.ajustes.PanelAjustes(self.frame)
 		try:
 			titulos = [panel.pestanas.GetPageText(i) for i in range(panel.pestanas.GetPageCount())]
-			esperados = (["General", "Simultaneous translation", "Detection and timing", "Sounds", "Tools", "Engine and memory",
+			esperados = (["General", "Simultaneous translation", "Detection and timing", "Sounds", "Tools", "Subtitles and clipboard", "Engine and memory",
 				"Downloads and updates", "Profiles and backup"] if self.idioma == "en" else ["General", "Traducción simultánea",
-				"Detección y tiempos", "Sonidos", "Herramientas", "Motor y memoria", "Descargas y actualizaciones", "Perfiles y copias"])
+				"Detección y tiempos", "Sonidos", "Herramientas", "Subtítulos y portapapeles", "Motor y memoria", "Descargas y actualizaciones", "Perfiles y copias"])
 			self.assertEqual(titulos, esperados)
 			panel.bilingue.SetValue(True)
 			panel.filtro.SetSelection(1)
@@ -294,6 +301,67 @@ class PruebasDialogos(unittest.TestCase):
 					self.assertEqual(d.lista.GetItemCount(), 1)
 			finally:
 				d.Destroy()
+
+	def test_dialogos_113(self):
+		conf = sys.modules["config"].conf["xeTranslate"]
+		configuracion = sys.modules["xeTranslate.configuracion"]
+		d = self.correcciones.DialogoFavoritos(self.frame, self.plugin)
+		try:
+			self._revisar(d)
+			self._ayudas(d)
+			self._nombresCtrlH(d)
+			d.pares = []
+			for _n in range(2):  # el segundo está repetido
+				d._anadir(None)
+			self.assertEqual(len(d.pares), 1)
+			configuracion.guardarFavoritos(d.pares)
+			self.assertEqual(configuracion.favoritos(), d.pares)
+		finally:
+			d.Destroy()
+			conf["favoritos"] = ""
+		d = self.correcciones.DialogoCorrecciones(self.frame, self.plugin, "Close", "Cierra", "notepad", "es")
+		try:
+			self._revisar(d)
+			self._ayudas(d)
+			self._nombresCtrlH(d)
+			self.assertEqual((d.original.GetValue(), d.traduccion.GetValue()), ("Close", "Cierra"))
+			d.traduccion.SetValue("Cerrar")
+			d._guardar(None)
+			self.assertEqual(self.plugin.interceptor.correcciones.buscar("notepad", "en", "es", "close"), "Cerrar")
+			d.ver.SetSelection(1)
+			d._rellenar()
+			self.assertEqual(d.original.GetValue(), "Save")
+			self.assertFalse(d.bQuitar.IsEnabled())
+			d.ver.SetSelection(0)
+			d._rellenar()
+			d._quitar(None)
+			self.assertEqual(self.plugin.interceptor.correcciones.entradas, [])
+		finally:
+			d.Destroy()
+		d = self.asistente.DialogoAsistente(self.frame, self.plugin, ("en",))
+		try:
+			self._revisar(d)
+			self._ayudas(d)
+			self._nombresCtrlH(d)
+			self.assertIn("en", d._codigos)
+		finally:
+			d._reloj.Stop()
+			d.Destroy()
+		d = self.asistente.DialogoVelocidad(self.frame, self.plugin)
+		try:
+			self._revisar(d)
+			self._ayudas(d)
+			self._nombresCtrlH(d)
+			xt = self.plugin.nucleo.xt
+			m = next(m for m in xt.installed()["models"] if m["id"].startswith("firefox:en-es"))
+			tiempos = self.asistente.medirModelo(xt, m, "es")
+			self.assertEqual(len(tiempos), 6)
+			d._resultados = [(sum(tiempos) / 6, max(tiempos), m)]
+			d._fin("")
+			self.assertEqual(d.lista.GetItemCount(), 1)
+			self.assertTrue(d.bCopiar.IsEnabled())
+		finally:
+			d.Destroy()
 
 	def test_dialogos_de_texto(self):
 		d = self.texto.DialogoResultado(self.frame, self.plugin, "Open the file", "Abra el archivo", "en", "es",

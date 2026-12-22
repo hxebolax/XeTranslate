@@ -23,6 +23,7 @@ import time
 import api
 import controlTypes
 import wx
+from baseObject import AutoPropertyObject
 from logHandler import log
 
 from . import configuracion, memoria, sonidos
@@ -300,6 +301,7 @@ def leerWeb() -> str | None:
 
 
 CLASE_DIRECTOS = "LiveCaptionsDesktopWindow"
+ID_TEXTO_DIRECTOS = "CaptionsTextBlock"
 
 
 def ventanaDirectos() -> int:
@@ -334,7 +336,7 @@ class LectorDirectos(threading.Thread):
 		import comtypes.client
 		import UIAHandler
 		cliente = comtypes.client.CreateObject(UIAHandler.UIA.CUIAutomation._reg_clsid_, interface=UIAHandler.UIA.IUIAutomation)
-		condicion = cliente.createPropertyCondition(UIAHandler.UIA.UIA_AutomationIdPropertyId, "CaptionsTextBlock")
+		condicion = cliente.createPropertyCondition(UIAHandler.UIA.UIA_AutomationIdPropertyId, ID_TEXTO_DIRECTOS)
 		elemento, ventana = None, 0
 		while not self._parar.wait(self._intervalo):
 			try:
@@ -406,6 +408,9 @@ class VigilanteSubtitulos:
 	def mirar(self) -> None:
 		if self.plugin.pantallaBloqueada():
 			return
+		# NVDA guarda las propiedades de los objetos hasta su siguiente ciclo, y este reloj puede dispararse sin que
+		# haya habido ninguno: sin esto se leería siempre el mismo texto.
+		AutoPropertyObject.invalidateCaches()
 		try:
 			fuente, texto = self._texto()
 			self._fallos = 0

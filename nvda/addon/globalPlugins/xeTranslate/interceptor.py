@@ -242,6 +242,7 @@ class Interceptor:
 	# ------------------------------------------------------------ cancelación
 	def alCancelar(self) -> None:
 		"""La voz se canceló: todo lo pendiente pasa a estar obsoleto."""
+		self._textoBraille = ""  # lo siguiente ya es de otro sitio: no se junta con lo anterior en braille
 		if self._pendientes:
 			self.descartarTodo()
 
