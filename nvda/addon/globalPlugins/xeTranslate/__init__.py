@@ -236,7 +236,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def _firmaTraduccion() -> tuple:
 		"""Opciones que cambian el resultado de una traducción ya guardada en la caché."""
 		c = configuracion.conf()
-		return (c["familia"], c["pivote"], c["haz"], c["preferidos"])
+		return (c["familia"], c["pivote"], c["haz"], c["preferidos"],
+			c["conservarDestino"], c["mezclaIdiomas"], c["umbralDeteccion"])
 
 	# ------------------------------------------------------------ cambios de configuración
 	def alCambiarConfiguracion(self) -> None:
