@@ -9,7 +9,7 @@
 
 cmake_minimum_required(VERSION 3.21)
 cmake_policy(SET CMP0091 NEW)
-project(XeTranslate VERSION 1.1.0 LANGUAGES C CXX)
+project(XeTranslate VERSION 1.1.1 LANGUAGES C CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
 	message(FATAL_ERROR "XeTranslate solo admite compilación x64 (AMD64).")
