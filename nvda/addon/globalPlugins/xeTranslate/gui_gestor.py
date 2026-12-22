@@ -15,7 +15,6 @@ Accesibilidad:
 
 from __future__ import annotations
 
-import addonHandler
 import gui
 import wx
 from gui import guiHelper
@@ -24,7 +23,9 @@ from .controles import COLUMNAS_GESTOR, ListaAccesible, columnasGestor, instalar
 from .idiomas import nombreIdioma, tamanoLegible, tiempoLegible
 from .xetranslate import XeTranslateError
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 FILTRO_TODOS = "*"
 
@@ -37,6 +38,8 @@ def _etiquetaProveedor(p: str) -> str:
 		"hplt": "HPLT",
 		"nllb": "NLLB-200",
 		"m2m100": "M2M-100",
+		"small100": "SMaLL-100",
+		"softcatala": "Softcatalà",
 		# Translators: Provider name for the language detector.
 		"fasttext": _("Detector fastText"),
 	}.get(p, p)
@@ -82,11 +85,12 @@ class GestorModelos(wx.Dialog):
 		self.filtroOrigen = filtros.addLabeledControl(_("&Origen:"), wx.Choice, choices=[])
 		# Translators: Label of the target language filter.
 		self.filtroDestino = filtros.addLabeledControl(_("D&estino:"), wx.Choice, choices=[])
-		self.opcionesProveedor = [FILTRO_TODOS, "firefox", "opusmt", "argos", "hplt", "nllb", "m2m100", "fasttext"]
+		self.opcionesProveedor = [FILTRO_TODOS, "firefox", "opusmt", "softcatala", "argos", "hplt", "nllb", "small100", "m2m100", "fasttext"]
 		self.filtroProveedor = filtros.addLabeledControl(
 			# Translators: Label of the provider filter.
 			_("&Proveedor:"), wx.Choice,
-			choices=[_("Todos"), "Firefox", "OPUS-MT", "Argos", "HPLT", "NLLB-200", "M2M-100", _("Detector de idioma")],
+			choices=[_("Todos"), "Firefox", "OPUS-MT", "Softcatalà", "Argos", "HPLT", "NLLB-200", "SMaLL-100", "M2M-100",
+				_("Detector de idioma")],
 		)
 		self.opcionesMostrar = ["recomendados", "instalados", "disponibles", "todos"]
 		self.filtroMostrar = filtros.addLabeledControl(
@@ -326,7 +330,8 @@ class GestorModelos(wx.Dialog):
 	@staticmethod
 	def _recomendados(entradas: list) -> list:
 		"""Por par y proveedor: lo instalado y la mejor variante compatible (rápida y de calidad)."""
-		rango_variante = {"base-memory": 0, "base": 1, "tiny": 2, "big": 3}
+		# OPUS-MT tiny: casi la misma calidad que los normales y varias veces más rápido, lo mejor para la voz.
+		rango_variante = {"base-memory": 0, "tiny": 1, "base": 2, "big": 3}
 		mejores: dict = {}
 		res = [e for e in entradas if e.get("installed") or e.get("provider") == "fasttext" or e.get("builtin")]
 		for e in entradas:
@@ -336,7 +341,7 @@ class GestorModelos(wx.Dialog):
 			if e.get("variant") == "big" or e.get("group"):
 				continue
 			k = (e.get("src"), e.get("tgt"), e.get("provider"))
-			clave = (rango_variante.get(e.get("variant"), 1), -float(e.get("chrf") or 0))
+			clave = (rango_variante.get(e.get("variant"), 2), -float(e.get("chrf") or 0))
 			if k not in mejores or clave < mejores[k][0]:
 				mejores[k] = (clave, e)
 		for _c, e in mejores.values():
@@ -355,6 +360,9 @@ class GestorModelos(wx.Dialog):
 		if e.get("provider") == "m2m100":
 			# Translators: Name of the M2M-100 multilingual model in the model manager.
 			return _("M2M-100: 100 idiomas, traducción directa entre ellos")
+		if e.get("provider") == "small100":
+			# Translators: Name of the SMaLL-100 multilingual model in the model manager.
+			return _("SMaLL-100: 100 idiomas, más ligero y rápido que M2M-100")
 		if e.get("group"):
 			# Translators: Name of an OPUS-MT group model; {o} and {d} are a language or a language group.
 			grupo = e.get("name", "").split(" → ")

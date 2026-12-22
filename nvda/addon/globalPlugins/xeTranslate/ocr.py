@@ -16,13 +16,14 @@ from __future__ import annotations
 import re
 import zlib
 
-import addonHandler
 import api
 import config
 import wx
 from logHandler import log
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 
 class ErrorOcr(Exception):

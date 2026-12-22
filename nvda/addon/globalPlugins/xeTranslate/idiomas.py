@@ -4,10 +4,11 @@
 
 from __future__ import annotations
 
-import addonHandler
 import languageHandler
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 
 def nombreIdioma(codigo: str, nombreReserva: str = "") -> str:

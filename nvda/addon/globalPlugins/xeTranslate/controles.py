@@ -15,14 +15,15 @@ from __future__ import annotations
 
 import ctypes
 
-import addonHandler
 import wx
 from gui import guiHelper
 from logHandler import log
 
 from . import configuracion
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 EVENT_OBJECT_STATECHANGE = 0x800A
 OBJID_CLIENT = -4

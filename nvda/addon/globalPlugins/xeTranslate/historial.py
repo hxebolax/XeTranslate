@@ -111,6 +111,22 @@ class CacheApps:
 		while len(self._datos) > MAX_MEMORIA:
 			self._datos.popitem(last=False)
 
+	def recordadas(self) -> list:
+		"""Todas las traducciones recordadas, de todas las aplicaciones (también las guardadas en disco)."""
+		try:
+			for n in os.listdir(self.carpeta()):
+				if n.endswith(".json") and n != "nucleo.json":
+					with open(os.path.join(self.carpeta(), n), "r", encoding="utf-8") as f:
+						app = json.load(f).get("app")
+					if app and app not in self._cargadas:
+						self._cargar(app)
+		except FileNotFoundError:
+			pass
+		except (OSError, ValueError, AttributeError):
+			log.debugWarning("XeTranslate: no se pudieron leer las traducciones recordadas", exc_info=True)
+		return [{"app": a, "src": "*", "tgt": d, "from": t, "to": v} for (a, _o, d, t), v in reversed(self._datos.items())
+			if t != v and "\x01" not in t]
+
 	def vaciar(self, borrarDisco: bool = False) -> None:
 		"""Al cambiar modelos, glosario o preferencias las traducciones guardadas dejan de valer."""
 		self._datos.clear()

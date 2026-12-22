@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import os
 
-import addonHandler
 import gui
 import wx
 from gui import guiHelper
@@ -23,7 +22,9 @@ from .controles import instalarAyuda, ponerAyuda
 from .gui_texto import idiomasInstalados
 from .idiomas import nombreIdioma, tiempoLegible
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 
 def nombreFormato(desc: str) -> str:

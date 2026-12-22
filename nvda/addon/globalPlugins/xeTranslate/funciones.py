@@ -15,10 +15,8 @@ para que la traducción simultánea de la voz siempre tenga un hilo libre.
 from __future__ import annotations
 
 import html
-import os
 import threading
 
-import addonHandler
 import api
 import controlTypes
 import textInfos
@@ -26,10 +24,12 @@ import ui
 import wx
 from logHandler import log
 
-from . import configuracion, sonidos
+from . import configuracion, ordenes, sonidos
 from .idiomas import iso3, nombreIdioma
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 
 # ---------------------------------------------------------------------- utilidades
@@ -69,6 +69,7 @@ def copiarUltima(plugin) -> None:
 	if not texto:
 		plugin.interceptor.anunciar(_("Todavía no hay ninguna traducción."))
 		return
+	plugin.ignorarPortapapeles()
 	if api.copyToClip(texto):
 		# Translators: Announced after copying the last translation.
 		plugin.interceptor.anunciar(_("Última traducción copiada al portapapeles"))
@@ -112,13 +113,13 @@ def alternativas(plugin, soloLaMejor: bool) -> None:
 			mejor = lista[0]["text"]
 			_recordar(plugin, original, mejor)
 			plugin.interceptor.historial.anadir(_("más calidad"), origen, destino, original, mejor)
-			plugin.interceptor.anunciar(mejor)
+			plugin.interceptor.decirTraduccion(mejor, destino)
 			return
 		from .gui_extras import DialogoAlternativas
 		DialogoAlternativas.mostrar(plugin, original, lista)
 
 	threading.Thread(target=trabajo, name="XeTranslate-alternativas", daemon=True).start()
-	plugin.interceptor.anunciar(_("Buscando alternativas...") if not soloLaMejor else _("Traduciendo con más calidad..."))
+	ordenes.avisarInicio(plugin, _("Buscando alternativas...") if not soloLaMejor else _("Traduciendo con más calidad..."))
 
 
 # ---------------------------------------------------------------------- OCR
@@ -155,10 +156,10 @@ def _traducirOcr(plugin, texto: str, error: str, origen: str, destino: str) -> N
 			from .gui_texto import DialogoResultado
 			DialogoResultado.mostrar(plugin, texto, resultado, origen, destino, _("XeTranslate: traducción del texto reconocido"), err)
 			return
-		plugin.interceptor.anunciar(resultado)
+		plugin.interceptor.decirTraduccion(resultado, destino)
 
 	if plugin.traducirTextoProtegido(_("traducción del texto reconocido"), texto, origen, destino, terminado):
-		plugin.interceptor.anunciar(_("Traduciendo el texto reconocido..."))
+		ordenes.avisarInicio(plugin, _("Traduciendo el texto reconocido..."))
 
 
 def alternarModoJuego(plugin) -> None:
@@ -184,7 +185,7 @@ def alternarModoJuego(plugin) -> None:
 		def terminado(resultado, err):
 			if resultado and plugin.modoJuego is juego:
 				_recordar(plugin, texto, resultado)
-				plugin.interceptor.anunciar(resultado)
+				plugin.interceptor.decirTraduccion(resultado, destino)
 		plugin.interceptor.traducirTextoAsync(texto, origen, destino, terminado, conservar=True, aviso=False)
 
 	juego = modOcr.ModoJuego(zona, origen, alTextoNuevo, int(configuracion.conf()["intervaloJuego"]))
@@ -375,4 +376,4 @@ def traducirPagina(plugin) -> None:
 	except Exception:
 		plugin.terminarAccion()
 		raise
-	plugin.interceptor.anunciar(_("Traduciendo la página ({n} bloques)...").format(n=len(bloques)))
+	ordenes.avisarInicio(plugin, _("Traduciendo la página ({n} bloques)...").format(n=len(bloques)))

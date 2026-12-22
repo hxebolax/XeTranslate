@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import os
 
-import addonHandler
 import wx
 from logHandler import log
 
@@ -19,7 +18,9 @@ from . import ocr
 from .formatos import pdf
 from .formatos.base import EXT_IMAGEN
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 
 def necesitaOcr(ruta: str) -> bool:

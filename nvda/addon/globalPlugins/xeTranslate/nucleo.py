@@ -29,6 +29,8 @@ class Nucleo:
 		self.xt: Optional[XeTranslate] = None
 		self.error: str = ""
 		self._lock = threading.RLock()
+		self._glosario: list = []
+		self.glosarioApp = ""  # aplicación cuyo glosario propio está activo en la DLL
 
 	def iniciar(self) -> bool:
 		"""Crea la instancia (rápido: no carga modelos ni usa la red)."""
@@ -118,10 +120,23 @@ class Nucleo:
 		self.cargarGlosario()
 
 	def cargarGlosario(self) -> None:
-		if not self.xt:
+		self._glosario = self.leerGlosario()
+		app, self.glosarioApp = self.glosarioApp, None
+		self.usarGlosarioDe(app or "")
+
+	def usarGlosarioDe(self, app: str) -> None:
+		"""Activa en la DLL el glosario general más el de la aplicación. La DLL no sabe de aplicaciones: solo se
+		le envía el glosario cuando cambia, porque cambiarlo vacía su caché."""
+		app = (app or "").lower()
+		if not any((g.get("app") or "") == app for g in self._glosario):
+			app = ""  # sin términos propios: basta el general
+		if not self.xt or app == self.glosarioApp:
 			return
+		self.glosarioApp = app
+		# Los de la aplicación van delante: la DLL usa la primera coincidencia.
+		propias = [dict(g, app="") for g in self._glosario if app and (g.get("app") or "") == app]
 		try:
-			self.xt.glossary_set(self.leerGlosario())
+			self.xt.glossary_set(propias + [g for g in self._glosario if not g.get("app")])
 		except XeTranslateError:
 			log.error("XeTranslate: el glosario no es válido", exc_info=True)
 

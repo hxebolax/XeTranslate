@@ -8,6 +8,10 @@ Arquitectura:
   - gui_ajustes.py panel de opciones (en pestañas), perfiles y glosario.
   - funciones.py   bilingüe, alternativas, OCR, modo juego, diccionario y página completa.
   - gui_extras.py  historial, alternativas y diccionarios sin conexión.
+  - ordenes.py     traducir a petición, favoritos, dos sentidos y sustituir la selección.
+  - vigilantes.py  portapapeles, subtítulos y objeto vigilado.
+  - memoria.py     traducciones corregidas, patrones con números y paquetes.
+  - gui_correcciones.py, gui_asistente.py, planes.py: sus diálogos y qué modelos descargar.
 Ampliaciones futuras (traducir archivos, frases, etc.) se añaden como módulos nuevos que usan
 el mismo núcleo: este archivo solo conecta órdenes, menú y ciclo de vida.
 
@@ -42,11 +46,13 @@ try:
 except ImportError:
 	isLockScreenModeActive = None
 
-from . import configuracion, funciones, sonidos
+from . import configuracion, funciones, ordenes, planes, sonidos, vigilantes
 from .idiomas import nombreIdioma, tamanoLegible
 from .nucleo import Nucleo
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 # Translators: Category of the add-on commands in the Input Gestures dialog.
 CATEGORIA = _("XeTranslate (traductor simultáneo)")
@@ -79,6 +85,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.ultimaApp = ""
 		self._perfiles = configuracion.perfiles()
 		self._enCapa = False
+		self._subcapa = ""  # «favoritos» o «recientes»: las cifras eligen un número
+		self._digito = 0
+		self.vigilantePortapapeles = None
+		self.vigilanteSubtitulos = None
+		self.idiomaPendiente = None  # (origen, destino) del último texto sin modelo
+		self._faltasAvisadas: set = set()
 		self._vigiladas: dict = {}
 		self._temporizadorTareas = None
 		self.aviso = sonidos.AvisoTraduciendo()
@@ -117,6 +129,107 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._temporizadorInactivos.Start(60_000)
 		if configuracion.conf()["activarAlIniciar"] and self.nucleo.disponible():
 			self._fijarActivo(True, anunciar=False)
+		if self._esPrimeraVez():
+			core.callLater(8000, self._ofrecerAsistente)
+
+	# ------------------------------------------------------------ primera vez e idioma que falta
+	@staticmethod
+	def _marcaAsistente() -> str:
+		return os.path.join(configuracion.carpetaDatos(), "asistente_visto")
+
+	def _hayModelos(self) -> bool:
+		try:
+			return any(m.get("engine") != "fasttext" for m in self.nucleo.xt.installed().get("models", []))
+		except Exception:
+			return True  # ante la duda no se molesta
+
+	def _esPrimeraVez(self) -> bool:
+		"""Cierto en el primer arranque sin ningún modelo. Se recuerda con un archivo en la carpeta de datos porque la
+		configuración de NVDA puede no guardarse al salir."""
+		return self.nucleo.disponible() and not os.path.exists(self._marcaAsistente()) and not self._hayModelos()
+
+	def _ofrecerAsistente(self) -> None:
+		if self.pantallaBloqueada() or not self.nucleo.disponible() or self._hayModelos():
+			return
+		try:
+			with open(self._marcaAsistente(), "w", encoding="utf-8") as f:
+				f.write("El asistente de idiomas de XeTranslate ya se mostró una vez.\n")
+		except OSError:
+			log.debugWarning("XeTranslate: no se pudo recordar que el asistente ya se mostró", exc_info=True)
+		self.abrirAsistente()
+
+	def faltaIdioma(self, origen: str, destino: str, longitud: int, confianza: float) -> None:
+		"""El núcleo no ha podido traducir un texto por falta de modelo: se ofrece una vez por idioma y sesión."""
+		modo = configuracion.conf()["idiomaFaltante"]
+		# Un texto corto o dudoso puede estar mal detectado: no se ofrece un idioma por una palabra suelta.
+		if modo == "no" or longitud < 12 or confianza < 0.6 or not configuracion.conf()["red"]:
+			return
+		par = (origen.split("-")[0].lower(), destino)
+		if par in self._faltasAvisadas or par[0] == destino.split("-")[0].lower():
+			return
+		self._faltasAvisadas.add(par)
+		wx.CallAfter(self._ofrecerIdioma, par, modo)
+
+	def _planIdioma(self, par: tuple) -> list:
+		try:
+			return planes.plan(self.nucleo.xt.catalog_list().get("entries", []), par[0], par[1]) or []
+		except Exception:
+			log.debugWarning("XeTranslate: no se pudo consultar el catálogo", exc_info=True)
+			return []
+
+	def _ofrecerIdioma(self, par: tuple, modo: str) -> None:
+		modelos = self._planIdioma(par)
+		if not modelos:
+			return  # no hay ningún modelo ligero para ese idioma
+		self.idiomaPendiente = par
+		if modo == "dialogo":
+			self.descargarIdiomaPendiente()
+			return
+		# Translators: Announced once when a text is in a language without an installed model; {t} is the download size.
+		self.interceptor.anunciar(_("Falta el modelo para traducir de {o} a {d}, {t}. Para descargarlo use la orden "
+			"«Descargar el idioma que falta».").format(o=nombreIdioma(par[0]), d=nombreIdioma(par[1]),
+			t=tamanoLegible(sum(planes.tamano(e) for e in modelos))))
+
+	def descargarIdiomaPendiente(self) -> None:
+		"""Pregunta y descarga lo que falta para el último idioma sin modelo."""
+		par = self.idiomaPendiente
+		modelos = self._planIdioma(par) if par and self.nucleo.xt else []
+		if not modelos:
+			self.interceptor.anunciar(_("No falta ningún idioma. Puede añadir más con el asistente de idiomas."))
+			return
+		# Translators: Question before downloading the missing language models.
+		pregunta = _("¿Descargar lo necesario para traducir de {o} a {d}? Modelos: {n}. Tamaño aproximado: {t}.").format(
+			o=nombreIdioma(par[0]), d=nombreIdioma(par[1]), n=len(modelos), t=tamanoLegible(sum(planes.tamano(e) for e in modelos)))
+		self.ventanaAbierta += 1
+		try:
+			respuesta = gui.messageBox(pregunta, "XeTranslate", wx.YES_NO | wx.ICON_QUESTION)
+		finally:
+			self.ventanaAbierta = max(0, self.ventanaAbierta - 1)
+		if respuesta != wx.YES:
+			return
+		try:
+			self.nucleo.xt.download([e["id"] for e in modelos])
+		except Exception as e:
+			self.interceptor.anunciar(str(e))
+			return
+		self.idiomaPendiente = None
+		self.vigilarTareas()
+		self.interceptor.anunciar(_("Descargando {n} modelos. Le avisaré al terminar.").format(n=len(modelos)))
+
+	# ------------------------------------------------------------ vigilantes
+	@staticmethod
+	def pantallaBloqueada() -> bool:
+		return isLockScreenModeActive is not None and isLockScreenModeActive()
+
+	def ignorarPortapapeles(self, segundos: float = 2.0) -> None:
+		"""El complemento va a usar el portapapeles: el vigilante no debe traducir lo suyo."""
+		if self.vigilantePortapapeles:
+			self.vigilantePortapapeles.ignorar(segundos)
+
+	def detenerSubtitulos(self) -> None:
+		if self.vigilanteSubtitulos:
+			self.vigilanteSubtitulos.detener()
+			self.vigilanteSubtitulos = None
 
 	# ------------------------------------------------------------ estado
 	@property
@@ -130,7 +243,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# No se mira si hay ventanas del complemento abiertas: el gestor no es modal y puede quedar
 		# abierto descargando mientras se trabaja en otra aplicación. Las ventanas propias ya quedan
 		# excluidas porque pertenecen a la aplicación «nvda».
-		if isLockScreenModeActive is not None and isLockScreenModeActive():
+		if self.pantallaBloqueada():
 			return None
 		if not self.nucleo.disponible():
 			return None
@@ -211,7 +324,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _guardarCaches(self) -> None:
 		self.interceptor.guardarCache()
-		if self.nucleo.xt and configuracion.conf()["cachePersistente"]:
+		# Con el glosario propio de una aplicación activo, la caché de la DLL no vale para las demás.
+		if self.nucleo.xt and configuracion.conf()["cachePersistente"] and not self.nucleo.glosarioApp:
 			try:
 				os.makedirs(os.path.dirname(self._rutaCacheNucleo()), exist_ok=True)
 				self.nucleo.xt.cache_save(self._rutaCacheNucleo())
@@ -347,8 +461,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		mLargo = menu.Append(wx.ID_ANY, _("Traducir un te&xto largo..."))
 		mHistorial = menu.Append(wx.ID_ANY, _("&Historial de traducciones..."))
 		menu.AppendSeparator()
+		mAsistente = menu.Append(wx.ID_ANY, _("Asistente de idio&mas..."))
 		mGestor = menu.Append(wx.ID_ANY, _("&Gestor de modelos..."))
 		mDiccionarios = menu.Append(wx.ID_ANY, _("Diccio&narios sin conexión..."))
+		mCorrecciones = menu.Append(wx.ID_ANY, _("Traducciones corregida&s..."))
+		mVelocidad = menu.Append(wx.ID_ANY, _("Medir la &velocidad de los modelos..."))
 		mOpciones = menu.Append(wx.ID_ANY, _("&Opciones..."))
 		mTeclas = menu.Append(wx.ID_ANY, _("Asignar &teclas (gestos de entrada)..."))
 		menu.AppendSeparator()
@@ -366,6 +483,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirArchivo), mArchivo)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirTextoLargo), mLargo)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirHistorial), mHistorial)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirAsistente), mAsistente)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirCorrecciones), mCorrecciones)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirVelocidad), mVelocidad)
 		enlazar(wx.EVT_MENU, lambda e: self.abrirGestor(), mGestor)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirDiccionarios), mDiccionarios)
 		enlazar(wx.EVT_MENU, lambda e: self.abrirOpciones(), mOpciones)
@@ -463,8 +583,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"",
 			_("Modelos (se descargan desde sus autores, no se incluyen): Firefox Translations de Mozilla (MPL 2.0), "
 				"OPUS-MT de la Universidad de Helsinki (CC-BY 4.0), Argos Translate (licencia de cada paquete), HPLT "
-				"(CC-BY 4.0), NLLB-200 de Meta (CC-BY-NC 4.0, solo uso no comercial), M2M-100 de Meta (MIT) y fastText "
-				"lid.176 (CC BY-SA 3.0)."),
+				"(CC-BY 4.0), Softcatalà (MIT), NLLB-200 de Meta (CC-BY-NC 4.0, solo uso no comercial), M2M-100 de Meta (MIT), "
+				"SMaLL-100 (MIT) y fastText lid.176 (CC BY-SA 3.0)."),
 			_("Diccionarios FreeDict (se descargan aparte): cada uno con su licencia libre, normalmente GPL."),
 			_("Sonidos: OpenGameArt.org, licencia CC0 (dominio público); detalle en sonidos/CREDITOS.txt."),
 		])
@@ -499,19 +619,39 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		from .gui_gestor import GestorModelos
 		wx.CallAfter(GestorModelos.mostrar, self)
 
+	def _abrirDialogo(self, modulo: str, clase: str, *args) -> None:
+		"""Abre un diálogo de los módulos de la versión 1.1.3 (se importan al usarlos)."""
+		if not self.nucleo.xt:
+			self.interceptor.anunciar(self.nucleo.error or _("El núcleo de traducción no está disponible."))
+			return
+		import importlib
+		getattr(importlib.import_module("." + modulo, __package__), clase).mostrar(self, *args)
+
+	def abrirAsistente(self, origenes: tuple = ()) -> None:
+		self._abrirDialogo("gui_asistente", "DialogoAsistente", origenes)
+
+	def abrirVelocidad(self) -> None:
+		self._abrirDialogo("gui_asistente", "DialogoVelocidad")
+
+	def abrirCorrecciones(self, original: str = "", traduccion: str = "", app: str = "", destino: str = "") -> None:
+		self._abrirDialogo("gui_correcciones", "DialogoCorrecciones", original, traduccion, app, destino)
+
 	def abrirOpciones(self) -> None:
 		wx.CallAfter(gui.mainFrame.popupSettingsDialog, NVDASettingsDialog, self._panel)
 
 	# ------------------------------------------------------------ capa de órdenes
 	def getScript(self, gesture):
-		if not self._enCapa:
-			return globalPluginHandler.GlobalPlugin.getScript(self, gesture)
 		s = globalPluginHandler.GlobalPlugin.getScript(self, gesture)
-		if s and getattr(s, "__name__", "") == "script_capa":
+		if not self._enCapa or getattr(gesture, "isModifier", False):
+			return s
+		nombre = getattr(s, "__name__", "")
+		if nombre == "script_capa":
 			# Pulsar otra vez la tecla de la capa la cierra (sin volver a abrirla).
 			return lambda gesture: self._salirCapa(sonido="salirCapa")
 		if not s:
 			return lambda gesture: self._salirCapa(sonido="error_tecla")
+		if nombre == "script_digito":
+			return s  # decide ella si se cierra
 		return self._envolverCapa(s)
 
 	def _envolverCapa(self, s):
@@ -525,6 +665,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _salirCapa(self, sonido: str = "") -> None:
 		self._enCapa = False
+		self._subcapa = ""
 		self.clearGestureBindings()
 		self.bindGestures(self.__gestures)
 		if sonido:
@@ -550,7 +691,38 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		"kb:b": "bilingue", "kb:k": "copiarUltima", "kb:y": "historial", "kb:n": "alternativas", "kb:q": "masCalidad",
 		"kb:g": "ocrObjeto", "kb:v": "ocrVentana", "kb:z": "ocrPantalla", "kb:j": "modoJuego",
 		"kb:1": "diccionario", "kb:2": "paginaCompleta", "kb:3": "diccionarios",
+		"kb:4": "traducirUltimoHablado", "kb:5": "traducirObjeto", "kb:6": "traducirPalabra", "kb:7": "traducirLinea",
+		"kb:8": "traducirParrafo", "kb:9": "siguienteFavorito", "kb:0": "elegirFavorito",
+		"kb:shift+s": "sustituirSeleccion", "kb:shift+c": "vigilarPortapapeles", "kb:shift+v": "traducirSubtitulos",
+		"kb:shift+o": "vigilarObjeto", "kb:shift+u": "repasarUltimas", "kb:shift+e": "corregirUltima",
+		"kb:shift+d": "descargarIdiomaFalta", "kb:shift+a": "asistente", "kb:shift+b": "braillePersistente",
+		"kb:shift+i": "dosSentidos", "kb:shift+m": "medirVelocidad",
 	}
+	__cifras = {f"kb:{n}": "digito" for n in range(10)}
+
+	# ------------------------------------------------------------ elegir un número
+	def _abrirCifras(self, modo: str, mensaje: str) -> None:
+		"""Espera una cifra después de una orden (número de favorito o de traducción reciente)."""
+		self._salirCapa()
+		self._subcapa = modo
+		self._digito = 0
+		self._enCapa = True
+		self.bindGestures(self.__cifras)
+		sonidos.reproducir("capa")
+		self.interceptor.anunciar(mensaje)
+
+	def script_digito(self, gesture):
+		n = int(gesture.mainKeyName[-1])
+		if self._subcapa == "favoritos":
+			self._salirCapa(sonido="salirCapa")
+			ordenes.usarFavorito(self, n)
+			return
+		n = n or 10
+		# La misma cifra otra vez copia esa traducción; la capa sigue abierta para repasar otras.
+		copiar = n == self._digito
+		self._digito = 0 if copiar else n
+		ordenes.decirReciente(self, n, copiar)
+	script_digito.speakOnDemand = True
 
 	@script(
 		# Translators: Description of the toggle command.
@@ -625,8 +797,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not texto or not texto.strip():
 			return
 		c = configuracion.conf()
-		origen = c["origen"] or "auto"
-		destino = configuracion.destino()
+		origen, destino = ordenes.idiomasPara(self, texto)
 		enDialogo = bool(c["dialogoSeleccion"] if tipo == "seleccion" else c["dialogoPortapapeles"])
 		copiar = bool(c["copiarTraduccion"])
 
@@ -634,7 +805,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			if not resultado:
 				self.interceptor.anunciar(error or _("No se pudo traducir."))
 				return
+			if copiar:
+				self.ignorarPortapapeles()
 			copiado = copiar and api.copyToClip(resultado)
+			self.interceptor.ultimoOriginal, self.interceptor.ultimaTraduccion = texto, resultado
 			if enDialogo:
 				from .gui_texto import DialogoResultado
 				# Translators: Titles of the translation result dialog.
@@ -643,7 +817,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				aviso = error or (_("Traducción terminada y copiada al portapapeles.") if copiado else "")
 				DialogoResultado.mostrar(self, texto, resultado, origen, destino, titulo, aviso)
 				return
-			self.interceptor.anunciar(resultado)
+			self.interceptor.decirTraduccion(resultado, destino)
 			if error:
 				self.interceptor.anunciar(error)
 			if copiado:
@@ -653,7 +827,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		nombre = _("traducción de la selección") if tipo == "seleccion" else _("traducción del portapapeles")
 		if self.traducirTextoProtegido(nombre, texto, origen, destino, terminado):
 			# Translators: Announced while translating a selection or the clipboard.
-			self.interceptor.anunciar(_("Traduciendo..."))
+			ordenes.avisarInicio(self, _("Traduciendo..."))
 
 	# ------------------------------------------------------------ acciones largas (una a la vez)
 	def empezarAccion(self, nombre: str) -> bool:
@@ -965,6 +1139,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			partes.append(_("archivo en curso: {e}").format(e=textoProgreso(self.progresoArchivo) or _("preparando")))
 		elif self.accionLarga:
 			partes.append(_("en curso: {a}").format(a=self.accionLarga))
+		if c["dosSentidos"]:
+			partes.append(_("en los dos sentidos con {l}").format(l=nombreIdioma(configuracion.segundoIdioma())))
+		if self.vigilantePortapapeles:
+			partes.append(_("vigilando el portapapeles"))
+		if self.vigilanteSubtitulos:
+			partes.append(_("vigilando un objeto") if self.vigilanteSubtitulos.objeto is not None else _("traduciendo subtítulos"))
 		self.interceptor.anunciar(". ".join(partes))
 
 	# Translators: Description of the command that changes the profile of the current application.
@@ -1073,6 +1253,124 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_diccionarios(self, gesture):
 		wx.CallAfter(self.abrirDiccionarios)
 
+	# ------------------------------------------------------------ órdenes de la versión 1.1.3
+	# Translators: Description of the command that translates what NVDA said last.
+	@script(description=_("Traduce lo último que dijo NVDA, aunque la traducción simultánea esté desactivada"), speakOnDemand=True)
+	def script_traducirUltimoHablado(self, gesture):
+		ordenes.ultimoHablado(self)
+
+	# Translators: Description of the command that translates the navigator object.
+	@script(description=_("Traduce el objeto del navegador"), speakOnDemand=True)
+	def script_traducirObjeto(self, gesture):
+		ordenes.traducirObjeto(self)
+
+	# Translators: Description of the command that translates the word at the review cursor.
+	@script(description=_("Traduce la palabra del cursor de revisión"), speakOnDemand=True)
+	def script_traducirPalabra(self, gesture):
+		ordenes.traducirUnidad(self, textInfos.UNIT_WORD)
+
+	# Translators: Description of the command that translates the line at the review cursor.
+	@script(description=_("Traduce la línea del cursor de revisión"), speakOnDemand=True)
+	def script_traducirLinea(self, gesture):
+		ordenes.traducirUnidad(self, textInfos.UNIT_LINE)
+
+	# Translators: Description of the command that translates the paragraph at the review cursor.
+	@script(description=_("Traduce el párrafo del cursor de revisión"), speakOnDemand=True)
+	def script_traducirParrafo(self, gesture):
+		ordenes.traducirUnidad(self, textInfos.UNIT_PARAGRAPH)
+
+	# Translators: Description of the command that replaces the selected text with its translation.
+	@script(description=_("Sustituye el texto seleccionado en un campo de edición por su traducción"))
+	def script_sustituirSeleccion(self, gesture):
+		ordenes.sustituirSeleccion(self)
+
+	# Translators: Description of the command that waits for the number of a favourite language pair.
+	@script(description=_("Elige un par de idiomas favorito: después pulse su número"), speakOnDemand=True)
+	def script_elegirFavorito(self, gesture):
+		pares = configuracion.favoritos()
+		if not pares:
+			ordenes.usarFavorito(self, 1)  # explica cómo añadirlos
+			return
+		self._abrirCifras("favoritos", _("Pulse el número del favorito.") + " " + ". ".join(
+			f"{n}, {ordenes.nombrePar(o, d)}" for n, (o, d) in enumerate(pares, 1)))
+
+	# Translators: Description of the command that switches to the next favourite language pair.
+	@script(description=_("Cambia al siguiente par de idiomas favorito"), speakOnDemand=True)
+	def script_siguienteFavorito(self, gesture):
+		ordenes.siguienteFavorito(self)
+
+	# Translators: Description of the command that toggles two-way translation.
+	@script(description=_("Activa o desactiva la traducción en los dos sentidos de los textos que se piden"), speakOnDemand=True)
+	def script_dosSentidos(self, gesture):
+		c = configuracion.conf()
+		c["dosSentidos"] = not c["dosSentidos"]
+		if not c["dosSentidos"]:
+			# Translators: Announced when two-way translation is turned off.
+			self.interceptor.anunciar(_("Traducción en los dos sentidos desactivada"))
+			return
+		self.interceptor.anunciar(_("Traducción en los dos sentidos activada: lo que ya esté en {a} se traducirá a {b}").format(
+			a=nombreIdioma(configuracion.destino()), b=nombreIdioma(configuracion.segundoIdioma())))
+
+	# Translators: Description of the command that toggles clipboard watching.
+	@script(description=_("Activa o desactiva la traducción automática de lo que se copia al portapapeles"), speakOnDemand=True)
+	def script_vigilarPortapapeles(self, gesture):
+		vigilantes.alternarPortapapeles(self)
+
+	# Translators: Description of the command that toggles subtitle translation.
+	@script(description=_("Activa o desactiva la traducción de subtítulos de vídeos y de los subtítulos en directo de Windows"), speakOnDemand=True)
+	def script_traducirSubtitulos(self, gesture):
+		vigilantes.alternarSubtitulos(self)
+
+	# Translators: Description of the command that toggles watching the navigator object.
+	@script(description=_("Activa o desactiva la vigilancia del objeto del navegador: traduce el texto nuevo que aparezca en él"), speakOnDemand=True)
+	def script_vigilarObjeto(self, gesture):
+		vigilantes.alternarObjeto(self)
+
+	# Translators: Description of the command that reviews recent translations with number keys.
+	@script(description=_("Repasa las últimas traducciones con las cifras; la misma cifra dos veces copia la traducción"), speakOnDemand=True)
+	def script_repasarUltimas(self, gesture):
+		if not self.interceptor.historial.entradas():
+			self.interceptor.anunciar(_("Todavía no hay ninguna traducción."))
+			return
+		self._abrirCifras("recientes", _("Pulse una cifra: 1 es la última traducción, 0 la décima. Repita la cifra para copiarla."))
+
+	# Translators: Description of the command that corrects the last translation.
+	@script(description=_("Corrige la última traducción: abre las traducciones corregidas con el último texto"))
+	def script_corregirUltima(self, gesture):
+		original, _origen, destino = funciones.ultimaEntrada(self)
+		traduccion = self.interceptor.ultimaTraduccion
+		entradas = self.interceptor.historial.entradas()
+		if entradas:
+			traduccion = entradas[0].traduccion
+		wx.CallAfter(self.abrirCorrecciones, original, traduccion, self.ultimaApp if original else "", destino)
+
+	# Translators: Description of the command that downloads the missing language.
+	@script(description=_("Descarga el idioma que falta para traducir el último texto que no se pudo traducir"))
+	def script_descargarIdiomaFalta(self, gesture):
+		wx.CallAfter(self.descargarIdiomaPendiente)
+
+	# Translators: Description of the command that opens the language assistant.
+	@script(description=_("Abre el asistente de idiomas: elegir de qué idiomas traducir y descargarlos"))
+	def script_asistente(self, gesture):
+		wx.CallAfter(self.abrirAsistente)
+
+	# Translators: Description of the command that toggles persistent braille translations.
+	@script(description=_("Activa o desactiva la traducción fija en la línea braille"), speakOnDemand=True)
+	def script_braillePersistente(self, gesture):
+		c = configuracion.conf()
+		c["braillePersistente"] = not (c["braillePersistente"] and c["brailleTraducido"])
+		if c["braillePersistente"]:
+			c["brailleTraducido"] = True
+			# Translators: Announced when persistent braille translation is turned on or off.
+			self.interceptor.anunciar(_("La traducción se queda en la línea braille hasta que cambie de sitio"))
+		else:
+			self.interceptor.anunciar(_("La traducción se muestra en braille como un mensaje pasajero"))
+
+	# Translators: Description of the command that opens the speed measurement dialog.
+	@script(description=_("Mide la velocidad de los modelos instalados en este equipo"))
+	def script_medirVelocidad(self, gesture):
+		wx.CallAfter(self.abrirVelocidad)
+
 	# Translators: Description of the command that shows the keys of the command layer.
 	@script(description=_("Muestra las teclas de la capa de órdenes"))
 	def script_ayudaCapa(self, gesture):
@@ -1107,10 +1405,28 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			("1", _("buscar la palabra en el diccionario")),
 			("2", _("traducir la página completa")),
 			("3", _("gestor de diccionarios")),
+			("4", _("traducir lo último que dijo NVDA")),
+			("5", _("traducir el objeto del navegador")),
+			("6", _("traducir la palabra del cursor de revisión")),
+			("7", _("traducir la línea del cursor de revisión")),
+			("8", _("traducir el párrafo del cursor de revisión")),
+			("9", _("siguiente par de idiomas favorito")),
+			("0", _("elegir un favorito por su número")),
+			(_("Mayús+{letra}").format(letra="S"), _("sustituir la selección por su traducción")),
+			(_("Mayús+{letra}").format(letra="C"), _("traducir lo que se copie al portapapeles")),
+			(_("Mayús+{letra}").format(letra="V"), _("traducir los subtítulos de vídeos")),
+			(_("Mayús+{letra}").format(letra="O"), _("vigilar el objeto del navegador")),
+			(_("Mayús+{letra}").format(letra="U"), _("repasar las últimas traducciones con las cifras")),
+			(_("Mayús+{letra}").format(letra="E"), _("corregir la última traducción")),
+			(_("Mayús+{letra}").format(letra="D"), _("descargar el idioma que falta")),
+			(_("Mayús+{letra}").format(letra="A"), _("asistente de idiomas")),
+			(_("Mayús+{letra}").format(letra="B"), _("traducción fija en la línea braille")),
+			(_("Mayús+{letra}").format(letra="I"), _("traducción en los dos sentidos")),
+			(_("Mayús+{letra}").format(letra="M"), _("medir la velocidad de los modelos")),
 			("H", _("esta ayuda")),
 		]
 		# Translators: Introduction of the command layer help.
-		intro = _("Pulse la tecla que haya asignado a la capa de órdenes y después una de estas letras. "
+		intro = _("Pulse la tecla que haya asignado a la capa de órdenes y después una de estas teclas. "
 			"Cualquier otra tecla, o la de la capa otra vez, la cierra.")
 		elementos = "".join(f"<li>{html.escape(t)}: {html.escape(d)}</li>" for t, d in teclas)
 		titulo = _("Capa de órdenes de XeTranslate")
@@ -1132,6 +1448,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._temporizadorInactivos.Stop()
 			if self.modoJuego:
 				self.modoJuego.detener()
+			if self.vigilantePortapapeles:
+				self.vigilantePortapapeles.detener()
+				self.vigilantePortapapeles = None
+			self.detenerSubtitulos()
 			self._guardarCaches()
 		except Exception:
 			log.debugWarning("XeTranslate: error al guardar la caché", exc_info=True)

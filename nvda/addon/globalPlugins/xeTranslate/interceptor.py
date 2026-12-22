@@ -24,7 +24,6 @@ import time
 from dataclasses import dataclass, field
 from typing import Optional
 
-import addonHandler
 import api
 import braille
 import controlTypes
@@ -34,11 +33,13 @@ from logHandler import log
 from speech.commands import CharacterModeCommand, LangChangeCommand
 from speech.priorities import Spri
 
-from . import configuracion, sonidos
+from . import configuracion, memoria, sonidos
 from .historial import CacheApps, Historial
 from .xetranslate import JOB_DONE, PRIO_NORMAL, TF_KEEP_TARGET, TF_MIXED, XeTranslateError
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 try:
 	from speech.extensions import filter_speechSequence, pre_speechCanceled
@@ -143,6 +144,10 @@ class Interceptor:
 		self.ultimoAviso = ""
 		self.ultimoItem = None
 		self._dudosa = False
+		self.correcciones = memoria.Correcciones()
+		self._dicho: list = []  # lo último que dijo NVDA (solo en memoria), para traducirlo a petición
+		self._horaDicho = 0.0
+		self._horaBraille = 0.0
 		self._codigoSpeak = getattr(getattr(speech, "speech", speech), "speak").__code__
 		try:
 			self._codigoMensaje = getattr(speech, "speech", speech).speakMessage.__code__
@@ -177,6 +182,9 @@ class Interceptor:
 	def guardarCache(self) -> None:
 		self._cache.guardar()
 
+	def recordadas(self) -> list:
+		return self._cache.recordadas()
+
 	# ------------------------------------------------------------ voz propia
 	def anunciar(self, mensaje: str, interrumpir: bool = False) -> None:
 		"""Pronuncia un mensaje del complemento sin traducirlo (y lo muestra en braille)."""
@@ -186,12 +194,50 @@ class Interceptor:
 			pass
 		self._hablarSinFiltro([mensaje], None, Spri.NOW if interrumpir else Spri.NORMAL)
 
+	def decirTraduccion(self, texto: str, destino: str, voz: bool = True, enBraille: bool = True) -> None:
+		"""Dice una traducción pedida, con la voz de su idioma si está activado el cambio de voz, y la muestra en braille."""
+		if enBraille:
+			self.mostrarBraille(texto)
+		if voz:
+			secuencia = [texto]
+			if configuracion.conf()["cambiarIdiomaVoz"] and destino:
+				secuencia.insert(0, LangChangeCommand(destino.replace("-", "_")))
+			self._hablarSinFiltro(secuencia, None, Spri.NORMAL)
+
 	def _hablarSinFiltro(self, secuencia, nivel, prioridad) -> None:
 		self._reentrada += 1
 		try:
 			speech.speak(secuencia, symbolLevel=nivel, priority=prioridad)
 		finally:
 			self._reentrada -= 1
+
+	def mostrarBraille(self, texto: str, persistente: bool | None = None) -> None:
+		"""Muestra una traducción en la línea braille.
+
+		Usa el mensaje de NVDA (braille.handler.message). Si se pide persistente, se detiene el temporizador que
+		lo quita: queda como con «Mostrar mensajes: indefinidamente», hasta que una pulsación del usuario haga que
+		NVDA escriba otra cosa (cambio de foco, movimiento del cursor...). NVDA dice un objeto en varias partes
+		(título del diálogo, control...): las que llegan seguidas se juntan para no perder la primera."""
+		if persistente is None:
+			persistente = bool(configuracion.conf()["braillePersistente"])
+		try:
+			h = braille.handler
+			ahora = time.monotonic()
+			if persistente:
+				previo = getattr(self, "_textoBraille", "")
+				if (previo and ahora - self._horaBraille < 0.6 and len(previo) < 1000
+						and getattr(h, "buffer", None) is getattr(h, "messageBuffer", 0) and texto not in previo):
+					texto = previo + " " + texto
+			h.message(texto)
+			self._textoBraille = texto
+			self._horaBraille = ahora
+			if persistente and getattr(h, "buffer", None) is getattr(h, "messageBuffer", 0):
+				temporizador = getattr(h, "_messageCallLater", None)
+				if temporizador:
+					temporizador.Stop()
+					h._messageCallLater = None
+		except Exception:
+			log.debugWarning("XeTranslate: no se pudo mostrar la traducción en braille", exc_info=True)
 
 	# ------------------------------------------------------------ cancelación
 	def alCancelar(self) -> None:
@@ -218,13 +264,43 @@ class Interceptor:
 	# ------------------------------------------------------------ filtro
 	def filtrar(self, secuencia):
 		"""Punto de extensión: debe volver de inmediato y no lanzar nunca."""
-		if self._reentrada or not self.plugin.posibleTraducir:
+		if self._reentrada:
+			return secuencia
+		self._recordarDicho(secuencia)
+		if not self.plugin.posibleTraducir:
 			return secuencia
 		try:
 			return self._filtrar(secuencia)
 		except Exception:
 			log.error("XeTranslate: error en el filtro de voz; se conserva la voz original", exc_info=True)
 			return secuencia
+
+	def _recordarDicho(self, secuencia) -> None:
+		"""Guarda lo último que dice NVDA, solo en memoria, para la orden «traducir lo último que dijo NVDA».
+
+		No guarda deletreos, letras sueltas ni nada de un campo protegido (contraseñas)."""
+		try:
+			if any(isinstance(x, CharacterModeCommand) for x in secuencia):
+				return
+			texto = " ".join(x.strip() for x in secuencia if isinstance(x, str) and x.strip())
+			if _contarLetras(texto) < 2:
+				return
+			foco = api.getFocusObject()
+			if foco and (foco.role == getattr(controlTypes.Role, "PASSWORDEDIT", None)
+					or getattr(controlTypes.State, "PROTECTED", None) in foco.states):
+				return
+			ahora = time.monotonic()
+			# Un mismo cambio de foco llega en varias llamadas seguidas: se juntan.
+			if ahora - self._horaDicho > 0.35 or sum(map(len, self._dicho)) > 1500:
+				self._dicho = []
+			self._dicho.append(texto)
+			self._horaDicho = ahora
+		except Exception:
+			log.debugWarning("XeTranslate: no se pudo recordar el último texto hablado", exc_info=True)
+
+	@property
+	def ultimoDicho(self) -> str:
+		return "\n".join(self._dicho)
 
 	def _parametrosLlamada(self):
 		"""Prioridad y nivel de símbolos de la llamada a speech.speak en curso.
@@ -264,7 +340,9 @@ class Interceptor:
 		return True
 
 	def _filtrar(self, secuencia):
-		if _vozSilenciada():
+		c = configuracion.conf()
+		# Con la voz apagada solo se traduce si la traducción se muestra en braille.
+		if _vozSilenciada() and not c["brailleTraducido"]:
 			return secuencia
 		aPeticion = _modoAPeticion()
 		if aPeticion and not _hablaAPeticion():
@@ -274,7 +352,6 @@ class Interceptor:
 			return secuencia
 		if any(isinstance(x, CharacterModeCommand) for x in secuencia):
 			return secuencia  # deletreo: nunca se traduce
-		c = configuracion.conf()
 		if c["soloMensajes"] and not self._esMensaje():
 			return secuencia
 		minimo = int(c["longitudMinima"])
@@ -288,16 +365,17 @@ class Interceptor:
 		texto = " ".join(t for _i, t in indices)
 		self.ultimoOriginal = texto
 		claves = [(ctx.app, ctx.origen, ctx.destino, t) for _i, t in indices]
-		cacheados = [self._cache.obtener(k) for k in claves]
+		cacheados = [self._conocida(k) for k in claves]
 		if all(v is not None for v in cacheados):
 			return self._reconstruir(secuencia, indices, cacheados, ctx)
 		nucleo = self.plugin.nucleo
 		if not nucleo.xt:
 			return secuencia
+		nucleo.usarGlosarioDe(ctx.app)
 		flags = (TF_KEEP_TARGET if c["conservarDestino"] else 0) | (TF_MIXED if c["mezclaIdiomas"] else 0)
 		try:
 			trabajo = nucleo.xt.translate_async(
-				[t for _i, t in indices], ctx.origen, ctx.destino, flags, PRIO_NORMAL, self._generacion,
+				[self._preparar(t) for _i, t in indices], ctx.origen, ctx.destino, flags, PRIO_NORMAL, self._generacion,
 			)
 		except XeTranslateError:
 			log.debugWarning("XeTranslate: no se pudo encolar la traducción", exc_info=True)
@@ -330,6 +408,41 @@ class Interceptor:
 		self._asegurarTemporizador()
 		return []
 
+	@staticmethod
+	def _preparar(texto: str) -> str:
+		return memoria.limpiar(texto) if configuracion.conf()["guionesBajos"] else texto
+
+	def _conocida(self, clave):
+		"""Traducción ya conocida: corregida por el usuario, de la caché, o de un texto igual salvo los números."""
+		app, origen, destino, texto = clave
+		v = self.correcciones.buscar(app, origen, destino, texto)
+		if v is None:
+			v = self._cache.obtener(clave)
+		if v is None and configuracion.conf()["patronesNumeros"]:
+			p = memoria.clavePatron(texto)
+			if p:
+				plantilla = self._cache.obtener((app, origen, destino, p[0]))
+				if plantilla is not None:
+					v = memoria.rellenar(plantilla, p[1])
+		return v
+
+	def _guardar(self, clave, traduccion: str) -> None:
+		self._cache.poner(clave, traduccion)
+		if configuracion.conf()["patronesNumeros"] and traduccion != clave[-1]:
+			p = memoria.hacerPlantilla(clave[-1], traduccion, clave[-2])
+			if p:
+				self._cache.poner(clave[:-1] + (p[0],), p[1])
+
+	def _avisarFaltas(self, item: dict, destino: str) -> None:
+		"""Si un tramo quedó sin traducir porque falta el modelo de su idioma, el complemento puede ofrecerlo."""
+		avisar = getattr(self.plugin, "faltaIdioma", None)
+		if avisar is None:
+			return
+		for s in item.get("segments", []):
+			if s.get("reason") == "sin_modelo" and s.get("src"):
+				avisar(s["src"], destino, int(s.get("end", 0)) - int(s.get("start", 0)), float(s.get("confidence", 1) or 0))
+				return
+
 	def _recoger(self, trabajo, claves) -> Optional[list]:
 		"""Textos traducidos de un trabajo terminado, o None si falló.
 
@@ -348,12 +461,14 @@ class Interceptor:
 			original = k[-1]
 			idioma = (it.get("detected") or {}).get("lang") or k[-3]
 			t = it.get("text", "")
-			if not t or configuracion.filtrarIdioma(idioma):
+			if not t or t == self._preparar(original) or configuracion.filtrarIdioma(idioma):
 				t = original
 			elif configuracion.esDudosa(it):
 				self._dudosa = True
 			textos.append(t)
-			self._cache.poner(k, t)
+			if t == original:
+				self._avisarFaltas(it, k[-2])
+			self._guardar(k, t)
 			for w in it.get("warnings", []):
 				self.ultimoAviso = w.get("message", "")
 		return textos
@@ -381,10 +496,7 @@ class Interceptor:
 				prefijo.append(LangChangeCommand(ctx.origen.replace("-", "_")))
 			nueva = prefijo + [" ".join(cambiados)] + nueva
 		if c["brailleTraducido"]:
-			try:
-				braille.handler.message(self.ultimaTraduccion)
-			except Exception:
-				pass
+			self.mostrarBraille(self.ultimaTraduccion)
 		return nueva
 
 	# ------------------------------------------------------------ entrega en orden
@@ -504,8 +616,19 @@ class Interceptor:
 		if not nucleo.xt:
 			alTerminar(None, nucleo.error or _("El núcleo de traducción no está disponible."))
 			return
+		app = getattr(self.plugin, "ultimaApp", "")
+		corregida = self.correcciones.buscar(app, origen, destino, texto)
+		if corregida is not None:
+			self.ultimoItem = None
+
+			def entregar():
+				self.historial.anadir(_("traducción pedida"), origen, destino, texto, corregida)
+				alTerminar(corregida, "")
+			wx.CallLater(10, entregar)
+			return
+		nucleo.usarGlosarioDe(app)
 		try:
-			trabajo = nucleo.xt.translate_async([texto], origen, destino, (TF_KEEP_TARGET if conservar else 0) | TF_MIXED, 2, -1)
+			trabajo = nucleo.xt.translate_async([self._preparar(texto)], origen, destino, (TF_KEEP_TARGET if conservar else 0) | TF_MIXED, 2, -1)
 		except XeTranslateError as e:
 			alTerminar(None, str(e))
 			return
@@ -527,6 +650,10 @@ class Interceptor:
 					avisos = "; ".join(w.get("message", "") for w in item.get("warnings", []))
 					resultado = (item.get("text", ""), avisos if item.get("status") == "kept" else "")
 					self.ultimoItem = item
+					if item.get("status") == "kept":
+						self._avisarFaltas(item, destino)
+						if resultado[0] == self._preparar(texto):
+							resultado = (texto, resultado[1])
 					if resultado[0] and resultado[0] != texto:
 						dudosa = configuracion.esDudosa(item)
 						self.historial.anadir(_("traducción pedida"), origen, destino, texto, resultado[0], dudosa)

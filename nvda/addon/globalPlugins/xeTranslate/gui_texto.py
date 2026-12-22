@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import time
 
-import addonHandler
 import api
 import controlTypes
 import core
@@ -30,7 +29,9 @@ from . import configuracion
 from .controles import instalarAyuda, ponerAyuda
 from .idiomas import nombreIdioma
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 
 def idiomasInstalados(plugin, campo: str) -> list:
@@ -119,6 +120,7 @@ class DialogoResultado(wx.Dialog):
 		self.txtTraduccion.SetFocus()
 
 	def _copiar(self, texto: str) -> None:
+		self.plugin.ignorarPortapapeles()
 		if texto and api.copyToClip(texto):
 			# Translators: Announced after copying text to the clipboard.
 			self.plugin.interceptor.anunciar(_("Copiado al portapapeles"))
@@ -375,6 +377,7 @@ def _pegar(plugin, texto: str) -> None:
 		anterior = api.getClipData()
 	except Exception:
 		anterior = ""
+	plugin.ignorarPortapapeles()
 	if not api.copyToClip(texto):
 		plugin.interceptor.anunciar(_("No se pudo usar el portapapeles para pegar."))
 		return

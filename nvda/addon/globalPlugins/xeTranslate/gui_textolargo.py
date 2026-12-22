@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import os
 
-import addonHandler
 import api
 import gui
 import wx
@@ -26,7 +25,9 @@ from .gui_archivo import comodin, textoProgreso
 from .gui_texto import idiomasInstalados
 from .idiomas import nombreIdioma, tiempoLegible
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 
 class DialogoTextoLargo(wx.Dialog):

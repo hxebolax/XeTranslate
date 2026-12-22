@@ -502,7 +502,10 @@ class XeTranslate:
 	def translate(self, text: str, src: str = "auto", tgt: str = "es", flags: int = TF_DEFAULTS) -> str:
 		return self.translate_info(text, src, tgt, flags)[0]
 
-	def translate_with_model(self, model_id: str, text: str, flags: int = TF_DEFAULTS) -> tuple:
+	def translate_with_model(self, model_id: str, text: str, flags: int = TF_DEFAULTS, src: str = "", tgt: str = "") -> tuple:
+		"""Traduce con un modelo concreto. Los multilingües (NLLB, M2M-100, SMaLL-100) necesitan src y tgt."""
+		if src or tgt:
+			model_id = f"{model_id}|{src}>{tgt}"
 		datos = text.encode("utf-8")
 		pt = c_void_p()
 		pi = c_void_p()

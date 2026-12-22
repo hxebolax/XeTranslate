@@ -439,7 +439,20 @@ XT_API xt_status XT_CALL xt_translate_with_model(xt_handle h, const char* id, co
 		if (!out_text || !id) {
 			throw Error(XT_E_INVALID_ARG, "Argumentos nulos.");
 		}
-		auto r = inst(h).traducir({texto_de(texto, lon)}, "", "", banderas, nullptr, id);
+		// «id|origen>destino»: los multilingües necesitan saber los idiomas; los demás usan los suyos.
+		std::string modelo = id, o, d;
+		const size_t barra = modelo.find('|');
+		if (barra != std::string::npos) {
+			const std::string par = modelo.substr(barra + 1);
+			const size_t mayor = par.find('>');
+			if (mayor == std::string::npos) {
+				throw Error(XT_E_INVALID_ARG, "Par de idiomas no válido: se espera «modelo|origen>destino».");
+			}
+			o = par.substr(0, mayor);
+			d = par.substr(mayor + 1);
+			modelo.resize(barra);
+		}
+		auto r = inst(h).traducir({texto_de(texto, lon)}, o, d, banderas, nullptr, modelo);
 		char* t = duplicar_bufer(r["items"][0].value("text", ""));
 		if (out_info) {
 			try {

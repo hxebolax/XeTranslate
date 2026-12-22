@@ -42,7 +42,9 @@ from . import configuracion
 from .actualizador_firma import firmaValida
 from .controles import instalarAyuda, ponerAyuda
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 NOMBRE = "xeTranslate"
 REPO = "hxebolax/XeTranslate"

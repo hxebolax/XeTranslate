@@ -12,13 +12,14 @@ from __future__ import annotations
 import json
 import os
 
-import addonHandler
 import config
 import globalVars
 import languageHandler
 from logHandler import log
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 SECCION = "xeTranslate"
 
@@ -56,7 +57,7 @@ ESPECIFICACION = {
 	"maxModelos": "integer(default=2, min=1, max=4)",
 	"cache": "integer(default=4000, min=0, max=50000)",
 	"pivote": "boolean(default=True)",
-	"familia": "option('firefox', 'opusmt', 'argos', 'hplt', default='firefox')",
+	"familia": "option('firefox', 'opusmt', 'softcatala', 'argos', 'hplt', default='firefox')",
 	"red": "boolean(default=True)",
 	"buscarActualizaciones": "boolean(default=True)",
 	"actualizarRecursos": "boolean(default=True)",
@@ -83,6 +84,21 @@ ESPECIFICACION = {
 	"carpetaOrigen": "string(default='')",
 	"carpetaDestino": "string(default='')",
 	"borrarAlDesinstalar": "boolean(default=False)",
+	# Novedades de la versión 1.1.3
+	"dosSentidos": "boolean(default=False)",
+	"segundoIdioma": "string(default='')",
+	"favoritos": "string(default='[]')",
+	"guionesBajos": "boolean(default=True)",
+	"patronesNumeros": "boolean(default=True)",
+	"braillePersistente": "boolean(default=False)",
+	"avisoInicio": "option('voz', 'sonido', 'ninguno', default='voz')",
+	"idiomaFaltante": "option('no', 'voz', 'dialogo', default='voz')",
+	"portapapelesAmbito": "option('aplicacion', 'todas', default='aplicacion')",
+	"subtitulosFuente": "option('auto', 'web', 'directos', default='auto')",
+	"subtitulosSalida": "option('todo', 'voz', 'braille', default='todo')",
+	"subtitulosIntervalo": "integer(default=400, min=150, max=3000)",
+	"subtitulosEspera": "integer(default=900, min=0, max=5000)",
+	"subtitulosPropios": "boolean(default=False)",
 }
 
 # Puntuación (media del logaritmo de la probabilidad por token) por debajo de la cual una
@@ -92,7 +108,8 @@ ESPECIFICACION = {
 # Medido con 10 frases correctas y 10 sin sentido (inglés a español, diciembre de 2026): peor correcta /
 # media de las sin sentido: Firefox -0.19/-0.25, OPUS-MT -0.44/-0.33, Argos -0.25/-0.32, NLLB -0.37/-1.16,
 # M2M100 -0.51/-0.98. Los umbrales dejan margen bajo la peor frase correcta para no sonar sin motivo.
-UMBRAL_DUDOSO = {"firefox": -0.3, "opusmt": -0.6, "argos": -0.45, "hplt": -0.6, "nllb": -0.65, "m2m100": -0.75}
+UMBRAL_DUDOSO = {"firefox": -0.3, "opusmt": -0.6, "argos": -0.45, "hplt": -0.6, "nllb": -0.65,
+	"m2m100": -0.75, "small100": -0.75, "softcatala": -0.6}
 
 
 def esDudosa(item: dict) -> bool:
@@ -148,6 +165,33 @@ def destino() -> str:
 	"""Idioma destino configurado o, si está vacío, el de la interfaz de NVDA."""
 	d = conf()["destino"]
 	return d or idiomaNVDA()
+
+
+def segundoIdioma() -> str:
+	"""Idioma al que se traduce lo que ya está en el idioma de destino (dos sentidos y sustituir la
+	selección): el elegido, el de «Escribir traducido» o el inglés. Vacío si coincide con el destino."""
+	c = conf()
+	base = destino().split("-")[0].lower()
+	for d in (c["segundoIdioma"], c["escribirDestino"], "en", idiomaNVDA()):
+		if d and d.split("-")[0].lower() != base:
+			return d
+	return ""
+
+
+MAX_FAVORITOS = 9
+
+
+def favoritos() -> list:
+	"""Pares de idiomas favoritos: [(origen, destino)], como mucho nueve."""
+	try:
+		datos = json.loads(conf()["favoritos"] or "[]")
+		return [(str(o), str(d)) for o, d in datos if o and d][:MAX_FAVORITOS]
+	except (ValueError, TypeError):
+		return []
+
+
+def guardarFavoritos(pares: list) -> None:
+	conf()["favoritos"] = json.dumps([list(p) for p in pares[:MAX_FAVORITOS]])
 
 
 def carpetaDatos() -> str:
@@ -218,8 +262,8 @@ def guardarPreferido(src: str, tgt: str, modelo: str) -> None:
 def configNucleo() -> dict:
 	"""Traduce la configuración del complemento a la configuración JSON de la DLL."""
 	c = conf()
-	# Los multilingües (NLLB, M2M100, OPUS-MT de grupo) van siempre después de los bilingües.
-	orden = ["firefox", "opusmt", "argos", "hplt", "nllb", "m2m100"]
+	# Los multilingües (NLLB, SMaLL-100, M2M-100, OPUS-MT de grupo) van siempre después de los bilingües.
+	orden = ["firefox", "softcatala", "opusmt", "argos", "hplt", "nllb", "small100", "m2m100"]
 	familias = [c["familia"]] + [f for f in orden if f != c["familia"]]
 	return {
 		"network_enabled": bool(c["red"]),
@@ -264,14 +308,16 @@ def _validar(clave: str, valor):
 	return None
 
 
-def exportar(ruta: str, glosario: list) -> int:
-	"""Guarda todas las opciones y el glosario en un archivo JSON. Devuelve cuántas opciones."""
+def exportar(ruta: str, glosario: list, correcciones: list = ()) -> int:
+	"""Guarda todas las opciones, el glosario y las traducciones corregidas en un archivo JSON.
+	Devuelve cuántas opciones."""
 	c = conf()
 	opciones = {}
 	for clave in ESPECIFICACION:
 		v = c[clave]
 		opciones[clave] = v if isinstance(v, (bool, int, str)) else str(v)
-	datos = {"schema": 1, "complemento": "xeTranslate", "opciones": opciones, "glosario": glosario}
+	datos = {"schema": 1, "complemento": "xeTranslate", "opciones": opciones, "glosario": glosario,
+		"correcciones": list(correcciones)}
 	tmp = ruta + ".tmp"
 	with open(tmp, "w", encoding="utf-8") as f:
 		json.dump(datos, f, ensure_ascii=False, indent=1)
@@ -280,7 +326,7 @@ def exportar(ruta: str, glosario: list) -> int:
 
 
 def importar(ruta: str) -> tuple:
-	"""Carga las opciones válidas de un archivo exportado. Devuelve (opciones aplicadas, glosario o None)."""
+	"""Carga las opciones válidas de un archivo exportado. Devuelve (opciones aplicadas, glosario o None, correcciones)."""
 	with open(ruta, "r", encoding="utf-8-sig") as f:
 		datos = json.load(f)
 	if not isinstance(datos, dict) or datos.get("complemento") != "xeTranslate" or not isinstance(datos.get("opciones"), dict):
@@ -294,9 +340,10 @@ def importar(ruta: str) -> tuple:
 		if v is None:
 			log.warning("XeTranslate: opción importada no válida, se ignora: %s", clave)
 			continue
-		if clave in ("perfiles", "preferidos"):
+		if clave in ("perfiles", "preferidos", "favoritos"):
 			try:
-				if not isinstance(json.loads(v or "{}"), dict):
+				vacio, tipo = ("[]", list) if clave == "favoritos" else ("{}", dict)
+				if not isinstance(json.loads(v or vacio), tipo):
 					continue
 			except ValueError:
 				continue
@@ -305,4 +352,5 @@ def importar(ruta: str) -> tuple:
 	glosario = datos.get("glosario")
 	if not isinstance(glosario, list) or not all(isinstance(e, dict) for e in glosario):
 		glosario = None
-	return aplicadas, glosario
+	correcciones = datos.get("correcciones")
+	return aplicadas, glosario, correcciones if isinstance(correcciones, list) else []

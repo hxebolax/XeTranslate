@@ -54,7 +54,8 @@ except ImportError:
 # Traducciones: el módulo vive dentro del complemento, así que usa su catálogo.
 if _EN_NVDA:
 	try:
-		addonHandler.initTranslation()
+		from .idioma_ui import iniciar as _iniciarTraduccion
+		_iniciarTraduccion()
 	except Exception:
 		pass
 try:

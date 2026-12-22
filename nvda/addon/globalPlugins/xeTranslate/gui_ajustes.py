@@ -11,7 +11,6 @@ del panel, Control+AvPág y Control+RePág cambian de pestaña (además de las f
 
 from __future__ import annotations
 
-import addonHandler
 import gui
 import wx
 from gui import guiHelper, nvdaControls
@@ -23,7 +22,9 @@ from .controles import (CheckListBoxAccesible, ListaAccesible, abrirDialogoLista
 from .idiomas import nombreIdioma
 from .xetranslate import XeTranslateError
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 
 def listaIdiomas(plugin, incluirAuto: bool = False, incluirVacio: str = "") -> tuple:
@@ -69,7 +70,12 @@ class PanelAjustes(SettingsPanel):
 	title = _("XeTranslate (traductor)")
 	plugin = None  # lo asigna el GlobalPlugin
 
-	FAMILIAS = ["firefox", "opusmt", "argos", "hplt"]
+	FAMILIAS = ["firefox", "opusmt", "softcatala", "argos", "hplt"]
+	INICIOS = ["voz", "sonido", "ninguno"]
+	FALTAS = ["no", "voz", "dialogo"]
+	AMBITOS = ["aplicacion", "todas"]
+	FUENTES = ["auto", "web", "directos"]
+	SALIDAS = ["todo", "voz", "braille"]
 	AVISOS = ["ninguno", "fases", "hitos"]
 	FILTROS = ["ninguno", "nunca", "solo"]
 
@@ -85,6 +91,8 @@ class PanelAjustes(SettingsPanel):
 		("cachePersistente", "cachePersistente"), ("pivote", "pivote"),
 		("actualizaciones", "buscarActualizaciones"), ("recursos", "actualizarRecursos"),
 		("borrarTodo", "borrarAlDesinstalar"),
+		("dosSentidos", "dosSentidos"), ("braillePersistente", "braillePersistente"), ("guiones", "guionesBajos"),
+		("patrones", "patronesNumeros"), ("subPropios", "subtitulosPropios"),
 	)
 	# Números: (atributo, clave)
 	NUMEROS = (
@@ -92,6 +100,13 @@ class PanelAjustes(SettingsPanel):
 		("nAlternativas", "alternativas"), ("nHistorial", "historial"), ("juego", "intervaloJuego"),
 		("haz", "haz"), ("hilos", "hilosModelo"), ("trab", "trabajadores"), ("maxm", "maxModelos"), ("cache", "cache"),
 		("inactivos", "descargarInactivos"), ("descargas", "descargasParalelas"),
+		("subIntervalo", "subtitulosIntervalo"), ("subEspera", "subtitulosEspera"),
+	)
+	# Listas de opciones: (atributo, clave, valores)
+	LISTAS = (
+		("filtro", "filtroIdiomas", FILTROS), ("familia", "familia", FAMILIAS), ("avisos", "avisosDescarga", AVISOS),
+		("inicio", "avisoInicio", INICIOS), ("falta", "idiomaFaltante", FALTAS), ("portAmbito", "portapapelesAmbito", AMBITOS),
+		("subFuente", "subtitulosFuente", FUENTES), ("subSalida", "subtitulosSalida", SALIDAS),
 	)
 
 	def makeSettings(self, settingsSizer):
@@ -103,6 +118,7 @@ class PanelAjustes(SettingsPanel):
 		self._crearDeteccion()
 		self._crearSonidos()
 		self._crearHerramientas()
+		self._crearVigilancia()
 		self._crearMotor()
 		self._crearDescargas()
 		self._crearPerfiles()
@@ -152,9 +168,14 @@ class PanelAjustes(SettingsPanel):
 		# Translators: First option of the fallback language: keep the original text.
 		self._codR, nombresR = listaIdiomas(self.plugin, incluirVacio=_("No suponer: conservar el original"))
 		self.reserva = sh.addLabeledControl(_("Si no se detecta el &idioma, suponer:"), wx.Choice, choices=nombresR)
+		self.dosSentidos = sh.addItem(wx.CheckBox(p, label=_("Traducir en los dos &sentidos los textos que se piden")))
+		self._cod2, nombres2 = listaIdiomas(self.plugin, incluirVacio=_("El de «Escribir traducido» o inglés"))
+		# Translators: Label of the second language: what is already in the target language is translated to it.
+		self.segundo = sh.addLabeledControl(_("Segundo idioma, &para lo que ya está en el de destino:"), wx.Choice, choices=nombres2)
 		self.alIniciar = sh.addItem(wx.CheckBox(p, label=_("Activar la traducción al i&niciar NVDA")))
 		self.red = sh.addItem(wx.CheckBox(p, label=_("Permitir la conexión a Inte&rnet para descargar modelos y diccionarios")))
 		botones = guiHelper.ButtonHelper(wx.HORIZONTAL)
+		bAsistente = botones.addButton(p, label=_("Asistente de idio&mas..."))
 		bGestor = botones.addButton(p, label=_("&Gestor de modelos..."))
 		bDic = botones.addButton(p, label=_("Diccionarios sin cone&xión..."))
 		sh.addItem(botones)
@@ -166,12 +187,19 @@ class PanelAjustes(SettingsPanel):
 			"instalado que llegue a este idioma (directamente o a través del inglés)."))
 		A(self.reserva, _("Qué idioma suponer cuando la detección no está segura, por ejemplo con palabras sueltas como "
 			"«OK». «Conservar el original» deja ese texto sin traducir. Aconsejado: el idioma que más lee, normalmente inglés."))
+		A(self.dosSentidos, _("Al traducir la selección, el portapapeles, lo último que dijo NVDA u otro texto que usted pida: si ya "
+			"está en el idioma de destino, se traduce al segundo idioma. Así una sola orden sirve para leer lo que recibe y para "
+			"preparar lo que envía. No afecta a la traducción simultánea."))
+		A(self.segundo, _("Idioma al que se traduce lo que ya está en el de destino. Lo usan la opción anterior y la orden de "
+			"sustituir la selección por su traducción, que siempre trabaja en los dos sentidos."))
 		A(self.alIniciar, _("Si se marca, la traducción simultánea queda activa cada vez que arranca NVDA. Si no, se activa "
 			"desde el menú Herramientas, XeTranslate, o con la tecla que usted asigne en Gestos de entrada."))
 		A(self.red, _("Permite que XeTranslate use Internet, solo para actualizar los catálogos y descargar modelos, "
 			"diccionarios y actualizaciones. Si lo desmarca, nada sale del equipo. La traducción nunca usa Internet."))
+		A(bAsistente, _("Pregunta de qué idiomas quiere traducir y descarga lo necesario. Es la forma más sencilla de empezar."))
 		A(bGestor, _("Abre el gestor de modelos para descargar, quitar, verificar, exportar o importar modelos de idioma."))
 		A(bDic, _("Abre el gestor de diccionarios bilingües sin conexión (FreeDict) para consultar palabras sueltas."))
+		bAsistente.Bind(wx.EVT_BUTTON, lambda e: self.plugin.abrirAsistente())
 		bGestor.Bind(wx.EVT_BUTTON, lambda e: self.plugin.abrirGestor())
 		bDic.Bind(wx.EVT_BUTTON, lambda e: self.plugin.abrirDiccionarios())
 		self._cerrarPagina(p, sh)
@@ -184,6 +212,8 @@ class PanelAjustes(SettingsPanel):
 		self.voz = sh.addItem(wx.CheckBox(p, label=_("Cam&biar la voz al idioma destino")))
 		self.lectura = sh.addItem(wx.CheckBox(p, label=_("Traducir la &lectura continua")))
 		self.braille = sh.addItem(wx.CheckBox(p, label=_("Mostrar la traducción en braill&e")))
+		self.braillePersistente = sh.addItem(wx.CheckBox(p, label=_("De&jar fija la traducción en braille hasta cambiar de sitio")))
+		self.guiones = sh.addItem(wx.CheckBox(p, label=_("Separar las palabras unidas con &guiones bajos antes de traducir")))
 		self.bilingue = sh.addItem(wx.CheckBox(p, label=_("Modo bili&ngüe: decir el original y después la traducción")))
 		self.soloMensajes = sh.addItem(wx.CheckBox(p, label=_("Traducir &solo los mensajes y notificaciones")))
 		self.filtro = sh.addLabeledControl(_("&Filtro de idiomas:"), wx.Choice, choices=[
@@ -200,6 +230,11 @@ class PanelAjustes(SettingsPanel):
 		A(self.lectura, _("Traduce también la lectura continua (NVDA+Flecha abajo). Desactívelo si quiere leer documentos "
 			"largos en su idioma original."))
 		A(self.braille, _("Muestra en la línea braille el texto traducido. Desactivado por defecto: el braille se queda con el original."))
+		A(self.braillePersistente, _("La traducción se queda en la línea braille mientras no se mueva, como el texto normal, en vez de "
+			"desaparecer a los pocos segundos. Necesita la opción anterior y que los mensajes en braille estén activados en NVDA. "
+			"Con la voz apagada también se traduce para el braille."))
+		A(self.guiones, _("Nombres como «guardar_archivo_nuevo» se traducen como «guardar archivo nuevo». Las rutas, direcciones "
+			"web y correos no se tocan. Aconsejado: activado."))
 		A(self.bilingue, _("Dice primero el texto original y después su traducción. Útil para aprender un idioma o comprobar "
 			"la traducción. También se cambia con la letra B de la capa de órdenes."))
 		A(self.soloMensajes, _("Traduce solo los avisos y notificaciones (mensajes de NVDA, de las aplicaciones y "
@@ -207,6 +242,7 @@ class PanelAjustes(SettingsPanel):
 		A(self.filtro, _("Permite no traducir nunca ciertos idiomas (por ejemplo, uno que usted entiende) o traducir solo "
 			"algunos. Los idiomas se marcan en la lista siguiente. Se aplica a la voz simultánea y a la página completa."))
 		A(self.idiomasFiltro, _("Idiomas a los que se aplica el filtro. Espacio marca o desmarca; Control+A marca todos."))
+		self.braille.Bind(wx.EVT_CHECKBOX, lambda e: (self.braillePersistente.Enable(self.braille.GetValue()), e.Skip()))
 		self.filtro.Bind(wx.EVT_CHOICE, lambda e: self.idiomasFiltro.Enable(self.filtro.GetSelection() > 0))
 		self._cerrarPagina(p, sh)
 
@@ -231,6 +267,8 @@ class PanelAjustes(SettingsPanel):
 		p, sh = self._pagina(_("Sonidos"))
 		self.sonidos = sh.addItem(wx.CheckBox(p, label=_("&Sonidos al activar y desactivar y en la capa de órdenes")))
 		self.sonidoTrad = sh.addItem(wx.CheckBox(p, label=_("Re&producir un sonido mientras se traduce un texto largo")))
+		self.inicio = sh.addLabeledControl(_("Al &empezar una traducción pedida:"), wx.Choice,
+			choices=[_("Decir «Traduciendo...»"), _("Solo un sonido"), _("Nada")])
 		self.dudoso = sh.addItem(wx.CheckBox(p, label=_("A&viso sonoro cuando una traducción parece dudosa")))
 		A = ponerAyuda
 		A(self.sonidos, _("Sonidos al activar y desactivar la traducción, al entrar y salir de la capa de órdenes, al "
@@ -238,6 +276,8 @@ class PanelAjustes(SettingsPanel):
 		A(self.sonidoTrad, _("Cuando traduce la selección, el portapapeles o un texto escrito y la traducción tarda (por "
 			"ejemplo, un texto largo), suena un aviso suave que se repite hasta que termina. La traducción simultánea de la "
 			"voz nunca suena. Aconsejado: activado."))
+		A(self.inicio, _("Qué ocurre al pedir la traducción de la selección, el portapapeles, una página o un texto reconocido: "
+			"decirlo con la voz, solo un sonido corto o nada."))
 		A(self.dudoso, _("Suena un aviso corto cuando el modelo tiene poca confianza en su traducción (por ejemplo, con texto "
 			"sin sentido o en un idioma mal detectado). Puede pedir alternativas con la letra N de la capa de órdenes."))
 		self._cerrarPagina(p, sh)
@@ -274,6 +314,34 @@ class PanelAjustes(SettingsPanel):
 			"avisa antes pero usa más procesador. Aconsejado: 1500."))
 		self._cerrarPagina(p, sh)
 
+	def _crearVigilancia(self):
+		# Translators: Title of the settings tab about subtitles and clipboard watching.
+		p, sh = self._pagina(_("Subtítulos y portapapeles"))
+		spin = nvdaControls.SelectOnFocusSpinCtrl
+		self.subFuente = sh.addLabeledControl(_("&Subtítulos que se traducen:"), wx.Choice, choices=[
+			_("Los del vídeo de la página o, si no hay, los subtítulos en directo de Windows"), _("Solo los del vídeo de la página"),
+			_("Solo los subtítulos en directo de Windows")])
+		self.subSalida = sh.addLabeledControl(_("&Decir los subtítulos con:"), wx.Choice,
+			choices=[_("Voz y braille"), _("Solo voz"), _("Solo braille")])
+		self.subPropios = sh.addItem(wx.CheckBox(p, label=_("Decir también los que &ya están en el idioma de destino")))
+		self.subEspera = sh.addLabeledControl(_("&Esperar a que el subtítulo deje de cambiar (milisegundos):"), spin, min=0, max=5000)
+		self.subIntervalo = sh.addLabeledControl(_("Leer los subtítulos cada (&milisegundos):"), spin, min=150, max=3000)
+		self.portAmbito = sh.addLabeledControl(_("&Traducir lo que se copie al portapapeles en:"), wx.Choice,
+			choices=[_("La aplicación donde se activa"), _("Todas las aplicaciones")])
+		A = ponerAyuda
+		A(self.subFuente, _("De dónde se leen los subtítulos al activar su traducción (Mayús+V en la capa de órdenes). Los del vídeo "
+			"funcionan en reproductores web como YouTube, Netflix, Prime Video o Vimeo, con los subtítulos activados. Los subtítulos en "
+			"directo de Windows 11 (Windows+Control+L) transcriben cualquier sonido del equipo."))
+		A(self.subSalida, _("Dónde se presenta la traducción. «Solo braille» deja oír el vídeo sin que hable NVDA."))
+		A(self.subPropios, _("Marcado, NVDA dice también los subtítulos que no hace falta traducir. Desmarcado, solo los de otros idiomas."))
+		A(self.subEspera, _("Los subtítulos automáticos aparecen palabra a palabra. NVDA traduce cada frase al terminar o cuando pasa este "
+			"tiempo sin cambios. Menos tiempo: responde antes pero parte más las frases. Aconsejado: 900."))
+		A(self.subIntervalo, _("Cada cuánto se miran los subtítulos o el objeto vigilado. Menos tiempo responde antes y usa más procesador. "
+			"Aconsejado: 400."))
+		A(self.portAmbito, _("Al activar la traducción automática del portapapeles (Mayús+C en la capa de órdenes), si vale solo para la "
+			"aplicación en la que está o para todas. Las contraseñas que copian los gestores de contraseñas no se leen."))
+		self._cerrarPagina(p, sh)
+
 	def _crearMotor(self):
 		p, sh = self._pagina(_("Motor y memoria"))
 		spin = nvdaControls.SelectOnFocusSpinCtrl
@@ -283,10 +351,13 @@ class PanelAjustes(SettingsPanel):
 		self.maxm = sh.addLabeledControl(_("Modelos cargados a la ve&z:"), spin, min=1, max=4)
 		self.cache = sh.addLabeledControl(_("Entradas de la caché de &traducciones:"), spin, min=0, max=50000)
 		self.cachePersistente = sh.addItem(wx.CheckBox(p, label=_("&Guardar las traducciones de cada aplicación entre sesiones")))
+		self.patrones = sh.addItem(wx.CheckBox(p, label=_("&Reutilizar las traducciones que solo cambian en los números")))
 		self.inactivos = sh.addLabeledControl(_("&Descargar de la memoria los modelos sin uso tras (minutos; 0 = nunca):"), spin, min=0, max=240)
 		self.pivote = sh.addItem(wx.CheckBox(p, label=_("Permitir rutas con idioma &pivote (dos modelos encadenados)")))
 		self.familia = sh.addLabeledControl(_("&Familia preferida si hay varias:"), wx.Choice,
-			choices=["Firefox Translations (Mozilla)", "OPUS-MT (Helsinki-NLP)", "Argos Translate", "HPLT"])
+			choices=["Firefox Translations (Mozilla)", "OPUS-MT (Helsinki-NLP)", "Softcatalà", "Argos Translate", "HPLT"])
+		bMedir = sh.addItem(wx.Button(p, label=_("Medir la &velocidad de los modelos...")))
+		bMedir.Bind(wx.EVT_BUTTON, lambda e: self.plugin.abrirVelocidad())
 		A = ponerAyuda
 		A(self.haz, _("Cuántas alternativas explora el traductor. 1 es lo más rápido y permite cancelar al instante; 2 o más "
 			"puede mejorar un poco la calidad a costa de rapidez. Aconsejado para traducción simultánea: 1."))
@@ -294,17 +365,21 @@ class PanelAjustes(SettingsPanel):
 			"lectura continua en procesadores con muchos núcleos. Aconsejado: 1."))
 		A(self.trab, _("Traducciones que se procesan en paralelo. Aconsejado: 2."))
 		A(self.maxm, _("Cuántos modelos se mantienen cargados en memoria. Más modelos cambian de idioma sin esperas pero "
-			"usan más memoria (unos 75 a 140 MB cada uno; los multilingües NLLB y M2M100, unos 600). Aconsejado: 2."))
+			"usan más memoria (unos 75 a 140 MB cada uno; los multilingües, entre 350 y 650). Aconsejado: 2."))
 		A(self.cache, _("Cuántas traducciones recientes se recuerdan para repetirlas al instante. 0 desactiva la memoria. Aconsejado: 4000."))
 		A(self.cachePersistente, _("Guarda en disco lo que ya se tradujo en cada aplicación, para que los menús y botones se "
 			"digan traducidos al instante también después de reiniciar NVDA. Se borra al cambiar de modelo o de glosario. "
 			"Aconsejado: activado."))
+		A(self.patrones, _("Si ya se tradujo «3 mensajes nuevos», «7 mensajes nuevos» se dice al instante con la misma traducción. Solo se "
+			"hace cuando la traducción conserva los números y en idiomas donde el plural no cambia con la cifra. Aconsejado: activado."))
 		A(self.inactivos, _("Libera la memoria de los modelos que no se han usado durante estos minutos; se vuelven a cargar "
 			"solos al necesitarlos (la primera frase tarda un poco más). 0 los mantiene siempre cargados. Aconsejado: 15."))
 		A(self.pivote, _("Si no hay un modelo directo, permite traducir encadenando dos (por ejemplo francés → inglés → español). "
 			"Aconsejado: activado."))
 		A(self.familia, _("Qué familia usar cuando hay varios modelos para el mismo par. Firefox: la más rápida y ligera, "
-			"aconsejada. OPUS-MT, Argos y HPLT: alternativas. Los multilingües (NLLB, M2M100) se usan solo si no hay otro."))
+			"aconsejada. OPUS-MT: sus modelos «tiny» son aún más rápidos. Softcatalà: catalán. Argos y HPLT: alternativas. Los "
+			"multilingües (NLLB, SMaLL-100, M2M-100) se usan solo si no hay otro."))
+		A(bMedir, _("Mide en este equipo cuánto tarda cada modelo instalado, para saber cuál conviene a la voz simultánea."))
 		self._cerrarPagina(p, sh)
 
 	def _crearDescargas(self):
@@ -313,11 +388,15 @@ class PanelAjustes(SettingsPanel):
 		self.descargas = sh.addLabeledControl(_("&Descargas simultáneas:"), spin, min=1, max=4)
 		self.avisos = sh.addLabeledControl(_("A&visos de las descargas:"), wx.Choice,
 			choices=[_("Ninguno"), _("Al terminar o fallar"), _("Cada 25 % y al terminar")])
+		self.falta = sh.addLabeledControl(_("Cuando &falte el modelo de un idioma:"), wx.Choice,
+			choices=[_("No avisar"), _("Avisar con la voz, una vez por idioma"), _("Preguntar si se descarga")])
 		self.actualizaciones = sh.addItem(wx.CheckBox(p, label=_("Buscar act&ualizaciones del complemento automáticamente")))
 		self.recursos = sh.addItem(wx.CheckBox(p, label=_("Actualizar &idiomas y documentación automáticamente")))
 		A = ponerAyuda
 		A(self.descargas, _("Cuántos modelos se descargan a la vez. Aconsejado: 2."))
 		A(self.avisos, _("Qué avisos por voz da NVDA sobre las descargas: ninguno, al terminar o fallar, o también cada 25 %."))
+		A(self.falta, _("Qué hacer al encontrar un texto en un idioma sin modelo instalado. El aviso se da una vez por idioma en cada "
+			"sesión y dice el tamaño; después puede descargarlo con Mayús+D en la capa de órdenes. Nunca se descarga nada sin su permiso."))
 		A(self.actualizaciones, _("Si está marcado, XeTranslate comprueba una vez al día (y al poco de arrancar NVDA) si hay una "
 			"versión nueva en GitHub y, si la hay, muestra sus novedades y ofrece instalarla. Si lo desmarca, solo se busca cuando "
 			"use «Buscar actualizaciones» en el menú del complemento. Aconsejado: activado."))
@@ -331,6 +410,8 @@ class PanelAjustes(SettingsPanel):
 		botones = guiHelper.ButtonHelper(wx.VERTICAL)
 		bPerfiles = botones.addButton(p, label=_("Per&files por aplicación..."))
 		bGlosario = botones.addButton(p, label=_("Términos fi&jos (glosario)..."))
+		bCorrecciones = botones.addButton(p, label=_("Traducciones co&rregidas y paquetes..."))
+		bFavoritos = botones.addButton(p, label=_("Idiomas fa&voritos..."))
 		bListas = botones.addButton(p, label=_("Configurar listas &y columnas..."))
 		bExportar = botones.addButton(p, label=_("&Exportar la configuración..."))
 		bImportar = botones.addButton(p, label=_("I&mportar la configuración..."))
@@ -340,10 +421,13 @@ class PanelAjustes(SettingsPanel):
 		A(bPerfiles, _("Permite que una aplicación concreta traduzca siempre, nunca o según la configuración general, con idiomas propios."))
 		A(bGlosario, _("Traducciones fijas que tienen prioridad, por ejemplo «Home» se dirá siempre «Inicio», o nombres que "
 			"deben respetarse dentro de cualquier frase."))
+		A(bCorrecciones, _("Corrige traducciones para todas las aplicaciones o solo para una, y las comparte o recibe en paquetes, por "
+			"ejemplo los de un juego. Las correcciones no se pierden al cambiar de modelo."))
+		A(bFavoritos, _("Guarda hasta nueve pares de idiomas para cambiar entre ellos con un número."))
 		A(bListas, _("Elige qué se dice al moverse por las columnas de las listas (fila, nombre de la columna, contenido) y "
 			"qué columnas muestra el gestor de modelos y en qué orden."))
-		A(bExportar, _("Guarda en un archivo todas las opciones de XeTranslate, los perfiles, los modelos preferidos y el "
-			"glosario, para tener una copia o llevarlos a otro equipo. Los modelos no se incluyen."))
+		A(bExportar, _("Guarda en un archivo todas las opciones de XeTranslate, los perfiles, los modelos preferidos, el "
+			"glosario y las traducciones corregidas, para tener una copia o llevarlos a otro equipo. Los modelos no se incluyen."))
 		A(bImportar, _("Carga las opciones, perfiles y glosario desde un archivo exportado antes. Las opciones que no existan "
 			"o no sean válidas se ignoran."))
 		A(self.borrarTodo, _("Si está marcada cuando quite el complemento en la tienda de complementos, al reiniciar NVDA se borra "
@@ -353,6 +437,8 @@ class PanelAjustes(SettingsPanel):
 			"conserva para una reinstalación."))
 		bPerfiles.Bind(wx.EVT_BUTTON, lambda e: self._modal(DialogoPerfiles))
 		bGlosario.Bind(wx.EVT_BUTTON, lambda e: self._modal(DialogoGlosario))
+		bCorrecciones.Bind(wx.EVT_BUTTON, lambda e: self.plugin.abrirCorrecciones())
+		bFavoritos.Bind(wx.EVT_BUTTON, self._favoritos)
 		bListas.Bind(wx.EVT_BUTTON, lambda e: abrirDialogoListas(self))
 		bExportar.Bind(wx.EVT_BUTTON, self._exportar)
 		bImportar.Bind(wx.EVT_BUTTON, self._importar)
@@ -369,14 +455,19 @@ class PanelAjustes(SettingsPanel):
 			getattr(self, attr).SetValue(bool(c[clave]))
 		for attr, clave in self.NUMEROS:
 			getattr(self, attr).SetValue(int(c[clave]))
-		self.filtro.SetSelection(self.FILTROS.index(c["filtroIdiomas"]) if c["filtroIdiomas"] in self.FILTROS else 0)
+		_seleccionar(self.segundo, self._cod2, c["segundoIdioma"])
+		for attr, clave, valores in self.LISTAS:
+			getattr(self, attr).SetSelection(valores.index(c[clave]) if c[clave] in valores else 0)
 		marcados = configuracion.idiomasFiltrados()
 		for i, cod in enumerate(self._codF):
 			self.idiomasFiltro.Check(i, cod.split("-")[0].lower() in marcados)
 		self.idiomasFiltro.Enable(self.filtro.GetSelection() > 0)
 		self.idiomaOcr.SetSelection(self._codOcr.index(c["idiomaOcr"]) if c["idiomaOcr"] in self._codOcr else 0)
-		self.familia.SetSelection(self.FAMILIAS.index(c["familia"]) if c["familia"] in self.FAMILIAS else 0)
-		self.avisos.SetSelection(self.AVISOS.index(c["avisosDescarga"]) if c["avisosDescarga"] in self.AVISOS else 1)
+		self.braillePersistente.Enable(self.braille.GetValue())
+
+	def _favoritos(self, evt):
+		from .gui_correcciones import DialogoFavoritos
+		self._modal(DialogoFavoritos)
 
 	def _modal(self, clase):
 		d = clase(self, self.plugin)
@@ -394,11 +485,11 @@ class PanelAjustes(SettingsPanel):
 			c[clave] = getattr(self, attr).GetValue()
 		for attr, clave in self.NUMEROS:
 			c[clave] = getattr(self, attr).GetValue()
-		c["filtroIdiomas"] = self.FILTROS[max(0, self.filtro.GetSelection())]
+		c["segundoIdioma"] = self._cod2[max(0, self.segundo.GetSelection())]
+		for attr, clave, valores in self.LISTAS:
+			c[clave] = valores[max(0, getattr(self, attr).GetSelection())]
 		c["idiomasFiltro"] = ",".join(cod for i, cod in enumerate(self._codF) if self.idiomasFiltro.IsChecked(i))
 		c["idiomaOcr"] = self._codOcr[max(0, self.idiomaOcr.GetSelection())]
-		c["familia"] = self.FAMILIAS[max(0, self.familia.GetSelection())]
-		c["avisosDescarga"] = self.AVISOS[max(0, self.avisos.GetSelection())]
 		self.plugin.alCambiarConfiguracion()
 
 	# ------------------------------------------------------------ copia de la configuración
@@ -411,7 +502,8 @@ class PanelAjustes(SettingsPanel):
 		try:
 			# Se exporta lo que se ve en el panel, aunque aún no se haya pulsado Aceptar.
 			self.onSave()
-			n = configuracion.exportar(ruta, self.plugin.nucleo.leerGlosario())
+			n = configuracion.exportar(ruta, self.plugin.nucleo.leerGlosario(),
+				self.plugin.interceptor.correcciones.entradas)
 		except OSError as e:
 			gui.messageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
 			return
@@ -424,12 +516,15 @@ class PanelAjustes(SettingsPanel):
 				return
 			ruta = fd.GetPath()
 		try:
-			n, glosario = configuracion.importar(ruta)
+			n, glosario, correcciones = configuracion.importar(ruta)
 		except (OSError, ValueError) as e:
 			gui.messageBox(_("No se pudo importar la configuración: {e}").format(e=e), _("Error"), wx.OK | wx.ICON_ERROR, self)
 			return
 		if glosario is not None:
 			self.plugin.nucleo.guardarGlosario(glosario)
+		if correcciones:
+			self.plugin.interceptor.correcciones.incorporar(correcciones)
+			self.plugin.interceptor.correcciones.guardar()
 		self._cargar()
 		self.plugin.alCambiarConfiguracion()
 		self.plugin._borrarCaches()
@@ -552,7 +647,7 @@ class DialogoGlosario(wx.Dialog):
 		sh = guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
 		# Translators: Label of the glossary list.
 		self.lista = sh.addLabeledControl(_("&Entradas:"), ListaAccesible, size=(620, 180))
-		for i, (t, a) in enumerate(((_("Original"), 180), (_("Traducción"), 180), (_("Idiomas"), 120), (_("Modo"), 120))):
+		for i, (t, a) in enumerate(((_("Original"), 180), (_("Traducción"), 180), (_("Idiomas"), 120), (_("Modo"), 120), (_("Aplicación"), 90))):
 			self.lista.InsertColumn(i, t, width=a)
 		self._codO, nO = listaIdiomas(plugin, incluirVacio=_("Cualquiera"))
 		self.origen = sh.addLabeledControl(_("Idioma de &origen:"), wx.Choice, choices=nO)
@@ -565,6 +660,7 @@ class DialogoGlosario(wx.Dialog):
 			choices=[_("Sustituir el texto completo antes de traducir"), _("Corregir palabras en la traducción"),
 				_("Respetar el término dentro de las frases")])
 		self.modo.SetSelection(0)
+		self.app = sh.addLabeledControl(_("Solo en la aplicación (&vacío: en todas):"), wx.TextCtrl)
 		self.mayus = sh.addItem(wx.CheckBox(self, label=_("Distinguir ma&yúsculas")))
 		botones = guiHelper.ButtonHelper(wx.HORIZONTAL)
 		bAnadir = botones.addButton(self, label=_("A&ñadir"))
@@ -586,6 +682,7 @@ class DialogoGlosario(wx.Dialog):
 			"«Corregir palabras en la traducción» cambia una palabra dentro de cualquier traducción. «Respetar el término "
 			"dentro de las frases» protege una palabra o nombre al traducir (por ejemplo, el nombre de un programa) y la "
 			"pone como usted indique, sin estropear el resto de la frase."))
+		A(self.app, _("Nombre de la aplicación en NVDA, por ejemplo «firefox», si el término solo vale en ella. Vacío: en todas."))
 		A(self.mayus, _("Si se marca, «Home» y «home» se consideran distintos. Aconsejado: desmarcado."))
 		A(bAnadir, _("Añade la entrada con los datos escritos arriba."))
 		A(bQuitar, _("Quita la entrada seleccionada en la lista."))
@@ -608,6 +705,7 @@ class DialogoGlosario(wx.Dialog):
 				nombreIdioma(e.get("tgt", ""))))
 			self.lista.SetItem(i, 3, {"exact": _("Sustituir"), "output": _("Corregir salida"), "term": _("Respetar término")}.get(
 				e.get("mode", "exact"), e.get("mode", "")))
+			self.lista.SetItem(i, 4, e.get("app") or _("todas"))
 		if self.entradas:
 			self.lista.Focus(0)
 			self.lista.Select(0)
@@ -623,7 +721,7 @@ class DialogoGlosario(wx.Dialog):
 			"tgt": self._codD[max(0, self.destino.GetSelection())],
 			"from": de, "to": self.a.GetValue(),
 			"mode": self.MODOS[max(0, self.modo.GetSelection())],
-			"case": self.mayus.GetValue(), "whole": True,
+			"case": self.mayus.GetValue(), "whole": True, "app": self.app.GetValue().strip().lower(),
 		})
 		self._rellenar()
 		self.de.SetValue("")

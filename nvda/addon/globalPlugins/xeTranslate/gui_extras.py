@@ -12,7 +12,6 @@ from __future__ import annotations
 import threading
 import time
 
-import addonHandler
 import api
 import gui
 import wx
@@ -23,7 +22,9 @@ from . import configuracion, sonidos
 from .controles import ListaAccesible, instalarAyuda, ponerAyuda
 from .idiomas import nombreIdioma, tamanoLegible
 
-addonHandler.initTranslation()
+from .idioma_ui import iniciar as iniciarTraduccion
+
+iniciarTraduccion()
 
 
 class _DialogoUnico(wx.Dialog):
@@ -61,6 +62,7 @@ class _DialogoUnico(wx.Dialog):
 		self.Destroy()
 
 	def _copiar(self, texto: str) -> None:
+		self.plugin.ignorarPortapapeles()
 		if texto and api.copyToClip(texto):
 			self.plugin.interceptor.anunciar(_("Copiado al portapapeles"))
 
