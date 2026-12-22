@@ -134,6 +134,9 @@ class PruebasDialogos(unittest.TestCase):
 		problemas = [p for p in revisar_teclado(ventana, teclas_propias=teclas) if not p.aviso]
 		self.assertEqual(problemas, [], "\n".join(str(p) for p in problemas))
 
+	def _t(self, es, en, tr):
+		return {"en": en, "tr": tr}.get(self.idioma, es)
+
 	def _descendientes(self, ventana):
 		"""Controles de la ventana, entrando en las páginas de las pestañas (wx.Notebook)."""
 		wxm = sys.modules["wx"]
@@ -199,10 +202,10 @@ class PruebasDialogos(unittest.TestCase):
 			ev2 = sys.modules["wx"].KeyEvent(sys.modules["wx"].wxEVT_KEY_DOWN)
 			ev2.SetKeyCode(sys.modules["wx"].WXK_RIGHT)
 			d.lista._alTecla(ev2)
-			self.assertTrue(self.dichos[-1].startswith("Row 1, Provider" if self.idioma == "en" else "Fila 1, Proveedor"), self.dichos[-1])
+			self.assertTrue(self.dichos[-1].startswith(self._t("Fila 1, Proveedor", "Row 1, Provider", "Satır 1, Sağlayıcı")), self.dichos[-1])
 			# Ctrl+H en la lista.
 			self.controles.describirControlEnfocado(d.lista)
-			self.assertIn("Space checks" if self.idioma == "en" else "Espacio marca", self.dichos[-1])
+			self.assertIn(self._t("Espacio marca", "Space checks", "Aralık"), self.dichos[-1])
 		finally:
 			d.Destroy()
 
@@ -212,7 +215,7 @@ class PruebasDialogos(unittest.TestCase):
 		try:
 			d.temporizador.Stop()
 			self.assertEqual(d.lista.GetColumnCount(), 2)
-			self.assertEqual(d.lista.GetColumn(1).GetText(), "State" if self.idioma == "en" else "Estado")
+			self.assertEqual(d.lista.GetColumn(1).GetText(), self._t("Estado", "State", "Durum"))
 		finally:
 			d.Destroy()
 			sys.modules["config"].conf["xeTranslate"]["columnasGestor"] = "par,proveedor,version,tamano,estado,calidad"
@@ -225,7 +228,8 @@ class PruebasDialogos(unittest.TestCase):
 			self._nombresCtrlH(panel)
 			# El caso concreto del umbral (SpinCtrl de NVDA llamado «labelStr»).
 			self.controles.describirControlEnfocado(panel.umbral)
-			esperado = "Help for Detection confidence threshold (%)" if self.idioma == "en" else "Ayuda sobre Umbral de confianza de la detección (%)"
+			esperado = self._t("Ayuda sobre Umbral de confianza de la detección (%)",
+				"Help for Detection confidence threshold (%)", "Algılama güven eşiği (%) hakkında yardım")
 			self.assertTrue(self.dichos[-1].startswith(esperado), self.dichos[-1])
 		finally:
 			panel.Destroy()
@@ -251,9 +255,12 @@ class PruebasDialogos(unittest.TestCase):
 		panel = self.ajustes.PanelAjustes(self.frame)
 		try:
 			titulos = [panel.pestanas.GetPageText(i) for i in range(panel.pestanas.GetPageCount())]
-			esperados = (["General", "Simultaneous translation", "Detection and timing", "Sounds", "Tools", "Subtitles and clipboard", "Engine and memory",
-				"Downloads and updates", "Profiles and backup"] if self.idioma == "en" else ["General", "Traducción simultánea",
-				"Detección y tiempos", "Sonidos", "Herramientas", "Subtítulos y portapapeles", "Motor y memoria", "Descargas y actualizaciones", "Perfiles y copias"])
+			esperados = self._t(["General", "Traducción simultánea", "Detección y tiempos", "Sonidos", "Herramientas",
+				"Subtítulos y portapapeles", "Motor y memoria", "Descargas y actualizaciones", "Perfiles y copias"],
+				["General", "Simultaneous translation", "Detection and timing", "Sounds", "Tools", "Subtitles and clipboard",
+				"Engine and memory", "Downloads and updates", "Profiles and backup"],
+				["Genel", "Anlık çeviri", "Algılama ve süreler", "Sesler", "Araçlar", "Altyazılar ve pano", "Motor ve bellek",
+				"İndirmeler ve güncellemeler", "Profiller ve yedek"])
 			self.assertEqual(titulos, esperados)
 			panel.bilingue.SetValue(True)
 			panel.filtro.SetSelection(1)

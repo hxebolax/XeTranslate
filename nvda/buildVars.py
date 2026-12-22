@@ -17,15 +17,25 @@ addon_info = AddonInfo(
 	addon_summary=_("XeTranslate: traductor simultáneo offline"),
 	# Translators: Long description of the add-on.
 	addon_description=_("""Traduce en tiempo real, sin conexión, todo lo que NVDA verbaliza.
-Usa modelos neuronales de seis familias (Firefox Translations, OPUS-MT, Argos Translate, HPLT, NLLB-200 y M2M-100),
-más de 2000 modelos para más de 200 idiomas, ejecutados localmente por un núcleo nativo de 64 bits (XeTranslate.dll).
-Traduce también la selección, el portapapeles, lo que usted escribe, archivos y carpetas completos (EPUB, Word, PDF,
-subtítulos, archivos de traducción de programas y muchos más), páginas web enteras y el texto de la pantalla con
-reconocimiento de texto. Incluye diccionarios sin conexión, gestor de modelos, perfiles por aplicación, glosario y
-ayuda Control+H en todas las opciones. El texto nunca sale del equipo."""),
+Usa modelos neuronales de ocho familias (Firefox Translations, OPUS-MT, Argos Translate, HPLT, Softcatalà, NLLB-200,
+SMaLL-100 y M2M-100), más de 2000 modelos para más de 200 idiomas, ejecutados localmente por un núcleo nativo de 64 bits
+(XeTranslate.dll). Traduce también la selección, el portapapeles, lo que usted escribe, los subtítulos de vídeos,
+archivos y carpetas completos (EPUB, Word, PDF, archivos de traducción de programas y muchos más), páginas web enteras y
+el texto de la pantalla con reconocimiento de texto. Incluye asistente de idiomas, traducciones corregibles, diccionarios
+sin conexión, gestor de modelos, perfiles por aplicación, glosario y ayuda Control+H en todas las opciones. El texto
+nunca sale del equipo."""),
 	addon_version="1.1.3",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Nuevo (1.1.2): interfaz y manual en turco, gracias a Umut KORKMAZ.
+	addon_changelog=_("""Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y la palabra, línea o párrafo de revisión.
+Nuevo (1.1.3): traducción en los dos sentidos, idiomas favoritos y sustituir la selección por su traducción.
+Nuevo (1.1.3): traducción de los subtítulos de vídeos y de los subtítulos en directo de Windows, de lo que se copia al
+portapapeles y del texto nuevo de un objeto.
+Nuevo (1.1.3): traducciones que se pueden corregir, por aplicación, y compartir en paquetes.
+Nuevo (1.1.3): asistente de idiomas, aviso del idioma que falta y medida de la velocidad de los modelos.
+Nuevo (1.1.3): familias SMaLL-100 y Softcatalà, y los modelos «tiny» de OPUS-MT.
+Nuevo (1.1.3): traducción fija en la línea braille y repaso de las últimas traducciones con las cifras.
+Mejorado (1.1.3): la interfaz sale en inglés si no hay traducción al idioma de NVDA.
+Nuevo (1.1.2): interfaz y manual en turco, gracias a Umut KORKMAZ.
 Nuevo (1.1.2): con Windows bloqueado no se traduce ni se guarda nada (aporte de AAyoubelbakhti).
 Mejorado (1.1.2): con la voz de NVDA desactivada o en pitidos ya no se traduce para nada, y en el modo de voz
 «a petición» las órdenes que hablan dicen la traducción en vez de quedarse mudas.
