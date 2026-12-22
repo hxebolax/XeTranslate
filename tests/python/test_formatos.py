@@ -124,6 +124,50 @@ class PruebasFormatos(unittest.TestCase):
 		self._ida("a.properties", "# c\nboton.abrir=Abrir el archivo\nsaludo = Hola \\u00e1rbol\n", ["Abrir el archivo", "Hola árbol"])
 		self._ida("a.strings", '/* c */\n"OK_KEY" = "Aceptar cambios";\n', ["Aceptar cambios"])
 
+	def test_po_programacion(self):
+		"""Lo que viene de la programación se respeta: letra de acceso, atajo, saltos de los extremos,
+		msgctxt, obsoletas, marcas y plurales del idioma de destino."""
+		po = ('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=ISO-8859-1\\n"\n"Language: es\\n"\n'
+			'"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n\n'
+			'msgctxt "menú"\nmsgid "&Abrir...\\tCtrl+O"\nmsgstr ""\n\n'
+			'#, python-brace-format\nmsgid "Decir el con&tenido"\nmsgstr ""\n\n'
+			'#, c-format\nmsgid "\\n%d elementos\\n"\nmsgstr ""\n\n'
+			'msgid "Un archivo"\nmsgid_plural "{n} archivos"\nmsgstr[0] ""\nmsgstr[1] ""\n\n'
+			'msgid "%(n)s"\nmsgstr ""\n\n'
+			'#~ msgid "Obsoleta"\n#~ msgstr "Vieja"\n')
+		ruta = os.path.join(self.dir, "prog.po")
+		with open(ruta, "w", encoding="latin-1", newline="") as f:
+			f.write(po)
+		doc = formatos.abrir(ruta)
+		self.assertEqual(doc.segmentos, ["Abrir...", "Decir el contenido", "%d elementos", "Un archivo", "{n} archivos"])
+		traducciones = {"Abrir...": "Open...", "Decir el contenido": "Say the content", "%d elementos": "%d items",
+			"Un archivo": "One file", "{n} archivos": "{n} files"}
+		salida = os.path.join(self.dir, "prog (ru).po")
+		doc.escribir([traducciones[x] for x in doc.segmentos], salida, "ru")
+		texto = self._leer(salida)
+		self.assertIn('msgctxt "menú"', texto)
+		self.assertIn('msgstr "&Open...\\tCtrl+O"', texto)
+		self.assertIn('msgstr "Say &the content"', texto)  # misma letra, al principio de una palabra
+		self.assertIn('msgstr ""\n"\\n"\n"%d items\\n"', texto)  # varias líneas, como Poedit
+		self.assertIn('msgstr[0] "One file"\nmsgstr[1] "{n} files"\nmsgstr[2] "{n} files"', texto)  # ruso: 3 formas
+		self.assertIn("Plural-Forms: nplurals=3;", texto)
+		self.assertIn("charset=UTF-8", texto)
+		self.assertIn("Language: ru", texto)
+		self.assertIn('msgid "%(n)s"\nmsgstr "%(n)s"', texto)  # solo marcadores: se copia tal cual
+		self.assertIn('#~ msgstr "Vieja"', texto)
+		# Japonés: una sola forma.
+		salida = os.path.join(self.dir, "prog (ja).po")
+		doc.escribir([traducciones[x] for x in doc.segmentos], salida, "ja")
+		texto = self._leer(salida)
+		self.assertIn('msgstr[0] "{n} files"\n\n', texto)
+		self.assertNotIn("msgstr[1]", texto)
+		msgfmt = r"C:\Program Files\Poedit\GettextTools\bin\msgfmt.exe"
+		if os.path.exists(msgfmt):
+			import subprocess
+			for nombre in ("prog (ru).po", "prog (ja).po"):
+				r = subprocess.run([msgfmt, "--check", "-o", os.devnull, os.path.join(self.dir, nombre)], capture_output=True, text=True)
+				self.assertEqual(r.returncode, 0, r.stderr)
+
 	# ------------------------------------------------------------ marcado
 	def test_html(self):
 		contenido = ('<!DOCTYPE html><html lang="es"><head><title>Mi página</title><style>p{color:red}</style>'
@@ -236,7 +280,42 @@ class PruebasFormatos(unittest.TestCase):
 
 	def test_formato_no_admitido(self):
 		with self.assertRaises(formatos.ErrorFormato):
-			formatos.abrir(os.path.join(self.dir, "a.pdf"))
+			formatos.abrir(os.path.join(self.dir, "a.doc"))
+
+	def test_pdf_capa_de_texto(self):
+		"""PDF reales generados por Edge (Skia: Td por trozos, ToUnicode) y por Word (flujos de objetos)."""
+		datos = os.path.join(os.path.dirname(__file__), "datos")
+		doc = formatos.abrir(os.path.join(datos, "edge.pdf"))
+		self.assertEqual(doc.segmentos[:2], ["User Guide", "Welcome to the program. This guide explains how to install the "
+			"application and configure its main options in a few minutes."])
+		self.assertIn("Choose your language.", doc.segmentos)
+		self.assertEqual(doc.segmentos[-1], "Second page: thank you for reading this short document about café, naïve and résumé.")
+		salida = os.path.join(self.dir, "edge (es).html")
+		doc.escribir([s.upper() for s in doc.segmentos], salida, "es")
+		with open(salida, encoding="utf-8") as f:
+			html = f.read()
+		self.assertIn('lang="es"', html)
+		self.assertIn("<h2>— 2 —</h2>", html)  # una sección por página
+		self.assertIn("<p>WELCOME TO THE PROGRAM.", html)
+		doc = formatos.abrir(os.path.join(datos, "word.pdf"))
+		self.assertEqual(doc.segmentos, ["Instrucciones de instalación", "Abra el archivo de configuración y pulse Aceptar para "
+			"continuar. Si aparece un mensaje de error, reinicie el equipo.", "Segundo párrafo con acentos: canción, pingüino, año y corazón."])
+		self.assertTrue(formatos.nombreSalida(os.path.join(self.dir, "libro.pdf"), "en").endswith("libro (en).html"))
+
+	def test_pdf_protegido_y_escaneado(self):
+		cifrado = os.path.join(self.dir, "cifrado.pdf")
+		with open(cifrado, "wb") as f:
+			f.write(b"%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R /Encrypt 5 0 R >>\n%%EOF")
+		with self.assertRaises(formatos.ErrorFormato):
+			formatos.abrir(cifrado)
+		escaneado = os.path.join(self.dir, "escaneado.pdf")
+		with open(escaneado, "wb") as f:
+			f.write(b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] >>\nendobj\n"
+				b"3 0 obj\n<< /Type /Page /Contents 4 0 R >>\nendobj\n4 0 obj\n<< /Length 8 >>\nstream\nq Q q Q \nendstream\nendobj\n%%EOF")
+		pdf = formatos.pdf
+		self.assertFalse(pdf.tieneTexto(escaneado))
+		with self.assertRaises(formatos.ErrorFormato):
+			formatos.abrir(escaneado)
 
 
 if __name__ == "__main__":

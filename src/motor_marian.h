@@ -24,7 +24,11 @@ public:
 	/// spm_destino puede ser igual a spm_origen (vocabulario compartido). lex puede estar vacío.
 	MotorMarian(const fs::path& modelo, const fs::path& spm_origen, const fs::path& spm_destino, const fs::path& lex);
 	~MotorMarian();
-	std::vector<std::string> traducir(const std::vector<std::string>& frases, size_t max_longitud, const Cancelacion* c) const;
+	/// puntuaciones (opcional): log-probabilidad media por token de cada traducción (más alto = más seguro).
+	/// rango_inicial: 0 = decodificación voraz normal; k > 0 fuerza como primer token el k-ésimo más probable,
+	/// lo que da traducciones alternativas con el mismo coste que una normal.
+	std::vector<std::string> traducir(const std::vector<std::string>& frases, size_t max_longitud, const Cancelacion* c,
+		std::vector<float>* puntuaciones = nullptr, size_t rango_inicial = 0) const;
 	std::string descripcion() const;
 
 private:

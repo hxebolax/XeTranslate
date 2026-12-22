@@ -26,6 +26,7 @@ const char* kDominios[] = {
 	"cdn-lfs.huggingface.co",
 	"cdn-lfs-us-1.huggingface.co",
 	"cas-bridge.xethub.hf.co",
+	"hf.co",  // CDN de Hugging Face (us.aws.cdn.hf.co, cdn-lfs.hf.co...)
 	"dl.fbaipublicfiles.com",
 	"firefox.settings.services.mozilla.com",
 	"firefox-settings-attachments.cdn.mozilla.net",

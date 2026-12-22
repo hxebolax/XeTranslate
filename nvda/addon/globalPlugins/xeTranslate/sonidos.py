@@ -1,14 +1,19 @@
 # -*- coding: utf-8 -*-
 # Copyright (C) 2026 Héctor J. Benítez Corredera <xebolax@gmail.com>. Licencia GPL-2.0-or-later (ver COPYING.txt).
-"""Sonidos del complemento y aviso sonoro de «traduciendo».
+"""Sonidos del complemento (nunca tonos sintetizados): cada momento tiene su sonido.
 
-- open.wav y close.wav: activar y desactivar la traducción, abrir y cerrar la capa de órdenes
-  (los mismos sonidos que los traductores anteriores del autor).
-- traduciendo.wav: se repite mientras una traducción pedida por el usuario (selección,
-  portapapeles, escribir traducido) tarda más de RETRASO_MS; la voz simultánea nunca lo usa. Lo genera
-  scripts/generar_sonido_traduciendo.py.
+- activar / desactivar: open.wav y close.wav (los de los traductores anteriores del autor).
+- capa / salirCapa / error_tecla: entrar en la capa de órdenes, salir de ella (también al ejecutar
+  una orden) y pulsar una tecla que no es de la capa.
+- traduciendo: se repite mientras tarda una traducción pedida por el usuario (selección, portapapeles,
+  escribir traducido, texto largo); la voz simultánea nunca lo usa.
+- terminado / error: una traducción pedida por el usuario (archivo, texto largo, OCR...) termina bien o falla.
+- dudoso: la traducción tiene poca confianza según el propio modelo.
+- descarga / novedad / captura: una descarga de modelo terminada, una versión nueva disponible y el
+  OCR capturando la pantalla.
 
-Todo se reproduce sin bloquear (nvwave.playWaveFile asíncrono) y nunca lanza excepciones.
+Los sonidos nuevos son CC0 de OpenGameArt (ver sonidos/CREDITOS.txt). Se reproducen sin bloquear y
+nunca lanzan excepciones.
 """
 
 from __future__ import annotations
@@ -27,9 +32,16 @@ CARPETA = os.path.join(os.path.dirname(__file__), "sonidos")
 ARCHIVOS = {
 	"activar": "open.wav",
 	"desactivar": "close.wav",
-	"capa": "open.wav",
-	"salirCapa": "close.wav",
+	"capa": "capa.wav",
+	"salirCapa": "salirCapa.wav",
+	"error_tecla": "error_tecla.wav",
 	"traduciendo": "traduciendo.wav",
+	"terminado": "terminado.wav",
+	"error": "error.wav",
+	"dudoso": "dudoso.wav",
+	"descarga": "descarga.wav",
+	"novedad": "novedad.wav",
+	"captura": "captura.wav",
 }
 
 
@@ -59,6 +71,7 @@ class AvisoTraduciendo:
 
 	def __init__(self):
 		self._esperas: dict = {}
+		self._sonaron: set = set()  # esperas que ya hicieron sonar «traduciendo»
 		self._ultimo = 0.0
 		self._temporizador = None
 
@@ -73,13 +86,19 @@ class AvisoTraduciendo:
 		if not self._temporizador.IsRunning():
 			self._temporizador.Start(self.TIC_MS)
 
-	def terminar(self, clave) -> None:
+	def terminar(self, clave, error: bool = False) -> None:
+		"""Fin de una espera. Si llegó a sonar «traduciendo», suena «terminado» (o «error»), para que
+		se sepa que la espera acabó; en las traducciones rápidas no suena nada."""
 		self._esperas.pop(clave, None)
+		if clave in self._sonaron:
+			self._sonaron.discard(clave)
+			reproducir("error" if error else "terminado")
 		if not self._esperas:
 			self.parar()
 
 	def parar(self) -> None:
 		self._esperas.clear()
+		self._sonaron.clear()
 		if self._temporizador and self._temporizador.IsRunning():
 			self._temporizador.Stop()
 
@@ -98,6 +117,7 @@ class AvisoTraduciendo:
 		if (ahora - self._ultimo) * 1000 >= self.PERIODO_MS:
 			self._ultimo = ahora
 			reproducir("traduciendo", forzar=True)
+			self._sonaron.update(k for k, t in self._esperas.items() if (ahora - t) * 1000 >= self.RETRASO_MS)
 
 
 class _Tic(wx.Timer):

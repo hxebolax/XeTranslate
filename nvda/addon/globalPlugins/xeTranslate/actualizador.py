@@ -320,6 +320,8 @@ class DialogoNuevaVersion(wx.Dialog):
 		if cls._instancia:
 			cls._instancia.Raise()
 			return
+		from . import sonidos
+		sonidos.reproducir("novedad")
 		gui.mainFrame.prePopup()
 		d = cls(gui.mainFrame, actualizador, info, instalada)
 		cls._instancia = d

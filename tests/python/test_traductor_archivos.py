@@ -36,9 +36,10 @@ def tearDownModule():
 	shutil.rmtree(TMP, ignore_errors=True)
 
 
-def traducir(entrada, salida, origen="auto", destino="en", documento=None, cancelarEn=0.0):
+def traducir(entrada, salida, origen="auto", destino="en", documento=None, cancelarEn=0.0, comparar=None):
 	fin, progresos = [], []
-	t = ta.TraduccionArchivo(xt, entrada, salida, origen, destino, progresos.append, fin.append, documento=documento)
+	t = ta.TraduccionArchivo(xt, entrada, salida, origen, destino, progresos.append, fin.append, documento=documento,
+		comparar=comparar)
 	t.start()
 	if cancelarEn:
 		time.sleep(cancelarEn)
@@ -48,6 +49,25 @@ def traducir(entrada, salida, origen="auto", destino="en", documento=None, cance
 
 
 class PruebasTraductorArchivos(unittest.TestCase):
+	def test_pdf_con_comparacion(self):
+		ruta = os.path.join(TMP, "guia.pdf")
+		shutil.copy(os.path.join(os.path.dirname(__file__), "datos", "edge.pdf"), ruta)
+		salida = formatos.nombreSalida(ruta, "es")
+		self.assertTrue(salida.endswith("guia (es).html"))
+		r, _p = traducir(ruta, salida, "auto", "es", comparar=("Comparación: guia.pdf", "Original", "Traducción"))
+		self.assertTrue(r.correcto, r.error)
+		self.assertEqual(r.origen, "en")
+		with open(salida, encoding="utf-8") as f:
+			html = f.read()
+		self.assertIn("<h2>— 2 —</h2>", html)
+		self.assertIn("programa", html.lower())
+		comparacion = ta.rutaComparacion(salida)
+		with open(comparacion, encoding="utf-8") as f:
+			tabla = f.read()
+		self.assertIn('<th scope="col">Original</th><th scope="col">Traducción</th>', tabla)
+		self.assertIn('<td lang="en">User Guide</td>', tabla)
+		self.assertEqual(tabla.count("<tr><td"), 6)
+
 	def test_html_es_en(self):
 		ruta = os.path.join(TMP, "pagina.html")
 		with open(ruta, "w", encoding="utf-8") as f:

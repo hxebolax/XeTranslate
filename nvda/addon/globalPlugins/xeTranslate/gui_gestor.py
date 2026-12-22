@@ -34,6 +34,9 @@ def _etiquetaProveedor(p: str) -> str:
 		"firefox": "Firefox",
 		"opusmt": "OPUS-MT",
 		"argos": "Argos",
+		"hplt": "HPLT",
+		"nllb": "NLLB-200",
+		"m2m100": "M2M-100",
 		# Translators: Provider name for the language detector.
 		"fasttext": _("Detector fastText"),
 	}.get(p, p)
@@ -79,11 +82,11 @@ class GestorModelos(wx.Dialog):
 		self.filtroOrigen = filtros.addLabeledControl(_("&Origen:"), wx.Choice, choices=[])
 		# Translators: Label of the target language filter.
 		self.filtroDestino = filtros.addLabeledControl(_("D&estino:"), wx.Choice, choices=[])
-		self.opcionesProveedor = [FILTRO_TODOS, "firefox", "opusmt", "argos", "fasttext"]
+		self.opcionesProveedor = [FILTRO_TODOS, "firefox", "opusmt", "argos", "hplt", "nllb", "m2m100", "fasttext"]
 		self.filtroProveedor = filtros.addLabeledControl(
 			# Translators: Label of the provider filter.
 			_("&Proveedor:"), wx.Choice,
-			choices=[_("Todos"), "Firefox", "OPUS-MT", "Argos", _("Detector de idioma")],
+			choices=[_("Todos"), "Firefox", "OPUS-MT", "Argos", "HPLT", "NLLB-200", "M2M-100", _("Detector de idioma")],
 		)
 		self.opcionesMostrar = ["recomendados", "instalados", "disponibles", "todos"]
 		self.filtroMostrar = filtros.addLabeledControl(
@@ -293,9 +296,9 @@ class GestorModelos(wx.Dialog):
 			if prov != FILTRO_TODOS and e.get("provider") != prov:
 				continue
 			if not detector:
-				if o != FILTRO_TODOS and e.get("src") != o:
+				if o != FILTRO_TODOS and not self._admite(e, "src", o):
 					continue
-				if d != FILTRO_TODOS and e.get("tgt") != d:
+				if d != FILTRO_TODOS and not self._admite(e, "tgt", d):
 					continue
 			if modo == "instalados" and not e.get("installed"):
 				continue
@@ -311,6 +314,16 @@ class GestorModelos(wx.Dialog):
 		return sorted(res, key=lambda e: (not e.get("installed"), self._textoPar(e).lower(), e.get("provider", ""), -float(e.get("chrf") or 0)))
 
 	@staticmethod
+	def _admite(e, lado: str, codigo: str) -> bool:
+		"""Cierto si la entrada traduce desde (src) o hacia (tgt) el idioma: los multilingües («*») instalados
+		lo saben por su lista de idiomas; los del catálogo, que aún no la tienen, se muestran siempre."""
+		valor = e.get(lado)
+		if valor != "*":
+			return valor == codigo
+		lista = e.get(lado + "_langs")
+		return codigo in lista if lista else True
+
+	@staticmethod
 	def _recomendados(entradas: list) -> list:
 		"""Por par y proveedor: lo instalado y la mejor variante compatible (rápida y de calidad)."""
 		rango_variante = {"base-memory": 0, "base": 1, "tiny": 2, "big": 3}
@@ -319,7 +332,8 @@ class GestorModelos(wx.Dialog):
 		for e in entradas:
 			if e.get("installed") or e.get("provider") == "fasttext" or e.get("compatibility") == "incompatible":
 				continue
-			if e.get("variant") == "big":
+			# Los modelos de grupo de OPUS-MT (cientos) solo se ven en «Todos los compatibles».
+			if e.get("variant") == "big" or e.get("group"):
 				continue
 			k = (e.get("src"), e.get("tgt"), e.get("provider"))
 			clave = (rango_variante.get(e.get("variant"), 1), -float(e.get("chrf") or 0))
@@ -335,6 +349,17 @@ class GestorModelos(wx.Dialog):
 		if e.get("provider") == "fasttext":
 			# Translators: Description of the language detector entry.
 			return _("Detección de idioma (176 idiomas)")
+		if e.get("provider") == "nllb":
+			# Translators: Name of the NLLB-200 multilingual model in the model manager.
+			return _("NLLB-200: 200 idiomas, traducción directa entre ellos")
+		if e.get("provider") == "m2m100":
+			# Translators: Name of the M2M-100 multilingual model in the model manager.
+			return _("M2M-100: 100 idiomas, traducción directa entre ellos")
+		if e.get("group"):
+			# Translators: Name of an OPUS-MT group model; {o} and {d} are a language or a language group.
+			grupo = e.get("name", "").split(" → ")
+			if len(grupo) == 2:
+				return _("{o} → {d} (modelo de grupo)").format(o=grupo[0], d=grupo[1])
 		return "{} → {}".format(nombreIdioma(e.get("src", ""), e.get("src_name", "")), nombreIdioma(e.get("tgt", ""), e.get("tgt_name", "")))
 
 	def _textoEstado(self, e) -> str:
@@ -867,6 +892,7 @@ class DialogoTexto(wx.Dialog):
 		caja.Fit(self)
 		self.SetEscapeId(wx.ID_CLOSE)
 		ponerAyuda(self.texto, _("Texto de solo lectura: recórralo con las flechas. Escape o Cerrar vuelven a la ventana anterior."))
+		ponerAyuda(cerrar, _("Cierra esta ventana y vuelve a la anterior. También con Escape."))
 		instalarAyuda(self)
 		self.CentreOnScreen()
 		self.texto.SetFocus()

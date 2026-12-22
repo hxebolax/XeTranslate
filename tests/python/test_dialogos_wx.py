@@ -85,7 +85,7 @@ class PruebasDialogos(unittest.TestCase):
 			builtins._ = gettext.translation("nvda", ruta, languages=[idioma]).gettext
 		cls.idioma = idioma
 		pkg = "xeTranslate"
-		for m in ("controles", "gui_gestor", "gui_ajustes", "gui_texto", "gui_archivo", "gui_textolargo", "actualizador"):
+		for m in ("controles", "gui_gestor", "gui_ajustes", "gui_texto", "gui_archivo", "gui_textolargo", "actualizador", "gui_extras"):
 			sys.modules.pop(f"{pkg}.{m}", None)
 		cls.controles = importlib.import_module(f"{pkg}.controles")
 		cls.gestor = importlib.import_module(f"{pkg}.gui_gestor")
@@ -94,16 +94,22 @@ class PruebasDialogos(unittest.TestCase):
 		cls.archivo = importlib.import_module(f"{pkg}.gui_archivo")
 		cls.textolargo = importlib.import_module(f"{pkg}.gui_textolargo")
 		cls.act = importlib.import_module(f"{pkg}.actualizador")
+		cls.extras = importlib.import_module(f"{pkg}.gui_extras")
+		cls.historial = importlib.import_module(f"{pkg}.historial")
 		cls.dichos = []
 		cls.controles.configurarVoz(lambda t, i=False: cls.dichos.append(t))
 		conf = sys.modules["config"].conf["xeTranslate"]
 		conf.update({"listaFila": True, "listaCabecera": True, "listaContenido": True,
 			"columnasGestor": "par,proveedor,version,tamano,estado,calidad"})
-		interceptor = types.SimpleNamespace(anunciar=lambda t, i=False: cls.dichos.append(t), limpiarCache=lambda: None)
+		interceptor = types.SimpleNamespace(anunciar=lambda t, i=False: cls.dichos.append(t), limpiarCache=lambda *a: None,
+			historial=cls.historial.Historial(), ultimaTraduccion="")
+		interceptor.historial.anadir("notepad", "en", "es", "Open the file", "Abra el archivo")
+		interceptor.historial.anadir("firefox", "en", "es", "Save changes?", "¿Guardar los cambios?", True)
 		cls.plugin = types.SimpleNamespace(nucleo=ti.nucleo, interceptor=interceptor, ventanaAbierta=0, ultimaApp="notepad",
 			vigilarTareas=lambda: None, alCambiarModelos=lambda: None, alCambiarConfiguracion=lambda: None,
 			guardarPreferido=lambda *a: None, abrirGestor=lambda: None, suscribirArchivo=lambda d: None,
-			archivoEnCurso=lambda: False, progresoArchivo=None, ultimoResultado=None, ultimoArchivo="", textoResultado=lambda: "")
+			archivoEnCurso=lambda: False, progresoArchivo=None, ultimoResultado=None, ultimoArchivo="", textoResultado=lambda: "",
+			abrirDiccionarios=lambda: None, _borrarCaches=lambda: None)
 		cls.ajustes.PanelAjustes.plugin = cls.plugin
 		cls.frame = sys.modules["wx"].Frame(None)
 
@@ -121,15 +127,28 @@ class PruebasDialogos(unittest.TestCase):
 		problemas = [p for p in revisar_teclado(ventana, teclas_propias=teclas) if not p.aviso]
 		self.assertEqual(problemas, [], "\n".join(str(p) for p in problemas))
 
+	def _descendientes(self, ventana):
+		"""Controles de la ventana, entrando en las páginas de las pestañas (wx.Notebook)."""
+		wxm = sys.modules["wx"]
+		for c in ventana.GetChildren():
+			if isinstance(c, wxm.Notebook):
+				yield c
+				for i in range(c.GetPageCount()):
+					yield from self._descendientes(c.GetPage(i))
+			elif isinstance(c, wxm.Panel) and not isinstance(c, self.ajustes.PanelAjustes):
+				yield from self._descendientes(c)
+			else:
+				yield c
+
 	def _nombresCtrlH(self, ventana):
 		"""Ctrl+H debe decir la etiqueta visible de cada control, nunca un nombre interno."""
 		wxm = sys.modules["wx"]
 		malos = []
-		for c in ventana.GetChildren():
-			if isinstance(c, (wxm.StaticText, wxm.StaticLine)) or not c.IsShown() or not c.AcceptsFocus():
+		for c in self._descendientes(ventana):
+			if isinstance(c, (wxm.StaticText, wxm.StaticLine)) or not c.AcceptsFocus():
 				continue
-			if isinstance(c, wxm.Panel) and not isinstance(c, self.ajustes.PanelAjustes):
-				continue
+			if isinstance(c, wxm.Notebook):
+				continue  # las pestañas tienen su propia ayuda; su nombre lo da el título de la pestaña
 			self.controles.describirControlEnfocado(c)
 			dicho = self.dichos[-1]
 			nombre = dicho.split(":", 1)[0].replace("Ayuda sobre ", "").replace("Help for ", "")
@@ -140,10 +159,10 @@ class PruebasDialogos(unittest.TestCase):
 	def _ayudas(self, ventana):
 		wxm = sys.modules["wx"]
 		sin = []
-		for c in ventana.GetChildren():
-			if isinstance(c, (wxm.StaticText, wxm.StaticLine, wxm.Panel)) and not isinstance(c, self.ajustes.PanelAjustes):
+		for c in self._descendientes(ventana):
+			if isinstance(c, (wxm.StaticText, wxm.StaticLine)):
 				continue
-			if not c.IsShown() or not c.AcceptsFocus():
+			if not c.AcceptsFocus():
 				continue
 			if not (getattr(c, "ayuda_texto", "") or c.GetHelpText()):
 				sin.append(f"{type(c).__name__}:{c.GetLabel() or c.GetName()}")
@@ -203,8 +222,7 @@ class PruebasDialogos(unittest.TestCase):
 			self.assertTrue(self.dichos[-1].startswith(esperado), self.dichos[-1])
 		finally:
 			panel.Destroy()
-		for clase in (self.ajustes.DialogoAvanzado, self.ajustes.DialogoPerfiles, self.ajustes.DialogoGlosario,
-				self.ajustes.DialogoHerramientas):
+		for clase in (self.ajustes.DialogoPerfiles, self.ajustes.DialogoGlosario):
 			d = clase(self.frame, self.plugin)
 			try:
 				self._revisar(d, teclas=())
@@ -219,6 +237,63 @@ class PruebasDialogos(unittest.TestCase):
 			self._nombresCtrlH(d)
 		finally:
 			d.Destroy()
+
+	def test_pestanas(self):
+		"""El panel tiene sus pestañas en orden y los valores van y vuelven de la configuración."""
+		conf = sys.modules["config"].conf["xeTranslate"]
+		panel = self.ajustes.PanelAjustes(self.frame)
+		try:
+			titulos = [panel.pestanas.GetPageText(i) for i in range(panel.pestanas.GetPageCount())]
+			esperados = (["General", "Simultaneous translation", "Detection and timing", "Sounds", "Tools", "Engine and memory",
+				"Downloads and updates", "Profiles and backup"] if self.idioma == "en" else ["General", "Traducción simultánea",
+				"Detección y tiempos", "Sonidos", "Herramientas", "Motor y memoria", "Descargas y actualizaciones", "Perfiles y copias"])
+			self.assertEqual(titulos, esperados)
+			panel.bilingue.SetValue(True)
+			panel.filtro.SetSelection(1)
+			panel.idiomasFiltro.Check(panel._codF.index("es"), True)
+			panel.inactivos.SetValue(30)
+			panel.onSave()
+			self.assertTrue(conf["modoBilingue"])
+			self.assertEqual(conf["filtroIdiomas"], "nunca")
+			self.assertIn("es", conf["idiomasFiltro"].split(","))
+			self.assertEqual(conf["descargarInactivos"], 30)
+			# Control+AvPág cambia de pestaña.
+			wxm = sys.modules["wx"]
+			ev = wxm.KeyEvent(wxm.wxEVT_CHAR_HOOK)
+			ev.SetKeyCode(wxm.WXK_PAGEDOWN)
+			ev.SetControlDown(True)
+			panel.pestanas.SetSelection(0)
+			panel._alTecla(ev)
+			self.assertEqual(panel.pestanas.GetSelection(), 1)
+		finally:
+			panel.Destroy()
+			conf.update({"modoBilingue": False, "filtroIdiomas": "ninguno", "idiomasFiltro": "", "descargarInactivos": 15})
+
+	def test_dialogo_texto_del_gestor(self):
+		d = self.gestor.DialogoTexto(self.frame, "XeTranslate", "Formatos admitidos:\nEPUB, PDF")
+		try:
+			self._revisar(d, teclas=())
+			self._ayudas(d)
+			self._nombresCtrlH(d)
+		finally:
+			d.Destroy()
+
+	def test_dialogos_extras(self):
+		for clase, args in ((self.extras.DialogoHistorial, ()), (self.extras.DialogoAlternativas,
+				("Close the window.", [{"text": "Cierra la ventana.", "score": -0.2}, {"text": "Cierre la ventana.", "score": -0.4}])),
+				(self.extras.DialogoDiccionarios, ())):
+			d = clase(self.frame, self.plugin, *args)
+			try:
+				self._revisar(d, teclas=())
+				self._ayudas(d)
+				self._nombresCtrlH(d)
+				if clase is self.extras.DialogoHistorial:
+					self.assertEqual(d.lista.GetItemCount(), 2)
+					self.assertEqual(d.lista.GetItemText(0, 0), "¿Guardar los cambios?")  # la más reciente primero
+					d.buscar.SetValue("archivo")
+					self.assertEqual(d.lista.GetItemCount(), 1)
+			finally:
+				d.Destroy()
 
 	def test_dialogos_de_texto(self):
 		d = self.texto.DialogoResultado(self.frame, self.plugin, "Open the file", "Abra el archivo", "en", "es",

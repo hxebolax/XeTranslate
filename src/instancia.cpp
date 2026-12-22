@@ -189,6 +189,11 @@ void CacheTraducciones::limpiar() {
 	mapa_.clear();
 }
 
+std::vector<std::pair<std::string, std::string>> CacheTraducciones::exportar() {
+	std::lock_guard<std::mutex> l(m_);
+	return {lista_.begin(), lista_.end()};
+}
+
 size_t CacheTraducciones::tamano() {
 	std::lock_guard<std::mutex> l(m_);
 	return lista_.size();
@@ -564,6 +569,16 @@ nlohmann::json Instancia::listar_catalogo(const std::string& filtro) {
 		nlohmann::json j = a_json(e);
 		j["installed"] = inst;
 		j["downloading"] = tareas_.objetivo_en_curso(e.id);
+		ManifiestoModelo mi;
+		if (inst && instalado(e.id, &mi)) {
+			// Multilingües instalados: sus idiomas reales (leídos del vocabulario al instalar).
+			if (mi.origen == "*") {
+				j["src_langs"] = mi.idiomas_origen;
+			}
+			if (mi.destino == "*") {
+				j["tgt_langs"] = mi.idiomas_destino;
+			}
+		}
 		r["entries"].push_back(std::move(j));
 	}
 	// Modelos importados que no figuran en el catálogo.
@@ -600,10 +615,16 @@ nlohmann::json Instancia::listar_idiomas() {
 		if (m.motor == "fasttext") {
 			continue;
 		}
-		instalados_o.insert(m.origen);
-		instalados_d.insert(m.destino);
-		uso[m.origen];
-		uso[m.destino];
+		const std::vector<std::string> os = m.origen == "*" ? m.idiomas_origen : std::vector<std::string>{m.origen};
+		const std::vector<std::string> ds = m.destino == "*" ? m.idiomas_destino : std::vector<std::string>{m.destino};
+		for (const auto& o : os) {
+			instalados_o.insert(o);
+			uso[o];
+		}
+		for (const auto& d : ds) {
+			instalados_d.insert(d);
+			uso[d];
+		}
 	}
 	nlohmann::json r;
 	r["schema"] = 1;
@@ -705,11 +726,46 @@ nlohmann::json Instancia::listar_instalados() {
 	return r;
 }
 
+namespace {
+
+/// Instrucciones de la CPU que aceleran la inferencia int8 (oneDNN las usa automáticamente si existen).
+nlohmann::json cpu_isa() {
+	int r[4] = {0, 0, 0, 0};
+	__cpuid(r, 0);
+	const int max_hoja = r[0];
+	nlohmann::json j;
+	bool avx2 = false, avx512f = false, avx512vnni = false, avxvnni = false, os_avx = false, os_avx512 = false;
+	__cpuid(r, 1);
+	const bool osxsave = (r[2] & (1 << 27)) != 0;
+	if (osxsave) {
+		const unsigned long long xcr0 = _xgetbv(0);
+		os_avx = (xcr0 & 0x6) == 0x6;
+		os_avx512 = (xcr0 & 0xE6) == 0xE6;
+	}
+	if (max_hoja >= 7) {
+		__cpuidex(r, 7, 0);
+		avx2 = os_avx && (r[1] & (1 << 5));
+		avx512f = os_avx512 && (r[1] & (1 << 16));
+		avx512vnni = os_avx512 && (r[2] & (1 << 11));
+		__cpuidex(r, 7, 1);
+		avxvnni = os_avx && (r[0] & (1 << 4));
+	}
+	j["avx2"] = avx2;
+	j["avx512f"] = avx512f;
+	j["avx512_vnni"] = avx512vnni;
+	j["avx_vnni"] = avxvnni;
+	j["int8_acelerado"] = avx512vnni || avxvnni;
+	return j;
+}
+
+} // namespace
+
 nlohmann::json Instancia::listar_motores() {
 	nlohmann::json r;
 	r["schema"] = 1;
+	r["cpu"] = cpu_isa();
 	r["engines"] = nlohmann::json::array();
-	r["engines"].push_back({{"id", "ctranslate2"}, {"version", "4.6.0"}, {"backend", "oneDNN 3.7 (estático)"},
+	r["engines"].push_back({{"id", "ctranslate2"}, {"version", "4.9.4"}, {"backend", "oneDNN 3.7 (estático)"},
 		{"families", {"opusmt", "argos"}}, {"quantization", {"int8", "float32"}}});
 	r["engines"].push_back({{"id", "marian"}, {"version", "nativo XeTranslate"}, {"backend", "oneDNN int8"},
 		{"families", {"firefox"}}, {"quantization", {"intgemm8"}}, {"architectures", {"transformer + SSRU"}}});
@@ -801,6 +857,14 @@ void Instancia::tarea_descarga(Tarea& t, const EntradaCatalogo& e) {
 	}
 	if (e.proveedor == "firefox") {
 		instalar_firefox(t, e);
+		return;
+	}
+	if (e.proveedor == "nllb" || e.proveedor == "m2m100") {
+		instalar_multilingue(t, e);
+		return;
+	}
+	if (e.proveedor == "hplt") {
+		instalar_hplt(t, e);
 		return;
 	}
 	std::string ext = ".zip";
@@ -978,6 +1042,284 @@ void Instancia::instalar_firefox(Tarea& t, const EntradaCatalogo& e) {
 	fs::remove_all(tmp, ec);
 }
 
+void Instancia::descargar_archivos(Tarea& t, const nlohmann::json& archivos, const fs::path& tmp, const fs::path& destino) {
+	std::error_code ec;
+	fs::create_directories(tmp, ec);
+	fs::create_directories(destino, ec);
+	uint64_t total = 0;
+	for (const auto& f : archivos) {
+		total += f.value("size", uint64_t{0});
+	}
+	uint64_t acumulado = 0;
+	for (const auto& f : archivos) {
+		const std::string nombre = f.value("name", "");
+		const std::string sha = f.value("sha256", "");
+		const uint64_t tam = f.value("size", uint64_t{0});
+		if (nombre.empty() || !nombre_zip_seguro(nombre) || nombre.find('/') != std::string::npos || nombre.find('\\') != std::string::npos) {
+			throw Error(XT_E_CORRUPT, "Nombre de archivo no válido en el catálogo: " + nombre);
+		}
+		const fs::path descarga = tmp / a_wide(nombre);
+		// Tras una pausa, los archivos ya completos y verificados no se vuelven a descargar.
+		bool listo = false;
+		if (!sha.empty() && fs::exists(descarga, ec) && fs::file_size(descarga, ec) == tam) {
+			listo = sha256_archivo(descarga, &t.cancelacion) == sha;
+		}
+		t.etapa("descargando", "Descargando " + nombre);
+		if (!listo) {
+			OpcionesDescarga op;
+			op.cancelacion = &t.cancelacion;
+			op.tamano_esperado = tam;
+			op.max_bytes = 4ull << 30;
+			op.progreso = [&t, acumulado, total](const ProgresoDescarga& p) { t.bytes(acumulado + p.recibidos, total, p.velocidad); };
+			http_descargar(f.value("url", ""), descarga, op);
+		}
+		acumulado += tam;
+		t.bytes(acumulado, total, 0);
+		t.etapa("verificando", "Comprobando " + nombre);
+		if (tam && fs::file_size(descarga, ec) != tam) {
+			fs::remove(descarga, ec);
+			throw Error(XT_E_CORRUPT, "El tamaño de " + nombre + " no coincide con el publicado.");
+		}
+		if (!sha.empty() && sha256_archivo(descarga, &t.cancelacion) != sha) {
+			fs::remove(descarga, ec);
+			throw Error(XT_E_CORRUPT, "La suma SHA-256 de " + nombre + " no coincide con la publicada.");
+		}
+		fs::copy_file(descarga, destino / a_wide(nombre), fs::copy_options::overwrite_existing, ec);
+		if (ec) {
+			throw Error(XT_E_IO, "No se pudo copiar " + nombre + ": " + ec.message());
+		}
+	}
+}
+
+namespace {
+
+/// Código canónico de un símbolo de idioma de NLLB ("spa_Latn", "zho_Hant") o vacío si no se conoce.
+std::string canonico_nllb(const std::string& simbolo) {
+	const auto g = simbolo.find('_');
+	if (g == std::string::npos) {
+		return {};
+	}
+	const std::string iso3 = simbolo.substr(0, g);
+	const std::string escritura = simbolo.substr(g + 1);
+	const std::string base = normalizar_idioma(iso3);
+	if (base.empty()) {
+		return {};
+	}
+	const InfoIdioma* info = buscar_idioma(base);
+	if (info && info->escritura && escritura == info->escritura) {
+		return base;
+	}
+	// Otra escritura del mismo idioma: «zh-Hant», «sr-Latn»... solo si la tabla la conoce.
+	const std::string con_escritura = normalizar_idioma(base + "-" + escritura);
+	if (!con_escritura.empty() && con_escritura != base) {
+		return con_escritura;
+	}
+	return info && info->escritura && std::string(info->escritura).empty() ? base : std::string{};
+}
+
+/// Idiomas que admite un modelo multilingüe, leídos de su vocabulario: código canónico -> símbolo.
+std::map<std::string, std::string> idiomas_de_vocabulario(const fs::path& vocab, const std::string& tipo, size_t* desconocidos) {
+	std::map<std::string, std::string> r;
+	*desconocidos = 0;
+	std::vector<std::string> tokens;
+	const std::string texto = leer_archivo(vocab, 64ull << 20);
+	if (termina_en(ruta_utf8(vocab), ".json")) {
+		const auto j = nlohmann::json::parse(texto, nullptr, false);
+		if (j.is_array()) {
+			for (const auto& x : j) {
+				if (x.is_string()) {
+					tokens.push_back(x.get<std::string>());
+				}
+			}
+		}
+	} else {
+		size_t a = 0;
+		while (a < texto.size()) {
+			size_t b = texto.find('\n', a);
+			if (b == std::string::npos) {
+				b = texto.size();
+			}
+			std::string l = texto.substr(a, b - a);
+			if (!l.empty() && l.back() == '\r') {
+				l.pop_back();
+			}
+			tokens.push_back(l);
+			a = b + 1;
+		}
+	}
+	auto es_minuscula = [](char c) { return c >= 'a' && c <= 'z'; };
+	for (const auto& tk : tokens) {
+		std::string canon;
+		if (tipo == "nllb") {
+			// aaa_Bbbb
+			if (tk.size() != 8 || tk[3] != '_' || !es_minuscula(tk[0]) || !es_minuscula(tk[1]) || !es_minuscula(tk[2]) ||
+				!(tk[4] >= 'A' && tk[4] <= 'Z') || !es_minuscula(tk[5]) || !es_minuscula(tk[6]) || !es_minuscula(tk[7])) {
+				continue;
+			}
+			canon = canonico_nllb(tk);
+		} else if (tipo == "m2m100") {
+			// __xx__ o __xxx__
+			if (tk.size() < 6 || tk.size() > 7 || tk.compare(0, 2, "__") != 0 || tk.compare(tk.size() - 2, 2, "__") != 0) {
+				continue;
+			}
+			const std::string c = tk.substr(2, tk.size() - 4);
+			if (!std::all_of(c.begin(), c.end(), es_minuscula)) {
+				continue;
+			}
+			canon = normalizar_idioma(c);
+		} else {
+			continue;
+		}
+		if (canon.empty()) {
+			++*desconocidos;
+			continue;
+		}
+		if (!r.count(canon)) {
+			r[canon] = tk;
+		}
+	}
+	return r;
+}
+
+} // namespace
+
+void Instancia::instalar_multilingue(Tarea& t, const EntradaCatalogo& e) {
+	if (e.archivos.empty()) {
+		throw Error(XT_E_CORRUPT, "La entrada no indica sus archivos; actualice el catálogo.");
+	}
+	const std::string base = nombre_seguro(e.id);
+	const fs::path tmp = dir_tmp_ / a_wide(base);
+	const fs::path staging = dir_modelos_ / a_wide(base + ".staging-" + std::to_string(GetTickCount64()));
+	std::error_code ec;
+	try {
+		descargar_archivos(t, e.archivos, tmp, staging);
+		t.etapa("verificando", "Leyendo los idiomas del modelo...");
+		const fs::path vocab = fs::exists(staging / L"shared_vocabulary.txt", ec) ? staging / L"shared_vocabulary.txt"
+			: staging / L"shared_vocabulary.json";
+		size_t desconocidos = 0;
+		const auto simbolos = idiomas_de_vocabulario(vocab, e.proveedor, &desconocidos);
+		if (simbolos.size() < 2) {
+			throw Error(XT_E_CORRUPT, "No se encontraron los idiomas del modelo en su vocabulario.");
+		}
+		nlohmann::json idiomas = nlohmann::json::array();
+		nlohmann::json tokens = nlohmann::json::object();
+		for (const auto& [c, tk] : simbolos) {
+			idiomas.push_back(c);
+			tokens[c] = tk;
+		}
+		uint64_t total = 0;
+		for (const auto& f : e.archivos) {
+			total += f.value("size", uint64_t{0});
+		}
+		nlohmann::json man = {{"schema", 1}, {"id", e.id}, {"provider", e.proveedor}, {"family", e.familia}, {"engine", "ctranslate2"},
+			{"src", "*"}, {"tgt", "*"}, {"version", e.version}, {"variant", e.variante}, {"license", e.licencia},
+			{"installed_at", fecha_utc_iso()}, {"source_url", e.url}, {"download_size", total}, {"name", e.nombre},
+			{"multilingual", e.proveedor}, {"src_langs", idiomas}, {"tgt_langs", idiomas}, {"lang_tokens", tokens},
+			{"unknown_languages", desconocidos}, {"tokenizer", {{"type", "spm"}, {"source", "sentencepiece.bpe.model"}}},
+			{"ct2_dir", "."}, {"downloaded_files", e.archivos}};
+		probar_y_activar(t, staging, man);
+	} catch (...) {
+		fs::remove_all(staging, ec);
+		throw;
+	}
+	fs::remove_all(tmp, ec);
+}
+
+void Instancia::instalar_hplt(Tarea& t, const EntradaCatalogo& e) {
+	const std::string prefijo = "https://huggingface.co/";
+	if (!empieza_por(e.url, prefijo + "HPLT/")) {
+		throw Error(XT_E_CORRUPT, "Dirección de modelo HPLT no válida.");
+	}
+	const std::string repo = e.url.substr(prefijo.size());
+	t.etapa("descargando", "Consultando los archivos del modelo en Hugging Face...");
+	const auto info = nlohmann::json::parse(http_get_texto("https://huggingface.co/api/models/" + repo + "?blobs=true", 4ull << 20,
+		&t.cancelacion));
+	const std::string rev = info.value("sha", "");
+	if (rev.size() != 40) {
+		throw Error(XT_E_CORRUPT, "Hugging Face no indicó la revisión del modelo.");
+	}
+	std::string npz;
+	std::string spm_o;
+	std::string spm_d;
+	nlohmann::json archivos = nlohmann::json::array();
+	auto agregar = [&](const nlohmann::json& f) {
+		const auto lfs = f.value("lfs", nlohmann::json::object());
+		archivos.push_back({{"name", f.value("rfilename", "")}, {"url", prefijo + repo + "/resolve/" + rev + "/" + f.value("rfilename", "")},
+			{"size", f.value("size", uint64_t{0})}, {"sha256", lfs.value("sha256", "")}});
+	};
+	for (const auto& f : info.value("siblings", nlohmann::json::array())) {
+		const std::string n = f.value("rfilename", "");
+		if (termina_en(n, ".npz") && (npz.empty() || n.find("best-chrf") != std::string::npos)) {
+			npz = n;
+		}
+	}
+	for (const auto& f : info.value("siblings", nlohmann::json::array())) {
+		const std::string n = f.value("rfilename", "");
+		if (n == npz) {
+			agregar(f);
+		} else if (n == "source.spm") {
+			spm_o = n;
+			agregar(f);
+		} else if (n == "target.spm") {
+			spm_d = n;
+			agregar(f);
+		}
+	}
+	if (spm_o.empty()) {  // v2.0: un único model.xx-yy.spm compartido
+		for (const auto& f : info.value("siblings", nlohmann::json::array())) {
+			const std::string n = f.value("rfilename", "");
+			if (empieza_por(n, "model.") && termina_en(n, ".spm")) {
+				spm_o = n;
+				agregar(f);
+				break;
+			}
+		}
+	}
+	if (npz.empty() || spm_o.empty()) {
+		throw Error(XT_E_INCOMPATIBLE, "El modelo HPLT no tiene pesos Marian (.npz) o SentencePiece (.spm).");
+	}
+	for (const auto& f : archivos) {
+		if (f.value("sha256", "").empty()) {
+			throw Error(XT_E_CORRUPT, "Hugging Face no publicó la suma SHA-256 de " + f.value("name", "") + ".");
+		}
+	}
+	const std::string base = nombre_seguro(e.id);
+	const fs::path tmp = dir_tmp_ / a_wide(base);
+	const fs::path staging = dir_modelos_ / a_wide(base + ".staging-" + std::to_string(GetTickCount64()));
+	std::error_code ec;
+	try {
+		const fs::path trabajo = staging / L"_marian";
+		descargar_archivos(t, archivos, tmp, trabajo);
+		const fs::path ruta_o = trabajo / a_wide(spm_o);
+		const fs::path ruta_d = trabajo / a_wide(spm_d.empty() ? spm_o : spm_d);
+		fs::copy_file(ruta_o, staging / L"source.spm", fs::copy_options::overwrite_existing, ec);
+		fs::copy_file(ruta_d, staging / L"target.spm", fs::copy_options::overwrite_existing, ec);
+		t.etapa("convirtiendo", "Convirtiendo el modelo Marian a CTranslate2 (int8)...");
+		std::vector<fs::path> vocabs = {ruta_o};
+		if (!spm_d.empty() && spm_d != spm_o) {
+			vocabs.push_back(ruta_d);
+		}
+		ResultadoConversion rc = convertir_marian(trabajo / a_wide(npz), vocabs, staging / L"model", &t.cancelacion);
+		fs::remove_all(trabajo, ec);
+		uint64_t total = 0;
+		for (const auto& f : archivos) {
+			total += f.value("size", uint64_t{0});
+		}
+		nlohmann::json man = {{"schema", 1}, {"id", e.id}, {"provider", "hplt"}, {"family", "hplt"}, {"engine", "ctranslate2"},
+			{"src", e.origen}, {"tgt", e.destino}, {"version", e.version}, {"variant", e.variante}, {"license", e.licencia},
+			{"installed_at", fecha_utc_iso()}, {"source_url", e.url}, {"revision", rev}, {"download_size", total},
+			{"tokenizer", {{"type", "spm"}, {"source", "source.spm"}, {"target", "target.spm"}}}, {"ct2_dir", "model"},
+			{"preprocess", "opusmt"}, {"architecture", rc.arquitectura}, {"parameters", rc.parametros},
+			{"shared_vocabulary", rc.vocabulario_compartido}, {"downloaded_files", archivos},
+			{"converted_by", std::string("XeTranslate ") + XT_VERSION_STRING + " (conversor Marian nativo, int8)"}};
+		probar_y_activar(t, staging, man);
+	} catch (...) {
+		fs::remove_all(staging, ec);
+		throw;
+	}
+	fs::remove_all(tmp, ec);
+}
+
 int64_t Instancia::instalar_archivo(const std::string& id, const fs::path& archivo) {
 	EntradaCatalogo e;
 	if (!catalogo_.buscar(id, e)) {
@@ -1084,6 +1426,26 @@ void Instancia::preparar_argos(Tarea& t, const EntradaCatalogo& e, const fs::pat
 
 namespace {
 /// Busca en el README de OPUS-MT si se exige un token inicial >>id<< y cuál corresponde al destino.
+/// Todos los símbolos >>xxx<< que nombra el README de un modelo OPUS-MT.
+std::vector<std::string> etiquetas_opus(const std::string& readme) {
+	std::vector<std::string> etiquetas;
+	size_t p = 0;
+	while ((p = readme.find(">>", p)) != std::string::npos) {
+		const size_t f = readme.find("<<", p + 2);
+		if (f == std::string::npos || f - p > 24) {
+			p += 2;
+			continue;
+		}
+		const std::string id = readme.substr(p + 2, f - p - 2);
+		if (id != "id" && !id.empty() && id.find(' ') == std::string::npos &&
+			std::find(etiquetas.begin(), etiquetas.end(), id) == etiquetas.end()) {
+			etiquetas.push_back(id);
+		}
+		p = f + 2;
+	}
+	return etiquetas;
+}
+
 std::string token_destino_opus(const std::string& readme, const std::string& destino, bool* exigido) {
 	*exigido = readme.find("sentence initial language token is required") != std::string::npos;
 	if (!*exigido) {
@@ -1189,9 +1551,40 @@ void Instancia::preparar_opusmt(Tarea& t, const EntradaCatalogo& e, const fs::pa
 		readme = zip.leer(*r, 1 << 20);
 	}
 	bool exigido = false;
-	const std::string token = token_destino_opus(readme, e.destino, &exigido);
-	if (exigido && token.empty()) {
-		throw Error(XT_E_INCOMPATIBLE, "El modelo exige un token de idioma destino que no corresponde a " + e.destino + ".");
+	std::string token;
+	nlohmann::json grupo_tokens = nlohmann::json::object();
+	nlohmann::json grupo_origenes = nlohmann::json::array();
+	if (e.destino == "*") {
+		// Los símbolos >>xxx<< de los destinos se leen del vocabulario tras extraerlo (más abajo).
+	} else {
+		token = token_destino_opus(readme, e.destino, &exigido);
+		if (exigido && token.empty()) {
+			throw Error(XT_E_INCOMPATIBLE, "El modelo exige un token de idioma destino que no corresponde a " + e.destino + ".");
+		}
+	}
+	if (e.origen == "*") {
+		// Modelo de grupo con varios orígenes: la línea «source language(s): ...» del README.
+		const auto p = readme.find("source language(s):");
+		if (p != std::string::npos) {
+			const auto f = readme.find('\n', p);
+			std::istringstream in(readme.substr(p + 19, f == std::string::npos ? std::string::npos : f - p - 19));
+			std::string id;
+			std::set<std::string> vistos;
+			while (in >> id) {
+				std::string base = id;
+				const auto g = base.find('_');
+				std::string canon = normalizar_idioma(id);
+				if (canon.empty()) {
+					canon = normalizar_idioma(g == std::string::npos ? base : base.substr(0, g));
+				}
+				if (!canon.empty() && vistos.insert(canon).second) {
+					grupo_origenes.push_back(canon);
+				}
+			}
+		}
+		if (grupo_origenes.empty()) {
+			throw Error(XT_E_INCOMPATIBLE, "El modelo de grupo no indica sus idiomas de origen.");
+		}
 	}
 	const fs::path trabajo = staging / L"_marian";
 	t.etapa("extrayendo", "Extrayendo pesos Marian (" + std::to_string(npz->tamano / (1024 * 1024)) + " MB)...");
@@ -1208,6 +1601,43 @@ void Instancia::preparar_opusmt(Tarea& t, const EntradaCatalogo& e, const fs::pa
 	}
 	zip.extraer(*spm_o, staging / L"source.spm", &t.cancelacion);
 	zip.extraer(*spm_d, staging / L"target.spm", &t.cancelacion);
+	if (e.destino == "*") {
+		// Modelo de grupo con varios destinos: los símbolos >>xxx<< del vocabulario de destino (o, si el
+		// vocabulario no los tiene, los del README y su línea «target language(s)»).
+		std::vector<std::string> ids;
+		for (const auto& tk : cargar_vocab_marian(rutas_vocab.back())) {
+			if (tk.size() > 4 && tk.compare(0, 2, ">>") == 0 && tk.compare(tk.size() - 2, 2, "<<") == 0) {
+				ids.push_back(tk.substr(2, tk.size() - 4));
+			}
+		}
+		if (ids.empty()) {
+			ids = etiquetas_opus(readme);
+		}
+		if (ids.empty()) {
+			const auto p = readme.find("target language(s):");
+			if (p != std::string::npos) {
+				const auto f = readme.find('\n', p);
+				std::istringstream in(readme.substr(p + 19, f == std::string::npos ? std::string::npos : f - p - 19));
+				std::string id;
+				while (in >> id) {
+					ids.push_back(id);
+				}
+			}
+		}
+		for (const auto& id : ids) {
+			const auto g = id.find('_');
+			std::string canon = normalizar_idioma(id);
+			if (canon.empty()) {
+				canon = normalizar_idioma(g == std::string::npos ? id : id.substr(0, g));
+			}
+			if (!canon.empty() && !grupo_tokens.contains(canon)) {
+				grupo_tokens[canon] = ">>" + id + "<<";
+			}
+		}
+		if (grupo_tokens.empty()) {
+			throw Error(XT_E_INCOMPATIBLE, "El modelo de grupo no indica sus idiomas de destino.");
+		}
+	}
 	for (const char* extra : {"README.md", "LICENSE"}) {
 		if (const EntradaZip* z = zip.buscar(raiz + extra)) {
 			zip.extraer(*z, staging / a_wide(extra), &t.cancelacion);
@@ -1221,6 +1651,21 @@ void Instancia::preparar_opusmt(Tarea& t, const EntradaCatalogo& e, const fs::pa
 	man["ct2_dir"] = "model";
 	man["preprocess"] = "opusmt";
 	man["source_prefix"] = token;
+	if (e.destino == "*" || e.origen == "*") {
+		man["multilingual"] = "marian";
+		if (e.destino == "*") {
+			nlohmann::json destinos = nlohmann::json::array();
+			for (auto it = grupo_tokens.begin(); it != grupo_tokens.end(); ++it) {
+				destinos.push_back(it.key());
+			}
+			man["tgt_langs"] = destinos;
+			man["lang_tokens"] = grupo_tokens;
+		}
+		if (e.origen == "*") {
+			man["src_langs"] = grupo_origenes;
+		}
+		man["name"] = e.nombre;
+	}
 	man["architecture"] = rc.arquitectura;
 	man["parameters"] = rc.parametros;
 	man["shared_vocabulary"] = rc.vocabulario_compartido;
@@ -1276,7 +1721,21 @@ void Instancia::probar_y_activar(Tarea& t, const fs::path& staging, nlohmann::js
 		// Prueba de carga y traducción en una instancia temporal del motor.
 		t.etapa("probando", "Probando el modelo...");
 		ModeloCargado prueba(m, OpcionesMotor{1, 1, false});
-		auto r = prueba.traducir({"Hello world."}, OpcionesDecodificacion{1, 32}, &t.cancelacion);
+		OpcionesDecodificacion op_prueba;
+		op_prueba.haz = 1;
+		op_prueba.max_longitud = 32;
+		// Multilingües: inglés -> español si los admite; si no, el primer par que admita.
+		const auto& os = m.origen == "*" ? m.idiomas_origen : std::vector<std::string>{m.origen};
+		const auto& ds = m.destino == "*" ? m.idiomas_destino : std::vector<std::string>{m.destino};
+		if (os.empty() || ds.empty()) {
+			throw Error(XT_E_CORRUPT, "El modelo no indica qué idiomas admite.");
+		}
+		op_prueba.origen = m.admite_origen("en") ? "en" : os.front();
+		op_prueba.destino = m.admite_destino("es") && op_prueba.origen != "es" ? "es" : ds.front();
+		if (op_prueba.destino == op_prueba.origen && ds.size() > 1) {
+			op_prueba.destino = ds[1];
+		}
+		auto r = prueba.traducir({"Hello world."}, op_prueba, &t.cancelacion);
 		if (r.empty() || r[0].empty()) {
 			throw Error(XT_E_CORRUPT, "El modelo se cargó pero no produjo ninguna traducción.");
 		}

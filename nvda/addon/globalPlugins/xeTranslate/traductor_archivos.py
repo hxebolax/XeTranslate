@@ -72,10 +72,16 @@ class Resultado:
 class TraduccionArchivo:
 	"""Una traducción de archivo. start() la lanza en un hilo; cancelar() la detiene."""
 
-	def __init__(self, xt, entrada: str, salida: str, origen: str, destino: str, alProgreso, alTerminar, documento=None):
+	def __init__(self, xt, entrada: str, salida: str, origen: str, destino: str, alProgreso, alTerminar, documento=None,
+			comparar=None):
 		"""Con documento (por ejemplo formatos.texto.documentoDeTexto) y salida None se traduce en memoria
-		y el resultado trae el texto traducido en Resultado.texto."""
+		y el resultado trae el texto traducido en Resultado.texto.
+
+		comparar = (título, «Original», «Traducción») escribe además «<salida> (comparación).html»: una
+		tabla con cada fragmento original junto a su traducción, que se recorre con las órdenes de
+		tabla del lector de pantalla."""
 		self.documento = documento
+		self.comparar = comparar
 		self.xt = xt
 		self.entrada = entrada
 		self.salida = salida
@@ -158,6 +164,9 @@ class TraduccionArchivo:
 			os.remove(temporal)
 			return Resultado(False, cancelado=True, origen=origen)
 		os.replace(temporal, self.salida)
+		if self.comparar:
+			escribirComparacion(rutaComparacion(self.salida), doc.segmentos, [mapa[s] for s in doc.segmentos], self.comparar,
+				origen, self.destino)
 		return Resultado(True, salida=self.salida, segmentos=len(doc.segmentos), caracteres=total, origen=origen)
 
 	def _detectar(self, segmentos: list) -> str:
@@ -223,3 +232,30 @@ class TraduccionArchivo:
 				except Exception:
 					pass
 		return resultado
+
+
+def rutaComparacion(salida: str) -> str:
+	base, _ext = os.path.splitext(salida)
+	return base + " (comparación).html" if not base.endswith(")") else base + " comparación.html"
+
+
+def escribirComparacion(ruta: str, originales: list, traducciones: list, textos: tuple, origen: str, destino: str) -> None:
+	"""Tabla HTML accesible: una fila por fragmento (sin repetir fragmentos seguidos iguales)."""
+	from html import escape
+	titulo, cabOriginal, cabTraduccion = textos
+	filas = []
+	anterior = None
+	for o, t in zip(originales, traducciones):
+		if (o, t) == anterior:
+			continue
+		anterior = (o, t)
+		filas.append(f'<tr><td lang="{escape(origen)}">{escape(o)}</td><td lang="{escape(destino)}">{escape(t)}</td></tr>')
+	html = (f'<!DOCTYPE html>\n<html lang="{escape(destino)}">\n<head>\n<meta charset="utf-8">\n<title>{escape(titulo)}</title>\n'
+		"<style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px;vertical-align:top}</style>\n"
+		f"</head>\n<body>\n<h1>{escape(titulo)}</h1>\n<table>\n<caption>{escape(titulo)}</caption>\n"
+		f'<thead><tr><th scope="col">{escape(cabOriginal)}</th><th scope="col">{escape(cabTraduccion)}</th></tr></thead>\n'
+		"<tbody>\n" + "\n".join(filas) + "\n</tbody>\n</table>\n</body>\n</html>\n")
+	tmp = ruta + ".xtparcial"
+	with open(tmp, "w", encoding="utf-8") as f:
+		f.write(html)
+	os.replace(tmp, ruta)

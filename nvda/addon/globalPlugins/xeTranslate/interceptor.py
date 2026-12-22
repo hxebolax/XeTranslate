@@ -34,7 +34,8 @@ from logHandler import log
 from speech.commands import CharacterModeCommand, LangChangeCommand
 from speech.priorities import Spri
 
-from . import configuracion
+from . import configuracion, sonidos
+from .historial import CacheApps, Historial
 from .xetranslate import JOB_DONE, PRIO_NORMAL, TF_KEEP_TARGET, TF_MIXED, XeTranslateError
 
 addonHandler.initTranslation()
@@ -98,13 +99,20 @@ class Interceptor:
 		self._reentrada = 0
 		self._generacion = 0
 		self._pendientes: collections.deque = collections.deque()
-		self._cache: collections.OrderedDict = collections.OrderedDict()
+		self._cache = CacheApps()
+		self.historial = Historial()
 		self._vocabulario = _vocabularioNVDA()
 		self._temporizador: Optional[wx.Timer] = None
 		self.ultimoOriginal = ""
 		self.ultimaTraduccion = ""
 		self.ultimoAviso = ""
+		self.ultimoItem = None
+		self._dudosa = False
 		self._codigoSpeak = getattr(getattr(speech, "speech", speech), "speak").__code__
+		try:
+			self._codigoMensaje = getattr(speech, "speech", speech).speakMessage.__code__
+		except AttributeError:
+			self._codigoMensaje = None
 
 	# ------------------------------------------------------------ instalación
 	def instalar(self) -> None:
@@ -127,8 +135,12 @@ class Interceptor:
 		if self._temporizador:
 			self._temporizador.Stop()
 
-	def limpiarCache(self) -> None:
-		self._cache.clear()
+	def limpiarCache(self, borrarDisco: bool = False) -> None:
+		"""Vacía la caché. borrarDisco también borra la copia guardada (modelos o glosario cambiados)."""
+		self._cache.vaciar(borrarDisco)
+
+	def guardarCache(self) -> None:
+		self._cache.guardar()
 
 	# ------------------------------------------------------------ voz propia
 	def anunciar(self, mensaje: str, interrumpir: bool = False) -> None:
@@ -195,6 +207,20 @@ class Interceptor:
 			f = f.f_back
 		return Spri.NORMAL, None
 
+	def _esMensaje(self) -> bool:
+		"""Cierto si la voz en curso viene de ui.message o speech.speakMessage (avisos, notificaciones,
+		mensajes de NVDA y de las aplicaciones), no de la navegación por objetos o documentos."""
+		if self._codigoMensaje is None:
+			return False
+		f = sys._getframe(2)
+		for _i in range(25):
+			if f is None:
+				return False
+			if f.f_code is self._codigoMensaje:
+				return True
+			f = f.f_back
+		return False
+
 	def _traducible(self, texto: str, ctx: Contexto, minimo: int, omitirVocab: bool) -> bool:
 		if _contarLetras(texto) < minimo:
 			return False
@@ -209,6 +235,8 @@ class Interceptor:
 		if any(isinstance(x, CharacterModeCommand) for x in secuencia):
 			return secuencia  # deletreo: nunca se traduce
 		c = configuracion.conf()
+		if c["soloMensajes"] and not self._esMensaje():
+			return secuencia
 		minimo = int(c["longitudMinima"])
 		omitirVocab = bool(c["omitirVocabularioNVDA"]) and configuracion.idiomaNVDA() == ctx.destino.split("-")[0].lower()
 		indices = [
@@ -219,11 +247,9 @@ class Interceptor:
 			return secuencia
 		texto = " ".join(t for _i, t in indices)
 		self.ultimoOriginal = texto
-		claves = [(ctx.origen, ctx.destino, t) for _i, t in indices]
-		cacheados = [self._cache.get(k) for k in claves]
+		claves = [(ctx.app, ctx.origen, ctx.destino, t) for _i, t in indices]
+		cacheados = [self._cache.obtener(k) for k in claves]
 		if all(v is not None for v in cacheados):
-			for k in claves:
-				self._cache.move_to_end(k)
 			return self._reconstruir(secuencia, indices, cacheados, ctx)
 		nucleo = self.plugin.nucleo
 		if not nucleo.xt:
@@ -255,7 +281,10 @@ class Interceptor:
 		return []
 
 	def _recoger(self, trabajo, claves) -> Optional[list]:
-		"""Textos traducidos de un trabajo terminado, o None si falló."""
+		"""Textos traducidos de un trabajo terminado, o None si falló.
+
+		Aplica el filtro de idiomas («nunca traducir» o «traducir solo»): un texto en un idioma
+		filtrado se devuelve tal cual. Marca self._dudosa si alguna traducción tiene poca confianza."""
 		try:
 			res = trabajo.result()
 		except XeTranslateError:
@@ -264,26 +293,43 @@ class Interceptor:
 		if len(items) != len(claves):
 			return None
 		textos = []
+		self._dudosa = False
 		for k, it in zip(claves, items):
+			original = k[-1]
+			idioma = (it.get("detected") or {}).get("lang") or k[-3]
 			t = it.get("text", "")
-			textos.append(t if t else k[2])
-			self._cache[k] = textos[-1]
+			if not t or configuracion.filtrarIdioma(idioma):
+				t = original
+			elif configuracion.esDudosa(it):
+				self._dudosa = True
+			textos.append(t)
+			self._cache.poner(k, t)
 			for w in it.get("warnings", []):
 				self.ultimoAviso = w.get("message", "")
-		while len(self._cache) > 3000:
-			self._cache.popitem(last=False)
 		return textos
 
 	def _reconstruir(self, secuencia, indices, traducidos, ctx: Contexto):
 		nueva = list(secuencia)
-		for (i, _orig), trad in zip(indices, traducidos):
+		cambiados = []
+		for (i, orig), trad in zip(indices, traducidos):
 			nueva[i] = trad
+			if trad != orig:
+				cambiados.append(orig)
 		self.ultimaTraduccion = " ".join(traducidos)
+		original = " ".join(t for _i, t in indices)
+		if self.ultimaTraduccion != original:
+			self.historial.anadir(ctx.app, ctx.origen, ctx.destino, original, self.ultimaTraduccion, getattr(self, "_dudosa", False))
 		c = configuracion.conf()
 		if c["cambiarIdiomaVoz"]:
 			# La voz cambia al idioma destino; los cambios de idioma del original ya no aplican.
 			nueva = [x for x in nueva if not isinstance(x, LangChangeCommand)]
 			nueva.insert(0, LangChangeCommand(ctx.destino.replace("-", "_")))
+		if c["modoBilingue"] and cambiados:
+			# Modo bilingüe: primero el original (en su idioma, si se conoce) y después la traducción.
+			prefijo = []
+			if c["cambiarIdiomaVoz"] and ctx.origen and ctx.origen != "auto":
+				prefijo.append(LangChangeCommand(ctx.origen.replace("-", "_")))
+			nueva = prefijo + [" ".join(cambiados)] + nueva
 		if c["brailleTraducido"]:
 			try:
 				braille.handler.message(self.ultimaTraduccion)
@@ -322,13 +368,15 @@ class Interceptor:
 						continue
 					break  # el primero aún no está: se conserva el orden
 				self._pendientes.popleft()
-				claves = [(p.contexto.origen, p.contexto.destino, t) for _i, t in p.indices]
+				claves = [(p.contexto.app, p.contexto.origen, p.contexto.destino, t) for _i, t in p.indices]
 				traducidos = self._recoger(p.trabajo, claves) if estado == JOB_DONE else None
 				self._soltar(p)
 				if traducidos is None:
 					self._hablarSinFiltro(p.original, p.nivelSimbolos, p.prioridad)
 				else:
 					self._hablarSinFiltro(self._reconstruir(p.original, p.indices, traducidos, p.contexto), p.nivelSimbolos, p.prioridad)
+					if self._dudosa and configuracion.conf()["avisoDudoso"]:
+						sonidos.reproducir("dudoso")
 		except Exception:
 			log.error("XeTranslate: error al entregar traducciones", exc_info=True)
 		finally:
@@ -344,7 +392,7 @@ class Interceptor:
 			pass
 
 	# ------------------------------------------------------------ utilidades
-	def _aviso(self, empezar: bool, clave, desde: float | None = None) -> None:
+	def _aviso(self, empezar: bool, clave, desde: float | None = None, error: bool = False) -> None:
 		"""Aviso sonoro de «traduciendo» (sonidos.AvisoTraduciendo del complemento)."""
 		aviso = getattr(self.plugin, "aviso", None)
 		if aviso is None:
@@ -353,11 +401,50 @@ class Interceptor:
 			if empezar:
 				aviso.empezar(clave, desde)
 			else:
-				aviso.terminar(clave)
+				aviso.terminar(clave, error) if error else aviso.terminar(clave)
 		except Exception:
 			log.debugWarning("XeTranslate: error en el aviso sonoro", exc_info=True)
 
-	def traducirTextoAsync(self, texto: str, origen: str, destino: str, alTerminar, conservar: bool = True) -> None:
+	def traducirListaAsync(self, textos: list, origen: str, destino: str, alTerminar) -> None:
+		"""Traduce varios textos en un solo trabajo (página completa) y llama a alTerminar(lista, error)
+		en el hilo principal; lista es None si falla. Los textos en un idioma filtrado se conservan."""
+		nucleo = self.plugin.nucleo
+		if not nucleo.xt:
+			alTerminar(None, nucleo.error or _("El núcleo de traducción no está disponible."))
+			return
+		trabajo = nucleo.xt.translate_async(list(textos), origen, destino, TF_KEEP_TARGET | TF_MIXED, 2, -1)
+		inicio = time.monotonic()
+		limite = 120 + sum(len(t) for t in textos) / 150
+		clave = ("lista", trabajo.id)
+		self._aviso(True, clave)
+
+		def comprobar():
+			try:
+				estado = trabajo.poll()
+				if estado < JOB_DONE and time.monotonic() - inicio < limite:
+					wx.CallLater(100, comprobar)
+					return
+				if estado == JOB_DONE:
+					items = trabajo.result()["items"]
+					resultado = ([
+						t if configuracion.filtrarIdioma((it.get("detected") or {}).get("lang", "")) else (it.get("text") or t)
+						for t, it in zip(textos, items)], "")
+				else:
+					if estado < JOB_DONE:
+						trabajo.cancel()
+					resultado = (None, _("No se pudo completar la traducción."))
+			except XeTranslateError as e:
+				resultado = (None, str(e))
+			except Exception:
+				log.error("XeTranslate: error al traducir una lista de textos", exc_info=True)
+				resultado = (None, _("No se pudo completar la traducción."))
+			self._aviso(False, clave, error=resultado[0] is None)
+			trabajo.release()
+			alTerminar(*resultado)
+
+		wx.CallLater(100, comprobar)
+
+	def traducirTextoAsync(self, texto: str, origen: str, destino: str, alTerminar, conservar: bool = True, aviso: bool = True) -> None:
 		"""Traduce un texto arbitrario (selección, portapapeles, escribir traducido) y llama a
 		alTerminar(texto, error) en el hilo principal.
 
@@ -374,7 +461,8 @@ class Interceptor:
 			return
 		inicio = time.monotonic()
 		clave = ("texto", trabajo.id)
-		self._aviso(True, clave)
+		if aviso:
+			self._aviso(True, clave)
 
 		def comprobar():
 			try:
@@ -387,20 +475,28 @@ class Interceptor:
 					res = trabajo.result()
 					item = res["items"][0]
 					avisos = "; ".join(w.get("message", "") for w in item.get("warnings", []))
-					alTerminar(item.get("text", ""), avisos if item.get("status") == "kept" else "")
+					resultado = (item.get("text", ""), avisos if item.get("status") == "kept" else "")
+					self.ultimoItem = item
+					if resultado[0] and resultado[0] != texto:
+						dudosa = configuracion.esDudosa(item)
+						self.historial.anadir(_("traducción pedida"), origen, destino, texto, resultado[0], dudosa)
+						if dudosa and configuracion.conf()["avisoDudoso"]:
+							sonidos.reproducir("dudoso")
 				else:
 					if estado < JOB_DONE:
 						trabajo.cancel()
-					alTerminar(None, _("No se pudo completar la traducción."))
+					resultado = (None, _("No se pudo completar la traducción."))
 			except XeTranslateError as e:
-				alTerminar(None, str(e))
+				resultado = (None, str(e))
 			except Exception:
 				log.error("XeTranslate: error al traducir un texto", exc_info=True)
-				alTerminar(None, _("No se pudo completar la traducción."))
+				resultado = (None, _("No se pudo completar la traducción."))
 			# Solo se libera al terminar: liberarlo en cada consulta hacía que la siguiente
 			# fallara con «Trabajo desconocido o ya liberado».
-			self._aviso(False, clave)
+			if aviso:
+				self._aviso(False, clave, error=not resultado[0])
 			trabajo.release()
+			alTerminar(*resultado)
 
 		wx.CallLater(50, comprobar)
 

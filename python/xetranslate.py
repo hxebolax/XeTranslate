@@ -198,6 +198,10 @@ def _declarar_prototipos(d: ctypes.CDLL) -> None:
 		"xt_glossary_import": (S, [H, c_char_p, POINTER(c_int32)]),
 		"xt_glossary_remove": (S, [H, c_char_p, c_char_p, c_char_p]),
 		"xt_cache_clear": (S, [H]),
+		"xt_cache_save": (S, [H, c_char_p, POINTER(c_int32)]),
+		"xt_cache_load": (S, [H, c_char_p, POINTER(c_int32)]),
+		"xt_unload_idle": (S, [H, c_uint32, POINTER(c_int32)]),
+		"xt_translate_alternatives": (S, [H, c_char_p, c_int32, c_char_p, c_char_p, c_int32, PP]),
 	}
 	for nombre, (res, args) in protos.items():
 		f = getattr(d, nombre)
@@ -557,3 +561,26 @@ class XeTranslate:
 
 	def cache_clear(self) -> None:
 		self._call("xt_cache_clear", self._h)
+
+	def cache_save(self, path: str) -> int:
+		"""Guarda la caché de traducciones en un archivo JSON. Devuelve las entradas guardadas."""
+		n = c_int32(0)
+		self._call("xt_cache_save", self._h, _b(os.path.abspath(path)), byref(n))
+		return n.value
+
+	def cache_load(self, path: str) -> int:
+		"""Carga una caché guardada con cache_save. Devuelve las entradas cargadas."""
+		n = c_int32(0)
+		self._call("xt_cache_load", self._h, _b(os.path.abspath(path)), byref(n))
+		return n.value
+
+	def unload_idle(self, idle_seconds: int) -> int:
+		"""Descarga de memoria los modelos sin usar desde hace más de idle_seconds. Devuelve cuántos."""
+		n = c_int32(0)
+		self._call("xt_unload_idle", self._h, c_uint32(max(0, int(idle_seconds))), byref(n))
+		return n.value
+
+	def translate_alternatives(self, text: str, src: str = "auto", tgt: str = "es", n: int = 4) -> dict:
+		"""Hasta n traducciones alternativas: {"alternatives": [{"text", "score"}], "src", "tgt", "route"}."""
+		datos = text.encode("utf-8")
+		return self._json_out("xt_translate_alternatives", self._h, datos, len(datos), _b(src), _b(tgt), c_int32(n))

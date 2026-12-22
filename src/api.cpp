@@ -120,7 +120,7 @@ XT_API uint32_t XT_CALL xt_abi_version(void) {
 }
 
 XT_API const char* XT_CALL xt_version_string(void) {
-	return "XeTranslate " XT_VERSION_STRING " (CTranslate2 4.6.0 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64";
+	return "XeTranslate " XT_VERSION_STRING " (CTranslate2 4.9.4 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64";
 }
 
 XT_API xt_status XT_CALL xt_create(const xt_create_options* o, xt_handle* out) {
@@ -531,6 +531,46 @@ XT_API xt_status XT_CALL xt_glossary_remove(xt_handle h, const char* src, const 
 
 XT_API xt_status XT_CALL xt_cache_clear(xt_handle h) {
 	return proteger("xt_cache_clear", [&] { inst(h).limpiar_cache(); });
+}
+
+XT_API xt_status XT_CALL xt_cache_save(xt_handle h, const char* archivo, int32_t* out_n) {
+	return proteger("xt_cache_save", [&] {
+		if (!archivo) {
+			throw Error(XT_E_INVALID_ARG, "Falta la ruta del archivo.");
+		}
+		const size_t n = inst(h).guardar_cache(ruta(archivo));
+		if (out_n) {
+			*out_n = static_cast<int32_t>(n);
+		}
+	});
+}
+
+XT_API xt_status XT_CALL xt_cache_load(xt_handle h, const char* archivo, int32_t* out_n) {
+	return proteger("xt_cache_load", [&] {
+		if (!archivo) {
+			throw Error(XT_E_INVALID_ARG, "Falta la ruta del archivo.");
+		}
+		const size_t n = inst(h).cargar_cache(ruta(archivo));
+		if (out_n) {
+			*out_n = static_cast<int32_t>(n);
+		}
+	});
+}
+
+XT_API xt_status XT_CALL xt_unload_idle(xt_handle h, uint32_t segundos, int32_t* out_n) {
+	return proteger("xt_unload_idle", [&] {
+		const size_t n = inst(h).descargar_inactivos(segundos);
+		if (out_n) {
+			*out_n = static_cast<int32_t>(n);
+		}
+	});
+}
+
+XT_API xt_status XT_CALL xt_translate_alternatives(xt_handle h, const char* texto, int32_t lon, const char* src, const char* tgt,
+	int32_t n, char** out) {
+	return proteger("xt_translate_alternatives", [&] {
+		salida_json(out, inst(h).alternativas(texto_de(texto, lon), cadena(src), cadena(tgt), static_cast<size_t>(std::max(1, n))));
+	});
 }
 
 } // extern "C"

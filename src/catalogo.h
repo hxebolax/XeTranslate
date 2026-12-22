@@ -44,8 +44,10 @@ struct EntradaCatalogo {
 	double bleu = 0.0;
 	bool integrado = false;    // entrada mínima incluida en la DLL para funcionar sin catálogo
 	// Recursos de varios archivos (Firefox): [{"type","name","url","size","sha256","decompressed_sha256","decompressed_size"}]
-	nlohmann::json archivos = nlohmann::json::array();
-};
+		nlohmann::json archivos = nlohmann::json::array();
+		std::string nombre;        // nombre visible de los multilingües: «NLLB-200 (202 idiomas)», «inglés → lenguas romances»
+		std::string grupo;         // código del grupo de idiomas de OPUS-MT ("roa", "mul"...)
+	};
 
 nlohmann::json a_json(const EntradaCatalogo& e);
 EntradaCatalogo entrada_desde_json(const nlohmann::json& j);

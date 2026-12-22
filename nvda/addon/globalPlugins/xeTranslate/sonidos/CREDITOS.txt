@@ -1,0 +1,17 @@
+Sonidos de XeTranslate
+
+open.wav y close.wav (activar y desactivar la traducción)
+  De los traductores anteriores del autor, Héctor J. Benítez Corredera (mismo autor y licencia que el complemento).
+
+capa.wav, salirCapa.wav, error.wav, dudoso.wav, novedad.wav y captura.wav
+  «UI Sound Effects (Button Clicks, User Feedback, Notifications)», OpenGameArt.
+  https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications
+  Licencia: CC0 (dominio público). Sonidos de las bibliotecas de dominio público VCSL y VSCO 2 CE.
+
+error_tecla.wav, traduciendo.wav, terminado.wav y descarga.wav
+  «7 Assorted Sound Effects (Menu, Level Up)», de Joth, OpenGameArt.
+  https://opengameart.org/content/7-assorted-sound-effects-menu-level-up
+  Licencia: CC0 (dominio público).
+
+Todos se han recortado, normalizado y convertido a WAV PCM de 16 bits para NVDA.
+CC0 no exige atribución; se indica igualmente por transparencia.

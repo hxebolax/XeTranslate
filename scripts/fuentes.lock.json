@@ -1,11 +1,11 @@
 {
 	"schema": 1,
-	"generado": "2026-12-21",
+	"generado": "2026-12-22",
 	"nota": "Revisiones verificadas y fijadas. Las rutas de archivo son relativas a adjuntos/. scripts/PrepararAdjuntos.ps1 clona exactamente estas revisiones y comprueba origen y commit.",
 	"repos": [
-		{"nombre": "ctranslate2", "url": "https://github.com/OpenNMT/CTranslate2.git", "ref": "v4.6.0", "commit": "617405f4b050e994e829d527da6caa0e0030afe7", "licencia": "MIT", "proposito": "Motor de inferencia (enlazado estático)", "submodulos": ["third_party/cpu_features", "third_party/spdlog"]},
+		{"nombre": "ctranslate2", "url": "https://github.com/OpenNMT/CTranslate2.git", "ref": "v4.9.4", "commit": "b2dc7a95117021d02025914bc5d98c4692e385e5", "licencia": "MIT", "proposito": "Motor de inferencia (enlazado estático)", "submodulos": ["third_party/cpu_features", "third_party/spdlog"]},
 		{"nombre": "ctranslate2/third_party/cpu_features", "url": "https://github.com/google/cpu_features.git", "commit": "8a494eb1e158ec2050e5f699a504fbc9b896a43b", "licencia": "Apache-2.0", "proposito": "Detección de CPU de CTranslate2"},
-		{"nombre": "ctranslate2/third_party/spdlog", "url": "https://github.com/gabime/spdlog.git", "commit": "76fb40d95455f249bd70824ecfcae7a8f0930fa3", "licencia": "MIT", "proposito": "Registro interno de CTranslate2 (silenciado)"},
+		{"nombre": "ctranslate2/third_party/spdlog", "url": "https://github.com/gabime/spdlog.git", "commit": "27cb4c76708608465c413f6d0e6b8d99a4d84302", "licencia": "MIT", "proposito": "Registro interno de CTranslate2 (silenciado)"},
 		{"nombre": "onednn", "url": "https://github.com/uxlfoundation/oneDNN.git", "ref": "v3.7.3", "commit": "34d53b436e652c2e315a66d65bf3c79940c2c530", "licencia": "Apache-2.0", "proposito": "GEMM int8/float con despacho JIT por CPU (enlazado estático, modo secuencial)"},
 		{"nombre": "sentencepiece", "url": "https://github.com/google/sentencepiece.git", "ref": "v0.2.1", "commit": "31646a467d2051eb904e0b45de3a73e91fe1c1e3", "licencia": "Apache-2.0", "proposito": "Tokenización (enlazado estático)"},
 		{"nombre": "fasttext", "url": "https://github.com/facebookresearch/fastText.git", "ref": "main", "commit": "1142dc4c4ecbc19cc16eee5cdd28472e689267e6", "licencia": "MIT", "proposito": "Inferencia de lid.176.ftz (enlazado estático)"},

@@ -12,6 +12,7 @@
 #include <sstream>
 
 #include <nlohmann/json.hpp>
+#include <sentencepiece_processor.h>
 
 #include "zipseguro.h"
 
@@ -291,6 +292,36 @@ std::string json_vocabulario(const std::vector<std::string>& v) {
 } // namespace
 
 std::vector<std::string> cargar_vocab_marian(const fs::path& yml) {
+	const std::string ruta = minusculas_ascii(ruta_utf8(yml));
+	if (termina_en(ruta, ".spm") || termina_en(ruta, ".model")) {
+		// Marian con SentencePiece como vocabulario (HPLT): los identificadores son los del propio modelo .spm.
+		sentencepiece::SentencePieceProcessor sp;
+		const auto st = sp.LoadFromSerializedProto(leer_archivo(yml, 64ull << 20));
+		if (!st.ok()) {
+			throw Error(XT_E_CORRUPT, "Vocabulario SentencePiece no válido: " + ruta_utf8(yml));
+		}
+		std::vector<std::string> v(static_cast<size_t>(sp.GetPieceSize()));
+		for (int i = 0; i < sp.GetPieceSize(); ++i) {
+			v[static_cast<size_t>(i)] = sp.IdToPiece(i);
+		}
+		return v;
+	}
+	if (termina_en(ruta, ".json")) {
+		// vocab.json de Hugging Face: {"token": id, ...}
+		const auto j = nlohmann::json::parse(leer_archivo(yml, 256ull << 20), nullptr, false);
+		if (!j.is_object()) {
+			throw Error(XT_E_CORRUPT, "vocab.json no válido: " + ruta_utf8(yml));
+		}
+		std::vector<std::string> v(j.size());
+		for (auto it = j.begin(); it != j.end(); ++it) {
+			const long long id = it.value().is_number_integer() ? it.value().get<long long>() : -1;
+			if (id < 0 || static_cast<size_t>(id) >= v.size()) {
+				throw Error(XT_E_CORRUPT, "Índice no válido en vocab.json: " + it.key());
+			}
+			v[static_cast<size_t>(id)] = it.key();
+		}
+		return v;
+	}
 	const std::string t = leer_archivo(yml, 256ull << 20);
 	std::vector<std::pair<long long, std::string>> tokens;
 	std::optional<std::string> token;

@@ -53,6 +53,39 @@ class Nucleo:
 	def disponible(self) -> bool:
 		return self.xt is not None
 
+	def origenesConRuta(self, origen: str, reserva: str, destino: str) -> list:
+		"""Idiomas de origen desde los que hay ruta instalada hasta destino (directa o por pivote).
+
+		Con origen fijo es solo ese idioma. Con origen automático son el idioma de reserva y los
+		orígenes de todos los modelos de traducción instalados, de cualquier motor: CTranslate2
+		(OPUS-MT, Argos) y Marian (Firefox). La DLL decide en cada caso si existe ruta.
+		Antes solo se contaban los modelos CTranslate2 y, con solo un modelo de Firefox, se avisaba
+		de que no había modelos aunque la traducción funcionaba."""
+		if not self.xt:
+			return []
+		if origen and origen != "auto":
+			candidatos = [origen]
+		else:
+			candidatos = [reserva] if reserva else []
+			try:
+				for m in self.xt.installed().get("models", []):
+					if m.get("engine") in ("fasttext", None) or not m.get("src") or m.get("src") == "*":
+						continue
+					if m["src"] not in candidatos:
+						candidatos.append(m["src"])
+			except Exception:
+				log.debugWarning("XeTranslate: no se pudieron listar los modelos instalados", exc_info=True)
+		con = []
+		for o in candidatos:
+			if o.split("-")[0].lower() == destino.split("-")[0].lower():
+				continue  # mismo idioma que el destino: no hace falta modelo
+			try:
+				self.xt.resolve_route(o, destino)
+				con.append(o)
+			except Exception:
+				pass
+		return con
+
 	def aplicarConfiguracion(self) -> None:
 		"""Envía la configuración vigente a la DLL (si falla, la DLL conserva la anterior)."""
 		if not self.xt:

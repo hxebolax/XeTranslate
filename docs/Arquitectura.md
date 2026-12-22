@@ -31,7 +31,9 @@ Los índices de OPUS-MT y Argos no publican sumas ni firmas. XeTranslate garanti
 * `__init__.py`: `GlobalPlugin` (desactivado en modo seguro), órdenes y capa de teclas, menú, avisos de descargas, perfiles por aplicación.
 * `interceptor.py`: filtro `filter_speechSequence` + `pre_speechCanceled`. Caché inmediata o aplazamiento con trabajo asíncrono; entrega ordenada en el hilo principal mediante un temporizador que solo corre con trabajo pendiente (CPU en reposo nula); reinyección con `speech.speak` conservando prioridad, nivel de símbolos y todos los comandos (callbacks de lectura continua incluidos); la reentrada se marca para no traducir dos veces. La prioridad y el nivel de símbolos se leen del marco de `speech.speak` sin modificar funciones de NVDA.
 * `nucleo.py`: ciclo de vida de la instancia y glosario.
-* `gui_gestor.py`, `gui_ajustes.py`: interfaz accesible.
+* `gui_gestor.py`, `gui_ajustes.py` (panel en pestañas, `wx.Notebook` dentro del `SettingsPanel`, como la tienda de complementos de NVDA), `gui_extras.py` (historial, alternativas, diccionarios): interfaz accesible.
+* `funciones.py`: modo bilingüe, alternativas, OCR, modo juego, diccionario y página completa. `ocr.py` y `ocr_archivos.py`: OCR de Windows con el método de `contentRecog.recogUi` de NVDA. `diccionario.py`: catálogo y lector StarDict de FreeDict sin bibliotecas. `historial.py`: historial y caché por aplicación en disco.
+* `installTasks.py`: `onUninstall` borra, si el usuario lo pidió, la sección de configuración (base y perfiles), los gestos y la carpeta de datos; nunca en una actualización (la versión nueva está en `PENDING_INSTALL`).
 * Datos en `%APPDATA%\nvda\xeTranslate` (o en la configuración de la copia portátil), fuera del complemento.
 
 ## Decisiones
@@ -64,3 +66,32 @@ Medido en un i9-12900K con 2 traducciones simultáneas (valor por defecto) mient
 | 1 lote de 4 segmentos en vuelo (elegida) | 51 ms | 62 ms | 86 ms | 315 s |
 
 Con un solo lote en vuelo siempre queda un hilo libre para la voz. Además, el complemento solo permite una acción larga a la vez (archivo, texto largo, selección, portapapeles, escribir traducido): una segunda ocuparía ese hilo.
+
+## Versión 1.1
+
+### Núcleo
+
+* **Modelos multilingües** (`ManifiestoModelo.multilingue`: «nllb», «m2m100» o «marian» para los OPUS-MT de grupo). NLLB y M2M100 añaden el token del idioma de origen y usan `target_prefix` con el de destino; los OPUS-MT de grupo anteponen `>>xxx<<`. Los idiomas se leen del vocabulario al instalar. La ruta prefiere un modelo bilingüe; si no lo hay, un multilingüe directo antes que un pivote.
+* **HPLT**: descubrimiento con la API de Hugging Face y conversión Marian nativa (vocabularios `.spm`). NLLB y M2M100 se descargan de revisiones fijadas con SHA-256 por archivo.
+* **Marcadores**: printf (también `%(clave con espacios)s`), llaves de Python/.NET, etiquetas, entidades, `${var}`, direcciones y términos del glosario en modo «term» se sustituyen por `XQn`, se traduce la frase entera y se reponen; si se pierde alguno, se traduce por trozos.
+* **Puntuaciones y alternativas**: media del logaritmo de la probabilidad por token; `num_hypotheses` en CTranslate2 y primer token forzado (k-ésimo) en Marian. `xt_translate_alternatives`.
+* **Caché persistente** (`xt_cache_save`/`xt_cache_load`) y **descarga de modelos inactivos** (`xt_unload_idle`).
+* Información de la CPU (AVX2, AVX-512, VNNI) en `xt_list_engines`. CTranslate2 actualizado de 4.6.0 a 4.9.4 (mismos resultados, pruebas completas).
+
+### Umbrales de «traducción dudosa»
+
+Medidos con 10 frases correctas y 10 sin sentido (inglés a español). Peor frase correcta y media de las frases sin sentido:
+
+| Familia | Peor correcta | Media sin sentido | Umbral |
+|---|---|---|---|
+| Firefox | -0.19 | -0.25 | -0.30 |
+| OPUS-MT | -0.44 | -0.33 | -0.60 |
+| Argos | -0.25 | -0.32 | -0.45 |
+| NLLB | -0.37 | -1.16 | -0.65 |
+| M2M100 | -0.51 | -0.98 | -0.75 |
+
+Los modelos pequeños (Firefox, OPUS-MT) dan puntuaciones altas también al texto sin sentido: el aviso solo salta en casos claros.
+
+### Archivos .po
+
+`formatos/datos.py` aparta la letra de acceso (`&` también en medio de palabra; `_` de GTK al principio de palabra), el atajo tras tabulador y los espacios de los extremos; adapta `Plural-Forms` y el número de `msgstr[n]` al idioma de destino; deja intactos `msgctxt`, comentarios, marcas y obsoletas. Validado con `msgfmt --check` en NVDA (3683 mensajes), GNOME Calculator (791), Gajim (1822) y XeTranslate (666), sin marcadores, letras de acceso ni saltos perdidos.

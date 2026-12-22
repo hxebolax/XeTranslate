@@ -32,6 +32,9 @@ const InfoIdioma* buscar_idioma(std::string_view codigo_canonico);
 /// Nombre en español (o el propio código si no se conoce).
 std::string nombre_idioma(std::string_view codigo);
 
+/// Cierto si un código de modelo sirve para el pedido: iguales o con el mismo idioma base ("pt" y "pt-BR").
+bool coincide_idioma(const std::string& modelo, const std::string& pedido);
+
 /// Cierto si el código es un idioma concreto (no un grupo de idiomas de OPUS-MT).
 bool es_idioma_concreto(std::string_view codigo);
 

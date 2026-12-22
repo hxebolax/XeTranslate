@@ -12,10 +12,13 @@ from __future__ import annotations
 import json
 import os
 
+import addonHandler
 import config
 import globalVars
 import languageHandler
 from logHandler import log
+
+addonHandler.initTranslation()
 
 SECCION = "xeTranslate"
 
@@ -53,7 +56,7 @@ ESPECIFICACION = {
 	"maxModelos": "integer(default=2, min=1, max=4)",
 	"cache": "integer(default=4000, min=0, max=50000)",
 	"pivote": "boolean(default=True)",
-	"familia": "option('firefox', 'opusmt', 'argos', default='firefox')",
+	"familia": "option('firefox', 'opusmt', 'argos', 'hplt', default='firefox')",
 	"red": "boolean(default=True)",
 	"buscarActualizaciones": "boolean(default=True)",
 	"actualizarRecursos": "boolean(default=True)",
@@ -65,7 +68,61 @@ ESPECIFICACION = {
 	"listaCabecera": "boolean(default=True)",
 	"listaContenido": "boolean(default=True)",
 	"columnasGestor": "string(default='par,proveedor,version,tamano,estado,calidad')",
+	# Novedades de la versión 1.1
+	"modoBilingue": "boolean(default=False)",
+	"soloMensajes": "boolean(default=False)",
+	"filtroIdiomas": "option('ninguno', 'nunca', 'solo', default='ninguno')",
+	"idiomasFiltro": "string(default='')",
+	"avisoDudoso": "boolean(default=False)",
+	"cachePersistente": "boolean(default=True)",
+	"descargarInactivos": "integer(default=15, min=0, max=240)",
+	"historial": "integer(default=100, min=0, max=1000)",
+	"alternativas": "integer(default=4, min=2, max=8)",
+	"idiomaOcr": "string(default='')",
+	"intervaloJuego": "integer(default=1500, min=500, max=10000)",
+	"carpetaOrigen": "string(default='')",
+	"carpetaDestino": "string(default='')",
+	"borrarAlDesinstalar": "boolean(default=False)",
 }
+
+# Puntuación (media del logaritmo de la probabilidad por token) por debajo de la cual una
+# traducción se considera dudosa, por familia. Calibrado con frases correctas y con frases sin
+# sentido: los modelos de Firefox dan puntuaciones muy altas incluso a la basura, por eso su
+# umbral es más estricto y solo avisa en casos claros.
+# Medido con 10 frases correctas y 10 sin sentido (inglés a español, diciembre de 2026): peor correcta /
+# media de las sin sentido: Firefox -0.19/-0.25, OPUS-MT -0.44/-0.33, Argos -0.25/-0.32, NLLB -0.37/-1.16,
+# M2M100 -0.51/-0.98. Los umbrales dejan margen bajo la peor frase correcta para no sonar sin motivo.
+UMBRAL_DUDOSO = {"firefox": -0.3, "opusmt": -0.6, "argos": -0.45, "hplt": -0.6, "nllb": -0.65, "m2m100": -0.75}
+
+
+def esDudosa(item: dict) -> bool:
+	"""Cierto si la puntuación de un resultado de la DLL queda por debajo del umbral de su familia."""
+	try:
+		puntuacion = item.get("score")
+		if puntuacion is None or item.get("status") != "ok":
+			return False
+		ruta = (item.get("segments") or [{}])[0].get("route", "")
+		familia = ruta.split(":", 1)[0].split(">", 1)[0]
+		return float(puntuacion) < UMBRAL_DUDOSO.get(familia, -0.6)
+	except (TypeError, ValueError, AttributeError):
+		return False
+
+
+def idiomasFiltrados() -> set:
+	"""Códigos base de la lista «nunca traducir» o «traducir solo»."""
+	return {x.strip().lower().split("-")[0] for x in conf()["idiomasFiltro"].replace(";", ",").split(",") if x.strip()}
+
+
+def filtrarIdioma(idioma: str) -> bool:
+	"""Cierto si un texto en este idioma NO debe traducirse según el filtro de idiomas."""
+	modo = conf()["filtroIdiomas"]
+	if modo == "ninguno" or not idioma or idioma == "auto":
+		return False
+	base = idioma.lower().split("-")[0]
+	lista = idiomasFiltrados()
+	if not lista:
+		return False
+	return base in lista if modo == "nunca" else base not in lista
 
 
 def registrar() -> None:
@@ -99,6 +156,31 @@ def carpetaDatos() -> str:
 	Queda dentro de la configuración del usuario de NVDA (o de la copia portátil).
 	"""
 	return os.path.join(globalVars.appArgs.configPath, "xeTranslate")
+
+
+MARCA_BORRADO = "borrar_al_desinstalar"
+
+
+def sincronizarMarcaBorrado() -> None:
+	"""Refleja «Borrar todo rastro al desinstalar» con un archivo en la carpeta de datos.
+
+	installTasks.onUninstall lo consulta al desinstalar: entonces el complemento no está cargado y su
+	opción podría estar solo en un perfil de configuración, que onUninstall no sabría cuál era."""
+	ruta = os.path.join(carpetaDatos(), MARCA_BORRADO)
+	try:
+		if conf()["borrarAlDesinstalar"]:
+			os.makedirs(carpetaDatos(), exist_ok=True)
+			with open(ruta, "w", encoding="utf-8") as f:
+				f.write("XeTranslate borrará esta carpeta, su configuración y sus gestos al desinstalarse.\n")
+		elif os.path.exists(ruta):
+			os.remove(ruta)
+	except OSError:
+		log.warning("XeTranslate: no se pudo actualizar la marca de borrado al desinstalar", exc_info=True)
+
+
+def carpetaDiccionarios() -> str:
+	"""Diccionarios de FreeDict, junto a los modelos (sobreviven a las actualizaciones del complemento)."""
+	return os.path.join(carpetaDatos(), "diccionarios")
 
 
 def perfiles() -> dict:
@@ -136,7 +218,8 @@ def guardarPreferido(src: str, tgt: str, modelo: str) -> None:
 def configNucleo() -> dict:
 	"""Traduce la configuración del complemento a la configuración JSON de la DLL."""
 	c = conf()
-	orden = ["firefox", "opusmt", "argos"]
+	# Los multilingües (NLLB, M2M100, OPUS-MT de grupo) van siempre después de los bilingües.
+	orden = ["firefox", "opusmt", "argos", "hplt", "nllb", "m2m100"]
 	familias = [c["familia"]] + [f for f in orden if f != c["familia"]]
 	return {
 		"network_enabled": bool(c["red"]),
@@ -152,3 +235,74 @@ def configNucleo() -> dict:
 		"parallel_downloads": int(c["descargasParalelas"]),
 		"preferred_models": preferidos(),
 	}
+
+
+# ---------------------------------------------------------------------- copia de la configuración
+def _validar(clave: str, valor):
+	"""Valor convertido y comprobado según la especificación, o None si no es válido."""
+	import re
+	spec = ESPECIFICACION[clave]
+	tipo = spec.split("(", 1)[0]
+	try:
+		if tipo == "boolean":
+			return valor if isinstance(valor, bool) else None
+		if tipo == "integer":
+			if isinstance(valor, bool) or not isinstance(valor, int):
+				return None
+			minimo = re.search(r"min=(-?\d+)", spec)
+			maximo = re.search(r"max=(-?\d+)", spec)
+			if (minimo and valor < int(minimo.group(1))) or (maximo and valor > int(maximo.group(1))):
+				return None
+			return valor
+		if tipo == "option":
+			opciones = re.findall(r"'([^']*)'", spec.split("default=")[0])
+			return valor if valor in opciones else None
+		if tipo == "string":
+			return valor if isinstance(valor, str) and len(valor) < 200_000 else None
+	except (TypeError, ValueError):
+		return None
+	return None
+
+
+def exportar(ruta: str, glosario: list) -> int:
+	"""Guarda todas las opciones y el glosario en un archivo JSON. Devuelve cuántas opciones."""
+	c = conf()
+	opciones = {}
+	for clave in ESPECIFICACION:
+		v = c[clave]
+		opciones[clave] = v if isinstance(v, (bool, int, str)) else str(v)
+	datos = {"schema": 1, "complemento": "xeTranslate", "opciones": opciones, "glosario": glosario}
+	tmp = ruta + ".tmp"
+	with open(tmp, "w", encoding="utf-8") as f:
+		json.dump(datos, f, ensure_ascii=False, indent=1)
+	os.replace(tmp, ruta)
+	return len(opciones)
+
+
+def importar(ruta: str) -> tuple:
+	"""Carga las opciones válidas de un archivo exportado. Devuelve (opciones aplicadas, glosario o None)."""
+	with open(ruta, "r", encoding="utf-8-sig") as f:
+		datos = json.load(f)
+	if not isinstance(datos, dict) or datos.get("complemento") != "xeTranslate" or not isinstance(datos.get("opciones"), dict):
+		raise ValueError(_("El archivo no es una configuración exportada por XeTranslate."))
+	c = conf()
+	aplicadas = 0
+	for clave, valor in datos["opciones"].items():
+		if clave not in ESPECIFICACION:
+			continue
+		v = _validar(clave, valor)
+		if v is None:
+			log.warning("XeTranslate: opción importada no válida, se ignora: %s", clave)
+			continue
+		if clave in ("perfiles", "preferidos"):
+			try:
+				if not isinstance(json.loads(v or "{}"), dict):
+					continue
+			except ValueError:
+				continue
+		c[clave] = v
+		aplicadas += 1
+	glosario = datos.get("glosario")
+	if not isinstance(glosario, list) or not all(isinstance(e, dict) for e in glosario):
+		glosario = None
+	return aplicadas, glosario

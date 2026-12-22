@@ -34,9 +34,18 @@ struct ManifiestoModelo {
 	std::string tipo_tokenizador = "spm"; // "spm" | "bpe" (Moses + subword-nmt)
 	std::string prefijo_origen;             // token de idioma destino (">>spa<<") si el modelo lo exige
 	std::string preproceso = "ninguno";     // "opusmt" aplica la normalización de preprocess.sh
-	uint64_t tamano_disco = 0;
-	nlohmann::json bruto;
-};
+		uint64_t tamano_disco = 0;
+		// Modelos multilingües: "" (bilingüe), "nllb", "m2m100" o "marian" (OPUS-MT de grupo con >>xxx<<).
+		// origen/destino valen "*" cuando el modelo admite varios idiomas en ese lado; las listas y los
+		// símbolos de idioma se leen del vocabulario del propio modelo al instalarlo.
+		std::string multilingue;
+		std::vector<std::string> idiomas_origen;            // si origen == "*"
+		std::vector<std::string> idiomas_destino;           // si destino == "*"
+		std::map<std::string, std::string> simbolos;        // código canónico -> símbolo del modelo
+		bool admite_origen(const std::string& codigo) const;
+		bool admite_destino(const std::string& codigo) const;
+		nlohmann::json bruto;
+	};
 
 ManifiestoModelo manifiesto_desde_json(const nlohmann::json& j, const fs::path& carpeta);
 
@@ -47,11 +56,20 @@ struct OpcionesMotor {
 };
 
 struct OpcionesDecodificacion {
+	std::string origen;          // idiomas concretos de esta etapa (necesarios en los modelos multilingües)
+	std::string destino;
 	size_t haz = 1;              // beam size (1 = voraz, el más rápido)
 	size_t max_longitud = 256;   // tokens de salida máximos por frase
 	float penalizacion_repeticion = 1.0f;
-	size_t sin_repetir_ngramas = 0;
-};
+		size_t sin_repetir_ngramas = 0;
+		size_t rango_inicial = 0;    // > 0: alternativa que empieza por el k-ésimo token más probable (motor Marian)
+	};
+
+	/// Una traducción alternativa con su puntuación (log-probabilidad media por token).
+	struct Alternativa {
+		std::string texto;
+		float puntuacion = 0.0f;
+	};
 
 /// Modelo cargado en memoria, seguro para usar desde varios hilos.
 class ModeloCargado {
@@ -59,14 +77,21 @@ public:
 	ModeloCargado(const ManifiestoModelo& m, const OpcionesMotor& op);
 	~ModeloCargado();
 	/// Traduce frases ya segmentadas. Devuelve una traducción por frase.
+	/// puntuaciones (opcional) recibe la log-probabilidad media por token de cada traducción.
 	std::vector<std::string> traducir(const std::vector<std::string>& frases, const OpcionesDecodificacion& op,
+		const Cancelacion* c, std::vector<float>* puntuaciones = nullptr);
+	/// Hasta n traducciones distintas de una frase, de la más a la menos probable.
+	std::vector<Alternativa> alternativas(const std::string& frase, size_t n, const OpcionesDecodificacion& op,
 		const Cancelacion* c);
 	const ManifiestoModelo& manifiesto() const { return man_; }
 	double ms_carga() const { return ms_carga_; }
 	std::string tipo_calculo() const { return tipo_calculo_; }
 
 private:
-	std::vector<std::string> tokenizar(const std::string& texto) const;
+	std::vector<std::string> tokenizar(const std::string& texto, const OpcionesDecodificacion& op) const;
+	/// Prefijo de destino (símbolo de idioma) de los modelos NLLB y M2M100; vacío en los demás.
+	std::vector<std::string> prefijo_destino(const OpcionesDecodificacion& op) const;
+	std::string simbolo(const std::string& codigo) const;
 	struct Impl;
 	std::unique_ptr<Impl> impl_;
 	ManifiestoModelo man_;
@@ -82,17 +107,20 @@ public:
 	std::shared_ptr<ModeloCargado> obtener(const ManifiestoModelo& m);
 	/// Cierto si el modelo ya está en memoria (no carga nada).
 	bool cargado(const std::string& id);
-	void descargar(const std::string& id);
-	void descargar_todo();
-	nlohmann::json estado();
+		void descargar(const std::string& id);
+		void descargar_todo();
+		/// Descarga los modelos que no se usan desde hace más de ms milisegundos. Devuelve cuántos.
+		size_t descargar_inactivos(double ms);
+		nlohmann::json estado();
 
-private:
+	private:
 	void recortar_locked();
 	std::mutex m_;
 	size_t max_cargados_ = 2;
 	OpcionesMotor op_;
 	std::list<std::string> orden_;   // frente = más reciente
 	std::map<std::string, std::shared_ptr<ModeloCargado>> cargados_;
+	std::map<std::string, double> ultimo_uso_;  // reloj_ms del último uso de cada modelo cargado
 	std::map<std::string, std::shared_future<std::shared_ptr<ModeloCargado>>> cargando_;
 };
 

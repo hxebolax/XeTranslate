@@ -12,6 +12,7 @@
 #include <set>
 #include <shared_mutex>
 #include <string>
+#include <tuple>
 #include <thread>
 #include <unordered_map>
 #include <vector>
@@ -38,7 +39,7 @@ struct Config {
 	size_t cache_entradas = 4000;            // cache_entries (0 = sin caché)
 	bool pivote = true;                      // pivot_enabled
 	std::string idioma_pivote = "en";        // pivot_language
-	std::vector<std::string> familias = {"firefox", "opusmt", "argos"};  // family_preference
+	std::vector<std::string> familias = {"firefox", "opusmt", "argos", "hplt", "nllb", "m2m100"};  // family_preference
 	std::map<std::string, std::string> preferidos;            // preferred_models: "en>es" -> id
 	std::set<std::string> bloqueados;                         // blocked_models
 	double umbral_deteccion = 0.45;          // detect_threshold
@@ -98,6 +99,8 @@ public:
 	bool buscar(const std::string& clave, std::string& valor);
 	void guardar(const std::string& clave, const std::string& valor);
 	void limpiar();
+	/// Pares (clave, valor) del más reciente al más antiguo.
+	std::vector<std::pair<std::string, std::string>> exportar();
 	size_t tamano();
 	uint64_t aciertos() const { return aciertos_.load(); }
 	uint64_t fallos() const { return fallos_.load(); }
@@ -167,9 +170,17 @@ public:
 	void fijar_glosario(const std::string& json);
 	int importar_glosario(const fs::path& archivo);
 	void quitar_glosario(const std::string& o, const std::string& d, const std::string& de);
-	void limpiar_cache();
+		void limpiar_cache();
+		/// Guarda la caché de traducciones en un archivo JSON (escritura atómica). Devuelve las entradas guardadas.
+		size_t guardar_cache(const fs::path& archivo);
+		/// Carga una caché guardada (las entradas se añaden a las actuales). Devuelve las entradas cargadas.
+		size_t cargar_cache(const fs::path& archivo);
+		/// Descarga los modelos que no se usan desde hace más de 'segundos'. Devuelve cuántos.
+		size_t descargar_inactivos(uint32_t segundos);
+		/// Hasta n traducciones alternativas de un texto corto, con su puntuación.
+		nlohmann::json alternativas(const std::string& texto, const std::string& origen, const std::string& destino, size_t n);
 
-private:
+	private:
 	// registro de instalados
 	void escanear_instalados();
 	void recuperar_tras_cierre();
@@ -185,6 +196,12 @@ private:
 	void preparar_argos(Tarea& t, const EntradaCatalogo& e, const fs::path& archivo, const fs::path& staging, nlohmann::json& man);
 	void preparar_opusmt(Tarea& t, const EntradaCatalogo& e, const fs::path& archivo, const fs::path& staging, nlohmann::json& man);
 	void instalar_firefox(Tarea& t, const EntradaCatalogo& e);
+	/// Descarga una lista de archivos [{"name","url","size","sha256"}] comprobando tamaño y SHA-256, y los deja en destino.
+	void descargar_archivos(Tarea& t, const nlohmann::json& archivos, const fs::path& tmp, const fs::path& destino);
+	/// Modelos multilingües CTranslate2 de Hugging Face (NLLB-200, M2M100): idiomas leídos del vocabulario.
+	void instalar_multilingue(Tarea& t, const EntradaCatalogo& e);
+	/// Modelos Marian de HPLT (Hugging Face): se descargan y se convierten a CTranslate2 int8.
+	void instalar_hplt(Tarea& t, const EntradaCatalogo& e);
 	void preparar_fasttext(Tarea& t, const EntradaCatalogo& e, const fs::path& archivo, const fs::path& staging, nlohmann::json& man);
 	void probar_y_activar(Tarea& t, const fs::path& staging, nlohmann::json& man);
 	fs::path carpeta_modelo(const std::string& id) const;
@@ -193,7 +210,14 @@ private:
 	std::string traducir_uno(const std::string& texto, const std::string& origen, const std::string& destino, uint32_t banderas,
 		const Cancelacion* c, const std::string& modelo_fijo, nlohmann::json& info);
 	std::vector<std::string> ejecutar_ruta(const Ruta& r, const std::vector<std::string>& frases, const Config& cfg,
-		const Cancelacion* c);
+		const Cancelacion* c, std::vector<float>* puntuaciones = nullptr);
+	/// Traduce un texto partiéndolo por marcas que no se traducen (marcadores, términos del glosario):
+	/// se traducen los trozos de alrededor y cada marca se sustituye por su texto de salida.
+	std::string traducir_trozos(const Ruta& r, const std::string& original,
+		const std::vector<std::tuple<size_t, size_t, std::string>>& marcas, const Config& cfg, const Cancelacion* c);
+	/// Apariciones (posición, longitud, sustituto) de los términos del glosario en modo «term».
+	std::vector<std::tuple<size_t, size_t, std::string>> buscar_terminos(const std::string& o, const std::string& d,
+		const std::string& texto);
 	bool buscar_glosario(const std::string& o, const std::string& d, const std::string& texto, std::string& salida);
 	std::string corregir_salida(const std::string& o, const std::string& d, std::string texto);
 	void bucle_trabajos();

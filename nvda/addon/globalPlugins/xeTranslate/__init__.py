@@ -5,7 +5,9 @@ Arquitectura:
   - nucleo.py      puente con XeTranslate.dll (CTranslate2, OPUS-MT, Argos, fastText).
   - interceptor.py filtro de voz asíncrono con entrega ordenada y cancelación.
   - gui_gestor.py  gestor de modelos (descargas y eliminaciones por lotes).
-  - gui_ajustes.py panel de opciones, opciones avanzadas, perfiles y glosario.
+  - gui_ajustes.py panel de opciones (en pestañas), perfiles y glosario.
+  - funciones.py   bilingüe, alternativas, OCR, modo juego, diccionario y página completa.
+  - gui_extras.py  historial, alternativas y diccionarios sin conexión.
 Ampliaciones futuras (traducir archivos, frases, etc.) se añaden como módulos nuevos que usan
 el mismo núcleo: este archivo solo conecta órdenes, menú y ciclo de vida.
 
@@ -35,7 +37,7 @@ from gui.settingsDialogs import NVDASettingsDialog
 from logHandler import log
 from scriptHandler import script
 
-from . import configuracion, sonidos
+from . import configuracion, funciones, sonidos
 from .idiomas import nombreIdioma, tamanoLegible
 from .nucleo import Nucleo
 
@@ -83,6 +85,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.ultimoResultado = None
 		self.ultimoArchivo = ""
 		self._dlgArchivo = None
+		self.modoJuego = None
+		self.ocrArchivo = None
+		self.colaCarpeta: list = []
+		self.resumenCarpeta = None
+		self._firma = self._firmaTraduccion()
 		from .interceptor import Interceptor
 		self.interceptor = Interceptor(self)
 		from .controles import configurarVoz
@@ -96,6 +103,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		NVDASettingsDialog.categoryClasses.append(PanelAjustes)
 		self._crearMenu()
 		self._iniciarActualizadores()
+		self._cargarCacheNucleo()
+		configuracion.sincronizarMarcaBorrado()
+		# Cada minuto: descarga los modelos sin uso y guarda la caché de traducciones cada diez.
+		self._minutos = 0
+		self._temporizadorInactivos = wx.Timer()
+		self._temporizadorInactivos.Bind(wx.EVT_TIMER, lambda e: self._cadaMinuto())
+		self._temporizadorInactivos.Start(60_000)
 		if configuracion.conf()["activarAlIniciar"] and self.nucleo.disponible():
 			self._fijarActivo(True, anunciar=False)
 
@@ -160,25 +174,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		destino = configuracion.destino()
 		xt = self.nucleo.xt
 		aviso = ""
-		candidatos = []
-		if origen != "auto":
-			candidatos = [origen]
-		else:
-			if c["origenReserva"]:
-				candidatos.append(c["origenReserva"])
-			try:
-				for m in xt.installed().get("models", []):
-					if m.get("tgt") == destino and m.get("src") not in candidatos and m.get("engine") == "ctranslate2":
-						candidatos.append(m["src"])
-			except Exception:
-				pass
-		cargables = []
-		for o in candidatos:
-			try:
-				xt.resolve_route(o, destino)
-				cargables.append(o)
-			except Exception:
-				pass
+		cargables = self.nucleo.origenesConRuta(origen, c["origenReserva"], destino)
 		if not cargables:
 			# Translators: Warning when there is no installed model for the configured languages.
 			aviso = _("No hay modelos instalados para traducir a {d}. Abra el gestor de modelos.").format(d=nombreIdioma(destino))
@@ -195,11 +191,64 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						log.debugWarning("XeTranslate: no se pudo precargar %s>%s", o, destino, exc_info=True)
 			threading.Thread(target=cargar, name="XeTranslate-precarga", daemon=True).start()
 
+	# ------------------------------------------------------------ memoria y caché
+	def _rutaCacheNucleo(self) -> str:
+		return os.path.join(configuracion.carpetaDatos(), "cache", "nucleo.json")
+
+	def _cargarCacheNucleo(self) -> None:
+		if self.nucleo.xt and configuracion.conf()["cachePersistente"] and os.path.isfile(self._rutaCacheNucleo()):
+			try:
+				self.nucleo.xt.cache_load(self._rutaCacheNucleo())
+			except Exception:
+				log.debugWarning("XeTranslate: no se pudo cargar la caché del núcleo", exc_info=True)
+
+	def _guardarCaches(self) -> None:
+		self.interceptor.guardarCache()
+		if self.nucleo.xt and configuracion.conf()["cachePersistente"]:
+			try:
+				os.makedirs(os.path.dirname(self._rutaCacheNucleo()), exist_ok=True)
+				self.nucleo.xt.cache_save(self._rutaCacheNucleo())
+			except Exception:
+				log.debugWarning("XeTranslate: no se pudo guardar la caché del núcleo", exc_info=True)
+
+	def _borrarCaches(self) -> None:
+		"""Modelos, glosario o preferencias cambiados: las traducciones guardadas dejan de valer."""
+		self.interceptor.limpiarCache(borrarDisco=True)
+		try:
+			os.remove(self._rutaCacheNucleo())
+		except OSError:
+			pass
+
+	def _cadaMinuto(self) -> None:
+		self._minutos += 1
+		minutos = int(configuracion.conf()["descargarInactivos"])
+		if minutos and self.nucleo.xt and not self.accionLarga and not self.archivoEnCurso():
+			try:
+				liberados = self.nucleo.xt.unload_idle(minutos * 60)
+				if liberados:
+					log.debug(f"XeTranslate: {liberados} modelos sin uso descargados de la memoria")
+			except Exception:
+				log.debugWarning("XeTranslate: no se pudieron descargar los modelos inactivos", exc_info=True)
+		if self._minutos % 10 == 0:
+			self._guardarCaches()
+
+	@staticmethod
+	def _firmaTraduccion() -> tuple:
+		"""Opciones que cambian el resultado de una traducción ya guardada en la caché."""
+		c = configuracion.conf()
+		return (c["familia"], c["pivote"], c["haz"], c["preferidos"])
+
 	# ------------------------------------------------------------ cambios de configuración
 	def alCambiarConfiguracion(self) -> None:
 		self._perfiles = configuracion.perfiles()
+		configuracion.sincronizarMarcaBorrado()
 		self.nucleo.aplicarConfiguracion()
-		self.interceptor.limpiarCache()
+		firma = self._firmaTraduccion()
+		if firma != self._firma:
+			self._firma = firma
+			self._borrarCaches()
+		else:
+			self.interceptor.limpiarCache()
 		if self.activo:
 			self._precargar(anunciar=False)
 		if getattr(self, "actualizador", None):
@@ -209,11 +258,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._recursos.comprobarActualizacion()  # respeta el intervalo de 24 horas
 
 	def alCambiarModelos(self) -> None:
-		self.interceptor.limpiarCache()
+		self._borrarCaches()
 
 	def guardarPreferido(self, src: str, tgt: str, modelo: str) -> None:
 		configuracion.guardarPreferido(src, tgt, modelo)
-		self.interceptor.limpiarCache()
+		self._firma = self._firmaTraduccion()
+		self._borrarCaches()
 
 	# ------------------------------------------------------------ avisos de tareas
 	def vigilarTareas(self) -> None:
@@ -267,6 +317,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						mensaje = _("En pausa: {m}").format(m=t["target"])
 					else:
 						mensaje = _("Error en {m}: {e}").format(m=t["target"], e=t.get("error", ""))
+					if estado == "done" and t["kind"] not in ("catalog", "export"):
+						sonidos.reproducir("descarga")
+					elif estado == "failed":
+						sonidos.reproducir("error")
 					self.interceptor.anunciar(mensaje)
 				self._vigiladas[t["id"]] = t
 		if activas == 0:
@@ -280,8 +334,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		mEscribir = menu.Append(wx.ID_ANY, _("&Escribir traducido..."))
 		mArchivo = menu.Append(wx.ID_ANY, _("Traducir un a&rchivo..."))
 		mLargo = menu.Append(wx.ID_ANY, _("Traducir un te&xto largo..."))
+		mHistorial = menu.Append(wx.ID_ANY, _("&Historial de traducciones..."))
 		menu.AppendSeparator()
 		mGestor = menu.Append(wx.ID_ANY, _("&Gestor de modelos..."))
+		mDiccionarios = menu.Append(wx.ID_ANY, _("Diccio&narios sin conexión..."))
 		mOpciones = menu.Append(wx.ID_ANY, _("&Opciones..."))
 		mTeclas = menu.Append(wx.ID_ANY, _("Asignar &teclas (gestos de entrada)..."))
 		menu.AppendSeparator()
@@ -298,7 +354,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		enlazar(wx.EVT_MENU, lambda e: core.callLater(400, self.abrirEscribir), mEscribir)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirArchivo), mArchivo)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirTextoLargo), mLargo)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirHistorial), mHistorial)
 		enlazar(wx.EVT_MENU, lambda e: self.abrirGestor(), mGestor)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.abrirDiccionarios), mDiccionarios)
 		enlazar(wx.EVT_MENU, lambda e: self.abrirOpciones(), mOpciones)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(gui.mainFrame.onInputGesturesCommand, None), mTeclas)
 		enlazar(wx.EVT_MENU, lambda e: self.buscarActualizaciones(), mBuscar)
@@ -393,8 +451,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				"AVISOS_TERCEROS.txt."),
 			"",
 			_("Modelos (se descargan desde sus autores, no se incluyen): Firefox Translations de Mozilla (MPL 2.0), "
-				"OPUS-MT de la Universidad de Helsinki (CC-BY 4.0), Argos Translate (licencia de cada paquete) y fastText "
+				"OPUS-MT de la Universidad de Helsinki (CC-BY 4.0), Argos Translate (licencia de cada paquete), HPLT "
+				"(CC-BY 4.0), NLLB-200 de Meta (CC-BY-NC 4.0, solo uso no comercial), M2M-100 de Meta (MIT) y fastText "
 				"lid.176 (CC BY-SA 3.0)."),
+			_("Diccionarios FreeDict (se descargan aparte): cada uno con su licencia libre, normalmente GPL."),
+			_("Sonidos: OpenGameArt.org, licencia CC0 (dominio público); detalle en sonidos/CREDITOS.txt."),
 		])
 		self.ventanaAbierta += 1
 		try:
@@ -437,24 +498,24 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		s = globalPluginHandler.GlobalPlugin.getScript(self, gesture)
 		if s and getattr(s, "__name__", "") == "script_capa":
 			# Pulsar otra vez la tecla de la capa la cierra (sin volver a abrirla).
-			return lambda gesture: (self._salirCapa(), sonidos.reproducir("salirCapa"))
+			return lambda gesture: self._salirCapa(sonido="salirCapa")
 		if not s:
-			s = self.script_teclaNoValida
+			return lambda gesture: self._salirCapa(sonido="error_tecla")
 		return self._envolverCapa(s)
 
 	def _envolverCapa(self, s):
 		def envoltorio(gesture):
-			self._salirCapa()
+			# Toda salida de la capa suena: antes, al ejecutar una orden, la capa se cerraba en silencio.
+			self._salirCapa(sonido="salirCapa")
 			s(gesture)
 		return envoltorio
 
-	def _salirCapa(self) -> None:
+	def _salirCapa(self, sonido: str = "") -> None:
 		self._enCapa = False
 		self.clearGestureBindings()
 		self.bindGestures(self.__gestures)
-
-	def script_teclaNoValida(self, gesture):
-		sonidos.reproducir("salirCapa")
+		if sonido:
+			sonidos.reproducir(sonido)
 
 	@script(
 		# Translators: Description of the command that enters the command layer.
@@ -462,7 +523,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	)
 	def script_capa(self, gesture):
 		if self._enCapa:
-			self._salirCapa()
+			self._salirCapa(sonido="salirCapa")
 			return
 		self._enCapa = True
 		self.bindGestures(self.__capa)
@@ -473,6 +534,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		"kb:r": "repetirOriginal", "kb:u": "repetirTraduccion", "kb:s": "traducirSeleccion",
 		"kb:c": "traducirPortapapeles", "kb:m": "gestor", "kb:a": "opciones", "kb:e": "estado",
 		"kb:p": "perfilApp", "kb:l": "detectar", "kb:w": "escribirTraducido", "kb:f": "traducirArchivo", "kb:x": "textoLargo", "kb:h": "ayudaCapa",
+		"kb:b": "bilingue", "kb:k": "copiarUltima", "kb:y": "historial", "kb:n": "alternativas", "kb:q": "masCalidad",
+		"kb:g": "ocrObjeto", "kb:v": "ocrVentana", "kb:z": "ocrPantalla", "kb:j": "modoJuego",
+		"kb:1": "diccionario", "kb:2": "paginaCompleta", "kb:3": "diccionarios",
 	}
 
 	@script(
@@ -608,7 +672,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	# ------------------------------------------------------------ traducción de archivos
 	def archivoEnCurso(self) -> bool:
-		return bool(self.trabajoArchivo and self.trabajoArchivo.activa)
+		return bool((self.trabajoArchivo and self.trabajoArchivo.activa) or (self.ocrArchivo and self.ocrArchivo.activa)
+			or self.colaCarpeta)
 
 	def suscribirArchivo(self, dialogo) -> None:
 		self._dlgArchivo = dialogo
@@ -635,13 +700,58 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_traducirArchivo(self, gesture):
 		wx.CallAfter(self.abrirArchivo)
 
-	def traducirArchivo(self, ruta: str, salida: str, origen: str, destino: str) -> bool:
+	def traducirArchivo(self, ruta: str, salida: str, origen: str, destino: str, comparar: bool = False) -> bool:
 		if not self.empezarAccion(_("traducción de un archivo")):
 			return False
-		from .traductor_archivos import TraduccionArchivo
 		self.ultimoResultado = None
+		self.resumenCarpeta = None
+		self._empezarArchivo(ruta, salida, origen, destino, comparar)
+		# Translators: Announced when a file translation starts.
+		self.interceptor.anunciar(_("Traduciendo {f}. Puede seguir trabajando: le avisaré al terminar.").format(f=self._nombreArchivo))
+		return True
+
+	def traducirCarpeta(self, carpeta: str, salidaCarpeta: str, origen: str, destino: str, comparar: bool = False) -> bool:
+		"""Traduce uno tras otro todos los archivos admitidos de una carpeta (y sus subcarpetas),
+		conservando la estructura en la carpeta de salida."""
+		from . import formatos
+		from .formatos.base import EXT_IMAGEN
+		salidaAbs = os.path.normcase(os.path.abspath(salidaCarpeta))
+		cola = []
+		for raiz, dirs, archivos in os.walk(carpeta):
+			if os.path.normcase(os.path.abspath(raiz)).startswith(salidaAbs):
+				dirs[:] = []
+				continue
+			dirs.sort()
+			for nombre in sorted(archivos):
+				ruta = os.path.join(raiz, nombre)
+				if formatos.admitido(ruta) or os.path.splitext(nombre)[1].lower() in EXT_IMAGEN:
+					rel = os.path.relpath(ruta, carpeta)
+					salida = formatos.nombreSalida(os.path.join(salidaCarpeta, rel), destino)
+					cola.append((ruta, salida))
+		if not cola:
+			self.interceptor.anunciar(_("La carpeta no tiene archivos que se puedan traducir."))
+			return False
+		if not self.empezarAccion(_("traducción de una carpeta")):
+			return False
+		self.ultimoResultado = None
+		self.resumenCarpeta = {"total": len(cola), "correctos": 0, "errores": [], "carpeta": salidaCarpeta, "cancelado": False}
+		self.colaCarpeta = cola
+		self._parametrosCarpeta = (origen, destino, comparar)
+		self.interceptor.anunciar(_("Traduciendo {n} archivos de la carpeta. Puede seguir trabajando: le avisaré al terminar.").format(n=len(cola)))
+		self._siguienteDeCarpeta()
+		return True
+
+	def _siguienteDeCarpeta(self) -> None:
+		ruta, salida = self.colaCarpeta.pop(0)
+		origen, destino, comparar = self._parametrosCarpeta
+		os.makedirs(os.path.dirname(salida), exist_ok=True)
+		self._empezarArchivo(ruta, salida, origen, destino, comparar)
+
+	def _empezarArchivo(self, ruta, salida, origen, destino, comparar) -> None:
+		from .traductor_archivos import TraduccionArchivo
 		self.progresoArchivo = None
 		self._nombreArchivo = os.path.basename(ruta)
+		textosComparacion = (_("Comparación: {f}").format(f=self._nombreArchivo), _("Original"), _("Traducción")) if comparar else None
 
 		def progreso(p):
 			wx.CallAfter(self._alProgresoArchivo, p)
@@ -649,25 +759,80 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		def terminado(r):
 			wx.CallAfter(self._alTerminarArchivo, r)
 
-		self.trabajoArchivo = TraduccionArchivo(self.nucleo.xt, ruta, salida, origen, destino, progreso, terminado)
-		self.trabajoArchivo.start()
-		# Translators: Announced when a file translation starts.
-		self.interceptor.anunciar(_("Traduciendo {f}. Puede seguir trabajando: le avisaré al terminar.").format(f=self._nombreArchivo))
+		def lanzar(documento=None):
+			self.trabajoArchivo = TraduccionArchivo(self.nucleo.xt, ruta, salida, origen, destino, progreso, terminado,
+				documento=documento, comparar=textosComparacion)
+			self.trabajoArchivo.start()
+			self._refrescarDialogoArchivo()
+
+		from . import ocr_archivos
+		try:
+			ocrNecesario = ocr_archivos.necesitaOcr(ruta)
+		except Exception as e:  # PDF protegido o dañado: lo dirá la traducción
+			log.debugWarning(f"XeTranslate: {e}")
+			ocrNecesario = False
+		if not ocrNecesario:
+			lanzar()
+			return
+		from .traductor_archivos import Progreso, Resultado
+		from .formatos import pdf
+
+		def alProgresoOcr(hechas, total):
+			self._alProgresoArchivo(Progreso("reconociendo", hechas, total))
+
+		def alTerminarOcr(paginas, error):
+			self.ocrArchivo = None
+			if paginas is None:
+				self._alTerminarArchivo(Resultado(False, error=error, cancelado=not error))
+				return
+			try:
+				documento = pdf.documentoPaginas(paginas, os.path.splitext(self._nombreArchivo)[0], "OCR")
+			except Exception as e:
+				self._alTerminarArchivo(Resultado(False, error=str(e)))
+				return
+			lanzar(documento)
+
+		self.ocrArchivo = ocr_archivos.ReconocimientoArchivo(ruta, origen, alProgresoOcr, alTerminarOcr)
+		sonidos.reproducir("captura")
+		self.ocrArchivo.iniciar()
 		self._refrescarDialogoArchivo()
-		return True
 
 	def cancelarArchivo(self) -> None:
 		if self.archivoEnCurso():
-			self.trabajoArchivo.cancelar()
+			if self.resumenCarpeta:
+				self.resumenCarpeta["cancelado"] = True
+			self.colaCarpeta = []
+			if self.ocrArchivo:
+				self.ocrArchivo.cancelar()
+			if self.trabajoArchivo and self.trabajoArchivo.activa:
+				self.trabajoArchivo.cancelar()
 			self.interceptor.anunciar(_("Cancelando la traducción..."))
 
 	def _alProgresoArchivo(self, p) -> None:
+		r = self.resumenCarpeta
+		if r:
+			hecho = r["total"] - len(self.colaCarpeta)
+			p.prefijo = _("Archivo {i} de {n} ({f}): ").format(i=hecho, n=r["total"], f=self._nombreArchivo)
 		self.progresoArchivo = p
 		self._refrescarDialogoArchivo()
 
 	def _alTerminarArchivo(self, r) -> None:
+		resumen = self.resumenCarpeta
+		if resumen is not None:
+			if r.correcto:
+				resumen["correctos"] += 1
+			elif not r.cancelado:
+				resumen["errores"].append(f"{self._nombreArchivo}: {r.error}")
+			if self.colaCarpeta and not resumen["cancelado"]:
+				self._siguienteDeCarpeta()
+				return
+			self.colaCarpeta = []
+			r.correcto = resumen["correctos"] > 0 and not resumen["cancelado"]
+			r.salida = resumen["carpeta"]
 		self.ultimoResultado = r
 		self.terminarAccion()
+		if not r.cancelado:
+			sonidos.reproducir("terminado" if r.correcto else "error")
 		if r.correcto:
 			self.ultimoArchivo = r.salida
 		self.interceptor.anunciar(self.textoResultado())
@@ -677,6 +842,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		r = self.ultimoResultado
 		if r is None:
 			return ""
+		resumen = self.resumenCarpeta
+		if resumen is not None:
+			if resumen["cancelado"]:
+				texto = _("Traducción de la carpeta cancelada: {c} de {n} archivos traducidos.").format(c=resumen["correctos"], n=resumen["total"])
+			else:
+				texto = _("Carpeta traducida: {c} de {n} archivos. Guardados en {s}.").format(
+					c=resumen["correctos"], n=resumen["total"], s=resumen["carpeta"])
+			if resumen["errores"]:
+				texto += " " + _("Con errores: {e}").format(e="; ".join(resumen["errores"][:5]))
+			return texto
 		nombre = getattr(self, "_nombreArchivo", "")
 		if r.cancelado:
 			return _("Traducción de {f} cancelada. No se ha guardado nada.").format(f=nombre)
@@ -801,6 +976,63 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		self.interceptor.anunciar(_("{l}, confianza {c} %").format(l=nombreIdioma(d["lang"]), c=int(d["confidence"] * 100)))
 
+	# ------------------------------------------------------------ órdenes de la versión 1.1
+	def abrirHistorial(self) -> None:
+		from .gui_extras import DialogoHistorial
+		DialogoHistorial.mostrar(self)
+
+	def abrirDiccionarios(self) -> None:
+		from .gui_extras import DialogoDiccionarios
+		DialogoDiccionarios.mostrar(self)
+
+	@script(description=_("Activa o desactiva el modo bilingüe: dice el original y después la traducción"))
+	def script_bilingue(self, gesture):
+		funciones.alternarBilingue(self)
+
+	@script(description=_("Copia la última traducción al portapapeles"))
+	def script_copiarUltima(self, gesture):
+		funciones.copiarUltima(self)
+
+	@script(description=_("Muestra el historial de traducciones"))
+	def script_historial(self, gesture):
+		wx.CallAfter(self.abrirHistorial)
+
+	@script(description=_("Muestra otras traducciones posibles del último texto"))
+	def script_alternativas(self, gesture):
+		funciones.alternativas(self, soloLaMejor=False)
+
+	@script(description=_("Vuelve a traducir el último texto con más calidad (más lento)"))
+	def script_masCalidad(self, gesture):
+		funciones.alternativas(self, soloLaMejor=True)
+
+	@script(description=_("Reconoce el texto del objeto del navegador (OCR) y lo traduce"))
+	def script_ocrObjeto(self, gesture):
+		funciones.ocr(self, "navegador")
+
+	@script(description=_("Reconoce el texto de la ventana actual (OCR) y lo traduce"))
+	def script_ocrVentana(self, gesture):
+		funciones.ocr(self, "ventana")
+
+	@script(description=_("Reconoce el texto de toda la pantalla (OCR) y lo traduce"))
+	def script_ocrPantalla(self, gesture):
+		funciones.ocr(self, "pantalla")
+
+	@script(description=_("Activa o desactiva el modo juego: traduce el texto nuevo que aparece en la ventana (OCR repetido)"))
+	def script_modoJuego(self, gesture):
+		funciones.alternarModoJuego(self)
+
+	@script(description=_("Busca en el diccionario sin conexión la palabra seleccionada o la del cursor de revisión"))
+	def script_diccionario(self, gesture):
+		funciones.buscarPalabra(self)
+
+	@script(description=_("Traduce la página completa del modo exploración y la muestra en una ventana"))
+	def script_paginaCompleta(self, gesture):
+		funciones.traducirPagina(self)
+
+	@script(description=_("Abre el gestor de diccionarios sin conexión"))
+	def script_diccionarios(self, gesture):
+		wx.CallAfter(self.abrirDiccionarios)
+
 	@script(description=_("Muestra las teclas de la capa de órdenes"))
 	def script_ayudaCapa(self, gesture):
 		import html
@@ -822,6 +1054,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			("E", _("estado, idiomas y modelo en uso")),
 			("P", _("modo para la aplicación actual")),
 			("L", _("detectar el idioma del último texto original")),
+			("B", _("modo bilingüe: original y traducción")),
+			("K", _("copiar la última traducción")),
+			("Y", _("historial de traducciones")),
+			("N", _("alternativas de la última traducción")),
+			("Q", _("volver a traducir con más calidad")),
+			("G", _("reconocer y traducir el objeto del navegador (OCR)")),
+			("V", _("reconocer y traducir la ventana (OCR)")),
+			("Z", _("reconocer y traducir la pantalla (OCR)")),
+			("J", _("modo juego: traducir el texto nuevo de la ventana")),
+			("1", _("buscar la palabra en el diccionario")),
+			("2", _("traducir la página completa")),
+			("3", _("gestor de diccionarios")),
 			("H", _("esta ayuda")),
 		]
 		# Translators: Introduction of the command layer help.
@@ -844,9 +1088,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		except Exception:
 			log.debugWarning("XeTranslate: error al detener los actualizadores", exc_info=True)
 		try:
+			self._temporizadorInactivos.Stop()
+			if self.modoJuego:
+				self.modoJuego.detener()
+			self._guardarCaches()
+		except Exception:
+			log.debugWarning("XeTranslate: error al guardar la caché", exc_info=True)
+		try:
 			self.aviso.parar()
 			if self.archivoEnCurso():
-				self.trabajoArchivo.cancelar()
+				self.cancelarArchivo()
 			self.interceptor.desinstalar()
 			if self._temporizadorTareas:
 				self._temporizadorTareas.Stop()

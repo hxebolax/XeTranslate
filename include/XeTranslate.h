@@ -209,6 +209,18 @@ XT_API xt_status XT_CALL xt_glossary_set(xt_handle h, const char* entries_json);
 XT_API xt_status XT_CALL xt_glossary_import(xt_handle h, const char* file_path, int32_t* out_count);
 XT_API xt_status XT_CALL xt_glossary_remove(xt_handle h, const char* src, const char* tgt, const char* from_text);
 XT_API xt_status XT_CALL xt_cache_clear(xt_handle h);
+/* Guarda la caché de traducciones en un archivo (escritura atómica) y la vuelve a cargar. */
+XT_API xt_status XT_CALL xt_cache_save(xt_handle h, const char* file_path, int32_t* out_count);
+XT_API xt_status XT_CALL xt_cache_load(xt_handle h, const char* file_path, int32_t* out_count);
+
+/* ------------------------------------------------- modelos en memoria y alternativas */
+/* Descarga de memoria los modelos sin usar desde hace más de idle_seconds. */
+XT_API xt_status XT_CALL xt_unload_idle(xt_handle h, uint32_t idle_seconds, int32_t* out_count);
+/* Hasta n (1-8) traducciones alternativas de un texto corto:
+   {"src":"en","tgt":"es","alternatives":[{"text":"...","score":-0.12}, ...]}.
+   score es la log-probabilidad media por token: cuanto más cerca de 0, más segura. */
+XT_API xt_status XT_CALL xt_translate_alternatives(xt_handle h, const char* text, int32_t text_len, const char* src,
+	const char* tgt, int32_t n, char** out_json);
 
 #ifdef __cplusplus
 }

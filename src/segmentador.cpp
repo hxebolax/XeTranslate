@@ -3,6 +3,7 @@
 #include "segmentador.h"
 
 #include <algorithm>
+#include <cstring>
 #include <set>
 
 #include "util.h"
@@ -32,6 +33,13 @@ const std::set<std::string>& abreviaturas() {
 		"mr", "mrs", "ms", "dr", "prof", "sr", "sra", "srta", "dra", "etc", "e.g", "i.e", "vs", "fig", "no", "nº",
 		"p.ej", "ud", "uds", "st", "jr", "inc", "ltd", "co", "corp", "approx", "aprox", "pág", "pag", "p", "pp",
 		"vol", "cap", "art", "núm", "num", "tel", "ej", "av", "avda", "mt", "mme", "mlle", "bzw", "usw", "z.b", "ca",
+		// Español (solo abreviaturas que no son palabras corrientes)
+		"sres", "srs", "dña", "dª", "lic", "ing", "arq", "admón", "dpto", "depto", "ibid", "vd", "vds", "atte",
+		"pza", "tfno", "máx", "mín",
+		// Inglés
+		"jan", "feb", "apr", "aug", "sept", "oct", "nov", "dec", "gov", "sgt", "capt", "lt", "dept", "univ", "a.m", "p.m",
+		// Francés, italiano, portugués y alemán
+		"cf", "boul", "dott", "ecc", "exmo", "ilmo", "nr", "bspw", "evtl", "ggf", "inkl", "vgl", "zzgl",
 	};
 	return s;
 }
@@ -156,8 +164,140 @@ bool es_protegido(std::string_view s0) {
 	return !tiene_letra(s);
 }
 
+namespace {
+
+bool es_alfa_ascii(char c) {
+	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+}
+
+bool es_dig_ascii(char c) {
+	return c >= '0' && c <= '9';
+}
+
+/// Longitud del marcador de programación que empieza en s[i] (0 si no hay ninguno):
+/// printf (%s, %d, %5.2f, %1$s, %%), Python (%(nombre)s), llaves ({0}, {nombre}, {0:.2f}, {{, }}),
+/// etiquetas (<b>, </a>, <br/>), entidades (&amp;, &#39;) y variables (${nombre}, $1).
+size_t marcador_programacion(std::string_view s, size_t i) {
+	const size_t n = s.size();
+	const char c = s[i];
+	if (c == '%') {
+		if (i + 1 < n && s[i + 1] == '%') {
+			return 2;
+		}
+		size_t k = i + 1;
+		if (k < n && s[k] == '(') {
+			const size_t cierre = s.find(')', k);
+			if (cierre == std::string_view::npos || cierre - k > 40) {
+				return 0;
+			}
+			// Python admite cualquier nombre de clave, también con espacios («%(number of participants)s»,
+			// visto en Gajim): letras, cifras, «_», «-», «.» y espacios, sin empezar por espacio. Detrás
+			// tiene que venir un tipo de conversión, así que un paréntesis normal no se toma por marcador.
+			if (cierre == k + 1 || s[k + 1] == ' ') {
+				return 0;
+			}
+			for (size_t z = k + 1; z < cierre; ++z) {
+				if (!(es_alfa_ascii(s[z]) || es_dig_ascii(s[z]) || s[z] == '_' || s[z] == '-' || s[z] == '.' || s[z] == ' ')) {
+					return 0;
+				}
+			}
+			k = cierre + 1;
+		} else {
+			size_t d = k;
+			while (d < n && es_dig_ascii(s[d])) {
+				++d;
+			}
+			if (d > k && d < n && s[d] == '$') {
+				k = d + 1;  // posicional %1$s
+			}
+		}
+		// Sin el indicador «espacio» de printf: «50% complete» o «50 % de» no son marcadores.
+		while (k < n && (s[k] == '-' || s[k] == '+' || s[k] == '#' || s[k] == '0' || s[k] == '\'')) {
+			++k;
+		}
+		while (k < n && (es_dig_ascii(s[k]) || s[k] == '*')) {
+			++k;
+		}
+		if (k < n && s[k] == '.') {
+			++k;
+			while (k < n && (es_dig_ascii(s[k]) || s[k] == '*')) {
+				++k;
+			}
+		}
+		while (k < n && std::strchr("hlLqjzt", s[k]) && s[k] != '\0') {
+			++k;
+		}
+		if (k < n && std::strchr("diouxXeEfFgGaAcsprn", s[k]) && s[k] != '\0') {
+			return k + 1 - i;
+		}
+		return 0;
+	}
+	if (c == '{' || c == '}') {
+		if (i + 1 < n && s[i + 1] == c) {
+			return 2;  // {{ o }} escapadas
+		}
+		if (c == '}') {
+			return 0;
+		}
+		const size_t cierre = s.find('}', i + 1);
+		if (cierre == std::string_view::npos || cierre - i > 48) {
+			return 0;
+		}
+		for (size_t z = i + 1; z < cierre; ++z) {
+			const char x = s[z];
+			if (!(es_alfa_ascii(x) || es_dig_ascii(x) || std::strchr("_.:!<>^=+-#,%[]", x)) || x == '\0') {
+				return 0;
+			}
+		}
+		return cierre + 1 - i;
+	}
+	if (c == '<') {
+		size_t k = i + 1;
+		if (k < n && s[k] == '/') {
+			++k;
+		}
+		if (k >= n || !es_alfa_ascii(s[k])) {
+			return 0;
+		}
+		const size_t cierre = s.find('>', k);
+		if (cierre == std::string_view::npos || cierre - i > 300 || s.substr(i + 1, cierre - i - 1).find('<') != std::string_view::npos) {
+			return 0;
+		}
+		return cierre + 1 - i;
+	}
+	if (c == '&') {
+		size_t k = i + 1;
+		if (k < n && s[k] == '#') {
+			++k;
+			if (k < n && (s[k] == 'x' || s[k] == 'X')) {
+				++k;
+			}
+		}
+		const size_t ini = k;
+		while (k < n && k - i < 12 && (es_alfa_ascii(s[k]) || es_dig_ascii(s[k]))) {
+			++k;
+		}
+		return (k > ini && k < n && s[k] == ';') ? k + 1 - i : 0;
+	}
+	if (c == '$') {
+		if (i + 1 < n && s[i + 1] == '{') {
+			const size_t cierre = s.find('}', i + 2);
+			return (cierre != std::string_view::npos && cierre - i <= 40) ? cierre + 1 - i : 0;
+		}
+		size_t k = i + 1;
+		while (k < n && es_dig_ascii(s[k])) {
+			++k;
+		}
+		return k > i + 1 && (k >= n || !es_dig_ascii(s[k])) && !(k < n && (s[k] == '.' || s[k] == ',')) ? k - i : 0;
+	}
+	return 0;
+}
+
+} // namespace
+
 std::vector<std::string> marcadores(std::string_view s) {
-	std::vector<std::string> r;
+	std::vector<std::pair<size_t, std::string>> encontrados;
+	// 1. Direcciones, correos y rutas (por palabras).
 	size_t i = 0;
 	while (i < s.size()) {
 		while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\n' || s[i] == '\r')) {
@@ -169,6 +309,7 @@ std::vector<std::string> marcadores(std::string_view s) {
 		}
 		if (j > i) {
 			std::string w(s.substr(i, j - i));
+			size_t desplazamiento = 0;
 			// Se quita la puntuación final de frase pegada al marcador.
 			while (!w.empty() && (w.back() == '.' || w.back() == ',' || w.back() == ';' || w.back() == ':' || w.back() == ')' ||
 				w.back() == '!' || w.back() == '?' || w.back() == '"')) {
@@ -176,6 +317,7 @@ std::vector<std::string> marcadores(std::string_view s) {
 			}
 			while (!w.empty() && (w.front() == '(' || w.front() == '"')) {
 				w.erase(w.begin());
+				++desplazamiento;
 			}
 			const std::string b = minusculas_ascii(w);
 			const bool url = b.find("://") != std::string::npos || empieza_por(b, "www.");
@@ -184,10 +326,30 @@ std::vector<std::string> marcadores(std::string_view s) {
 			const bool ruta_w = w.size() > 2 && w[1] == ':' && (w[2] == '\\' || w[2] == '/');
 			const bool unc = empieza_por(w, "\\\\");
 			if (w.size() >= 4 && (url || correo || ruta_w || unc)) {
-				r.push_back(w);
+				encontrados.emplace_back(i + desplazamiento, w);
 			}
 		}
 		i = j;
+	}
+	// 2. Marcadores de programación en cualquier posición (fuera de las direcciones ya encontradas).
+	for (size_t k = 0; k < s.size(); ++k) {
+		bool dentro = false;
+		for (const auto& [p, w] : encontrados) {
+			dentro = dentro || (k >= p && k < p + w.size());
+		}
+		if (dentro) {
+			continue;
+		}
+		const size_t lon = marcador_programacion(s, k);
+		if (lon > 0) {
+			encontrados.emplace_back(k, std::string(s.substr(k, lon)));
+			k += lon - 1;
+		}
+	}
+	std::sort(encontrados.begin(), encontrados.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+	std::vector<std::string> r;
+	for (auto& [p, w] : encontrados) {
+		r.push_back(std::move(w));
 	}
 	return r;
 }

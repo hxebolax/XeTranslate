@@ -46,3 +46,21 @@ def tiempoLegible(segundos) -> str:
 		# Translators: Remaining time in minutes and seconds.
 		return _("{m} min {s} s").format(m=s // 60, s=s % 60)
 	return _("{s} s").format(s=s)
+
+
+_ISO3 = {"en": "eng", "es": "spa", "fr": "fra", "de": "deu", "it": "ita", "pt": "por", "ru": "rus", "nl": "nld",
+	"pl": "pol", "ca": "cat", "eu": "eus", "gl": "glg", "ja": "jpn", "zh": "zho", "ar": "ara", "tr": "tur"}
+
+
+def iso3(xt, codigo: str) -> str:
+	"""Código ISO 639-3 (el que usa FreeDict: «eng», «spa») a partir del código del complemento."""
+	if not codigo or codigo == "auto":
+		return ""
+	base = codigo.split("-")[0].lower()
+	try:
+		for i in xt.languages() if xt else []:
+			if i["code"].split("-")[0].lower() == base and i.get("iso3"):
+				return i["iso3"]
+	except Exception:
+		pass
+	return _ISO3.get(base, base)

@@ -46,8 +46,10 @@ def bloques(texto: str) -> list:
 	return res
 
 
-def crear(ruta: str, texto: str, titulo: str, idioma: str) -> None:
-	ext = ruta.lower().rsplit(".", 1)[-1] if "." in ruta else "txt"
+def crear(ruta: str, texto: str, titulo: str, idioma: str, ext: str = "") -> None:
+	"""ext: formato que se quiere (sin punto); por defecto, la extensión de ruta. Hace falta cuando se
+	escribe primero en un archivo temporal («libro (es).html.xtparcial»)."""
+	ext = (ext or (ruta.lower().rsplit(".", 1)[-1] if "." in ruta else "txt")).lower().lstrip(".")
 	funcion = {"txt": _txt, "md": _md, "html": _html, "htm": _html, "docx": _docx, "odt": _odt, "rtf": _rtf, "epub": _epub}.get(ext, _txt)
 	funcion(ruta, bloques(texto), titulo or "XeTranslate", idioma or "und")
 

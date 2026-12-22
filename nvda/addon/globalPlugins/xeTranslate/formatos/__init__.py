@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import os
 
-from . import datos, documentos, rtf, subtitulos, texto
+from . import datos, documentos, pdf, rtf, subtitulos, texto
 from .base import Documento, ErrorFormato, nombreSalida
 
 # (grupo, descripción, extensiones, función)
@@ -24,6 +24,7 @@ FORMATOS = [
 	("Documentos", "RTF", (".rtf",), rtf.abrirRtf),
 	("Documentos", "Texto", (".txt", ".text", ".nfo", ".me"), texto.abrirTxt),
 	("Documentos", "Markdown", (".md", ".markdown", ".mdown", ".mkd"), texto.abrirMd),
+	("Documentos", "PDF", (".pdf",), pdf.abrirPdf),
 	("Presentaciones y hojas", "PowerPoint", (".pptx", ".pptm", ".ppsx", ".potx"), lambda r: documentos.abrirOffice(r, "pptx")),
 	("Presentaciones y hojas", "Excel", (".xlsx", ".xlsm", ".xltx"), lambda r: documentos.abrirOffice(r, "xlsx")),
 	("Presentaciones y hojas", "OpenDocument hoja y presentación", (".ods", ".odp", ".ots", ".otp"), documentos.abrirOdf),

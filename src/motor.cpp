@@ -71,9 +71,45 @@ ManifiestoModelo manifiesto_desde_json(const nlohmann::json& j, const fs::path& 
 	m.carpeta_ct2 = j.value("ct2_dir", "model");
 	m.prefijo_origen = j.value("source_prefix", "");
 	m.preproceso = j.value("preprocess", "ninguno");
-	m.tamano_disco = j.value("size_on_disk", uint64_t{0});
-	return m;
-}
+		m.tamano_disco = j.value("size_on_disk", uint64_t{0});
+		m.multilingue = j.value("multilingual", "");
+		if (j.contains("src_langs") && j["src_langs"].is_array()) {
+			for (const auto& x : j["src_langs"]) {
+				if (x.is_string()) {
+					m.idiomas_origen.push_back(x.get<std::string>());
+				}
+			}
+		}
+		if (j.contains("tgt_langs") && j["tgt_langs"].is_array()) {
+			for (const auto& x : j["tgt_langs"]) {
+				if (x.is_string()) {
+					m.idiomas_destino.push_back(x.get<std::string>());
+				}
+			}
+		}
+		if (j.contains("lang_tokens") && j["lang_tokens"].is_object()) {
+			for (auto it = j["lang_tokens"].begin(); it != j["lang_tokens"].end(); ++it) {
+				if (it.value().is_string()) {
+					m.simbolos[it.key()] = it.value().get<std::string>();
+				}
+			}
+		}
+		return m;
+	}
+
+	bool ManifiestoModelo::admite_origen(const std::string& codigo) const {
+		if (origen != "*") {
+			return coincide_idioma(origen, codigo);
+		}
+		return std::any_of(idiomas_origen.begin(), idiomas_origen.end(), [&](const std::string& x) { return coincide_idioma(x, codigo); });
+	}
+
+	bool ManifiestoModelo::admite_destino(const std::string& codigo) const {
+		if (destino != "*") {
+			return coincide_idioma(destino, codigo);
+		}
+		return std::any_of(idiomas_destino.begin(), idiomas_destino.end(), [&](const std::string& x) { return coincide_idioma(x, codigo); });
+	}
 
 std::string preprocesar_opusmt(std::string_view texto) {
 	// Sustituciones de preprocess.sh (puntuación de ancho completo y comillas tipográficas).
@@ -225,12 +261,40 @@ ModeloCargado::ModeloCargado(const ManifiestoModelo& m, const OpcionesMotor& op)
 
 ModeloCargado::~ModeloCargado() = default;
 
-std::vector<std::string> ModeloCargado::tokenizar(const std::string& texto) const {
+std::string ModeloCargado::simbolo(const std::string& codigo) const {
+	auto it = man_.simbolos.find(codigo);
+	if (it != man_.simbolos.end()) {
+		return it->second;
+	}
+	for (const auto& [c, s] : man_.simbolos) {
+		if (coincide_idioma(c, codigo)) {
+			return s;
+		}
+	}
+	throw Error(XT_E_NO_PAIR, "El modelo " + man_.id + " no admite el idioma " + nombre_idioma(codigo) + ".");
+}
+
+std::vector<std::string> ModeloCargado::tokenizar(const std::string& texto, const OpcionesDecodificacion& op) const {
 	std::vector<std::string> piezas;
 	if (impl_->bpe) {
 		piezas = impl_->bpe->segmentar(impl_->moses_origen->tokenizar(impl_->moses_origen->normalizar(texto)));
 	} else {
 		impl_->sp_origen.Encode(texto, &piezas);
+	}
+	if (man_.multilingue == "nllb" || man_.multilingue == "m2m100") {
+		// [símbolo del idioma de origen] + texto + </s> (estos modelos no añaden el fin de frase solos).
+		if (piezas.size() > 500) {
+			piezas.resize(500);
+		}
+		piezas.insert(piezas.begin(), simbolo(op.origen));
+		piezas.push_back("</s>");
+		return piezas;
+	}
+	if (man_.multilingue == "marian" && !man_.idiomas_destino.empty()) {
+		// OPUS-MT de grupo: el idioma de destino se indica con >>xxx<< al principio. (Se mira la lista de
+		// idiomas, no destino == "*": el modelo se carga con la copia de la ruta, que ya tiene el destino concreto.)
+		piezas.insert(piezas.begin(), simbolo(op.destino));
+		return piezas;
 	}
 	if (!man_.prefijo_origen.empty()) {
 		piezas.insert(piezas.begin(), man_.prefijo_origen);
@@ -238,10 +302,20 @@ std::vector<std::string> ModeloCargado::tokenizar(const std::string& texto) cons
 	return piezas;
 }
 
+std::vector<std::string> ModeloCargado::prefijo_destino(const OpcionesDecodificacion& op) const {
+	if (man_.multilingue == "nllb" || man_.multilingue == "m2m100") {
+		return {simbolo(op.destino)};
+	}
+	return {};
+}
+
 std::vector<std::string> ModeloCargado::traducir(const std::vector<std::string>& frases, const OpcionesDecodificacion& op,
-	const Cancelacion* c) {
+	const Cancelacion* c, std::vector<float>* puntuaciones) {
 	if (impl_->marian) {
-		return impl_->marian->traducir(frases, op.max_longitud, c);
+		return impl_->marian->traducir(frases, op.max_longitud, c, puntuaciones, op.rango_inicial);
+	}
+	if (puntuaciones) {
+		puntuaciones->assign(frases.size(), 0.0f);
 	}
 	std::vector<std::string> salida(frases.size());
 	std::vector<std::vector<std::string>> lote;
@@ -252,7 +326,7 @@ std::vector<std::string> ModeloCargado::traducir(const std::vector<std::string>&
 		if (entrada.empty()) {
 			continue;
 		}
-		auto t = tokenizar(entrada);
+		auto t = tokenizar(entrada, op);
 		if (t.empty()) {
 			continue;
 		}
@@ -272,14 +346,20 @@ std::vector<std::string> ModeloCargado::traducir(const std::vector<std::string>&
 	to.repetition_penalty = op.penalizacion_repeticion;
 	to.no_repeat_ngram_size = op.sin_repetir_ngramas;
 	to.disable_unk = true;
-	to.return_scores = false;
+	// La puntuación (log-probabilidad media) cuesta casi nada y da la confianza de cada traducción.
+	to.return_scores = puntuaciones != nullptr;
 	if (c && to.beam_size == 1) {
 		// Con búsqueda voraz, CTranslate2 detiene la decodificación si el callback devuelve true.
 		to.callback = [c](ctranslate2::GenerationStepResult) { return c->load(std::memory_order_relaxed); };
 	}
 	std::vector<ctranslate2::TranslationResult> res;
+	const auto prefijo = prefijo_destino(op);
 	try {
-		res = impl_->traductor->translate_batch(lote, to);
+		if (prefijo.empty()) {
+			res = impl_->traductor->translate_batch(lote, to);
+		} else {
+			res = impl_->traductor->translate_batch(lote, std::vector<std::vector<std::string>>(lote.size(), prefijo), to);
+		}
 	} catch (const std::bad_alloc&) {
 		throw Error(XT_E_NOMEM, "Memoria insuficiente durante la traducción.");
 	} catch (const std::exception& e) {
@@ -287,7 +367,10 @@ std::vector<std::string> ModeloCargado::traducir(const std::vector<std::string>&
 	}
 	comprobar_cancelacion(c);
 	for (size_t k = 0; k < res.size() && k < indices.size(); ++k) {
-		const auto& hip = res[k].output();
+		auto hip = res[k].output();
+		if (!prefijo.empty() && !hip.empty() && hip.front() == prefijo.front()) {
+			hip.erase(hip.begin());  // la salida empieza por el símbolo del idioma de destino
+		}
 		std::string texto;
 		if (impl_->bpe) {
 			texto = destokenizar_bpe(*impl_->moses_destino, hip);
@@ -295,10 +378,89 @@ std::vector<std::string> ModeloCargado::traducir(const std::vector<std::string>&
 			auto& sp = impl_->mismo_spm ? impl_->sp_origen : impl_->sp_destino;
 			sp.Decode(hip, &texto);
 		}
-		salida[indices[k]] = recortar(texto);
-	}
-	return salida;
-}
+				salida[indices[k]] = recortar(texto);
+				if (puntuaciones && res[k].has_scores()) {
+					(*puntuaciones)[indices[k]] = res[k].score();
+				}
+			}
+			return salida;
+		}
+
+		std::vector<Alternativa> ModeloCargado::alternativas(const std::string& frase, size_t n, const OpcionesDecodificacion& op0,
+			const Cancelacion* c) {
+			n = std::clamp<size_t>(n, 1, 8);
+			std::vector<Alternativa> r;
+			auto anadir = [&](const std::string& t, float p) {
+				if (t.empty()) {
+					return;
+				}
+				for (const auto& a : r) {
+					if (a.texto == t) {
+						return;
+					}
+				}
+				r.push_back({t, p});
+			};
+			if (impl_->marian) {
+				// Motor voraz: cada alternativa empieza por uno de los primeros tokens más probables.
+				for (size_t k = 0; k < n + 3 && r.size() < n; ++k) {
+					std::vector<float> p;
+					auto t = impl_->marian->traducir({frase}, op0.max_longitud, c, &p, k);
+					const float pu = p.empty() ? 0.0f : p[0];
+					// Forzar un primer token poco probable puede dar frases sin sentido: solo se aceptan las
+					// alternativas cercanas en probabilidad a la mejor.
+					if (!r.empty() && pu < r.front().puntuacion - 0.6f) {
+						continue;
+					}
+					anadir(t.empty() ? "" : t[0], pu);
+				}
+				return r;
+			}
+			const std::string entrada = man_.preproceso == "opusmt" ? preprocesar_opusmt(frase) : recortar(frase);
+			auto toks = tokenizar(entrada, op0);
+			if (toks.empty()) {
+				return r;
+			}
+			const auto prefijo = prefijo_destino(op0);
+			ctranslate2::TranslationOptions to;
+			to.beam_size = std::max<size_t>(n + 1, 4);
+			to.num_hypotheses = n + 1;
+			to.max_input_length = 512;
+			to.max_decoding_length = std::min<size_t>(op0.max_longitud, toks.size() * 3 + 16);
+			to.disable_unk = true;
+			to.return_scores = true;
+			std::vector<ctranslate2::TranslationResult> res;
+			try {
+				res = prefijo.empty() ? impl_->traductor->translate_batch({toks}, to)
+					: impl_->traductor->translate_batch({toks}, {prefijo}, to);
+			} catch (const std::bad_alloc&) {
+				throw Error(XT_E_NOMEM, "Memoria insuficiente durante la traducción.");
+			} catch (const std::exception& e) {
+				throw Error(XT_E_INTERNAL, std::string("Error del motor de traducción: ") + e.what());
+			}
+			comprobar_cancelacion(c);
+			if (res.empty()) {
+				return r;
+			}
+			for (size_t h = 0; h < res[0].hypotheses.size(); ++h) {
+				std::string texto;
+				auto hip = res[0].hypotheses[h];
+				if (!prefijo.empty() && !hip.empty() && hip.front() == prefijo.front()) {
+					hip.erase(hip.begin());
+				}
+				if (impl_->bpe) {
+					texto = destokenizar_bpe(*impl_->moses_destino, hip);
+				} else {
+					auto& sp = impl_->mismo_spm ? impl_->sp_origen : impl_->sp_destino;
+					sp.Decode(hip, &texto);
+				}
+				anadir(recortar(texto), h < res[0].scores.size() ? res[0].scores[h] : 0.0f);
+				if (r.size() >= n) {
+					break;
+				}
+			}
+			return r;
+		}
 
 // ---------------------------------------------------------------- GestorModelos
 
@@ -325,6 +487,7 @@ std::shared_ptr<ModeloCargado> GestorModelos::obtener(const ManifiestoModelo& m)
 		if (it != cargados_.end()) {
 			orden_.remove(m.id);
 			orden_.push_front(m.id);
+			ultimo_uso_[m.id] = reloj_ms();
 			return it->second;
 		}
 		auto ic = cargando_.find(m.id);
@@ -346,6 +509,7 @@ std::shared_ptr<ModeloCargado> GestorModelos::obtener(const ManifiestoModelo& m)
 			std::lock_guard<std::mutex> l(m_);
 			cargando_.erase(m.id);
 			cargados_[m.id] = modelo;
+			ultimo_uso_[m.id] = reloj_ms();
 			orden_.remove(m.id);
 			orden_.push_front(m.id);
 			recortar_locked();
@@ -385,6 +549,25 @@ void GestorModelos::descargar_todo() {
 	std::lock_guard<std::mutex> l(m_);
 	cargados_.clear();
 	orden_.clear();
+	ultimo_uso_.clear();
+}
+
+size_t GestorModelos::descargar_inactivos(double ms) {
+	std::lock_guard<std::mutex> l(m_);
+	const double ahora = reloj_ms();
+	std::vector<std::string> viejos;
+	for (const auto& [id, t] : ultimo_uso_) {
+		if (ahora - t > ms && cargados_.count(id)) {
+			viejos.push_back(id);
+		}
+	}
+	for (const auto& id : viejos) {
+		// Un trabajo en curso conserva su shared_ptr: el modelo se libera cuando termina.
+		cargados_.erase(id);
+		orden_.remove(id);
+		ultimo_uso_.erase(id);
+	}
+	return viejos.size();
 }
 
 nlohmann::json GestorModelos::estado() {

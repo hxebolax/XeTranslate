@@ -111,9 +111,16 @@ def repartirLineas(texto: str, n: int) -> list:
 	return [" ".join(palabras[a:b]) for a, b in zip(limites, limites[1:])]
 
 
+# Formatos cuya traducción se guarda como documento nuevo (HTML por defecto; se puede elegir otro).
+EXT_IMAGEN = (".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff")
+EXT_NUEVO_DOCUMENTO = (".pdf",) + EXT_IMAGEN
+
+
 def nombreSalida(ruta: str, destino: str) -> str:
 	"""«libro.epub» traducido al inglés: «libro (en).epub» junto al original, sin pisar nada."""
 	base, ext = os.path.splitext(ruta)
+	if ext.lower() in EXT_NUEVO_DOCUMENTO:
+		ext = ".html"  # un PDF o una imagen no se reescriben: la traducción es un documento nuevo
 	base = re.sub(r" \([a-z]{2,3}(-[A-Za-z]+)?\)$", "", base)
 	candidato = f"{base} ({destino}){ext}"
 	n = 2

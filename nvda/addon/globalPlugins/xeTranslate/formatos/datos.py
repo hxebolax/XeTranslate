@@ -222,10 +222,115 @@ def _lineaPo(clave: str, texto: str) -> list:
 	return salida
 
 
+# Formas plurales por idioma (tabla de gettext, plural-table.c, y del manual de GNU gettext).
+_PLURALES = {
+	"nplurals=1; plural=0;": ("ja", "ko", "zh", "vi", "th", "id", "ms", "lo", "km", "my", "jv", "su", "ka", "fa", "tt", "ug", "bo", "dz"),
+	"nplurals=2; plural=(n != 1);": ("en", "de", "nl", "sv", "da", "no", "nb", "nn", "fi", "et", "it", "es", "el", "bg", "hu", "eu", "ca",
+		"gl", "eo", "he", "tr", "af", "az", "sq", "hy", "fy", "lb", "ur", "hi", "bn", "ta", "te", "kn", "ml", "mr", "gu", "pa", "ne", "si",
+		"sw", "kk", "ky", "mn", "uz", "ast", "fo", "ps", "so", "am", "ha", "yo", "zu", "xh", "or", "as"),
+	"nplurals=2; plural=(n > 1);": ("fr", "pt_BR", "oc", "br", "fil", "tl", "ln", "ti", "wa", "mg", "ach", "ak", "tg"),
+	"nplurals=2; plural=(n != 1 && n != 0);": ("pt",),
+	"nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);": ("ru", "uk", "be", "sr", "hr", "bs"),
+	"nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);": ("pl",),
+	"nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;": ("cs", "sk"),
+	"nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);": ("lt",),
+	"nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);": ("lv",),
+	"nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);": ("ro",),
+	"nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);": ("sl",),
+	"nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);": ("ga",),
+	"nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);": ("ar",),
+	"nplurals=4; plural=(n==1 || n==11) ? 0 : (n==2 || n==12) ? 1 : (n > 2 && n < 20) ? 2 : 3;": ("gd",),
+	"nplurals=4; plural=(n==1) ? 0 : (n==2) ? 1 : (n != 8 && n != 11) ? 2 : 3;": ("cy",),
+	"nplurals=2; plural=(n%10!=1 || n%100==11);": ("is",),
+	"nplurals=2; plural=(n==1 || n%10==1 ? 0 : 1);": ("mk",),
+}
+
+
+def formasPlurales(destino: str) -> str | None:
+	"""Cabecera Plural-Forms del idioma (pt_BR antes que pt); None si no se conoce."""
+	cod = destino.replace("-", "_")
+	for clave in (cod, cod.split("_")[0]):
+		for forma, idiomas in _PLURALES.items():
+			if clave in idiomas:
+				return forma
+	return None
+
+
+# Letra de acceso: «&» (Windows, wx, Qt) delante de una letra o número, también en medio de una palabra
+# («con&tenido»), salvo entidades («&amp;»); o «_» (GTK) al principio de una palabra («_Abrir»): en medio
+# de una palabra un guion bajo suele ser un identificador («file_name»).
+_ACELERADOR = re.compile(r"(?:(?<!&)&(?=[^\W_])(?![A-Za-z]+;|#\d+;)|(?<![\w&])_(?=[^\W_]))")
+
+
+def _separarPo(texto: str) -> tuple:
+	"""(texto limpio para traducir, datos para recomponerlo): espacios de los extremos, letra de
+	acceso y atajo tras tabulador («&Abrir...\tCtrl+O»). Las entidades HTML (&amp;) no son aceleradores."""
+	m = re.match(r"^(\s*)(.*?)(\s*)$", texto, re.S)
+	izq, centro, der = m.group(1), m.group(2), m.group(3)
+	atajo = ""
+	if "\t" in centro:
+		centro, sep, resto = centro.partition("\t")
+		atajo = sep + resto
+	acel = ""
+	escapado = "&&" in centro
+	if escapado:
+		centro = centro.replace("&&", "\x00")
+	candidatos = list(_ACELERADOR.finditer(centro))
+	if len(candidatos) == 1:
+		c = candidatos[0]
+		acel = c.group(0) + centro[c.end()]  # marca y letra elegida, por ejemplo «&G»
+		centro = centro[:c.start()] + centro[c.end():]
+	if escapado:
+		centro = centro.replace("\x00", "&")
+	return centro, (izq, der, atajo, acel, escapado)
+
+
+_PROTEGIDO = re.compile(r"<[^>]*>|&[A-Za-z]+;|&#\d+;|\{[^{}]*\}|%(?:\(\w+\))?[-+#0]*\d*(?:\.\d+)?[a-zA-Z%]|\$\{\w+\}")
+
+
+def _textoReal(texto: str) -> bool:
+	"""Cierto si queda texto con letras al quitar los marcadores («%(n)s» o «{0}» solos no se traducen)."""
+	return hayLetras(_PROTEGIDO.sub("", texto))
+
+
+def _unirPo(traduccion: str, datos: tuple) -> str:
+	izq, der, atajo, acel, escapado = datos
+	t = traduccion.strip()
+	if escapado:
+		t = t.replace("&", "&&")
+	if acel:
+		marca, letra = acel[0], acel[1]
+		# Nunca dentro de una etiqueta, una entidad o un marcador de programación.
+		protegidas = set()
+		for m in _PROTEGIDO.finditer(t):
+			protegidas.update(range(m.start(), m.end()))
+		libres = [k for k in range(len(t)) if k not in protegidas]
+		# La misma letra (mejor al principio de una palabra): así no se repiten letras en un diálogo;
+		# si no está, la primera letra o número.
+		pos = next((k for k in libres if t[k].lower() == letra.lower() and (k == 0 or not t[k - 1].isalnum())), -1)
+		if pos < 0:
+			pos = next((k for k in libres if t[k].lower() == letra.lower()), -1)
+		if pos < 0:
+			pos = next((k for k in libres if t[k].isalnum()), -1)
+		if pos >= 0:
+			t = t[:pos] + marca + t[pos:]
+	return izq + t + atajo + der
+
+
 def abrirPo(ruta: str) -> Documento:
+	"""Archivos gettext (.po y .pot). Se traduce cada msgid (y msgid_plural) a su msgstr.
+
+	- msgctxt, comentarios, marcas («#, c-format»...), referencias y entradas obsoletas («#~») no se tocan.
+	- La letra de acceso (& o _), el atajo tras tabulador y los espacios y saltos de línea de los
+	  extremos se apartan antes de traducir y se reponen después (msgfmt --check exige que msgid y
+	  msgstr empiecen y acaben igual con «\n»).
+	- Los marcadores de programación (%s, %(nombre)s, {0}, {nombre}, <b>, &amp;...) los protege la DLL.
+	- Las formas plurales se adaptan al idioma de destino: cabecera Plural-Forms y tantos msgstr[n]
+	  como pida (msgstr[0] el singular y el resto el plural).
+	- Se guarda en UTF-8 y la cabecera indica «charset=UTF-8» y el idioma nuevo."""
 	t = leerTexto(ruta)
 	lineas = normalizarSaltos(t.contenido).split("\n")
-	entradas = []  # dict: inicio, fin, msgid, plural, posiciones de msgstr
+	entradas = []  # dict: msgid, plural, msgstr [(clave, inicio, fin)]
 	i = 0
 	actual = None
 	while i < len(lineas):
@@ -249,33 +354,58 @@ def abrirPo(ruta: str) -> Documento:
 		i += 1
 	segmentos, plan = [], []
 	for e in entradas:
-		if not e.get("msgid") or not e["msgstr"] or not hayLetras(e["msgid"]):
-			continue
-		ids = [len(segmentos)]
-		segmentos.append(e["msgid"])
-		if e.get("plural") and hayLetras(e["plural"]):
-			ids.append(len(segmentos))
-			segmentos.append(e["plural"])
+		if not e.get("msgid") or not e["msgstr"]:
+			continue  # la cabecera (msgid vacío) se trata aparte
+		ids = []
+		for fuente in (e["msgid"], e.get("plural")):
+			if fuente is None:
+				continue
+			limpio, datos = _separarPo(fuente)
+			if _textoReal(limpio):
+				ids.append((len(segmentos), datos, fuente))
+				segmentos.append(limpio)
+			else:
+				ids.append((None, datos, fuente))  # solo marcadores o símbolos: se copia tal cual
 		plan.append((e, ids))
 	cabecera = next((e for e in entradas if e.get("msgid") == "" and e["msgstr"]), None)
 
 	def escribir(trad, ruta_salida, destino):
+		formas = formasPlurales(destino)
+		n = int(re.search(r"nplurals=(\d+)", formas).group(1)) if formas else None
 		cambios = []  # (inicio, fin, líneas nuevas)
+
+		def texto(item):
+			k, datos, fuente = item
+			return fuente if k is None else _unirPo(trad[k], datos)
+
 		for e, ids in plan:
-			for clave, ini, fin in e["msgstr"]:
-				n = ids[0] if (clave in ("msgstr", "msgstr[0]") or len(ids) == 1) else ids[1]
-				cambios.append((ini, fin, _lineaPo(clave, trad[n])))
+			singular = texto(ids[0])
+			if len(ids) == 1 or not e["msgstr"][0][0].startswith("msgstr["):
+				clave, ini, fin = e["msgstr"][0]
+				cambios.append((ini, fin, _lineaPo(clave, singular)))
+				continue
+			plural = texto(ids[1])
+			ini, fin = e["msgstr"][0][1], e["msgstr"][-1][2]
+			total = n or len(e["msgstr"])
+			nuevas = []
+			for k in range(total):
+				nuevas += _lineaPo(f"msgstr[{k}]", plural if (k > 0 or total == 1) else singular)
+			cambios.append((ini, fin, nuevas))
 		if cabecera:
 			clave, ini, fin = cabecera["msgstr"][0]
-			texto, _ = _cadenaPo(lineas, ini)
-			if re.search(r"^Language:.*$", texto, re.M):
-				texto = re.sub(r"^Language:.*$", "Language: " + destino.replace("-", "_"), texto, flags=re.M)
-			else:
-				texto += "Language: " + destino.replace("-", "_") + "\n"
-			cambios.append((ini, fin, _lineaPo(clave, texto)))
+			cab, _ = _cadenaPo(lineas, ini)
+			idioma = destino.replace("-", "_")
+			for campo, valor in (("Language", idioma), ("Content-Type", "text/plain; charset=UTF-8"),
+					("Content-Transfer-Encoding", "8bit")) + ((("Plural-Forms", formas),) if formas else ()):
+				if re.search(rf"^{campo}:.*$", cab, re.M):
+					cab = re.sub(rf"^{campo}:.*$", lambda _m: f"{campo}: {valor}", cab, flags=re.M)
+				else:
+					cab += ("" if cab.endswith("\n") or not cab else "\n") + f"{campo}: {valor}\n"
+			cambios.append((ini, fin, _lineaPo(clave, cab)))
 		salida = list(lineas)
 		for ini, fin, nuevas in sorted(cambios, reverse=True):
 			salida[ini:fin] = nuevas
+		t.codificacion, t.bom = "utf-8", b""
 		t.guardar(ruta_salida, "\n".join(salida))
 
 	return Documento("gettext PO", segmentos, escribir)

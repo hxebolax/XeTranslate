@@ -17,18 +17,28 @@ addon_info = AddonInfo(
 	addon_summary=_("XeTranslate: traductor simultáneo offline"),
 	# Translators: Long description of the add-on.
 	addon_description=_("""Traduce en tiempo real, sin conexión, todo lo que NVDA verbaliza.
-Usa modelos neuronales de Firefox Translations (Mozilla), OPUS-MT (Universidad de Helsinki) y Argos Translate,
-ejecutados localmente por un núcleo nativo de 64 bits (XeTranslate.dll). Incluye detección de idioma, gestor de
-modelos con descargas por lotes que se pueden pausar, reanudar y cancelar, perfiles por aplicación, glosario y
-ayuda Control+H en todas las opciones. Traduce también archivos completos (EPUB, Word, OpenDocument, subtítulos y muchos
-más) conservando su formato. El texto nunca sale del equipo."""),
-	addon_version="1.0.3",
+Usa modelos neuronales de seis familias (Firefox Translations, OPUS-MT, Argos Translate, HPLT, NLLB-200 y M2M-100),
+más de 2000 modelos para más de 200 idiomas, ejecutados localmente por un núcleo nativo de 64 bits (XeTranslate.dll).
+Traduce también la selección, el portapapeles, lo que usted escribe, archivos y carpetas completos (EPUB, Word, PDF,
+subtítulos, archivos de traducción de programas y muchos más), páginas web enteras y el texto de la pantalla con
+reconocimiento de texto. Incluye diccionarios sin conexión, gestor de modelos, perfiles por aplicación, glosario y
+ayuda Control+H en todas las opciones. El texto nunca sale del equipo."""),
+	addon_version="1.1.0",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Nuevo: actualizador del complemento. Al encontrar una versión nueva muestra sus novedades y la instala
-con un clic; cada versión va firmada digitalmente y se comprueban su tamaño y su SHA-256 antes de instalarla.
-Nuevo: «Buscar actualizaciones» en el menú del complemento y opción para buscarlas automáticamente (opciones avanzadas).
-Nuevo: las traducciones y los manuales se actualizan solos desde GitHub en cuanto se publican, sin esperar a una
-versión nueva (por ejemplo, cuando alguien añade un idioma), con el sistema Actualizador-Recursos-NVDA."""),
+	addon_changelog=_("""Nuevo: familias de modelos HPLT, NLLB-200 y M2M-100 y modelos de grupo de OPUS-MT; con NLLB-200 o M2M-100 se traduce
+directamente entre cualquier par de sus idiomas, sin pasar por el inglés.
+Nuevo: opciones ordenadas en pestañas.
+Nuevo: modo bilingüe, alternativas, volver a traducir con más calidad y aviso sonoro de traducción dudosa.
+Nuevo: reconocimiento de texto (OCR) y traducción del objeto del navegador, la ventana o la pantalla, y modo juego.
+Nuevo: diccionarios sin conexión (FreeDict), traducción de la página completa e historial de traducciones.
+Nuevo: filtro de idiomas y opción de traducir solo los mensajes y notificaciones.
+Nuevo: traducción de PDF, imágenes y carpetas completas, con comparación del original y la traducción; en los .po se
+respetan los marcadores, las letras de acceso y las formas plurales.
+Nuevo: memoria de traducciones por aplicación entre sesiones y descarga de la memoria de los modelos sin uso.
+Nuevo: términos del glosario que se respetan dentro de las frases, exportar e importar la configuración, y opción para
+borrar todo rastro del complemento al desinstalarlo.
+Mejorado: sonidos nuevos libres de derechos para cada momento; ahora también suena al salir de la capa de órdenes.
+Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los marcadores de programación al traducir."""),
 	addon_author="Héctor J. Benítez Corredera <xebolax@gmail.com>",
 	addon_url="https://github.com/hxebolax/XeTranslate",
 	addon_sourceURL="https://github.com/hxebolax/XeTranslate",

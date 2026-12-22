@@ -31,8 +31,14 @@ nlohmann::json a_json(const EntradaCatalogo& e) {
 	j["engine"] = e.motor;
 	j["src"] = e.origen;
 	j["tgt"] = e.destino;
-	j["src_name"] = e.origen == "*" ? "todos" : nombre_idioma(e.origen);
-	j["tgt_name"] = e.destino == "*" ? "todos" : nombre_idioma(e.destino);
+	j["src_name"] = e.origen == "*" ? "varios" : nombre_idioma(e.origen);
+	j["tgt_name"] = e.destino == "*" ? "varios" : nombre_idioma(e.destino);
+	if (!e.nombre.empty()) {
+		j["name"] = e.nombre;
+	}
+	if (!e.grupo.empty()) {
+		j["group"] = e.grupo;
+	}
 	j["version"] = e.version;
 	j["variant"] = e.variante;
 	j["url"] = e.url;
@@ -75,11 +81,84 @@ EntradaCatalogo entrada_desde_json(const nlohmann::json& j) {
 	e.chrf = j.value("chrf", 0.0);
 	e.bleu = j.value("bleu", 0.0);
 	e.integrado = j.value("builtin", false);
-	if (j.contains("files") && j["files"].is_array()) {
-		e.archivos = j["files"];
+		if (j.contains("files") && j["files"].is_array()) {
+			e.archivos = j["files"];
+		}
+		e.nombre = j.value("name", "");
+		e.grupo = j.value("group", "");
+		return e;
 	}
-	return e;
-}
+
+	std::vector<EntradaCatalogo> entradas_multilingues() {
+		// Conversiones a CTranslate2 int8 publicadas en Hugging Face, fijadas a una revisión concreta y con el
+		// SHA-256 de cada archivo comprobado a mano (2026-12-22). Se instalan descargando esos archivos tal cual.
+		std::vector<EntradaCatalogo> v;
+		auto archivo = [](const std::string& repo, const std::string& rev, const std::string& nombre, uint64_t tam, const std::string& sha) {
+			return nlohmann::json{{"name", nombre}, {"url", "https://huggingface.co/" + repo + "/resolve/" + rev + "/" + nombre},
+				{"size", tam}, {"sha256", sha}, {"zstd", false}};
+		};
+		{
+			const std::string repo = "JustFrederik/nllb-200-distilled-600M-ct2-int8";
+			const std::string rev = "302d78f00e6fdb50a1064059df7c392b735e9d05";
+			EntradaCatalogo e;
+			e.id = "nllb:200-distilled-600M@int8";
+			e.proveedor = "nllb";
+			e.familia = "nllb";
+			e.motor = "ctranslate2";
+			e.origen = "*";
+			e.destino = "*";
+			e.version = "200-distilled-600M";
+			e.variante = "int8";
+			e.url = "https://huggingface.co/" + repo;
+			e.licencia = "CC-BY-NC 4.0 (Meta AI, No Language Left Behind): uso no comercial.";
+			e.tokenizador = "spm";
+			e.compatibilidad = "compatible";
+			e.nombre = "NLLB-200 (Meta): 200 idiomas, traducción directa entre todos ellos";
+			e.notas = "Modelo multilingüe de 600 millones de parámetros: más lento y pesado que los bilingües. Se usa cuando no hay un modelo bilingüe para el par. Conversión a CTranslate2 int8 de JustFrederik.";
+			e.archivos = nlohmann::json::array({
+				archivo(repo, rev, "model.bin", 622595991, "ed1beaf75134de7505315a5223162f56acff397eff6b50638a500d3936fe707b"),
+				archivo(repo, rev, "sentencepiece.bpe.model", 4852054, "14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a"),
+				archivo(repo, rev, "shared_vocabulary.txt", 2568098, "a132a83330f45514c2476eb81d1d69b3c41762264d16ce0a7ea982e5d6c728e5"),
+				archivo(repo, rev, "config.json", 159, "0c2f6fa2057c7264d052fb4a62ba3476eeae70487acddfa8e779a53a00cbf44c"),
+			});
+			for (const auto& f : e.archivos) {
+				e.tamano += f.value("size", uint64_t{0});
+			}
+			e.integrado = true;
+			v.push_back(e);
+		}
+		{
+			const std::string repo = "Rohith04/ct2fast_m2m100_418M";
+			const std::string rev = "433124554a6591f9b40da435e2f8c39c183cd53a";
+			EntradaCatalogo e;
+			e.id = "m2m100:418M@int8";
+			e.proveedor = "m2m100";
+			e.familia = "m2m100";
+			e.motor = "ctranslate2";
+			e.origen = "*";
+			e.destino = "*";
+			e.version = "418M";
+			e.variante = "int8";
+			e.url = "https://huggingface.co/" + repo;
+			e.licencia = "MIT (Meta AI, M2M-100).";
+			e.tokenizador = "spm";
+			e.compatibilidad = "compatible";
+			e.nombre = "M2M-100 (Meta): 100 idiomas, traducción directa entre todos ellos";
+			e.notas = "Modelo multilingüe de 418 millones de parámetros con licencia MIT. Se usa cuando no hay un modelo bilingüe para el par. Conversión a CTranslate2 int8 de Rohith04.";
+			e.archivos = nlohmann::json::array({
+				archivo(repo, rev, "model.bin", 487900865, "a68b104a4e4db53165562b6d7d30839b318242e5042081a5407885cc2266a66c"),
+				archivo(repo, rev, "sentencepiece.bpe.model", 2423393, "d8f7c76ed2a5e0822be39f0a4f95a55eb19c78f4593ce609e2edbc2aea4d380a"),
+				archivo(repo, rev, "shared_vocabulary.json", 2796509, "7eb5d0ff184c6095c7c10f9911c0aea492250abd12854f9c3d787c64b1c6397e"),
+				archivo(repo, rev, "config.json", 189, "4244772990e30069563e3ddfb4ad6dc95bdfd2ac3de667ea8858c9b0a8433fa8"),
+			});
+			for (const auto& f : e.archivos) {
+				e.tamano += f.value("size", uint64_t{0});
+			}
+			e.integrado = true;
+			v.push_back(e);
+		}
+		return v;
+	}
 
 Catalogo::Catalogo(fs::path carpeta) : carpeta_(std::move(carpeta)) {}
 
@@ -143,6 +222,9 @@ std::vector<EntradaCatalogo> Catalogo::integradas() const {
 	f.integrado = true;
 	f.notas = "Detector estadístico de 176 idiomas (opcional; mejora la detección en textos cortos).";
 	v.push_back(f);
+	for (auto& m : entradas_multilingues()) {
+		v.push_back(std::move(m));
+	}
 	return v;
 }
 
@@ -259,6 +341,81 @@ void clasificar_opus(EntradaCatalogo& e, const std::string& archivo) {
 	}
 }
 
+/// Nombre en español de un grupo de idiomas de OPUS-MT (ISO 639-5); si no se conoce, el nombre en inglés del índice.
+std::string nombre_grupo_opus(const std::string& g, const std::string& ingles) {
+	static const std::map<std::string, std::string> nombres = {
+		{"mul", "varios idiomas"}, {"roa", "lenguas romances"}, {"itc", "lenguas itálicas"}, {"gem", "lenguas germánicas"},
+		{"gmw", "lenguas germánicas occidentales"}, {"gmq", "lenguas germánicas del norte"}, {"sla", "lenguas eslavas"},
+		{"zle", "lenguas eslavas orientales"}, {"zls", "lenguas eslavas meridionales"}, {"zlw", "lenguas eslavas occidentales"},
+		{"cel", "lenguas celtas"}, {"ine", "lenguas indoeuropeas"}, {"sem", "lenguas semíticas"}, {"bat", "lenguas bálticas"},
+		{"fiu", "lenguas finoúgrias"}, {"urj", "lenguas urálicas"}, {"trk", "lenguas túrquicas"}, {"afa", "lenguas afroasiáticas"},
+		{"alv", "lenguas atlántico-congoleñas"}, {"art", "lenguas artificiales"}, {"aav", "lenguas austroasiáticas"},
+		{"ber", "lenguas bereberes"}, {"bnt", "lenguas bantúes"}, {"ccs", "lenguas caucásicas del sur"},
+		{"cpp", "criollos de base portuguesa"}, {"cpf", "criollos de base francesa"}, {"cus", "lenguas cusitas"},
+		{"dra", "lenguas dravídicas"}, {"grk", "lenguas griegas"}, {"iir", "lenguas indoiranias"}, {"inc", "lenguas índicas"},
+		{"ira", "lenguas iranias"}, {"map", "lenguas austronesias"}, {"mkh", "lenguas mon-jemer"}, {"nic", "lenguas nigerocongoleñas"},
+		{"phi", "lenguas filipinas"}, {"poz", "lenguas malayo-polinesias"}, {"sit", "lenguas sinotibetanas"}, {"tai", "lenguas tai"},
+		{"tut", "lenguas altaicas"}, {"wen", "lenguas sorabas"}, {"zhx", "lenguas chinas"}, {"jpx", "lenguas japónicas"},
+		{"nah", "lenguas nahuas"}, {"sal", "lenguas salish"}, {"euq", "lenguas vascas"}, {"esx", "lenguas esquimo-aleutianas"},
+		{"hmn", "lenguas hmong"}, {"kro", "lenguas kru"}, {"crp", "lenguas criollas"}, {"pqe", "lenguas malayo-polinesias orientales"},
+		{"pqw", "lenguas malayo-polinesias occidentales"}, {"sqj", "lenguas albanesas"}, {"xgn", "lenguas mongólicas"},
+	};
+	auto it = nombres.find(g);
+	return it != nombres.end() ? it->second : ingles;
+}
+
+std::vector<EntradaCatalogo> descubrir_hplt(const Cancelacion* c, const std::string& fecha) {
+	// Modelos de traducción de HPLT (High Performance Language Technologies) en Hugging Face.
+	const auto lista = nlohmann::json::parse(http_get_texto(
+		"https://huggingface.co/api/models?author=HPLT&search=translate-&limit=1000", 8ull << 20, c));
+	std::vector<EntradaCatalogo> r;
+	if (!lista.is_array()) {
+		return r;
+	}
+	for (const auto& m : lista) {
+		const std::string id = m.value("id", m.value("modelId", ""));
+		const std::string pre = "HPLT/translate-";
+		if (!empieza_por(id, pre)) {
+			continue;
+		}
+		const std::string resto = id.substr(pre.size());  // xx-yy-v2.0-hplt_opus
+		const auto v = resto.find("-v");
+		if (v == std::string::npos) {
+			continue;
+		}
+		const std::string par = resto.substr(0, v);
+		const std::string ver = resto.substr(v + 1);  // v2.0-hplt_opus
+		const auto g = par.find('-');
+		if (g == std::string::npos) {
+			continue;
+		}
+		const std::string o = normalizar_idioma(par.substr(0, g));
+		const std::string d = normalizar_idioma(par.substr(g + 1));
+		if (o.empty() || d.empty() || o == d) {
+			continue;
+		}
+		const auto guion = ver.find('-');
+		EntradaCatalogo e;
+		e.id = "hplt:" + par + "@" + ver;
+		e.proveedor = "hplt";
+		e.familia = "hplt";
+		e.motor = "ctranslate2";
+		e.origen = o;
+		e.destino = d;
+		e.version = guion == std::string::npos ? ver : ver.substr(0, guion);
+		e.variante = guion == std::string::npos ? "base" : ver.substr(guion + 1);
+		e.url = "https://huggingface.co/" + id;
+		e.licencia = "CC-BY 4.0 (proyecto HPLT, High Performance Language Technologies)";
+		e.tokenizador = "spm";
+		e.compatibilidad = "compatible";
+		e.tamano = 309400000;  // pesos Marian (~308 MB) + SentencePiece; el tamaño exacto se conoce al instalar
+		e.fecha = fecha;
+		e.notas = "Modelo Marian del proyecto europeo HPLT; se convierte a CTranslate2 int8 al instalar (tamaño aproximado).";
+		r.push_back(std::move(e));
+	}
+	return r;
+}
+
 std::vector<EntradaCatalogo> descubrir_opus(const Cancelacion* c, const std::string& fecha) {
 	const std::string texto = http_get_texto(kUrlTatoeba, 32ull << 20, c);
 	std::vector<EntradaCatalogo> r;
@@ -289,10 +446,19 @@ std::vector<EntradaCatalogo> descubrir_opus(const Cancelacion* c, const std::str
 		if (g == std::string::npos) {
 			continue;
 		}
-		const std::string o = normalizar_idioma(par3.substr(0, g));
-		const std::string d = normalizar_idioma(par3.substr(g + 1));
-		if (o.empty() || d.empty() || o == d) {
-			continue; // grupos de idiomas o multilingües: no se listan por ahora
+		std::string o = normalizar_idioma(par3.substr(0, g));
+		std::string d = normalizar_idioma(par3.substr(g + 1));
+		std::string grupo;
+		if (o.empty() != d.empty()) {
+			// Modelo de grupo (inglés -> lenguas romances, eslavas -> inglés...): un lado es un idioma y el otro un
+			// grupo. Los idiomas concretos se leen de su README al instalarlo.
+			grupo = o.empty() ? par3.substr(0, g) : par3.substr(g + 1);
+			if (grupo.size() != 3 || !std::all_of(grupo.begin(), grupo.end(), [](char x) { return x >= 'a' && x <= 'z'; })) {
+				continue;
+			}
+			(o.empty() ? o : d) = "*";
+		} else if (o.empty() || d.empty() || o == d) {
+			continue; // grupo a grupo o el mismo idioma: no se listan
 		}
 		const std::string url = col[0];
 		const auto barra = url.rfind('/');
@@ -314,6 +480,12 @@ std::vector<EntradaCatalogo> descubrir_opus(const Cancelacion* c, const std::str
 		e.chrf = std::atof(col[3].c_str());
 		e.bleu = std::atof(col[4].c_str());
 		e.fecha = fecha;
+		if (!grupo.empty()) {
+			e.grupo = grupo;
+			const std::string nombre_grupo = nombre_grupo_opus(grupo, col.size() > 6 ? (o == "*" ? col[5] : col[6]) : grupo);
+			e.nombre = o == "*" ? nombre_grupo + " → " + nombre_idioma(d) : nombre_idioma(o) + " → " + nombre_grupo;
+			e.notas = "Modelo de grupo de OPUS-MT (varios idiomas en un solo modelo); se convierte a CTranslate2 int8 al instalar.";
+		}
 		clasificar_opus(e, archivo);
 		if (e.notas.empty()) {
 			e.notas = "Paquete Marian original; se convierte a CTranslate2 int8 al instalar.";
@@ -559,6 +731,23 @@ void Catalogo::actualizar(const Cancelacion* c, const std::function<void(double,
 		errores.push_back(std::string("Firefox: ") + e.what());
 	} catch (const std::exception& e) {
 		errores.push_back(std::string("Firefox: ") + e.what());
+	}
+	comprobar_cancelacion(c);
+	progreso(0.12, "Descargando índice de modelos HPLT (Hugging Face)...");
+	try {
+		auto v = descubrir_hplt(c, fecha);
+		nuevas.insert(nuevas.end(), v.begin(), v.end());
+	} catch (const Error& e) {
+		if (e.codigo() == XT_E_CANCELLED) {
+			throw;
+		}
+		errores.push_back(std::string("HPLT: ") + e.what());
+	} catch (const std::exception& e) {
+		errores.push_back(std::string("HPLT: ") + e.what());
+	}
+	for (auto& m : entradas_multilingues()) {
+		m.fecha = fecha;
+		nuevas.push_back(std::move(m));
 	}
 	comprobar_cancelacion(c);
 	progreso(0.15, "Descargando índice de Argos Translate...");

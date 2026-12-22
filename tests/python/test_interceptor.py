@@ -71,6 +71,7 @@ class CallbackCommand:
 
 
 PRONUNCIADO = []
+SONIDOS = []
 
 
 def _instalarSimulacion(datos):
@@ -86,6 +87,7 @@ def _instalarSimulacion(datos):
 	import builtins
 	builtins._ = lambda s: s
 	mod("addonHandler", initTranslation=lambda: None)
+	mod("nvwave", playWaveFile=lambda ruta, asynchronous=True, **k: SONIDOS.append(os.path.basename(ruta)))
 	mod("api", getFocusObject=lambda: None)
 	mod("braille", handler=types.SimpleNamespace(message=lambda m: None))
 
@@ -119,6 +121,11 @@ def _instalarSimulacion(datos):
 
 	speech_speech = types.ModuleType("speech.speech")
 	speech_speech.speak = speak
+
+	def speakMessage(text, priority=None):
+		# Como en NVDA: ui.message -> speech.speakMessage -> speech.speak.
+		speak([text], priority=priority or Spri.NORMAL)
+	speech_speech.speakMessage = speakMessage
 	speech_speech.pre_speechCanceled = cancelado
 	sp = mod("speech", speak=speak, speech=speech_speech, filter_speechSequence=filtro)
 	sys.modules["speech.speech"] = speech_speech
@@ -400,10 +407,176 @@ class PruebasInterceptor(unittest.TestCase):
 		self.assertFalse(aviso._esperas, "el aviso se detiene al terminar")
 		print(f"\n  portapapeles de {len(texto)} caracteres: {duracion:.1f} s, aviso sonoro {len(sonidosTrad)} veces", flush=True)
 
+	def test_solo_modelo_firefox_hay_ruta(self):
+		# Regresión 1.0.4: con origen automático y solo el detector y el modelo Firefox inglés-español
+		# instalados, al activar la traducción se avisaba «No hay modelos instalados para traducir a
+		# español», porque solo se contaban los modelos del motor CTranslate2 (Firefox usa Marian).
+		datos = tempfile.mkdtemp(prefix="xt_solofirefox_")
+		os.makedirs(os.path.join(datos, "modelos"))
+		for m in ("fasttext_lid.176", "firefox_en-es_3.0-base-memory", "firefox_fr-en_3.0-base-memory"):
+			shutil.copytree(os.path.join(comun.DATOS, "modelos", m), os.path.join(datos, "modelos", m))
+		xetr = importlib.import_module("xeTranslate.xetranslate")
+		xt = xetr.XeTranslate(datos, config={"network_enabled": False}, dll_path=comun.DLL)
+		try:
+			motores = {m["engine"] for m in xt.installed()["models"]}
+			self.assertIn("marian", motores)
+			n = sys.modules["xeTranslate.nucleo"].Nucleo()
+			n.xt = xt
+			# Inglés directo con Firefox y francés a través del inglés (fr-en + en-es), los dos válidos.
+			self.assertEqual(sorted(n.origenesConRuta("auto", "", "es")), ["en", "fr"])
+			self.assertEqual(n.origenesConRuta("en", "", "es"), ["en"])
+			self.assertEqual(n.origenesConRuta("auto", "", "de"), [])  # sin modelos hacia alemán
+			# Y la traducción simultánea traduce de verdad con ese único modelo.
+			self.assertIn("archivo", xt.translate("Open the file now.", "auto", "es").lower())
+		finally:
+			xt.close()
+			shutil.rmtree(datos, ignore_errors=True)
+
 	def test_sin_contexto_pasa_intacto(self):
 		self.plugin._ctx = None
 		speak(["Password field"])
 		self.assertEqual(self._textos(), ["Password field"])
+
+	# ------------------------------------------------------------ versión 1.1
+	def _con(self, **opciones):
+		anteriores = {k: conf[k] for k in opciones}
+		conf.update(opciones)
+		self.addCleanup(conf.update, anteriores)
+
+	def test_bilingue_dice_original_y_traduccion(self):
+		self._con(modoBilingue=True)
+		speak(["Open the file"])
+		self._esperar()
+		texto = self._textos()[0]
+		self.assertTrue(texto.startswith("Open the file"), texto)
+		self.assertIn("archivo", texto.lower())
+		# Con el origen fijo, la voz cambia al idioma del original y luego al del destino.
+		idiomas = [x.lang for x in PRONUNCIADO[0][0] if isinstance(x, LangChangeCommand)]
+		self.assertEqual(idiomas, ["en", "es"])
+
+	def test_filtro_nunca_traducir(self):
+		self._con(filtroIdiomas="nunca", idiomasFiltro="en")
+		self.plugin._ctx = interceptor_mod.Contexto("notepad", "auto", "es")
+		speak(["Open the file"])
+		self._esperar()
+		self.assertEqual(self._textos()[0], "Open the file")
+
+	def test_filtro_solo_traducir(self):
+		self._con(filtroIdiomas="solo", idiomasFiltro="fr,de")
+		self.plugin._ctx = interceptor_mod.Contexto("notepad", "auto", "es")
+		speak(["Open the file"])
+		self._esperar()
+		self.assertEqual(self._textos()[0], "Open the file")
+		PRONUNCIADO.clear()
+		self._con(idiomasFiltro="fr,de,en")
+		self.it.limpiarCache()
+		speak(["Open the file"])
+		self._esperar()
+		self.assertIn("archivo", self._textos()[0].lower())
+
+	def test_solo_mensajes(self):
+		self._con(soloMensajes=True)
+		speak(["Open the file"])  # navegación: no se traduce
+		self.assertEqual(self._textos(), ["Open the file"])
+		PRONUNCIADO.clear()
+		sys.modules["speech.speech"].speakMessage("Download complete")  # aviso (ui.message): sí
+		self._esperar()
+		self.assertNotIn("Download", self._textos()[0])
+
+	def test_historial_y_cache_por_aplicacion(self):
+		speak(["Save changes"])
+		self._esperar()
+		entradas = self.it.historial.entradas()
+		self.assertEqual(entradas[0].original, "Save changes")
+		self.assertEqual(entradas[0].app, "notepad")
+		self.it.guardarCache()
+		ruta = os.path.join(TMP, "xeTranslate", "cache", "notepad.json")
+		self.assertTrue(os.path.isfile(ruta))
+		# Un interceptor nuevo (NVDA reiniciado) dice la traducción al instante, sin aplazarla.
+		otro = interceptor_mod.Interceptor(self.plugin)
+		self.it.desinstalar()
+		otro.instalar()
+		try:
+			PRONUNCIADO.clear()
+			speak(["Save changes"])
+			self.assertEqual(len(PRONUNCIADO), 1)
+			self.assertFalse(otro._pendientes)
+			self.assertNotIn("Save", self._textos()[0])
+			# Cambiar de modelo o de glosario borra también la copia en disco.
+			otro.limpiarCache(borrarDisco=True)
+			self.assertFalse(os.path.isfile(ruta))
+		finally:
+			otro.desinstalar()
+			self.it.instalar()
+
+	def test_aviso_dudoso(self):
+		configuracion = sys.modules["xeTranslate.configuracion"]
+		bueno = {"status": "ok", "score": -0.1, "segments": [{"route": "firefox:en-es@3.0"}]}
+		malo = {"status": "ok", "score": -0.9, "segments": [{"route": "opusmt:eng-spa/opus"}]}
+		conservado = {"status": "kept", "score": -5.0, "segments": [{}]}
+		self.assertFalse(configuracion.esDudosa(bueno))
+		self.assertTrue(configuracion.esDudosa(malo))
+		self.assertFalse(configuracion.esDudosa(conservado))
+		SONIDOS.clear()
+		self._con(avisoDudoso=True)
+		speak(["asdf qwer zxcv tyui ghjk plorb"])
+		self._esperar()
+		# Firefox puntúa alto incluso el texto sin sentido: puede o no sonar, pero nunca con texto normal.
+		SONIDOS.clear()
+		self.it.limpiarCache()
+		speak(["Please save the file before closing."])
+		self._esperar()
+		self.assertNotIn("dudoso.wav", SONIDOS)
+
+	def test_lista_async_pagina(self):
+		resultados = []
+		cola = []
+		wxm = sys.modules["wx"]
+		anterior = wxm.CallLater
+		wxm.CallLater = lambda ms, f, *a: cola.append((f, a))
+		try:
+			self.it.traducirListaAsync(["Main menu", "Open the file", "Nombre del archivo"], "auto", "es",
+				lambda lista, error: resultados.append((lista, error)))
+			fin = time.monotonic() + 30
+			while cola and not resultados and time.monotonic() < fin:
+				f, a = cola.pop(0)
+				time.sleep(0.01)
+				f(*a)
+		finally:
+			wxm.CallLater = anterior
+		self.assertTrue(resultados)
+		lista, error = resultados[0]
+		self.assertEqual(len(lista), 3)
+		self.assertIn("archivo", lista[1].lower())
+		self.assertEqual(lista[2], "Nombre del archivo")  # ya en español: se conserva
+
+	def test_exportar_importar_configuracion(self):
+		configuracion = sys.modules["xeTranslate.configuracion"]
+		ruta = os.path.join(TMP, "config.json")
+		self._con(haz=3, modoBilingue=True)
+		n = configuracion.exportar(ruta, [{"src": "en", "tgt": "es", "from": "Home", "to": "Inicio", "mode": "term"}])
+		self.assertEqual(n, len(configuracion.ESPECIFICACION))
+		conf["haz"] = 1
+		conf["modoBilingue"] = False
+		import json as _json
+		with open(ruta, encoding="utf-8") as f:
+			datos = _json.load(f)
+		datos["opciones"]["maxModelos"] = 99  # fuera de rango: se ignora
+		datos["opciones"]["inventada"] = 1  # desconocida: se ignora
+		datos["opciones"]["familia"] = "otra"  # opción no válida: se ignora
+		with open(ruta, "w", encoding="utf-8") as f:
+			_json.dump(datos, f)
+		maxAntes = conf["maxModelos"]
+		aplicadas, glosario = configuracion.importar(ruta)
+		self.assertEqual(conf["haz"], 3)
+		self.assertTrue(conf["modoBilingue"])
+		self.assertEqual(conf["maxModelos"], maxAntes)
+		self.assertEqual(aplicadas, len(configuracion.ESPECIFICACION) - 2)
+		self.assertEqual(glosario[0]["mode"], "term")
+		with open(ruta, "w", encoding="utf-8") as f:
+			f.write("{}")
+		with self.assertRaises(ValueError):
+			configuracion.importar(ruta)
 
 
 if __name__ == "__main__":

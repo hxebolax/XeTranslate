@@ -2017,3 +2017,27 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+========================================================================
+Sonidos (carpeta globalPlugins/xeTranslate/sonidos)
+========================================================================
+Los sonidos capa.wav, salirCapa.wav, captura.wav, error_tecla.wav, traduciendo.wav, terminado.wav,
+error.wav, dudoso.wav, novedad.wav y descarga.wav proceden de OpenGameArt.org y se publicaron con la
+licencia Creative Commons CC0 1.0 (dominio público): se pueden usar, modificar y redistribuir sin
+condiciones. Se convirtieron a WAV de 44,1 kHz, mono, 16 bits, y se normalizó su volumen. El origen
+exacto de cada uno está en sonidos/CREDITOS.txt. open.wav y close.wav son del autor de XeTranslate.
+
+========================================================================
+Modelos y diccionarios que se descargan (no se incluyen en el paquete)
+========================================================================
+XeTranslate no incluye modelos ni diccionarios: el usuario los descarga desde sus autores, que los
+distribuyen con sus propias licencias, mostradas en el gestor de modelos (botón Información) y en el
+gestor de diccionarios:
+  - Firefox Translations (Mozilla): MPL 2.0.
+  - OPUS-MT (Helsinki-NLP, Tatoeba Challenge): CC-BY 4.0.
+  - Argos Translate: la de cada paquete (README del paquete).
+  - HPLT (High Performance Language Technologies): CC-BY 4.0.
+  - NLLB-200 (Meta), conversión CTranslate2 int8: CC-BY-NC 4.0, solo uso no comercial.
+  - M2M-100 (Meta), conversión CTranslate2 int8: MIT.
+  - fastText lid.176 (Facebook AI Research): CC BY-SA 3.0.
+  - Diccionarios FreeDict: la licencia libre de cada diccionario (normalmente GPL), que se guarda en su carpeta.

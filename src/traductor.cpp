@@ -13,10 +13,6 @@ namespace xt {
 
 namespace {
 
-bool coincide_idioma(const std::string& modelo, const std::string& pedido) {
-	return modelo == pedido || idioma_base(modelo) == idioma_base(pedido);
-}
-
 std::string clave_par(const std::string& o, const std::string& d) {
 	return o + ">" + d;
 }
@@ -91,6 +87,15 @@ Ruta Instancia::resolver_ruta(const std::string& o0, const std::string& d0, uint
 		if (!instalado(modelo_fijo, &m) || !(m.motor == "ctranslate2" || m.motor == "marian")) {
 			throw Error(XT_E_MODEL_MISSING, "El modelo indicado no está instalado: " + modelo_fijo);
 		}
+		if (m.origen == "*") {
+			m.origen = normalizar_idioma(o0);
+		}
+		if (m.destino == "*") {
+			m.destino = normalizar_idioma(d0);
+		}
+		if (m.origen.empty() || m.destino.empty()) {
+			throw Error(XT_E_UNKNOWN_LANG, "El modelo " + modelo_fijo + " es multilingüe: indique los idiomas de origen y destino.");
+		}
 		r.idiomas = {m.origen, m.destino};
 		r.etapas = {m};
 		r.coste = 1;
@@ -108,7 +113,8 @@ Ruta Instancia::resolver_ruta(const std::string& o0, const std::string& d0, uint
 			if (!(m.motor == "ctranslate2" || m.motor == "marian") || c.bloqueados.count(m.id)) {
 				continue;
 			}
-			if (coincide_idioma(m.origen, a) && coincide_idioma(m.destino, b)) {
+			// Bilingües por su par; multilingües (NLLB, M2M100, OPUS-MT de grupo) por sus listas de idiomas.
+			if (m.admite_origen(a) && m.admite_destino(b) && !coincide_idioma(a, b)) {
 				cand.push_back(&m);
 			}
 		}
@@ -116,11 +122,17 @@ Ruta Instancia::resolver_ruta(const std::string& o0, const std::string& d0, uint
 			return false;
 		}
 		// 1. Modelo preferido por el usuario para el par (sin sustituciones si está instalado).
+		// Copia con los idiomas concretos de la etapa (un multilingüe tiene "*" en su manifiesto).
+		auto concretar = [&](const ManifiestoModelo* m) {
+			salida = *m;
+			salida.origen = m->origen == "*" ? a : m->origen;
+			salida.destino = m->destino == "*" ? b : m->destino;
+		};
 		auto pref = c.preferidos.find(clave_par(a, b));
 		if (pref != c.preferidos.end()) {
 			for (const auto* m : cand) {
 				if (m->id == pref->second) {
-					salida = *m;
+					concretar(m);
 					return true;
 				}
 			}
@@ -131,6 +143,12 @@ Ruta Instancia::resolver_ruta(const std::string& o0, const std::string& d0, uint
 			return it == c.familias.end() ? 99 : static_cast<int>(it - c.familias.begin());
 		};
 		std::sort(cand.begin(), cand.end(), [&](const ManifiestoModelo* x, const ManifiestoModelo* y) {
+			// Un modelo bilingüe del par va siempre antes que uno multilingüe (más rápido y ligero).
+			const bool mx = !x->multilingue.empty();
+			const bool my = !y->multilingue.empty();
+			if (mx != my) {
+				return !mx;
+			}
 			const int ex = (x->origen == a) + (x->destino == b);
 			const int ey = (y->origen == a) + (y->destino == b);
 			if (ex != ey) {
@@ -146,9 +164,9 @@ Ruta Instancia::resolver_ruta(const std::string& o0, const std::string& d0, uint
 			}
 			return x->bruto.value("chrf", 0.0) > y->bruto.value("chrf", 0.0);
 		});
-		salida = *cand.front();
-		return true;
-	};
+			concretar(cand.front());
+			return true;
+		};
 	ManifiestoModelo m1;
 	if (elegir(o, d, m1)) {
 		r.idiomas = {o, d};
@@ -159,7 +177,7 @@ Ruta Instancia::resolver_ruta(const std::string& o0, const std::string& d0, uint
 	if (c.pivote && !(banderas & XT_TF_NO_PIVOT)) {
 		std::vector<std::string> pivotes = {c.idioma_pivote};
 		for (const auto& m : todos) {
-			if ((m.motor == "ctranslate2" || m.motor == "marian") && coincide_idioma(m.origen, o) &&
+			if ((m.motor == "ctranslate2" || m.motor == "marian") && m.destino != "*" && m.admite_origen(o) &&
 				std::find(pivotes.begin(), pivotes.end(), m.destino) == pivotes.end()) {
 				pivotes.push_back(m.destino);
 			}
@@ -208,7 +226,7 @@ void Instancia::fijar_preferido(const std::string& o0, const std::string& d0, co
 		if (!instalado(id, &m)) {
 			throw Error(XT_E_MODEL_MISSING, "El modelo no está instalado: " + id);
 		}
-		if (!coincide_idioma(m.origen, o) || !coincide_idioma(m.destino, d)) {
+		if (!m.admite_origen(o) || !m.admite_destino(d)) {
 			throw Error(XT_E_INVALID_ARG, "El modelo no traduce de " + o + " a " + d + ".");
 		}
 	}
@@ -424,17 +442,139 @@ std::string Instancia::corregir_salida(const std::string& o, const std::string& 
 // ================================================================ traducción
 
 std::vector<std::string> Instancia::ejecutar_ruta(const Ruta& r, const std::vector<std::string>& frases, const Config& c,
-	const Cancelacion* cancel) {
+	const Cancelacion* cancel, std::vector<float>* puntuaciones) {
 	std::vector<std::string> actual = frases;
 	OpcionesDecodificacion op;
 	op.haz = c.haz;
 	op.max_longitud = c.max_longitud;
+	if (puntuaciones) {
+		puntuaciones->assign(frases.size(), 0.0f);
+	}
 	for (const auto& etapa : r.etapas) {
 		comprobar_cancelacion(cancel);
 		auto modelo = modelos_.obtener(etapa);
-		actual = modelo->traducir(actual, op, cancel);
+		op.origen = etapa.origen;  // idiomas concretos de la etapa (los multilingües los necesitan)
+		op.destino = etapa.destino;
+		std::vector<float> p;
+		actual = modelo->traducir(actual, op, cancel, puntuaciones ? &p : nullptr);
+		if (puntuaciones) {
+			// Con pivote, la confianza de la ruta es la de su etapa más dudosa.
+			for (size_t i = 0; i < p.size() && i < puntuaciones->size(); ++i) {
+				(*puntuaciones)[i] = std::min((*puntuaciones)[i], p[i]);
+			}
+		}
 	}
 	return actual;
+}
+
+std::string Instancia::traducir_trozos(const Ruta& r, const std::string& original,
+	const std::vector<std::tuple<size_t, size_t, std::string>>& marcas0, const Config& c, const Cancelacion* cancel) {
+	auto marcas = marcas0;
+	std::sort(marcas.begin(), marcas.end());
+	std::vector<std::string> trozos;
+	std::vector<int> tipo;  // 0 = traducir, 1 = marca (se pone su sustituto), 2 = copiar tal cual
+	std::vector<std::string> sustituto;
+	size_t pos = 0;
+	for (const auto& [ini, lon, sus] : marcas) {
+		if (ini < pos || ini + lon > original.size()) {
+			continue;  // solapada con la anterior
+		}
+		trozos.push_back(original.substr(pos, ini - pos));
+		tipo.push_back(0);
+		sustituto.emplace_back();
+		trozos.push_back(original.substr(ini, lon));
+		tipo.push_back(1);
+		sustituto.push_back(sus);
+		pos = ini + lon;
+	}
+	trozos.push_back(original.substr(pos));
+	tipo.push_back(0);
+	sustituto.emplace_back();
+	std::vector<std::string> a_traducir;
+	for (size_t z = 0; z < trozos.size(); ++z) {
+		if (tipo[z] == 0) {
+			if (es_protegido(trozos[z]) || recortar(trozos[z]).empty()) {
+				tipo[z] = 2;
+			} else {
+				a_traducir.push_back(recortar(trozos[z]));
+			}
+		}
+	}
+	const auto r2 = a_traducir.empty() ? std::vector<std::string>{} : ejecutar_ruta(r, a_traducir, c, cancel);
+	std::string salida;
+	size_t w = 0;
+	for (size_t z = 0; z < trozos.size(); ++z) {
+		if (tipo[z] == 1) {
+			salida += sustituto[z];
+		} else if (tipo[z] == 2) {
+			salida += trozos[z];
+		} else {
+			const std::string& orig = trozos[z];
+			std::string tr = w < r2.size() && !r2[w].empty() ? r2[w] : recortar(orig);
+			++w;
+			// Un trozo que en el original empieza en minúscula (mitad de frase) no debe empezar en mayúscula.
+			{
+				const std::string ro = recortar(orig);
+				size_t a1 = 0;
+				size_t a2 = 0;
+				if (!ro.empty() && !tr.empty() && z > 0) {
+					const char32_t co = leer_cp(ro, a1);
+					const char32_t ct = leer_cp(tr, a2);
+					if (es_letra(co) && !es_mayuscula(co) && es_mayuscula(ct)) {
+						const std::string primera = minusculas(tr.substr(0, a2));
+						tr = primera + tr.substr(a2);
+					}
+				}
+			}
+			// Conserva los espacios de los bordes del trozo original.
+			const size_t ia = orig.find_first_not_of(" \t");
+			const size_t ib = orig.find_last_not_of(" \t");
+			salida += (ia == std::string::npos ? orig : orig.substr(0, ia)) + tr + (ib == std::string::npos ? "" : orig.substr(ib + 1));
+		}
+	}
+	return salida;
+}
+
+std::vector<std::tuple<size_t, size_t, std::string>> Instancia::buscar_terminos(const std::string& o, const std::string& d,
+	const std::string& texto) {
+	std::vector<std::tuple<size_t, size_t, std::string>> r;
+	std::lock_guard<std::mutex> l(glos_m_);
+	const std::string tb = minusculas(texto);
+	for (const auto& e : glosario_) {
+		if (e.modo != "term" || !e.app.empty() || e.de.empty() || !coincide_idioma(e.destino, d) ||
+			(e.origen != "*" && !coincide_idioma(e.origen, o))) {
+			continue;
+		}
+		const std::string& base = e.mayusculas ? texto : tb;
+		const std::string buscado = e.mayusculas ? e.de : minusculas(e.de);
+		if (base.size() != texto.size() || buscado.empty()) {
+			continue;  // el cambio de caso alteró longitudes: no se arriesgan desplazamientos
+		}
+		size_t p = 0;
+		while ((p = base.find(buscado, p)) != std::string::npos) {
+			bool limite = true;
+			if (e.palabra_completa) {
+				if (p > 0) {
+					size_t q = p - 1;
+					while (q > 0 && (static_cast<unsigned char>(texto[q]) & 0xC0) == 0x80) {
+						--q;
+					}
+					const char32_t ant = leer_cp(texto, q);
+					limite = !es_letra(ant) && !es_digito(ant);
+				}
+				size_t f = p + buscado.size();
+				if (limite && f < texto.size()) {
+					const char32_t sig = leer_cp(texto, f);
+					limite = !es_letra(sig) && !es_digito(sig);
+				}
+			}
+			if (limite) {
+				r.emplace_back(p, buscado.size(), e.a);
+			}
+			p += buscado.size();
+		}
+	}
+	return r;
 }
 
 std::string Instancia::traducir_uno(const std::string& texto0, const std::string& origen, const std::string& destino0,
@@ -455,9 +595,11 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 		if (!instalado(modelo_fijo, &fijo)) {
 			throw Error(XT_E_MODEL_MISSING, "El modelo indicado no está instalado: " + modelo_fijo);
 		}
-		destino = fijo.destino;
-	}
-	if (destino.empty()) {
+			if (fijo.destino != "*") {
+				destino = fijo.destino;  // un multilingüe usa el destino pedido
+			}
+		}
+		if (destino.empty()) {
 		throw Error(XT_E_UNKNOWN_LANG, "Idioma destino desconocido: " + destino0);
 	}
 
@@ -467,7 +609,7 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 	od.umbral = c.umbral_deteccion;
 	const std::string ob = minusculas_ascii(recortar(origen));
 	const bool automatico = ob.empty() || empieza_por(ob, "auto");
-	if (!modelo_fijo.empty()) {
+	if (!modelo_fijo.empty() && fijo.origen != "*") {
 		origen_fijo = fijo.origen;
 	} else if (!automatico) {
 		origen_fijo = normalizar_idioma(ob);
@@ -512,9 +654,34 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 
 	struct Pendiente {
 		size_t tramo;
-		std::string entrada;      // texto que entra al modelo (puede ir en minúsculas)
+		std::string entrada;      // texto que entra al modelo (puede ir en minúsculas y con señales XQn)
 		bool mayus = false;
 		std::string idioma;
+		std::vector<std::pair<std::string, std::string>> senales;     // señal -> texto que la sustituye
+		std::vector<std::tuple<size_t, size_t, std::string>> marcas;  // posiciones en el original (respaldo)
+	};
+	// Sustituye cada señal XQn por su texto. ok = false si alguna falta o se repite.
+	auto desenmascarar = [](std::string out, const std::vector<std::pair<std::string, std::string>>& senales, bool& ok) {
+		ok = true;
+		for (auto it = senales.rbegin(); it != senales.rend(); ++it) {
+			const auto& [senal, sustituto] = *it;
+			size_t encontrada = std::string::npos;
+			int veces = 0;
+			for (size_t q = out.find(senal); q != std::string::npos; q = out.find(senal, q + 1)) {
+				const size_t f = q + senal.size();
+				if (f < out.size() && out[f] >= '0' && out[f] <= '9') {
+					continue;  // XQ1 dentro de XQ12
+				}
+				++veces;
+				encontrada = q;
+			}
+			if (veces != 1) {
+				ok = false;
+				return out;
+			}
+			out.replace(encontrada, senal.size(), sustituto);
+		}
+		return out;
 	};
 	std::vector<std::string> salida(tramos.size());
 	std::vector<nlohmann::json> detalle(tramos.size());
@@ -611,20 +778,66 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 			clave_ruta += e.id + "|";
 		}
 		detalle[i]["route"] = clave_ruta.substr(0, clave_ruta.size() - 1);
-		const bool mayus = c.mayusculas && todo_mayusculas(t.texto);
-		const std::string entrada = mayus ? capitalizar(t.texto) : t.texto;
-		// Caché: la clave incluye los modelos (con versión) y el modo de mayúsculas.
+		// Marcas que no se traducen: marcadores (direcciones, rutas, correos, %s, {n}, etiquetas, entidades...)
+		// y términos del glosario en modo «term». Se sustituyen por señales XQ1, XQ2... que los modelos copian
+		// tal cual (probado con Firefox, OPUS-MT y Argos), se traduce la frase entera, que conserva el contexto,
+		// y al final se pone cada marca o el término fijado en el lugar de su señal.
+		std::vector<std::tuple<size_t, size_t, std::string>> marcas_pos = buscar_terminos(idioma, destino, t.texto);
+		{
+			size_t desde = 0;
+			for (const auto& m : marcadores(t.texto)) {
+				const size_t q = t.texto.find(m, desde);
+				if (q == std::string::npos) {
+					continue;
+				}
+				marcas_pos.emplace_back(q, m.size(), m);
+				desde = q + m.size();
+			}
+		}
+		std::sort(marcas_pos.begin(), marcas_pos.end());
+		std::vector<std::tuple<size_t, size_t, std::string>> marcas_limpias;
+		size_t fin_anterior = 0;
+		for (const auto& mk : marcas_pos) {
+			if (std::get<0>(mk) >= fin_anterior) {
+				fin_anterior = std::get<0>(mk) + std::get<1>(mk);
+				marcas_limpias.push_back(mk);
+			}
+		}
+		std::string base = t.texto;
+		std::vector<std::pair<std::string, std::string>> senales;
+		if (!marcas_limpias.empty()) {
+			std::string enmascarado;
+			size_t pos = 0;
+			for (const auto& [q, l, sus] : marcas_limpias) {
+				enmascarado += t.texto.substr(pos, q - pos);
+				const std::string senal = "XQ" + std::to_string(senales.size() + 1);
+				enmascarado += senal;
+				senales.emplace_back(senal, sus);
+				pos = q + l;
+			}
+			enmascarado += t.texto.substr(pos);
+			base = enmascarado;
+			detalle[i]["markers"] = static_cast<int>(senales.size());
+		}
+		const bool mayus = c.mayusculas && senales.empty() && todo_mayusculas(t.texto);
+		const std::string entrada = mayus ? capitalizar(base) : base;
+		// Caché: la clave incluye los modelos (con versión) y el modo de mayúsculas. El valor guarda la
+		// traducción con señales, que se sustituyen por las marcas de este tramo.
 		std::string cacheado;
 		const std::string clave_cache = clave_ruta + "\x1f" + (mayus ? "M" : "") + entrada;
 		if (!(banderas & XT_TF_NO_CACHE) && cache_.buscar(clave_cache, cacheado)) {
-			salida[i] = cacheado;
-			detalle[i]["status"] = "ok";
-			detalle[i]["cached"] = true;
-			continue;
+			bool ok = true;
+			const std::string final = senales.empty() ? cacheado : desenmascarar(cacheado, senales, ok);
+			if (ok) {
+				salida[i] = final;
+				detalle[i]["status"] = "ok";
+				detalle[i]["cached"] = true;
+				continue;
+			}
 		}
 		auto& grupo = por_ruta[clave_ruta];
 		grupo.first = ruta;
-		grupo.second.push_back({i, entrada, mayus, idioma});
+		grupo.second.push_back({i, entrada, mayus, idioma, std::move(senales), std::move(marcas_limpias)});
 	}
 
 	// Inferencia agrupada por ruta (un lote por modelo).
@@ -635,8 +848,9 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 			entradas.push_back(p.entrada);
 		}
 		std::vector<std::string> res;
+		std::vector<float> puntos;
 		try {
-			res = ejecutar_ruta(grupo.first, entradas, c, cancel);
+			res = ejecutar_ruta(grupo.first, entradas, c, cancel, &puntos);
 		} catch (const Error& e) {
 			if (e.codigo() == XT_E_CANCELLED) {
 				throw;
@@ -652,63 +866,28 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 		}
 		for (size_t k = 0; k < grupo.second.size(); ++k) {
 			const auto& p = grupo.second[k];
-			std::string out = k < res.size() ? res[k] : "";
-			// Marcadores protegidos (URL, rutas, correos): deben volver exactamente.
-			const auto marcas = marcadores(tramos[p.tramo].texto);
-			bool perdidos = false;
-			for (const auto& m : marcas) {
-				perdidos = perdidos || out.find(m) == std::string::npos;
+			const std::string bruta = k < res.size() ? res[k] : "";
+			std::string out = bruta;
+			bool ok = true;
+			if (!p.senales.empty() && !bruta.empty()) {
+				out = desenmascarar(bruta, p.senales, ok);
 			}
-			if (perdidos && !out.empty()) {
-				// Reintento: se traducen los trozos entre marcadores y los marcadores se copian tal cual.
-				std::string original = tramos[p.tramo].texto;
-				std::vector<std::string> trozos;
-				std::vector<bool> es_marca;
-				size_t pos = 0;
-				for (const auto& m : marcas) {
-					const size_t q = original.find(m, pos);
-					if (q == std::string::npos) {
-						continue;
-					}
-					trozos.push_back(original.substr(pos, q - pos));
-					es_marca.push_back(false);
-					trozos.push_back(m);
-					es_marca.push_back(true);
-					pos = q + m.size();
-				}
-				trozos.push_back(original.substr(pos));
-				es_marca.push_back(false);
-				std::vector<std::string> a_traducir;
-				for (size_t z = 0; z < trozos.size(); ++z) {
-					if (!es_marca[z] && !es_protegido(trozos[z])) {
-						a_traducir.push_back(trozos[z]);
-					}
-				}
+			if (!ok) {
+				// El modelo perdió o repitió alguna señal: se traducen los trozos entre las marcas.
 				try {
-					auto r2 = ejecutar_ruta(grupo.first, a_traducir, c, cancel);
-					std::string rebuilt;
-					size_t w = 0;
-					for (size_t z = 0; z < trozos.size(); ++z) {
-						if (!es_marca[z] && !es_protegido(trozos[z])) {
-							const std::string& tr = w < r2.size() ? r2[w] : trozos[z];
-							++w;
-							// Conserva los espacios de los bordes del trozo original.
-							const std::string& orig = trozos[z];
-							const size_t ia = orig.find_first_not_of(' ');
-							const size_t ib = orig.find_last_not_of(' ');
-							rebuilt += (ia == std::string::npos ? orig : orig.substr(0, ia)) + tr +
-								(ib == std::string::npos ? "" : orig.substr(ib + 1));
-						} else {
-							rebuilt += trozos[z];
-						}
-					}
-					out = rebuilt;
+					out = traducir_trozos(grupo.first, tramos[p.tramo].texto, p.marcas, c, cancel);
 					detalle[p.tramo]["markers_retry"] = true;
 				} catch (const Error& e) {
 					if (e.codigo() == XT_E_CANCELLED) {
 						throw;
 					}
 					out.clear();
+				}
+			} else if (k < puntos.size() && !out.empty()) {
+				const float pu = std::round(puntos[k] * 1000.0f) / 1000.0f;
+				detalle[p.tramo]["score"] = pu;
+				if (!info.contains("score") || pu < info["score"].get<float>()) {
+					info["score"] = pu;
 				}
 			}
 			if (out.empty()) {
@@ -723,8 +902,10 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 			out = corregir_salida(p.idioma, destino, out);
 			salida[p.tramo] = out;
 			detalle[p.tramo]["status"] = "ok";
-			if (!(banderas & XT_TF_NO_CACHE)) {
-				cache_.guardar(clave_ruta + "\x1f" + (p.mayus ? "M" : "") + p.entrada, out);
+			if (!(banderas & XT_TF_NO_CACHE) && ok) {
+				std::string guardada = p.mayus ? a_mayusculas(bruta) : bruta;
+				guardada = corregir_salida(p.idioma, destino, guardada);
+				cache_.guardar(clave_ruta + "\x1f" + (p.mayus ? "M" : "") + p.entrada, guardada);
 			}
 		}
 	}
@@ -784,6 +965,97 @@ void Instancia::registrar_latencia(double ms) {
 
 void Instancia::limpiar_cache() {
 	cache_.limpiar();
+}
+
+size_t Instancia::guardar_cache(const fs::path& archivo) {
+	const auto pares = cache_.exportar();
+	nlohmann::json j;
+	j["schema"] = 1;
+	j["entries"] = nlohmann::json::array();
+	for (const auto& [k, v] : pares) {
+		j["entries"].push_back({k, v});
+	}
+	escribir_atomico(archivo, j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+	return pares.size();
+}
+
+size_t Instancia::cargar_cache(const fs::path& archivo) {
+	const auto j = nlohmann::json::parse(leer_archivo(archivo, 256ull << 20), nullptr, false);
+	if (!j.is_object() || !j.contains("entries") || !j["entries"].is_array()) {
+		throw Error(XT_E_CORRUPT, "El archivo de caché no es válido.");
+	}
+	const auto& e = j["entries"];
+	size_t n = 0;
+	// Del más antiguo al más reciente, para que el orden de uso se conserve.
+	for (auto it = e.rbegin(); it != e.rend(); ++it) {
+		if (it->is_array() && it->size() == 2 && (*it)[0].is_string() && (*it)[1].is_string()) {
+			cache_.guardar((*it)[0].get<std::string>(), (*it)[1].get<std::string>());
+			++n;
+		}
+	}
+	return n;
+}
+
+size_t Instancia::descargar_inactivos(uint32_t segundos) {
+	return modelos_.descargar_inactivos(static_cast<double>(segundos) * 1000.0);
+}
+
+nlohmann::json Instancia::alternativas(const std::string& texto0, const std::string& origen, const std::string& destino0, size_t n) {
+	if (apagando_) {
+		throw Error(XT_E_SHUTDOWN, "La instancia se está cerrando.");
+	}
+	const Config c = cfg();
+	const std::string texto = recortar(sanear_utf8(texto0));
+	if (texto.empty()) {
+		throw Error(XT_E_INVALID_ARG, "No hay texto para traducir.");
+	}
+	if (texto.size() > 2000) {
+		throw Error(XT_E_INVALID_ARG, "El texto es demasiado largo para pedir alternativas (máximo 2000 bytes).");
+	}
+	const std::string destino = normalizar_idioma(destino0);
+	if (destino.empty()) {
+		throw Error(XT_E_UNKNOWN_LANG, "Idioma destino desconocido: " + destino0);
+	}
+	std::string o = minusculas_ascii(recortar(origen));
+	if (o.empty() || empieza_por(o, "auto")) {
+		OpcionesDeteccion od;
+		od.umbral = c.umbral_deteccion;
+		const auto d = detectar(texto, od);
+		o = d.idioma.empty() ? c.origen_reserva : d.idioma;
+	} else {
+		o = normalizar_idioma(o);
+	}
+	if (o.empty()) {
+		throw Error(XT_E_UNKNOWN_LANG, "No se pudo detectar el idioma del texto.");
+	}
+	const Ruta r = resolver_ruta(o, destino, 0);
+	OpcionesDecodificacion op;
+	op.haz = c.haz;
+	op.max_longitud = c.max_longitud;
+	std::string entrada = texto;
+	// Con pivote, las etapas intermedias usan su mejor traducción y la última da las alternativas.
+	for (size_t e = 0; e + 1 < r.etapas.size(); ++e) {
+		op.origen = r.etapas[e].origen;
+		op.destino = r.etapas[e].destino;
+		const auto t = modelos_.obtener(r.etapas[e])->traducir({entrada}, op, nullptr);
+		if (!t.empty() && !t[0].empty()) {
+			entrada = t[0];
+		}
+	}
+	op.origen = r.etapas.back().origen;
+	op.destino = r.etapas.back().destino;
+	const auto alts = modelos_.obtener(r.etapas.back())->alternativas(entrada, n, op, nullptr);
+	nlohmann::json j;
+	j["schema"] = 1;
+	j["src"] = o;
+	j["tgt"] = destino;
+	j["route"] = r.a_json();
+	j["alternatives"] = nlohmann::json::array();
+	for (const auto& a : alts) {
+		j["alternatives"].push_back({{"text", corregir_salida(o, destino, a.texto)},
+			{"score", std::round(a.puntuacion * 1000.0f) / 1000.0f}});
+	}
+	return j;
 }
 
 // ================================================================ trabajos asíncronos

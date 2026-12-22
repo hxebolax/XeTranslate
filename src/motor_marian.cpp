@@ -488,11 +488,14 @@ std::string MotorMarian::descripcion() const {
 }
 
 std::vector<std::string> MotorMarian::traducir(const std::vector<std::string>& frases, size_t max_longitud,
-	const Cancelacion* cancel) const {
+	const Cancelacion* cancel, std::vector<float>* puntuaciones, size_t rango_inicial) const {
 	const auto& m = *impl_;
 	const int64_t d = m.d;
 	const float raiz = std::sqrt(static_cast<float>(d));
 	std::vector<std::string> salida(frases.size());
+	if (puntuaciones) {
+		puntuaciones->assign(frases.size(), 0.0f);
+	}
 	Trabajo t;
 	auto& spd = m.mismo_vocab ? m.sp_origen : m.sp_destino;
 	for (size_t fi = 0; fi < frases.size(); ++fi) {
@@ -608,6 +611,8 @@ std::vector<std::string> MotorMarian::traducir(const std::vector<std::string>& f
 		std::vector<float> logits(static_cast<size_t>(wsal->n));
 		std::vector<int> resultado;
 		int anterior = -1;
+		double logp_total = 0.0;
+		size_t n_pasos = 0;
 		const size_t maximo = std::min<size_t>(max_longitud, static_cast<size_t>(s) * 2 + 10);
 		for (size_t paso = 0; paso < maximo; ++paso) {
 			comprobar_cancelacion(cancel);
@@ -654,7 +659,27 @@ std::vector<std::string> MotorMarian::traducir(const std::vector<std::string>& f
 				norma_capa(y.data(), 1, d, capa.ffn.ln_g, capa.ffn.ln_b);
 			}
 			lineal(y.data(), 1, *wsal, bsal, logits.data(), t);
-			const auto mejor = std::max_element(logits.begin(), logits.end()) - logits.begin();
+			auto mejor = std::max_element(logits.begin(), logits.end()) - logits.begin();
+			if (paso == 0 && rango_inicial > 0 && static_cast<size_t>(logits.size()) > rango_inicial) {
+				// Alternativa: el primer token es el (rango_inicial+1)-ésimo más probable.
+				std::vector<int64_t> orden(logits.size());
+				for (size_t z = 0; z < orden.size(); ++z) {
+					orden[z] = static_cast<int64_t>(z);
+				}
+				std::partial_sort(orden.begin(), orden.begin() + static_cast<int64_t>(rango_inicial) + 1, orden.end(),
+					[&](int64_t a1, int64_t b1) { return logits[static_cast<size_t>(a1)] > logits[static_cast<size_t>(b1)]; });
+				mejor = orden[rango_inicial];
+			}
+			if (puntuaciones) {
+				// log-softmax del token elegido (log-suma-exp estable) para la confianza.
+				const float maxl = *std::max_element(logits.begin(), logits.end());
+				double suma = 0.0;
+				for (float z : logits) {
+					suma += std::exp(static_cast<double>(z - maxl));
+				}
+				logp_total += static_cast<double>(logits[static_cast<size_t>(mejor)] - maxl) - std::log(suma);
+				++n_pasos;
+			}
 			const int id = candidatos.empty() ? static_cast<int>(mejor) : candidatos[static_cast<size_t>(mejor)];
 			if (id == m.eos_destino) {
 				break;
@@ -665,6 +690,9 @@ std::vector<std::string> MotorMarian::traducir(const std::vector<std::string>& f
 		std::string texto_salida;
 		spd.Decode(resultado, &texto_salida);
 		salida[fi] = recortar(texto_salida);
+		if (puntuaciones && n_pasos > 0) {
+			(*puntuaciones)[fi] = static_cast<float>(logp_total / static_cast<double>(n_pasos));
+		}
 	}
 	return salida;
 }

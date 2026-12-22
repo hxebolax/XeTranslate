@@ -166,7 +166,7 @@ class DialogoTextoLargo(wx.Dialog):
 		self.estado.SetValue(textoProgreso(p))
 
 	def _alTerminar(self, r) -> None:
-		self.plugin.aviso.terminar(getattr(self, "_claveAviso", None))
+		self.plugin.aviso.terminar(getattr(self, "_claveAviso", None), error=not (r.correcto or r.cancelado))
 		self.plugin.terminarAccion()
 		self.trabajo = None
 		if not self:

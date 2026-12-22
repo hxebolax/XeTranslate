@@ -128,7 +128,22 @@ Rutas: `xt_resolve_route` da `{languages, direct, cost, stages:[{model,family,en
 
 ## Glosario y caché
 
-`xt_glossary_set(h, "[{\"src\":\"en\",\"tgt\":\"es\",\"from\":\"Home\",\"to\":\"Inicio\",\"mode\":\"exact\",\"case\":false}]")`. Modos: `exact` (el tramo completo coincide: se sustituye sin traducir) y `output` (corrección de palabras completas en la salida). `xt_glossary_import` admite JSON o texto tabulado (`origen<TAB>destino<TAB>original<TAB>traducción`). Cambiar el glosario vacía la caché. La clave de la caché incluye los identificadores (con versión) de los modelos de la ruta, así que cambiar de modelo nunca reutiliza traducciones de otra variante.
+`xt_glossary_set(h, "[{\"src\":\"en\",\"tgt\":\"es\",\"from\":\"Home\",\"to\":\"Inicio\",\"mode\":\"exact\",\"case\":false}]")`. Modos: `exact` (el tramo completo coincide: se sustituye sin traducir), `output` (corrección de palabras completas en la salida) y `term` (ver más abajo). `xt_glossary_import` admite JSON o texto tabulado (`origen<TAB>destino<TAB>original<TAB>traducción`). Cambiar el glosario vacía la caché. La clave de la caché incluye los identificadores (con versión) de los modelos de la ruta, así que cambiar de modelo nunca reutiliza traducciones de otra variante.
+
+Modo `term` (versión 1.1): el término `from` se protege dentro de cualquier frase (palabra completa; `case` decide si distingue mayúsculas) y se escribe como `to` en la traducción, sin estropear el resto de la frase.
+
+Caché persistente: `xt_cache_save(h, ruta, &n)` guarda la caché en un JSON (`{"schema":1,"entries":[[clave,valor]...]}`, escritura atómica) y `xt_cache_load(h, ruta, &n)` la recupera; `n` es el número de entradas. Las entradas se guardan con los marcadores de programación ya apartados.
+
+## Modelos en memoria y alternativas (versión 1.1)
+
+* `xt_unload_idle(h, segundos, &n)`: descarga de la memoria los modelos que no se han usado en los últimos `segundos` (0 los descarga todos); `n` es cuántos se liberaron. Se vuelven a cargar solos al pedir una traducción.
+* `xt_translate_alternatives(h, texto, len, src, tgt, n, &json)`: hasta `n` (1 a 8) traducciones de un texto corto (máximo 2000 bytes), la más probable primero: `{"src":"en","tgt":"es","alternatives":[{"text":"...","score":-0.12}, ...]}`. Con CTranslate2 son hipótesis de la búsqueda en haz; con Marian (Firefox), variantes con otro primer token, filtradas por puntuación. Con origen `auto` se detecta el idioma; con ruta pivote se encadenan las etapas.
+* Puntuación (`score`): media del logaritmo de la probabilidad por token; cuanto más cerca de 0, más segura. Aparece también en los resultados de traducción, por tramo (`segments[].score`) y por texto (`items[].score`, la peor de sus tramos).
+* `xt_list_engines` incluye `cpu`: `avx2`, `avx512f`, `avx512_vnni`, `avx_vnni` e `int8_acelerado`.
+
+## Modelos multilingües
+
+El manifiesto de un modelo puede llevar `multilingual` (`nllb`, `m2m100` o `marian` para los OPUS-MT de grupo), `src_langs` y `tgt_langs` (cuando `src` o `tgt` es `*`) y `lang_tokens` (código canónico → token del modelo). NLLB y M2M-100 reciben el token del idioma de origen y `target_prefix` con el de destino; los OPUS-MT de grupo, `>>xxx<<` al principio. La resolución de rutas prefiere un modelo bilingüe; si no lo hay, un multilingüe directo antes que un pivote.
 
 ## Añadir un proveedor o motor sin cambiar los clientes
 
