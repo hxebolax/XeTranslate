@@ -37,6 +37,11 @@ from gui.settingsDialogs import NVDASettingsDialog
 from logHandler import log
 from scriptHandler import script
 
+try:
+	from winAPI.sessionTracking import isLockScreenModeActive
+except ImportError:
+	isLockScreenModeActive = None
+
 from . import configuracion, funciones, sonidos
 from .idiomas import nombreIdioma, tamanoLegible
 from .nucleo import Nucleo
@@ -125,6 +130,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# No se mira si hay ventanas del complemento abiertas: el gestor no es modal y puede quedar
 		# abierto descargando mientras se trabaja en otra aplicación. Las ventanas propias ya quedan
 		# excluidas porque pertenecen a la aplicación «nvda».
+		if isLockScreenModeActive is not None and isLockScreenModeActive():
+			return None
 		if not self.nucleo.disponible():
 			return None
 		try:
