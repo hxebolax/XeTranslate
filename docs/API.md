@@ -2,7 +2,7 @@
 
 Cabecera: `include/XeTranslate.h`. Cliente Python de referencia: `python/xetranslate.py` (ctypes, solo biblioteca estándar; cada función de la DLL tiene su método, indicado entre paréntesis en cada apartado).
 
-La DLL exporta 56 funciones, todas descritas aquí. Esta página se ha comprobado contra la cabecera, `src/api.cpp`, la tabla de exportaciones de la DLL y las respuestas reales de la DLL (versión 1.1.0 con las correcciones de `xt_language_list`, `xt_pair_list`, `xt_list_variants` y las listas de familias del 22 de diciembre de 2026).
+La DLL exporta 56 funciones, todas descritas aquí. Esta página se ha comprobado contra la cabecera, `src/api.cpp`, la tabla de exportaciones de la DLL y las respuestas reales de la DLL (versión 1.1.3, 22 de diciembre de 2026).
 
 ## Índice
 

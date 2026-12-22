@@ -134,11 +134,11 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 ### Instalación y primeros pasos
 
 1. Descargue `xeTranslate-x.y.z.nvda-addon` desde la sección de publicaciones y ábralo; NVDA pedirá confirmación y reiniciará.
-2. Al reiniciar se abre el asistente de idiomas (también en Herramientas, XeTranslate).
+2. Al reiniciar, si no hay ningún modelo, se abre el asistente de idiomas (también en Herramientas, XeTranslate).
 3. Marque con Espacio los idiomas de los que quiere traducir y pulse Descargar. Si prefiere elegir los modelos, use el gestor de modelos.
 4. Asigne sus teclas en Herramientas, XeTranslate, «Asignar teclas (gestos de entrada)» (categoría «XeTranslate») y active la traducción con la tecla elegida o desde ese mismo menú.
 
-El manual completo está en el propio complemento (Herramientas, XeTranslate, Documentación), en español en [nvda/readme.md](nvda/readme.md) y en inglés en [nvda/addon/doc/en/readme.md](nvda/addon/doc/en/readme.md).
+El manual completo está en el propio complemento (Herramientas, XeTranslate, Documentación), en español en [nvda/readme.md](nvda/readme.md), en inglés en [nvda/addon/doc/en/readme.md](nvda/addon/doc/en/readme.md) y en turco en [nvda/addon/doc/tr/readme.md](nvda/addon/doc/tr/readme.md).
 
 ---
 
@@ -167,7 +167,7 @@ La DLL solo depende de `KERNEL32`, `WINHTTP` y `bcrypt`, todas incluidas en Wind
 ### Publicar una versión
 
 1. Suba la versión en `nvda/buildVars.py` (y sus novedades en `addon_changelog`) y genere el paquete con `scripts\Empaquetar.ps1`.
-2. Firme el manifiesto de actualización: `python scripts/firma.py manifiesto dist/xeTranslate-X.Y.Z.nvda-addon` crea `dist/xeTranslate-actualizacion.json` con la versión, la URL, el tamaño, el SHA-256 y las novedades en español e inglés, firmado con la clave privada de `%USERPROFILE%\.xetranslate\clave_firma.json` (nunca en el repositorio; haga copia de seguridad).
+2. Firme el manifiesto de actualización: `python scripts/firma.py manifiesto dist/xeTranslate-X.Y.Z.nvda-addon` crea `dist/xeTranslate-actualizacion.json` con la versión, la URL, el tamaño, el SHA-256 y las novedades en español, inglés y turco, firmado con la clave privada de `%USERPROFILE%\.xetranslate\clave_firma.json` (nunca en el repositorio; haga copia de seguridad).
 3. Publique la versión `vX.Y.Z` en GitHub con los dos archivos: el paquete y el manifiesto. Las versiones instaladas solo aceptan un manifiesto firmado con esa clave.
 4. Las traducciones y los manuales se publican solos: el workflow `.github/workflows/compilar_idiomas.yml` (de Actualizador-Recursos-NVDA) compila los `.po`, genera los manifiestos traducidos y el HTML, y publica la versión de recursos `recursos_X.Y` cada vez que cambian `nvda/addon/locale`, `nvda/addon/doc` o `nvda/readme.md`.
 
@@ -230,7 +230,7 @@ powershell -ExecutionPolicy Bypass -File scripts\Todo.ps1 -SinRed
 * `src/`, `include/`: núcleo C++.
 * `python/`: cliente `ctypes`. `ejemplos/xt_cli.py`: herramienta de línea de órdenes de ejemplo.
 * `nvda/`: complemento. Código en `nvda/addon/globalPlugins/xeTranslate/`; `nvda/addon/installTasks.py`, tareas de desinstalación.
-* `tests/`: pruebas Python (cliente, interceptor de voz con NVDA simulado, diálogos con wx real en español e inglés, formatos, PDF, diccionarios, traducción de archivos y desinstalación) y herramientas nativas. Datos de prueba pequeños en `tests/python/datos/`.
+* `tests/`: pruebas Python (cliente, interceptor de voz con NVDA simulado, diálogos con wx real en español, inglés y turco, motores, formatos, PDF, diccionarios, traducción de archivos y desinstalación) y herramientas nativas. `tests/nvda_real/` prueba el complemento con el código auténtico de un NVDA instalado. Datos de prueba pequeños en `tests/python/datos/`.
 * `scripts/`: preparación, compilación, empaquetado, pruebas, banco de rendimiento y generadores.
 * `docs/`: API, arquitectura, pruebas, rendimiento, traducciones e índice de idiomas.
 * `licencias/`: licencias de terceros; `AVISOS_TERCEROS.txt` viaja dentro del complemento.

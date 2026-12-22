@@ -673,7 +673,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@script(
 		# Translators: Description of the command that enters the command layer.
-		description=_("Capa de órdenes de XeTranslate; después pulse una letra (H muestra la ayuda)"),
+		description=_("Capa de órdenes de XeTranslate; después pulse una tecla (H muestra la ayuda)"),
 	)
 	def script_capa(self, gesture):
 		if self._enCapa:

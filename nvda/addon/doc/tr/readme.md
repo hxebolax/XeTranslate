@@ -514,8 +514,8 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 
 * **Kaynak dil**: «Otomatik (algıla)» veya sabit bir dil. Sabit bir dille, zaten açıkça hedef dilde olan korunur.
 * **Hedef dil**: varsayılan olarak NVDA arayüzünün dili.
-* **Dil algılanmazsa varsay**: çok kısa veya belirsiz metinler için. Varsayılan olarak özgün metin korunur.
-* **NVDA başlarken çeviriyi etkinleştir.**
+* **Dil algılanamazsa şunu varsay**: çok kısa veya belirsiz metinler için. Varsayılan olarak özgün metin korunur.
+* **NVDA başladığında çeviriyi etkinleştir.**
 * **Modelleri ve sözlükleri indirmek için İnternet bağlantısına izin ver**: kapatılırsa XeTranslate ağı hiç kullanmaz.
 * **İstediğim metinleri iki yönde çevir** ve **İkinci dil**: «İki yönde» bölümüne bakın.
 * **Dil yardımcısı**, **Model yöneticisi** ve **Çevrimdışı sözlükler** düğmeleri.
@@ -523,7 +523,7 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 ### Anlık çeviri sekmesi
 
 * **Karışık dilleri cümle cümle algıla.**
-* **Zaten hedef dilde olanı koru.**
+* **Hedef dilde olan metni koru.**
 * **NVDA’nın kendi dilinde zaten söylediği rolleri ve durumları çevirme** («düğme», «işaretli»...).
 * **Sesi hedef dile değiştir.**
 * **Sürekli okumayı çevir.**
@@ -538,8 +538,8 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 
 * **Algılama güven eşiği** (45 önerilir).
 * **Bir metni çevirmek için en az harf sayısı** (2 önerilir).
-* **Bir çeviri için en uzun bekleme süresi**: aşılırsa özgün metin okunur (2500 ms önerilir).
-* **Eş zamanlı bekleme**: 0 (önerilen), NVDA’nın bir çeviriyi beklerken asla durmaması demektir.
+* **Bir çeviri için en fazla bekleme süresi**: aşılırsa özgün metin okunur (2500 ms önerilir).
+* **Eşzamanlı bekleme**: 0 (önerilen), NVDA’nın bir çeviriyi beklerken asla durmaması demektir.
 
 ### Sesler sekmesi
 
@@ -567,20 +567,20 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 
 ### Motor ve bellek sekmesi
 
-* **Işın arama genişliği** (1 önerilir: en hızlısı ve anında iptale izin verir).
-* **Model başına iş parçacığı** (1) ve **Eş zamanlı çeviriler** (2).
+* **Arama ışını** (1 önerilir: en hızlısı ve anında iptale izin verir).
+* **Model başına iş parçacığı** (1) ve **Eşzamanlı çeviriler** (2).
 * **Aynı anda yüklü model sayısı** (2): daha çok model beklemeden dil değiştirir ama daha çok bellek kullanır.
-* **Çeviri önbelleği girdileri** (4000; 0 kapatır).
+* **Çeviri ön belleği girdileri** (4000; 0 kapatır).
 * **Her uygulamanın çevirilerini oturumlar arasında sakla** (açık): zaten çevrilmiş menüler ve düğmeler, NVDA yeniden başlatıldıktan sonra da anında çevrilmiş olarak söylenir. Model, aile veya sözlükçe değiştiğinde kendiliğinden temizlenir.
 * **Yalnızca sayıları değişen çevirileri yeniden kullan** (açık): «3 yeni ileti» çevrildikten sonra «7 yeni ileti» anında söylenir. Rusça veya Lehçe gibi çoğulu rakama bağlı dillerde uygulanmaz.
 * **Kullanılmayan modelleri bellekten şu süre sonra boşalt** (15 dakika; 0 = asla): kullanılmayan modellerin belleğini boşaltır; gerektiğinde kendiliğinden yeniden yüklenirler.
 * **Pivot dilli yollara izin ver**: doğrudan bir model yoksa iki modeli zincirle.
-* **Birden çok varsa tercih edilen aile**: Firefox (önerilen), OPUS-MT, Softcatalà, Argos veya HPLT. Çok dilliler yalnızca başka model yoksa kullanılır; aralarında önce NLLB-200, sonra SMaLL-100, sonra M2M-100.
+* **Birden fazla varsa tercih edilen aile**: Firefox (önerilen), OPUS-MT, Softcatalà, Argos veya HPLT. Çok dilliler yalnızca başka model yoksa kullanılır; aralarında önce NLLB-200, sonra SMaLL-100, sonra M2M-100.
 * **Modellerin hızını ölç** düğmesi.
 
 ### İndirmeler ve güncellemeler sekmesi
 
-* **Eş zamanlı indirmeler** (2).
+* **Eşzamanlı indirmeler** (2).
 * **İndirme bildirimleri**: hiçbiri, bittiğinde veya başarısız olduğunda ya da her %25’te de.
 * **Bir dilin modeli eksik olduğunda**: bildirme, dil başına bir kez sesli bildir (varsayılan) veya indirilip indirilmeyeceğini sor.
 * **Eklenti güncellemelerini otomatik olarak denetle** ve **Dilleri ve belgeleri otomatik olarak güncelle**: «Güncellemeler» bölümüne bakın.

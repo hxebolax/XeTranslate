@@ -5151,9 +5151,9 @@ msgstr "XeTranslate kullanıcı rehberi"
 #. Translators: Description of the command that enters the command layer.
 #: addon/globalPlugins/xeTranslate/__init__.py:676
 msgid ""
-"Capa de órdenes de XeTranslate; después pulse una letra (H muestra la ayuda)"
+"Capa de órdenes de XeTranslate; después pulse una tecla (H muestra la ayuda)"
 msgstr ""
-"XeTranslate komut katmanı; ardından bir harfe basın (H yardımı gösterir)"
+"XeTranslate komut katmanı; ardından bir tuşa basın (H yardımı gösterir)"
 
 #. Translators: Description of the toggle command.
 #: addon/globalPlugins/xeTranslate/__init__.py:729
