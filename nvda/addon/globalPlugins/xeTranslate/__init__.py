@@ -573,14 +573,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		etiqueta = _("Origen") if clave == "origen" else _("Destino")
 		self.interceptor.anunciar(f"{etiqueta}: {nombreIdioma(siguiente)}")
 
+	# Translators: Description of the command that cycles through the installed source languages.
 	@script(description=_("Cambia al siguiente idioma de origen instalado (incluye automático)"))
 	def script_cambiarOrigen(self, gesture):
 		self._ciclarIdioma("origen", True)
 
+	# Translators: Description of the command that cycles through the installed target languages.
 	@script(description=_("Cambia al siguiente idioma de destino instalado"))
 	def script_cambiarDestino(self, gesture):
 		self._ciclarIdioma("destino", False)
 
+	# Translators: Description of the command that swaps the source and target languages.
 	@script(description=_("Intercambia los idiomas de origen y destino"))
 	def script_intercambiar(self, gesture):
 		c = configuracion.conf()
@@ -593,10 +596,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.alCambiarConfiguracion()
 		self.interceptor.anunciar(_("{o} a {d}").format(o=nombreIdioma(destino), d=nombreIdioma(origen)))
 
+	# Translators: Description of the command that repeats the last original text.
 	@script(description=_("Repite el último texto original antes de traducirlo"))
 	def script_repetirOriginal(self, gesture):
 		self.interceptor.anunciar(self.interceptor.ultimoOriginal or _("Nada que repetir"))
 
+	# Translators: Description of the command that repeats the last translation.
 	@script(description=_("Repite la última traducción"))
 	def script_repetirTraduccion(self, gesture):
 		self.interceptor.anunciar(self.interceptor.ultimaTraduccion or _("Nada que repetir"))
@@ -693,10 +698,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		from .gui_textolargo import DialogoTextoLargo
 		DialogoTextoLargo.mostrar(self)
 
+	# Translators: Description of the command that opens the long text dialog.
 	@script(description=_("Abre el diálogo para escribir o pegar un texto largo, traducirlo y guardarlo con formato"))
 	def script_textoLargo(self, gesture):
 		wx.CallAfter(self.abrirTextoLargo)
 
+	# Translators: Description of the command that translates a whole file.
 	@script(description=_("Traduce un archivo completo (libros, documentos, subtítulos...) a otro idioma"))
 	def script_traducirArchivo(self, gesture):
 		wx.CallAfter(self.abrirArchivo)
@@ -877,10 +884,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		from .gui_texto import DialogoEscribir
 		DialogoEscribir.mostrar(self)
 
+	# Translators: Description of the command that types a text and pastes it translated.
 	@script(description=_("Escribe un texto en su idioma y lo pega traducido en el campo enfocado"))
 	def script_escribirTraducido(self, gesture):
 		wx.CallAfter(self.abrirEscribir)
 
+	# Translators: Description of the command that translates the selected text.
 	@script(description=_("Traduce el texto seleccionado"))
 	def script_traducirSeleccion(self, gesture):
 		texto = ""
@@ -898,6 +907,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		self._traducirTexto(texto, "seleccion")
 
+	# Translators: Description of the command that translates the clipboard text.
 	@script(description=_("Traduce el texto del portapapeles"))
 	def script_traducirPortapapeles(self, gesture):
 		try:
@@ -909,14 +919,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		self._traducirTexto(texto, "portapapeles")
 
+	# Translators: Description of the command that opens the model manager.
 	@script(description=_("Abre el gestor de modelos de XeTranslate"))
 	def script_gestor(self, gesture):
 		self.abrirGestor()
 
+	# Translators: Description of the command that opens the add-on settings.
 	@script(description=_("Abre las opciones de XeTranslate"))
 	def script_opciones(self, gesture):
 		self.abrirOpciones()
 
+	# Translators: Description of the command that announces the translation status.
 	@script(description=_("Anuncia el estado de la traducción, los idiomas y el modelo en uso"))
 	def script_estado(self, gesture):
 		c = configuracion.conf()
@@ -942,6 +955,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			partes.append(_("en curso: {a}").format(a=self.accionLarga))
 		self.interceptor.anunciar(". ".join(partes))
 
+	# Translators: Description of the command that changes the profile of the current application.
 	@script(description=_("Cambia el modo de traducción para la aplicación actual: general, siempre o nunca"))
 	def script_perfilApp(self, gesture):
 		app = self.ultimaApp
@@ -961,6 +975,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		texto = {None: _("según la configuración general"), True: _("siempre traducir"), False: _("nunca traducir")}[p["activo"]]
 		self.interceptor.anunciar(_("{a}: {t}").format(a=app, t=texto))
 
+	# Translators: Description of the command that detects the language of the last original text.
 	@script(description=_("Detecta el idioma del último texto original"))
 	def script_detectar(self, gesture):
 		texto = self.interceptor.ultimoOriginal
@@ -986,54 +1001,67 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		from .gui_extras import DialogoDiccionarios
 		DialogoDiccionarios.mostrar(self)
 
+	# Translators: Description of the command that toggles bilingual mode.
 	@script(description=_("Activa o desactiva el modo bilingüe: dice el original y después la traducción"))
 	def script_bilingue(self, gesture):
 		funciones.alternarBilingue(self)
 
+	# Translators: Description of the command that copies the last translation to the clipboard.
 	@script(description=_("Copia la última traducción al portapapeles"))
 	def script_copiarUltima(self, gesture):
 		funciones.copiarUltima(self)
 
+	# Translators: Description of the command that shows the translation history.
 	@script(description=_("Muestra el historial de traducciones"))
 	def script_historial(self, gesture):
 		wx.CallAfter(self.abrirHistorial)
 
+	# Translators: Description of the command that shows alternative translations.
 	@script(description=_("Muestra otras traducciones posibles del último texto"))
 	def script_alternativas(self, gesture):
 		funciones.alternativas(self, soloLaMejor=False)
 
+	# Translators: Description of the command that translates the last text again with more quality.
 	@script(description=_("Vuelve a traducir el último texto con más calidad (más lento)"))
 	def script_masCalidad(self, gesture):
 		funciones.alternativas(self, soloLaMejor=True)
 
+	# Translators: Description of the command that runs OCR on the navigator object.
 	@script(description=_("Reconoce el texto del objeto del navegador (OCR) y lo traduce"))
 	def script_ocrObjeto(self, gesture):
 		funciones.ocr(self, "navegador")
 
+	# Translators: Description of the command that runs OCR on the current window.
 	@script(description=_("Reconoce el texto de la ventana actual (OCR) y lo traduce"))
 	def script_ocrVentana(self, gesture):
 		funciones.ocr(self, "ventana")
 
+	# Translators: Description of the command that runs OCR on the whole screen.
 	@script(description=_("Reconoce el texto de toda la pantalla (OCR) y lo traduce"))
 	def script_ocrPantalla(self, gesture):
 		funciones.ocr(self, "pantalla")
 
+	# Translators: Description of the command that toggles game mode.
 	@script(description=_("Activa o desactiva el modo juego: traduce el texto nuevo que aparece en la ventana (OCR repetido)"))
 	def script_modoJuego(self, gesture):
 		funciones.alternarModoJuego(self)
 
+	# Translators: Description of the command that looks up a word in the offline dictionary.
 	@script(description=_("Busca en el diccionario sin conexión la palabra seleccionada o la del cursor de revisión"))
 	def script_diccionario(self, gesture):
 		funciones.buscarPalabra(self)
 
+	# Translators: Description of the command that translates the whole browse mode page.
 	@script(description=_("Traduce la página completa del modo exploración y la muestra en una ventana"))
 	def script_paginaCompleta(self, gesture):
 		funciones.traducirPagina(self)
 
+	# Translators: Description of the command that opens the offline dictionary manager.
 	@script(description=_("Abre el gestor de diccionarios sin conexión"))
 	def script_diccionarios(self, gesture):
 		wx.CallAfter(self.abrirDiccionarios)
 
+	# Translators: Description of the command that shows the keys of the command layer.
 	@script(description=_("Muestra las teclas de la capa de órdenes"))
 	def script_ayudaCapa(self, gesture):
 		import html
