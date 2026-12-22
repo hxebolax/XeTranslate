@@ -1,4 +1,4 @@
-# Estado de XeTranslate (2026-12-21)
+# Estado de XeTranslate (2026-12-22, versión 1.1.3 en preparación)
 
 Autor: Héctor J. Benítez Corredera. Licencia: GPL-2.0-or-later.
 
@@ -23,6 +23,8 @@ Autor: Héctor J. Benítez Corredera. Licencia: GPL-2.0-or-later.
   * 3 de diálogos con wxPython real y el `guiHelper` auténtico de NVDA, que comprueban letras de acceso, etiquetas, ayudas Control+H y teclado de las listas.
 * Rendimiento medido de las tres familias en `docs/Rendimiento.md`.
 
+* **Versión 1.1.3** (rama `desarrollo-1.1.3`): ocho familias (se añaden SMaLL-100, Softcatalà y los OPUS-MT «tiny», también con SSRU), traducción a petición, dos sentidos, favoritos, subtítulos, vigilancia del portapapeles y de objetos, correcciones y paquetes, asistente de idiomas, medida de velocidad y braille fijo. Probada además con los módulos auténticos de NVDA 2026.3.2 (`tests/nvda_real`).
+
 ## Reproducir la primera traducción offline
 
 1. `python -X utf8 ejemplos\xt_cli.py --datos C:\xt actualizar`
@@ -33,11 +35,10 @@ Autor: Héctor J. Benítez Corredera. Licencia: GPL-2.0-or-later.
 
 * **Validación con NVDA real** (2026.1 y 2027.1) según `docs/Pruebas.md`. El usuario informó de que Espacio abría la información en el gestor; está corregido y probado con wx real, pero falta confirmarlo dentro de NVDA.
 * Comparar salida a salida el motor Marian propio con bergamot-translator (no compila de forma sencilla en Windows; la calidad se ha revisado con traducciones reales).
-* OPUS-MT «tiny» (decodificador SSRU): el motor Marian propio podría ejecutarlos; falta adaptar su formato `.npz` sin cuantizar.
-* OPUS-MT multilingües (grupos como `eng-roa`) aún no se listan en el catálogo.
+* Medir los umbrales de «traducción dudosa» de SMaLL-100 y Softcatalà.
+* Probar los subtítulos en directo de Windows con la ventana auténtica.
 * Medir cero intentos de conexión con cortafuegos activo; probar en un equipo antiguo (SSE4.1 sin AVX2).
-* Glosario por aplicación (el campo `app` se guarda pero no se aplica).
 
 ## Siguiente acción
 
-Instalar `dist/xeTranslate-1.0.0.nvda-addon` en NVDA y seguir la guía de validación manual de `docs/Pruebas.md`.
+Instalar `dist/xeTranslate-1.1.3.nvda-addon` en NVDA y seguir la guía de validación manual de `docs/Pruebas.md`.

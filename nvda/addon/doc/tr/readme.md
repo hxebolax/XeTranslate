@@ -5,7 +5,7 @@ Proje sayfası ve kaynak kodu: <https://github.com/hxebolax/XeTranslate>
 
 Türkçe çeviri: Umut KORKMAZ.
 
-XeTranslate, NVDA’nın seslendirdiği her şeyi gerçek zamanlı olarak ve İnternet bağlantısı olmadan çevirir: menüler, iletişim kutuları, web sayfaları, belgeler, oyun veya herhangi bir uygulamanın iletileri. Çeviriyi, altı aileden nöral ağ modelleriyle 200’den fazla dil için kendi bilgisayarınızda çalışan 64 bit yerel bir çekirdek (XeTranslate.dll) yapar. **Metin asla bilgisayardan çıkmaz.**
+XeTranslate, NVDA’nın seslendirdiği her şeyi gerçek zamanlı olarak ve İnternet bağlantısı olmadan çevirir: menüler, iletişim kutuları, web sayfaları, belgeler, oyun veya herhangi bir uygulamanın iletileri. Çeviriyi, sekiz aileden nöral ağ modelleriyle 200’den fazla dil için kendi bilgisayarınızda çalışan 64 bit yerel bir çekirdek (XeTranslate.dll) yapar. **Metin asla bilgisayardan çıkmaz.**
 
 Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve klasörlerin tamamını (PDF ve görüntüler dahil), web sayfalarının tamamını ve NVDA’nın okuyamadığı ekran metnini (Windows metin tanıma ile) çevirir ve çevrimdışı sözlüklere bakar.
 
@@ -13,27 +13,33 @@ Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve kla
 
 * 64 bit Windows 10 veya 11.
 * 64 bit NVDA 2026.1 veya 2027.1.
-* Modeller için disk alanı, aileye göre: Firefox, model başına 10 ile 45 MB; Argos, yaklaşık 80 ile 100 MB; OPUS-MT ve HPLT, yaklaşık 260 ile 300 MB; çok dilli NLLB-200 yaklaşık 600 MB, M2M-100 yaklaşık 470 MB. FreeDict sözlükleri sıkıştırılmış olarak indirilir (çoğu 1 MB’tan az; en büyüğü yaklaşık 35 MB) ve kurulduktan sonra oldukça fazla yer kaplar (İngilizce-İspanyolca, yaklaşık 20 MB).
-* Bellek: yüklü her Firefox modeli için yaklaşık 40 MB; her OPUS-MT, Argos veya HPLT modeli için yaklaşık 100 MB; NLLB-200 için yaklaşık 650 MB, M2M-100 için 500 MB. Kullanılmayan modeller 15 dakika sonra kendiliğinden bellekten boşaltılır (ayarlanabilir).
+* Modeller için disk alanı, aileye göre: Firefox, model başına 10 ile 45 MB; Argos, yaklaşık 80 ile 100 MB; OPUS-MT ve HPLT, yaklaşık 260 ile 300 MB; çok dilli NLLB-200 yaklaşık 600 MB, SMaLL-100 yaklaşık 345 MB, M2M-100 yaklaşık 470 MB; OPUS-MT «tiny» ve Softcatalà modelleri yaklaşık 70 MB. FreeDict sözlükleri sıkıştırılmış olarak indirilir (çoğu 1 MB’tan az; en büyüğü yaklaşık 35 MB) ve kurulduktan sonra oldukça fazla yer kaplar (İngilizce-İspanyolca, yaklaşık 20 MB).
+* Bellek: yüklü her Firefox modeli için yaklaşık 40 MB; her OPUS-MT, Argos veya HPLT modeli için yaklaşık 100 MB; NLLB-200 için yaklaşık 650 MB, M2M-100 için 500 MB, SMaLL-100 için 350 MB. Kullanılmayan modeller 15 dakika sonra kendiliğinden bellekten boşaltılır (ayarlanabilir).
 * İnternet bağlantısı yalnızca modelleri ve sözlükleri indirmek için gerekir.
 * Metin tanıma (OCR) için: Windows’ta yüklü bir OCR dili (Windows Ayarları, Saat ve dil, Dil).
 
 ## Neler içerir
 
 * NVDA’yı engellemeden NVDA konuşmasının anlık çevirisi.
-* Birlikte kullanılabilen altı model ailesi:
+* Birlikte kullanılabilen sekiz model ailesi:
   * **Firefox Translations** (Mozilla): yaklaşık 120 model (59 dilde 115 çift), hepsi İngilizce ile. En hızlı ve en hafif olanlar; anlık çeviri için önerilir. Mozilla’nın yayımladığı yeni diller katalog güncellendiğinde kendiliğinden görünür.
-  * **OPUS-MT** (Helsinki Üniversitesi): yaklaşık 1000 iki dilli model (97 dilde 600’den fazla çift, çoğu İngilizceden geçmeden) ve ayrıca bir dilden bütün bir dil ailesine (örneğin İngilizce → Roman dilleri) ya da bir aileden İngilizceye çeviren yaklaşık 550 **grup modeli**.
+  * **OPUS-MT** (Helsinki Üniversitesi): yaklaşık 1000 iki dilli model (104 dilde 600’den fazla çift, 81 tanesi çok daha hızlı ve küçük «tiny» modeli; çoğu İngilizceden geçmeden) ve ayrıca bir dilden bütün bir dil ailesine (örneğin İngilizce → Roman dilleri) ya da bir aileden İngilizceye çeviren yaklaşık 550 **grup modeli**.
   * **Argos Translate**: 50 dilde 100 çift, hepsi İngilizce ile.
   * **HPLT** (Avrupa High Performance Language Technologies projesi): yaklaşık 260 model (52 dilde 101 çift), çoğu az kaynaklı diller için (İrlandaca, Baskça, Maltaca...).
   * **NLLB-200** (Meta): 200 dil için tek bir model; İngilizceden geçmeden her çift arasında doğrudan çeviri. Ticari olmayan lisans.
   * **M2M-100** (Meta): 100 dil için tek bir model; bunlar arasında da doğrudan çeviri. MIT lisansı.
+  * **Softcatalà**: Katalanca ile diğer on dil (Almanca, Baskça, Felemenkçe, Fransızca, Galiçyaca, İngilizce, İspanyolca, İtalyanca, Japonca ve Oksitanca) arasında 20 model. MIT lisansı.
+  * **SMaLL-100**: M2M-100’den damıtılmış, 100 dil için tek bir model: daha az yer kaplar (yaklaşık 345 MB) ve yarısından az sürer. Tek başına sözcüklerde biraz daha az doğrudur. MIT lisansı.
 
   Katalogda toplam 2000’den fazla model vardır. Rakamlar Aralık 2026 kataloğuna aittir ve sağlayıcılar yeni modeller yayımladıkça değişir.
 * Zincirleme yollar: doğrudan bir model yoksa çeviri İngilizce üzerinden yapılır (örneğin Fransızca → İngilizce → İspanyolca). Çok dilli bir model yüklüyse, iki modeli zincirlemek yerine onunla doğrudan çeviri tercih edilir.
 * Karışık metinlerde cümle cümle de dahil olmak üzere otomatik dil algılama ve isteğe bağlı 176 dilli bir algılayıcı.
 * Onay kutulu, filtreli, duraklatılabilen, sürdürülebilen ve iptal edilebilen toplu indirmeler, doğrulama, dışa ve içe aktarma özellikli model yöneticisi.
 * Seçimin ve panonun çevirisi; isteğe bağlı olarak özgün metnin yanında bir iletişim kutusunda gösterilir ve kopyalanır.
+* NVDA’nın son söylediğinin, nesne sunucusundaki nesnenin ve inceleme imlecindeki sözcük, satır veya paragrafın, iki yönde de **istek üzerine çevirisi**.
+* Video **altyazıları** ve Windows canlı açıklamalı alt yazıları, **panoyu** ve bir nesneyi **izleme**.
+* Uygulamaya göre sizin **düzelttiğiniz**, paketler hâlinde paylaşılan **çeviriler**.
+* **Dil yardımcısı** ve modellerin hız ölçümü.
 * **İki dilli kip**: önce özgün metni, sonra çeviriyi söyler; dil öğrenmek veya çeviriyi denetlemek için.
 * Son çevirinin **alternatifleri** ve **daha yüksek kaliteyle yeniden çevirme**, ayrıca bir çeviri kuşkulu göründüğünde isteğe bağlı sesli uyarı.
 * Nesne sunucusundaki nesnenin, pencerenin veya tüm ekranın **metin tanıması (OCR) ve çevirisi**, ayrıca pencerede beliren yeni metni çeviren bir **oyun kipi**.
@@ -49,6 +55,22 @@ Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve kla
 * Oturumlar arasında korunan uygulamaya göre çeviri belleği ve kullanılmayan modellerin bellekten otomatik boşaltılması.
 * Tüm seçeneklerde **Control+H** ile yardım.
 * İspanyolca, İngilizce ve Türkçe arayüz ve kılavuz; başka dillere çevrilebilir.
+
+## 1.1.3 sürümündeki yenilikler
+
+* **Hiçbir şeyi açmadan istek üzerine çeviri**: NVDA’nın son söylediği, nesne sunucusundaki nesne ve inceleme imlecindeki sözcük, satır veya paragraf («İstek üzerine çeviri» bölümü).
+* **İki yönlü çeviri** ve **seçimi değiştirme**: tek bir komut aldıklarınızı kendi dilinize, yazdıklarınızı öteki dile çevirir ve seçili metni alanın içinde çevirisiyle değiştirebilir.
+* **Sık kullanılan diller**: bir rakamla seçilen, dokuza kadar dil çifti.
+* **Altyazılar**: web videolarının (YouTube, Netflix, Prime Video, Vimeo...) altyazılarını ve Windows 11 canlı açıklamalı alt yazılarını konuşma, braille veya ikisiyle çevirir.
+* **Panoyu** veya **bir nesneyi izleme**: kopyaladıklarınızı ya da bir sohbette, günlükte veya oyunda beliren yeni metni kendiliğinden çevirir.
+* **Düzeltilmiş çeviriler**: bir çeviriyi tüm uygulamalarda veya yalnızca birinde kalıcı olarak düzeltin ve paketler hâlinde paylaşın. Sözlükçe de tek bir uygulamaya özel terimleri kabul eder.
+* **Dil yardımcısı**: hangi dillerden çevirmek istediğinizi seçin ve modelleri tanımadan gerekenleri indirin. NVDA bir dilin modeli eksik olduğunda da haber verebilir.
+* **Yeni modeller**: SMaLL-100 (100 dil; korunan M2M-100’den daha hafif ve hızlı), Softcatalà (on dille Katalanca) ve normallerden birkaç kat hızlı olan OPUS-MT «tiny» modelleri.
+* Modellerin bilgisayarınızdaki **hızını ölçme**.
+* **Braille**: çeviri braille ekranında sabit kalabilir.
+* **Son çevirileri** rakam tuşlarıyla **gözden geçirme** ve kopyalama.
+* Yalnızca sayıları değişen çeviriler anında yeniden kullanılır, alt çizgiyle birleştirilmiş sözcükler çevrilmeden önce ayrılır ve «Çevriliyor...» bildirimi bir ses olabilir veya hiç olmayabilir.
+* NVDA’nın diline çeviri yoksa arayüz İspanyolca yerine İngilizce görünür.
 
 ## 1.1.2 sürümündeki yenilikler
 
@@ -78,7 +100,7 @@ Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve kla
 ## İlk adımlar
 
 1. **Tuşlarınızı atayın.** XeTranslate, NVDA ve diğer eklentilerle çakışmaması için hiçbir tuş ataması olmadan gelir. NVDA menüsü, Araçlar, XeTranslate, “Tuş ata (girdi hareketleri)” yolunu izleyin ve en azından “Anlık çeviriyi açar veya kapatır” ile “XeTranslate komut katmanı” komutlarına tuş atayın. “Tuş atama” bölümü bunun nasıl yapılacağını anlatır. O zamana kadar her şey menüden yapılabilir.
-2. **Bir model indirin.** NVDA menüsü, Araçlar, XeTranslate, Model yöneticisi. Firefox’un “İngilizce → İspanyolca” modelini (veya ihtiyacınız olan dil çiftini) ve “Dil algılama (176 dil)” öğesini **Aralık** tuşuyla işaretleyin, ardından **İşaretlileri indir** (Alt+D) düğmesine basın. Çalışmaya devam edebilirsiniz: bittiğinde NVDA haber verir.
+2. **Dillerinizi indirin.** NVDA’yı XeTranslate ile ilk kez başlattığınızda **dil yardımcısı** açılır (sonra Araçlar, XeTranslate içindedir). Çevirmek istediğiniz dilleri **Aralık** tuşuyla işaretleyin ve **İndir** (Alt+N) düğmesine basın. Çalışmaya devam edebilirsiniz: bittiğinde NVDA haber verir. Modelleri kendiniz seçmeyi yeğlerseniz Model yöneticisini kullanın; orada «Dil algılama (176 dil)» öğesini de yüklemeniz iyi olur.
 3. **Çeviriyi etkinleştirin**: atadığınız tuşla veya Araçlar menüsü, XeTranslate, “Anlık çeviriyi aç veya kapat” yoluyla. Etkinleştirme sesini ve “Anlık çeviri etkin” iletisini duyarsınız.
 
 ## Eklenti menüsü
@@ -90,8 +112,11 @@ NVDA menüsü (NVDA+N), Araçlar, XeTranslate:
 * **Dosya çevir...**: bir dosyanın tamamını başka bir dile çevirir («Dosya çevirme» bölümü).
 * **Uzun metin çevir...**: bir metni yazın, yapıştırın veya açın, çevirin ve biçimli kaydedin («Uzun metin çevirme» bölümü).
 * **Çeviri geçmişi...** («Geçmiş» bölümü).
+* **Dil yardımcısı...**: dilleri seçip gerekenleri indirir («Dil yardımcısı» bölümü).
 * **Model yöneticisi...**
 * **Çevrimdışı sözlükler...** («Çevrimdışı sözlükler» bölümü).
+* **Düzeltilmiş çeviriler...** («Düzeltilmiş çeviriler ve paketler» bölümü).
+* **Modellerin hızını ölç...** («Hızı ölçme» bölümü).
 * **Seçenekler...**: NVDA seçeneklerinde XeTranslate kategorisini açar.
 * **Tuş ata (girdi hareketleri)...**: NVDA’nın Girdi hareketleri iletişim kutusunu açar.
 * **Güncellemeleri denetle...**: eklentinin yeni bir sürümü ve yeni çeviriler veya kılavuzlar olup olmadığını denetler («Güncellemeler» bölümü).
@@ -114,7 +139,7 @@ NVDA menüsü (NVDA+N), Araçlar, XeTranslate:
 Kullanılabilir komutlar (hiçbirinin varsayılan tuşu yoktur):
 
 * **Anlık çeviriyi etkinleştirir veya devre dışı bırakır.**
-* **XeTranslate komut katmanı**: bastıktan sonra açılış sesini duyarsınız; ardından bir harfe basın (liste aşağıda).
+* **XeTranslate komut katmanı**: bastıktan sonra açılış sesini duyarsınız; ardından bir tuşa basın (liste aşağıda).
 * **Sonraki yüklü kaynak dile geçer** («Otomatik» dahil).
 * **Sonraki yüklü hedef dile geçer.**
 * **Kaynak ve hedef dilleri değiştirir.**
@@ -140,6 +165,20 @@ Kullanılabilir komutlar (hiçbirinin varsayılan tuşu yoktur):
 * **Seçili sözcüğü veya inceleme imlecindeki sözcüğü çevrimdışı sözlükte arar.**
 * **Tarama kipindeki sayfanın tamamını çevirir.**
 * **Çevrimdışı sözlük yöneticisini açar.**
+* Anlık çeviri kapalı olsa da **NVDA’nın son söylediğini çevirir.**
+* **Nesne sunucusundaki nesneyi**, **inceleme imlecindeki sözcüğü**, **satırı** ve **paragrafı çevirir** (dört komut).
+* **Bir düzenleme alanında seçili metni çevirisiyle değiştirir.**
+* Numarasıyla **sık kullanılan bir dil çiftini seçer** ve **sonraki sık kullanılan dil çiftine geçer.**
+* **İki yönlü çeviriyi açar veya kapatır.**
+* **Panoya kopyalananların otomatik çevirisini açar veya kapatır.**
+* **Altyazı çevirisini açar veya kapatır.**
+* **Nesne sunucusundaki nesneyi izlemeyi açar veya kapatır.**
+* **Son çevirileri rakam tuşlarıyla gözden geçirir.**
+* **Son çeviriyi düzeltir.**
+* **Eksik dili indirir.**
+* **Dil yardımcısını açar.**
+* **Braille ekranındaki sabit çeviriyi açar veya kapatır.**
+* **Yüklü modellerin hızını ölçer.**
 * **Komut katmanının tuşlarını gösterir.**
 
 ### Komut katmanı
@@ -162,9 +201,89 @@ Katmana bir tuş atarsanız her komut için ayrı bir tuşa gerek kalmaz. Katman
 * **N**: son çevirinin alternatifleri. **Q**: daha yüksek kaliteyle yeniden çevir.
 * **G**: nesne sunucusundaki nesnenin OCR’si ve çevirisi. **V**: pencerenin. **Z**: tüm ekranın. **J**: oyun kipi.
 * **1**: sözcüğü sözlükte ara. **2**: sayfanın tamamını çevir. **3**: sözlük yöneticisi.
+* **4**: NVDA’nın son söylediğini çevir. **5**: nesne sunucusundaki nesneyi. **6**, **7** ve **8**: inceleme imlecindeki sözcüğü, satırı ve paragrafı.
+* **9**: sonraki sık kullanılan dil çifti. **0**: sık kullanılan seç; ardından numarası.
+* **Shift+S**: seçimi çevirisiyle değiştir. **Shift+I**: iki yönlü çeviri.
+* **Shift+C**: panoya kopyalananları çevir. **Shift+V**: altyazıları çevir. **Shift+O**: nesne sunucusundaki nesneyi izle.
+* **Shift+U**: son çevirileri rakam tuşlarıyla gözden geçir. **Shift+E**: son çeviriyi düzelt.
+* **Shift+A**: dil yardımcısı. **Shift+D**: eksik dili indir. **Shift+M**: modellerin hızını ölç.
+* **Shift+B**: braille ekranında sabit çeviri.
 * **H**: katman yardımı: satır başına bir tuş içeren, oklarla veya liste öğeleriyle gezilebilen bir pencere.
 
 Başka herhangi bir tuş kapanış sesiyle katmandan çıkar; katman tuşuna yeniden basmak da onu kapatır.
+
+## Dil yardımcısı
+
+Gereken modelleri edinmenin en kolay yolu. Hiç model yoksa ilk seferde kendiliğinden açılır; sonra Araçlar, XeTranslate, «Dil yardımcısı...» ile, komut katmanında Shift+A ile veya Genel sekmesindeki düğmeyle açılır.
+
+1. **Şu dile çevir** (Alt+Ç): kendi diliniz.
+2. **Hangi dillerden çevirmek istiyorsunuz?** (Alt+H): Aralık ile bir veya daha fazla dil işaretleyin. Zaten sahip olduklarınız «(kurulu)» der.
+3. **Tercih ettiğim modeller** (Alt+T): hafif ve hızlı (önerilir) veya daha kaliteli.
+4. **İndirilecekler** (Alt+L) hangi modellerin indirileceğini ve ne kadar yer kapladıklarını söyler. **İndir** (Alt+N) düğmesine basana kadar hiçbir şey indirilmez.
+
+Bir dilden sizin dilinize doğrudan model yoksa yardımcı, İngilizce üzerinden geçmek için gereken iki modeli seçer.
+
+**Bir dil eksik olduğunda.** Çevrilemeyen bir dilde metin belirirse NVDA bunu her oturumda dil başına bir kez, eksik olanın boyutuyla birlikte söyler; komut katmanında Shift+D (veya «Eksik dili indirir» komutu) sorar ve indirir. «İndirmeler ve güncellemeler» sekmesinde doğrudan sorulmasını veya bildirilmemesini seçebilirsiniz. Çok kısa veya dili kuşkulu metinlerde bildirim yapılmaz.
+
+## İstek üzerine çeviri
+
+Bu komutları kullanmak için anlık çeviriyi açmanız gerekmez (katmandaki tuşları parantez içindedir):
+
+* **NVDA’nın son söylediği** (4): odaklanılamayan iletiler ve görüntü açıklamaları da dâhil, NVDA’nın okuduğu her şey için çalışır.
+* **Nesne sunucusundaki nesne** (5): adı, değeri ve açıklaması veya bunlar yoksa içerdiği metin.
+* Hiçbir şey seçmeden, inceleme imlecinin bulunduğu **sözcük (6), satır (7) veya paragraf (8)**.
+* **Seçimi değiştir** (Shift+S): bir düzenleme alanında seçili metni çevirisiyle değiştirir. Kendi dilinizde yazın, seçin ve gönderin. Control+Z ile geri alınabilir. Çevrilirken seçim değişirse hiçbir şeye dokunulmaz ve çeviri panoda kalır.
+
+### İki yönde
+
+**İstediğim metinleri iki yönde çevir** (Shift+I veya Genel sekmesindeki onay kutusu) ile, çevrilmesini istediğiniz ve zaten kendi dilinizde olan metin **ikinci dile** çevrilir. Örneğin hedef dil Türkçe ve ikinci dil İngilizceyken aynı komut İngilizce bir iletiyi Türkçeye, sizin yazdığınızı İngilizceye çevirir. Anlık çeviri değişmez. Seçimi değiştiren komut her zaman böyle çalışır.
+
+### Sık kullanılan diller
+
+Seçenekler, «Profiller ve yedek» sekmesinde **Sık kullanılan diller** düğmesiyle dokuza kadar çift kaydedin. Ardından **0** ve numarası o çifti ayarlar, **9** sonrakine geçer. 0’a bastığınızda NVDA listeyi söyler.
+
+### Son çevirileri gözden geçirme
+
+**Shift+U** gözden geçirmeyi açar: **1** son çeviriyi, **2** ondan öncekini söyler ve onuncu olan **0**’a kadar böyle gider. Aynı rakama iki kez basmak o çeviriyi kopyalar. Art arda birkaç rakama basabilirsiniz; Escape veya başka bir tuş bitirir.
+
+## Altyazılar, pano ve izlenen nesneler
+
+Kendi komutlarıyla açılıp kapanırlar ve siz kapatana veya NVDA’dan çıkana kadar sürerler. Durum komutu (E) hangilerinin açık olduğunu söyler. Cümleler sırayla söylenir; çok birikirse en eskiler atlanır.
+
+### Altyazılar
+
+1. Sayfadaki oynatıcıda altyazıları açın (YouTube’da C tuşu) ve belgeye dönün.
+2. Katman tuşuna ve **Shift+V**’ye basın.
+
+NVDA, sözcük sözcük beliren otomatik altyazılarda da her cümleyi bittiğinde çevirir. Sayfa odaktayken Chrome, Edge ve Firefox’ta; YouTube, Netflix, Prime Video, Disney+, Vimeo ve video.js, JW Player, Shaka, Plyr ve diğer yaygın altyapıları kullanan oynatıcılarda çalışır.
+
+**Başka her ses** için (bir video oynatıcı, görüntülü görüşme, radyo) **Windows 11 canlı açıklamalı alt yazılarını** kullanın: Windows+Control+L ile açın. İlk seferde Windows izin ister ve ses dilini indirir. Açık olduklarında Shift+V, hangi pencerede olursanız olun yazıya döktüklerini çevirir. Sayfa altyazı gösteriyorsa her şey iki kez söylenmesin diye öncelik onlardadır.
+
+«Altyazılar ve pano» sekmesinde kaynağı, konuşma, braille veya ikisiyle mi sunulacaklarını, bir cümlenin bitmesinin ne kadar bekleneceğini ve ne sıklıkta okunacaklarını seçebilirsiniz. «Yalnızca braille» ile videoyu duyup çeviriyi braille ekranında okuyabilirsiniz.
+
+### Pano
+
+**Shift+C**, başka komut gerekmeden kopyaladığınız her şeyi kendiliğinden çevirir. Varsayılan olarak yalnızca açtığınız uygulamada geçerlidir. Parola yöneticilerinin gizli olarak işaretleyip kopyaladıkları ve XeTranslate’in kendi kopyaladıkları okunmaz.
+
+### Bir nesne
+
+Nesne sunucusunu bir sohbete, günlüğe veya bir oyunun metin alanına götürün ve **Shift+O**’ya basın. O andan sonra, başka bir pencerede olsanız bile içinde beliren her yeni satır çevrilir. Yeniden Shift+O bitirir.
+
+## Düzeltilmiş çeviriler ve paketler
+
+Bir çeviriyi beğenmediğinizde komut katmanında **Shift+E**’ye basın: iletişim kutusu son metin ve çevirisiyle açılır. Doğrusunu yazın ve **Düzeltmeyi kaydet** (Alt+K) düğmesine basın. O andan sonra hep böyle söylenir.
+
+* Düzeltme yalnızca **Yalnızca şu uygulamada** alanında yazılı uygulamada geçerlidir; hepsinde geçerli olması için boş bırakın.
+* Metinde sayı varsa başka sayılarla da geçerlidir: «3 can kaldı» düzeltilince «7 can kaldı» da düzelir. 0 ve 1 çoğulu değiştirdiği için genellenmez.
+* Düzeltmeler çeviri belleğinden ayrı saklanır: model veya seçenek değiştirildiğinde kaybolmaz.
+* **Göster** (Alt+G) alanında her uygulamanın hatırlanan çevirilerini seçip gözden geçirebilir ve istediklerinizi düzeltebilirsiniz.
+* Listede **Delete** bir düzeltmeyi kaldırır.
+
+**Paketi dışa aktar**, başkasına vermek üzere bir uygulamanın veya tümünün düzeltmelerini ve sabit terimlerini bir dosyaya kaydeder: örneğin bir oyunun özenli çevirisi. **Paketi içe aktar** bunları sizinkilere ekler; çakışırsa içe aktarılan geçerli olur.
+
+## Hızı ölçme
+
+Araçlar, XeTranslate, «Modellerin hızını ölç...» (veya Shift+M), yüklü her modelin NVDA’nın söylediklerine benzer cümlelerde ne kadar sürdüğünü ölçer ve anlık konuşma için ideal, iyi veya yavaş olduğunu söyler. Ölçüm sırasında bilgisayarı kullanmayın. Sonuç kopyalanabilir.
 
 ## Seçimi ve panoyu çevirme
 
@@ -191,7 +310,7 @@ Ayrıntılar:
 * XeTranslate yapıştırmak için sizin yapacağınız gibi panoyu ve Control+V’yi kullanır. «Yazılan metin yapıştırıldıktan sonra panoyu geri yükle» seçeneğiyle (varsayılan olarak açık) panoda daha önce olanı, metinse, geri bırakır.
 * Odak bir metin alanında değilse veya ona geri dönülemezse hiçbir şey yapıştırılmaz: çeviri panoda kalır ve NVDA bunu bildirir.
 * Bu çeviri, zaten hedef dilde olduğunu düşünse bile yazılanı her zaman çevirir.
-* Yazdığınız dilden hedef dile bir model gerekir: doğrudan (örneğin İspanyolca → İngilizce), İngilizce üzerinden veya iki dili de içeren çok dilli bir model (NLLB-200 veya M2M-100).
+* Yazdığınız dilden hedef dile bir model gerekir: doğrudan (örneğin İspanyolca → İngilizce), İngilizce üzerinden veya iki dili de içeren çok dilli bir model (NLLB-200, SMaLL-100 veya M2M-100).
 
 ## Dosya çevirme
 
@@ -331,7 +450,7 @@ Katmanın **Y** harfi (veya Araçlar, XeTranslate, «Çeviri geçmişi...») anl
 
 ## Control+H ile yardım
 
-Eklentinin herhangi bir penceresinde (seçenekler ve sekmeleri, model yöneticisi, profiller, sözlükçe, liste yapılandırması, dosya çevirme, uzun metin, çevrilecek metin yaz, çeviri sonucu, geçmiş, alternatifler, sözlükler ve yeni sürüm penceresi) **Control+H** odaklanmış denetimin adını, ne işe yaradığını, değiştirirseniz neyin değiştiğini ve hangi değerin önerildiğini söyler.
+Eklentinin herhangi bir penceresinde (seçenekler ve sekmeleri, model yöneticisi, profiller, sözlükçe, liste yapılandırması, dosya çevirme, uzun metin, çevrilecek metin yaz, çeviri sonucu, geçmiş, alternatifler, sözlükler, dil yardımcısı, düzeltilmiş çeviriler, sık kullanılan diller, modellerin hızı ve yeni sürüm penceresi) **Control+H** odaklanmış denetimin adını, ne işe yaradığını, değiştirirseniz neyin değiştiğini ve hangi değerin önerildiğini söyler.
 
 ## Eklentinin listeleri
 
@@ -354,7 +473,7 @@ Kalıcı (modal) olmayan bir penceredir: kapatabilirsiniz, indirmeler sürer.
 ### Filtreler
 
 * **Kaynak** (Alt+K) ve **Hedef** (Alt+H): modelin dilleri. Açılışta hedef, yapılandırılan dildir.
-* **Sağlayıcı** (Alt+S): Tümü, Firefox, OPUS-MT, Argos, HPLT, NLLB, M2M100 veya dil algılayıcısı. Çok dilliler (NLLB, M2M100 ve OPUS-MT grup modelleri) kaynak ve hedef filtrelerinde tüm dilleriyle görünür.
+* **Sağlayıcı** (Alt+S): Tümü, Firefox, OPUS-MT, Softcatalà, Argos, HPLT, NLLB-200, SMaLL-100, M2M-100 veya dil algılayıcısı. Çok dilliler (NLLB-200, SMaLL-100, M2M-100 ve OPUS-MT grup modelleri) kaynak ve hedef filtrelerinde tüm dilleriyle görünür.
 * **Göster** (Alt+G): «Önerilenler ve yüklüler» (her çift ve sağlayıcı için en iyi seçenek; OPUS-MT grup modelleri önerilmez), yalnızca yüklüler, yalnızca kullanılabilirler veya tüm uyumlular (büyük, daha yavaş varyantlar ve grup modelleri dahil).
 * **Ara** (Alt+A): siz yazarken dil adına veya tanımlayıcıya göre filtreler.
 
@@ -369,7 +488,7 @@ Kalıcı (modal) olmayan bir penceredir: kapatabilirsiniz, indirmeler sürer.
 * **İşaretlileri indir** (Alt+D): işaretli olanları ya da işaret yoksa odaktakini indirir ve kurar. Önce toplam boyutu belirtir.
 * **İşaretlileri kaldır** (Alt+İ): işaretli yüklü modelleri onayla diskten siler.
 * **İndirmeleri iptal et** (Alt+P): süren tüm indirmeleri durdurur (daha sonra sürdürülebilir).
-* **Kataloğu güncelle** (Alt+Ğ): Firefox, OPUS-MT, Argos ve HPLT’nin sunduklarını sorgular (NLLB ve M2M100, dosyaları SHA-256 toplamıyla sabitlenmiş olarak eklentide yer alır).
+* **Kataloğu güncelle** (Alt+Ğ): Firefox, OPUS-MT, Argos, HPLT ve Softcatalà’nın sunduklarını sorgular (NLLB-200, SMaLL-100 ve M2M-100, dosyaları SHA-256 toplamıyla sabitlenmiş olarak eklentide yer alır).
 * **Bilgi** (Alt+B veya Enter): modelin ayrıntıları, lisansı ve atfı.
 * **Tercih edilen olarak kullan** (Alt+C): birden çok model olduğunda çifti için modeli sabitler.
 * **Doğrula** (Alt+O): dosyaları SHA-256 toplamlarıyla denetler.
@@ -398,7 +517,8 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 * **Dil algılanmazsa varsay**: çok kısa veya belirsiz metinler için. Varsayılan olarak özgün metin korunur.
 * **NVDA başlarken çeviriyi etkinleştir.**
 * **Modelleri ve sözlükleri indirmek için İnternet bağlantısına izin ver**: kapatılırsa XeTranslate ağı hiç kullanmaz.
-* **Model yöneticisi** ve **Çevrimdışı sözlükler** düğmeleri.
+* **İstediğim metinleri iki yönde çevir** ve **İkinci dil**: «İki yönde» bölümüne bakın.
+* **Dil yardımcısı**, **Model yöneticisi** ve **Çevrimdışı sözlükler** düğmeleri.
 
 ### Anlık çeviri sekmesi
 
@@ -408,6 +528,8 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 * **Sesi hedef dile değiştir.**
 * **Sürekli okumayı çevir.**
 * **Çeviriyi braille ekranında göster** (kapalıyken braille özgün metinde kalır).
+* **Yer değiştirene kadar çeviriyi braille ekranında sabit tut** (kapalı): çeviri birkaç saniye sonra kaybolmak yerine braille ekranında kalır. Önceki seçeneği ve NVDA’nın braille ayarlarında iletilerin açık olmasını gerektirir. Konuşma kapalıyken de çalışır.
+* **Alt çizgiyle birleştirilmiş sözcükleri çevirmeden önce ayır** (açık): «save_file», «save file» olarak çevrilir. Yollara, adreslere ve e-postalara dokunulmaz.
 * **İki dilli kip**: önce özgün metni, sonra çeviriyi söyle.
 * **Yalnızca iletileri ve bildirimleri çevir**: NVDA’nın ve uygulamaların uyarılarını ve Windows bildirimlerini çevirir; menüler, düğmeler ve belgelerde gezinmeyi kendi dilinde bırakır.
 * **Dil filtresi** ve **Filtre dilleri**: tüm dilleri çevir, işaretli dilleri asla çevirme (örneğin anladığınız bir dil) veya yalnızca işaretlileri çevir. Anlık konuşmaya ve sayfanın tamamına uygulanır.
@@ -424,6 +546,7 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 * **Açıp kapatırken ve komut katmanında sesler**: ayrıca indirmeler ve uzun çeviriler bittiğinde, hatalarda ve OCR için ekran yakalanırken.
 * **Uzun bir metin çevrilirken ses çal**: sürerse, bitene kadar yumuşak bir ses çalar. Anlık konuşma çevirisi bunu asla kullanmaz.
 * **Bir çeviri kuşkulu göründüğünde sesli uyarı** (varsayılan olarak kapalı).
+* **İstenen bir çeviri başlarken**: «Çevriliyor...» de, yalnızca bir ses veya hiçbir şey.
 
 ### Araçlar sekmesi
 
@@ -434,6 +557,14 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 * **Geçmişte tutulan çeviriler** (100; 0 kapatır).
 * **Metin tanıma (OCR) dili** ve **Oyun kipi aralığı** (1500 milisaniye).
 
+### Altyazılar ve pano sekmesi
+
+* **Çevrilecek altyazılar**: sayfadaki videonunkiler veya yoksa Windows canlı açıklamalı alt yazıları; yalnızca ilki veya yalnızca ikincisi.
+* **Altyazıları şununla sun**: konuşma ve braille, yalnızca konuşma veya yalnızca braille.
+* **Zaten hedef dilde olanları da söyle** (kapalı).
+* **Altyazının değişmesi durana kadar bekle** (900 milisaniye) ve **Altyazıları şu aralıkla oku** (400 milisaniye).
+* **Panoya kopyalananları şurada çevir**: açıldığı uygulamada veya hepsinde.
+
 ### Motor ve bellek sekmesi
 
 * **Işın arama genişliği** (1 önerilir: en hızlısı ve anında iptale izin verir).
@@ -441,19 +572,23 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 * **Aynı anda yüklü model sayısı** (2): daha çok model beklemeden dil değiştirir ama daha çok bellek kullanır.
 * **Çeviri önbelleği girdileri** (4000; 0 kapatır).
 * **Her uygulamanın çevirilerini oturumlar arasında sakla** (açık): zaten çevrilmiş menüler ve düğmeler, NVDA yeniden başlatıldıktan sonra da anında çevrilmiş olarak söylenir. Model, aile veya sözlükçe değiştiğinde kendiliğinden temizlenir.
+* **Yalnızca sayıları değişen çevirileri yeniden kullan** (açık): «3 yeni ileti» çevrildikten sonra «7 yeni ileti» anında söylenir. Rusça veya Lehçe gibi çoğulu rakama bağlı dillerde uygulanmaz.
 * **Kullanılmayan modelleri bellekten şu süre sonra boşalt** (15 dakika; 0 = asla): kullanılmayan modellerin belleğini boşaltır; gerektiğinde kendiliğinden yeniden yüklenirler.
 * **Pivot dilli yollara izin ver**: doğrudan bir model yoksa iki modeli zincirle.
-* **Birden çok varsa tercih edilen aile**: Firefox (önerilen), OPUS-MT, Argos veya HPLT. Çok dilliler yalnızca başka model yoksa kullanılır.
+* **Birden çok varsa tercih edilen aile**: Firefox (önerilen), OPUS-MT, Softcatalà, Argos veya HPLT. Çok dilliler yalnızca başka model yoksa kullanılır; aralarında önce NLLB-200, sonra SMaLL-100, sonra M2M-100.
+* **Modellerin hızını ölç** düğmesi.
 
 ### İndirmeler ve güncellemeler sekmesi
 
 * **Eş zamanlı indirmeler** (2).
 * **İndirme bildirimleri**: hiçbiri, bittiğinde veya başarısız olduğunda ya da her %25’te de.
+* **Bir dilin modeli eksik olduğunda**: bildirme, dil başına bir kez sesli bildir (varsayılan) veya indirilip indirilmeyeceğini sor.
 * **Eklenti güncellemelerini otomatik olarak denetle** ve **Dilleri ve belgeleri otomatik olarak güncelle**: «Güncellemeler» bölümüne bakın.
 
 ### Profiller ve yedek sekmesi
 
-* **Uygulamaya göre profiller**, **Sabit terimler (sözlükçe)**, **Listeleri ve sütunları yapılandır**, **Yapılandırmayı dışa aktar** ve **Yapılandırmayı içe aktar** düğmeleri. Dışa aktarma tüm seçenekleri, profilleri, tercih edilen modelleri ve sözlükçeyi (modelleri değil) bir JSON dosyasına kaydeder; bir yedek tutmak veya başka bir bilgisayara taşımak için. İçe aktarırken var olmayan veya geçerli olmayan seçenekler yok sayılır.
+* **Uygulamaya göre profiller**, **Sabit terimler (sözlükçe)**, **Listeleri ve sütunları yapılandır**, **Yapılandırmayı dışa aktar** ve **Yapılandırmayı içe aktar** düğmeleri. Dışa aktarma tüm seçenekleri, profilleri, tercih edilen modelleri, sözlükçeyi ve düzeltilmiş çevirileri (modelleri değil) bir JSON dosyasına kaydeder; bir yedek tutmak veya başka bir bilgisayara taşımak için. İçe aktarırken var olmayan veya geçerli olmayan seçenekler yok sayılır.
+* **Düzeltilmiş çeviriler ve paketler** ve **Sık kullanılan diller** düğmeleri.
 * **Kaldırırken XeTranslate’in tüm izlerini sil** (varsayılan olarak kapalı): eklentiyi Eklenti Mağazası’ndan kaldırırken işaretliyse, NVDA yeniden başladığında XeTranslate’ten hiçbir şey kalmaz: NVDA yapılandırmasındaki bölümü (nvda.ini ve yapılandırma profilleri), Girdi hareketlerinde ona atadığınız tuşlar ve kullanıcı yapılandırmasındaki modelleri, sözlükleri, çeviri belleğini ve sözlükçeyi içeren «xeTranslate» klasörü. Eklenti güncellenirken hiçbir şey silinmez. İşaretsizse her şey korunur ve yeniden kurulum her şeyi olduğu gibi bulur.
 
 ### Uygulamaya göre profiller
@@ -468,7 +603,7 @@ Her uygulama için (NVDA modül adıyla, örneğin “firefox” veya “winword
 * **Çevirideki sözcükleri düzelt**: herhangi bir çevirinin içindeki bir sözcüğü değiştirir.
 * **Terimi cümlelerin içinde koru**: çevirirken bir sözcüğü veya adı (örneğin bir programın veya markanın adı) korur ve cümlenin geri kalanını bozmadan sizin belirttiğiniz biçimde yazar.
 
-Her girdi kaynak dili (veya «Herhangi biri»), hedef dili ve büyük-küçük harf ayrımı yapıp yapmadığını belirtir. **İçe aktar**, JSON veya sekmeyle ayrılmış metni (kaynak, hedef, özgün metin, çeviri) kabul eder.
+Her girdi kaynak dili (veya «Herhangi biri»), hedef dili ve büyük-küçük harf ayrımı yapıp yapmadığını belirtir. **İçe aktar**, JSON veya sekmeyle ayrılmış metni (kaynak, hedef, özgün metin, çeviri) kabul eder. **Yalnızca şu uygulamada** doluysa terim yalnızca orada, boşsa hepsinde geçerlidir.
 
 ### Listeleri ve sütunları yapılandırma
 
@@ -481,20 +616,20 @@ NVDA konuşacağı zaman XeTranslate metni sentezleyiciden önce alır. Çeviri 
 
 Parola alanları, harf harf heceleme, NVDA’nın kendi arayüzü ve eklentileri, güvenli masaüstündeki hiçbir şey ve Windows kilitliyken (kilit ekranı) hiçbir şey asla çevrilmez.
 
-NVDA konuşması kapalıyken veya bip kipindeyken hiçbir şey çevrilmez, çünkü NVDA söylemeyecektir. İsteğe bağlı konuşma kipinde NVDA yalnızca bunu isteyen komutlarla konuşur (örneğin başlığı bildirme); o zaman XeTranslate çeviriyi en fazla bir buçuk saniye bekler ve zamanında gelmezse özgün metin söylenir. XeTranslate’in yalnızca bir şey söylemeye yarayan komutları (durum, özgün metni veya çeviriyi tekrarlama, dili algılama ve son çeviriyi kopyalama) bu kipte de konuşur.
+NVDA konuşması kapalıyken veya bip kipindeyken hiçbir şey çevrilmez, çünkü NVDA söylemeyecektir; ancak «Çeviriyi braille ekranında göster» açıksa çeviri braille ekranında gösterilir. İsteğe bağlı konuşma kipinde NVDA yalnızca bunu isteyen komutlarla konuşur (örneğin başlığı bildirme); o zaman XeTranslate çeviriyi en fazla bir buçuk saniye bekler ve zamanında gelmezse özgün metin söylenir. XeTranslate’in yalnızca bir şey söylemeye yarayan komutları (durum, özgün metni veya çeviriyi tekrarlama, dili algılama ve son çeviriyi kopyalama) bu kipte de konuşur.
 
 ## Veriler nerede saklanır
 
-Modeller, katalog, sözlükçe, sözlükler ve uygulamaya göre çeviri belleği («cache» alt klasörü), NVDA yapılandırma klasöründe, «xeTranslate» alt klasöründe saklanır (taşınabilir bir kopyada, kendi yapılandırma klasörünün içinde). Eklenti güncellendiğinde kaybolmazlar. Kaldırıldığında bu klasör korunur; ancak «Profiller ve yedek» sekmesinde «Kaldırırken XeTranslate’in tüm izlerini sil» seçeneğini işaretlediyseniz klasör, yapılandırma ve eklentinin hareketleri de silinir.
+Modeller, katalog, sözlükçe, düzeltilmiş çeviriler («correcciones.json»), sözlükler ve uygulamaya göre çeviri belleği («cache» alt klasörü), NVDA yapılandırma klasöründe, «xeTranslate» alt klasöründe saklanır (taşınabilir bir kopyada, kendi yapılandırma klasörünün içinde). Eklenti güncellendiğinde kaybolmazlar. Kaldırıldığında bu klasör korunur; ancak «Profiller ve yedek» sekmesinde «Kaldırırken XeTranslate’in tüm izlerini sil» seçeneğini işaretlediyseniz klasör, yapılandırma ve eklentinin hareketleri de silinir.
 
 ## Arayüz dili
 
-Eklenti NVDA’nın dilini kullanır: İspanyolca, İngilizce veya Türkçe (Umut KORKMAZ’ın çevirisi). Başka bir dile çevirmek için depodaki `xeTranslate.pot` şablonunu Poedit ile kullanın (projedeki docs/Traducciones.md dosyasına bakın).
+Eklenti NVDA’nın dilini kullanır: İspanyolca, İngilizce veya Türkçe (Umut KORKMAZ’ın çevirisi). NVDA’nın diline çeviri yoksa İngilizce görünür (NVDA Katalanca, Galiçyaca, Baskça, Aragonca veya Asturyasça ise İspanyolca). Başka bir dile çevirmek için depodaki `xeTranslate.pot` şablonunu Poedit ile kullanın (projedeki docs/Traducciones.md dosyasına bakın).
 
 ## Gizlilik
 
 * Çeviri ve algılama tamamen yereldir.
-* Yalnızca «Kataloğu güncelle», indirmeler ve güncellemeler sağlayıcıların resmi sunucularına (Mozilla, Helsinki Üniversitesi, Argos, HPLT, NLLB ve M2M100 için Hugging Face, FreeDict, GitHub ve fastText için Facebook) her zaman HTTPS üzerinden ve asla metninizle birlikte olmadan bağlanır. Dosyalar SHA-256 toplamlarıyla denetlenir (FreeDict’te SHA-512).
+* Yalnızca «Kataloğu güncelle», indirmeler ve güncellemeler sağlayıcıların resmi sunucularına (Mozilla, Helsinki Üniversitesi, Argos, Softcatalà, HPLT, NLLB-200, SMaLL-100, M2M-100 ve OPUS-MT «tiny» için Hugging Face, FreeDict, GitHub ve fastText için Facebook) her zaman HTTPS üzerinden ve asla metninizle birlikte olmadan bağlanır. Dosyalar SHA-256 toplamlarıyla denetlenir (FreeDict’te SHA-512).
 * Metin tanıma, yine çevrimdışı olan Windows OCR’yi kullanır.
 * Geçmiş yalnızca bellekte yaşar. Uygulamaya göre çeviri belleği bilgisayarınıza kaydedilir («Motor ve bellek» sekmesinden kapatılabilir); asla bilgisayardan çıkmaz.
 
@@ -510,6 +645,9 @@ Modeller dahil değildir; yazarlarından indirilir:
 * HPLT: CC-BY 4.0 (Avrupa Birliği tarafından finanse edilen HPLT projesi).
 * NLLB-200 (Meta): CC-BY-NC 4.0, yalnızca ticari olmayan kullanım için.
 * M2M-100 (Meta): MIT.
+* Hugging Face’teki OPUS-MT «tiny»: modele göre CC-BY 4.0 veya Apache-2.0.
+* Softcatalà: MIT (eğitildikleri verilerin, projelerinde belirtilen kendi lisansları vardır).
+* SMaLL-100 (Alireza Mohammadshahi ve diğerleri, Meta’nın M2M-100 modelinden): MIT.
 * FreeDict sözlükleri: her birinin kendi özgür lisansı (genellikle GPL), kendi klasöründe saklanır.
 * fastText lid.176: CC BY-SA 3.0 (Facebook AI Research).
 
@@ -524,8 +662,11 @@ Yeni sesler OpenGameArt’tan, CC0 lisansıyla (kamu malı); ayrıntılar «soni
 * **OCR kullanılamıyor diyor**: Windows’ta metin tanıma özellikli bir dil kurun (Ayarlar, Saat ve dil, Dil, dil seçenekleri).
 * **1 harfi sözlük olmadığını söylüyor**: «Çevrimdışı sözlükler» bölümünden dilleriniz için olanı kurun. Otomatik kaynakla sözcük başka bir dilde algılanabilir: sabit bir kaynak dil seçin veya daha fazla metin seçin.
 * **Çevrilecek metin yaz hiçbir şey yapıştırmıyor**: iletişim kutusunu açmadan önce odağın bir metin alanında olduğunu denetleyin. Değilse çeviri panoda kalır ve Control+V ile yapıştırabilirsiniz.
-* **Bir model «Uyumsuz» olarak görünüyor**: OPUS-MT «tiny» modelleri CTranslate2’nin desteklemediği bir çözücü kullanır (yaklaşık 55 model). Çift için başka bir model (genellikle Firefox, OPUS-MT veya HPLT) ya da çok dilli bir model seçin.
+* **Bir model «Uyumsuz» olarak görünüyor**: çekirdeğin desteklemediği bir mimari kullanır. Bu çift için başka bir model veya çok dilli bir model seçin. Eskiden böyle görünen OPUS-MT «tiny» modelleri 1.1.3 sürümünden beri çalışır.
+* **Altyazılar çevrilmiyor**: oynatıcıda açık olduklarını, odağın sayfada olduğunu ve dilleri için bir model bulunduğunu denetleyin. Tarayıcı olmayan uygulamalarda Windows canlı açıklamalı alt yazılarını (Windows+Control+L) kullanın.
+* **Çeviri braille ekranında görünmüyor**: «Çeviriyi braille ekranında göster» seçeneğini ve NVDA’nın braille ayarlarında «İletileri göster» seçeneğini açın.
+* **Bir çeviri hep yanlış söyleniyor**: komut katmanında Shift+E ile düzeltin.
 * **Bir indirme başarısız oluyor**: üzerine gidin, Hata ayrıntısı’na basın ve talimatı izleyin; çoğu zaman Sürdür yeterlidir.
-* **NVDA yavaş veya çok bellek kullanıyor**: Firefox modellerini kullanın, «Aynı anda yüklü model sayısı»nı azaltın, «big» varyantlardan kaçının ve NLLB-200 ile M2M-100’ü başka modeli olmayan çiftlere bırakın (her biri yaklaşık 500 ile 650 MB bellek kaplar). «Kullanılmayan modelleri bellekten boşalt» seçeneği kullanılmadıklarında belleği boşaltır.
+* **NVDA yavaş veya çok bellek kullanıyor**: Firefox modellerini kullanın, «Aynı anda yüklü model sayısı»nı azaltın, «big» varyantlardan kaçının ve NLLB-200, SMaLL-100 ve M2M-100’ü başka modeli olmayan çiftlere bırakın (her biri yaklaşık 350 ile 650 MB bellek kaplar). «Kullanılmayan modelleri bellekten boşalt» seçeneği kullanılmadıklarında belleği boşaltır.
 * **Bir süre çeviri yapılmadıktan sonra ilk cümle gecikiyor**: model kullanılmadığı için bellekten boşaltılmıştı; kendiliğinden yeniden yüklenir. Her zaman yüklü tutmak için «Motor ve bellek» sekmesinde 0 yapabilirsiniz.
 * **NVDA yanıt vermezse**: eklentiler olmadan yeniden başlatın (Çıkış menüsü, «Eklentiler devre dışı olarak yeniden başlat» veya NVDA başlarken Shift’i basılı tutun) ve XeTranslate’i eklenti mağazasından devre dışı bırakın.

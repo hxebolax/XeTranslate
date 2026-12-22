@@ -30,6 +30,18 @@ certutil -hashfile <datos>\modelos\opusmt_eng-spa_opus-2021-02-19\model\model.bi
 
 Con `network_enabled=false` se comprueba que catálogo y descargas devuelven `XT_E_NETWORK_DISABLED` (prueba `test_red_deshabilitada`). La traducción y la detección no contienen código de red: la única unidad que usa WinHTTP es `src/red.cpp`, llamada solo desde `actualizar_catalogo` y `tarea_descarga`. Pendiente: medir con un cortafuegos que bloquee el tráfico saliente de `python.exe` y comprobar cero intentos de conexión (por ejemplo con el Monitor de recursos de Windows).
 
+## Con los módulos auténticos de NVDA (1.1.3)
+
+`tests/nvda_real/` carga el código de un NVDA instalado (`library.zip`) en un Python 3.13 x64, con una carpeta de configuración temporal; no toca el NVDA que esté en marcha:
+
+```powershell
+py -3.13 -X utf8 tests\nvda_real\prueba_nvda.py
+```
+
+18 pruebas correctas el 2026-12-22 con NVDA 2026.3.2: carga del complemento, capa de órdenes, favoritos, dos sentidos, repaso, braille con el controlador de una línea braille virtual, panel de opciones, diálogos, correcciones, aviso de idioma que falta, portapapeles simulado, subtítulos, palabra y línea de un control de edición real, sustituir la selección (con el pegado simulado) y objeto vigilado. No cubre el sintetizador, el foco del sistema, el teclado real ni la ventana auténtica de los subtítulos en directo de Windows.
+
+`tests/python/test_motores.py` prueba los modelos nuevos si `XT_DATOS_MOTORES` apunta a una carpeta de datos con ellos instalados, y `tests/python/test_v113.py` las funciones nuevas del complemento.
+
 ## Validación manual con NVDA (pendiente de realizar por una persona)
 
 Requisitos: NVDA 2026.1 o 2027.1 de 64 bits. Instale `dist/xeTranslate-1.0.0.nvda-addon` y reinicie NVDA.

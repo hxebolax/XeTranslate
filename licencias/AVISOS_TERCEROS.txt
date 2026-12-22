@@ -2034,10 +2034,13 @@ XeTranslate no incluye modelos ni diccionarios: el usuario los descarga desde su
 distribuyen con sus propias licencias, mostradas en el gestor de modelos (botón Información) y en el
 gestor de diccionarios:
   - Firefox Translations (Mozilla): MPL 2.0.
-  - OPUS-MT (Helsinki-NLP, Tatoeba Challenge): CC-BY 4.0.
+  - OPUS-MT (Helsinki-NLP, Tatoeba Challenge): CC-BY 4.0; los «tiny» de Hugging Face, CC-BY 4.0 o Apache-2.0
+    según el modelo.
   - Argos Translate: la de cada paquete (README del paquete).
   - HPLT (High Performance Language Technologies): CC-BY 4.0.
   - NLLB-200 (Meta), conversión CTranslate2 int8: CC-BY-NC 4.0, solo uso no comercial.
   - M2M-100 (Meta), conversión CTranslate2 int8: MIT.
+  - SMaLL-100 (Alireza Mohammadshahi y otros, destilado de M2M-100), conversión CTranslate2 int8 de solavr: MIT.
+  - Softcatalà (modelos de traducción del catalán): MIT.
   - fastText lid.176 (Facebook AI Research): CC BY-SA 3.0.
   - Diccionarios FreeDict: la licencia libre de cada diccionario (normalmente GPL), que se guarda en su carpeta.

@@ -3,7 +3,7 @@
 Author: Héctor J. Benítez Corredera. License: GPL version 2 or later.
 Project page and source code: <https://github.com/hxebolax/XeTranslate>
 
-XeTranslate translates in real time, without an Internet connection, everything NVDA speaks: menus, dialogs, web pages, documents, game messages or any application. Translation is done by a native 64-bit core (XeTranslate.dll) with neural models from six families running on your own computer, for more than 200 languages. **Your text never leaves your computer.**
+XeTranslate translates in real time, without an Internet connection, everything NVDA speaks: menus, dialogs, web pages, documents, game messages or any application. Translation is done by a native 64-bit core (XeTranslate.dll) with neural models from eight families running on your own computer, for more than 200 languages. **Your text never leaves your computer.**
 
 Besides speech, it translates the selection, the clipboard, what you type, whole files and folders (also PDFs and images), whole web pages and on-screen text that NVDA cannot read (with Windows text recognition), and it looks up words in offline dictionaries.
 
@@ -11,27 +11,33 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 
 * Windows 10 or 11, 64-bit.
 * NVDA 2026.1 or 2027.1, 64-bit.
-* Disk space for models, depending on the family: Firefox, 10 to 45 MB per model; Argos, about 80 to 100 MB; OPUS-MT and HPLT, about 260 to 300 MB; the multilingual NLLB-200, about 600 MB, and M2M-100, about 470 MB. FreeDict dictionaries are downloaded compressed (most under 1 MB; the largest, about 35 MB) and take quite a bit more once installed (English to Spanish, about 20 MB).
-* Memory: about 40 MB for each loaded Firefox model; about 100 MB for each OPUS-MT, Argos or HPLT model; about 650 MB for NLLB-200 and 500 MB for M2M-100. Unused models are unloaded from memory by themselves after 15 minutes (configurable).
+* Disk space for models, depending on the family: Firefox, 10 to 45 MB per model; Argos, about 80 to 100 MB; OPUS-MT and HPLT, about 260 to 300 MB; the multilingual NLLB-200, about 600 MB, SMaLL-100, about 345 MB, and M2M-100, about 470 MB; the OPUS-MT “tiny” and Softcatalà models, about 70 MB. FreeDict dictionaries are downloaded compressed (most under 1 MB; the largest, about 35 MB) and take quite a bit more once installed (English to Spanish, about 20 MB).
+* Memory: about 40 MB for each loaded Firefox model; about 100 MB for each OPUS-MT, Argos or HPLT model; about 650 MB for NLLB-200, 500 MB for M2M-100 and 350 MB for SMaLL-100. Unused models are unloaded from memory by themselves after 15 minutes (configurable).
 * An Internet connection only to download models and dictionaries.
 * For text recognition (OCR): a Windows OCR language installed (Windows Settings, Time & language, Language).
 
 ## What it includes
 
 * Simultaneous translation of NVDA speech, without blocking NVDA.
-* Six model families that can be combined:
+* Eight model families that can be combined:
   * **Firefox Translations** (Mozilla): about 120 models (115 pairs of 59 languages), all paired with English. The fastest and lightest; recommended for simultaneous translation. New languages published by Mozilla appear by themselves when the catalog is updated.
-  * **OPUS-MT** (University of Helsinki): about 1000 bilingual models (more than 600 pairs of 97 languages, many without going through English), plus about 550 **group models** that translate from one language into a whole family (for example English → Romance languages) or from a family into English.
+  * **OPUS-MT** (University of Helsinki): about 1000 bilingual models (more than 600 pairs of 104 languages, 81 of them “tiny”, much faster and smaller; many without going through English), plus about 550 **group models** that translate from one language into a whole family (for example English → Romance languages) or from a family into English.
   * **Argos Translate**: 100 pairs of 50 languages, all paired with English.
   * **HPLT** (European High Performance Language Technologies project): about 260 models (101 pairs of 52 languages), many for low-resource languages (Irish, Basque, Maltese...).
   * **NLLB-200** (Meta): a single model for 200 languages, with direct translation between any pair, without going through English. Non-commercial license.
   * **M2M-100** (Meta): a single model for 100 languages, also with direct translation between them. MIT license.
+  * **Softcatalà**: 20 models between Catalan and ten other languages (Basque, Dutch, English, French, Galician, German, Italian, Japanese, Occitan and Spanish). MIT license.
+  * **SMaLL-100**: a single model for 100 languages, distilled from M2M-100: it is smaller (about 345 MB) and takes less than half the time. It is somewhat less accurate with isolated words. MIT license.
 
   In total, the catalog has more than 2000 models. These figures come from the December 2026 catalog and change when the providers publish new models.
 * Chained routes: if there is no direct model, translation goes through English (for example French → English → Spanish). If a multilingual model is installed, direct translation with it is preferred over chaining two models.
 * Automatic language detection, also sentence by sentence in mixed texts, with an optional 176-language detector.
 * Model manager with checkboxes, filters, batch downloads that can be paused, resumed and cancelled, verification, export and import.
 * Translation of the selection and of the clipboard, optionally shown in a dialog next to the original and copied.
+* **Translation on demand** of the last thing NVDA said, the navigator object, and the word, line or paragraph at the review cursor, also both ways.
+* **Subtitles** of videos and Windows live captions, **watching the clipboard** and an object.
+* **Translations corrected** by you, per application, that can be shared in packs.
+* **Language assistant** and measurement of the speed of the models.
 * **Bilingual mode**: says the original and then the translation, to learn a language or check the translation.
 * **Alternatives** for the last translation and **translate again with higher quality**, plus an optional sound when a translation seems doubtful.
 * **Text recognition (OCR) and translation** of the navigator object, the window or the whole screen, and a **game mode** that translates new text appearing in the window.
@@ -47,6 +53,22 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 * A translation memory per application kept between sessions, and automatic unloading of unused models from memory.
 * **Control+H** help on every option.
 * Interface and manual in Spanish, English and Turkish, translatable into other languages.
+
+## What's new in version 1.1.3
+
+* **Translate on demand without turning anything on**: the last thing NVDA said, the navigator object, and the word, line or paragraph at the review cursor (“Translating on demand” section).
+* **Two-way translation** and **replacing the selection**: one single command translates what you receive into your language and what you write into the other one, and can replace the selected text with its translation right in the field.
+* **Favorite languages**: up to nine language pairs that you choose with a number.
+* **Subtitles**: translates those of web videos (YouTube, Netflix, Prime Video, Vimeo...) and Windows 11 live captions, with speech, braille or both.
+* **Watching the clipboard** or **an object**: automatically translates what you copy, or the new text that appears in a chat, a log or a game.
+* **Corrected translations**: correct a translation for good, in all applications or only in one, and share them in packs. The glossary also accepts terms for a single application.
+* **Language assistant**: choose which languages you want to translate from and download what is needed without knowing the models. NVDA can also tell you when the model for a language is missing.
+* **New models**: SMaLL-100 (100 languages, lighter and faster than M2M-100, which is kept), Softcatalà (Catalan with ten languages) and the OPUS-MT “tiny” models, several times faster than the normal ones.
+* **Measuring the speed** of the models on your computer.
+* **Braille**: the translation can stay on the braille display.
+* **Reviewing the latest translations** with the number keys and copying them.
+* Translations that only change in their numbers are reused instantly, words joined with underscores are separated before translating, and the “Translating...” notice can be a sound or nothing.
+* The interface appears in English, instead of Spanish, if there is no translation into NVDA's language.
 
 ## What's new in version 1.1.2
 
@@ -76,7 +98,7 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 ## Getting started
 
 1. **Assign your keys.** XeTranslate comes with no keys assigned, so it never clashes with NVDA or other add-ons. Go to the NVDA menu, Tools, XeTranslate, “Assign keys (input gestures)” and assign at least “Toggles simultaneous translation” and “XeTranslate command layer”. The “Assigning keys” section explains how. Meanwhile, everything can be done from the menu.
-2. **Download a model.** NVDA menu, Tools, XeTranslate, Model manager. Check with **Space** “English → Spanish” from Firefox (or the pair you need) and “Language detection (176 languages)”, and press **Download checked** (Alt+K). You can keep working: NVDA will tell you when it finishes.
+2. **Download your languages.** The first time you start NVDA with XeTranslate the **language assistant** opens (later it is in Tools, XeTranslate). Check with **Space** the languages you want to translate from and press **Download** (Alt+D). You can keep working: NVDA will tell you when it finishes. If you prefer to choose the models yourself, use the Model manager; there it is a good idea to install “Language detection (176 languages)” as well.
 3. **Turn translation on** with the key you assigned, or from the Tools menu, XeTranslate, “Toggle simultaneous translation”. You will hear the enabling sound and “Simultaneous translation enabled”.
 
 ## Add-on menu
@@ -88,8 +110,11 @@ NVDA menu (NVDA+N), Tools, XeTranslate:
 * **Translate a file...**: translates a whole file into another language (“Translate a file” section).
 * **Translate a long text...**: type, paste or open a text, translate it and save it with formatting (“Translate a long text” section).
 * **Translation history...** (“History” section).
+* **Language assistant...**: choose languages and download what is needed (“Language assistant” section).
 * **Model manager...**
 * **Offline dictionaries...** (“Offline dictionaries” section).
+* **Corrected translations...** (“Corrected translations and packs” section).
+* **Measure the speed of the models...** (“Measuring the speed” section).
 * **Options...**: opens the XeTranslate category in NVDA settings.
 * **Assign keys (input gestures)...**: opens NVDA's Input gestures dialog.
 * **Check for updates...**: checks whether there is a new version of the add-on and new translations or manuals (“Updates” section).
@@ -112,7 +137,7 @@ Suggested combinations, free in a default NVDA (check that no other add-on uses 
 Available commands (none has a factory key):
 
 * **Toggles simultaneous translation.**
-* **XeTranslate command layer**: after pressing it you hear the opening sound; then press a letter (list below).
+* **XeTranslate command layer**: after pressing it you hear the opening sound; then press a key (list below).
 * **Switches to the next installed source language** (includes “Automatic”).
 * **Switches to the next installed target language.**
 * **Swaps the source and target languages.**
@@ -138,6 +163,20 @@ Available commands (none has a factory key):
 * **Looks up the selected word, or the word at the review cursor, in the offline dictionary.**
 * **Translates the whole browse mode page.**
 * **Opens the offline dictionaries manager.**
+* **Translates the last thing NVDA said**, even if simultaneous translation is off.
+* **Translates the navigator object**, **the word**, **the line** and **the paragraph at the review cursor** (four commands).
+* **Replaces the text selected in an edit field with its translation.**
+* **Chooses a favorite language pair** by its number and **Switches to the next favorite language pair.**
+* **Turns two-way translation on or off.**
+* **Turns automatic translation of what is copied to the clipboard on or off.**
+* **Turns subtitle translation on or off.**
+* **Turns watching of the navigator object on or off.**
+* **Reviews the latest translations with the number keys.**
+* **Corrects the last translation.**
+* **Downloads the missing language.**
+* **Opens the language assistant.**
+* **Turns the persistent translation on the braille display on or off.**
+* **Measures the speed of the installed models.**
 * **Shows the keys of the command layer.**
 
 ### Command layer
@@ -160,9 +199,89 @@ If you assign a key to the layer, you do not need a key for each command. Press 
 * **N**: alternatives for the last translation. **Q**: translate it again with higher quality.
 * **G**: OCR and translation of the navigator object. **V**: of the window. **Z**: of the whole screen. **J**: game mode.
 * **1**: look up the word in the dictionary. **2**: translate the whole page. **3**: dictionaries manager.
+* **4**: translate the last thing NVDA said. **5**: the navigator object. **6**, **7** and **8**: the word, the line and the paragraph at the review cursor.
+* **9**: next favorite language pair. **0**: choose a favorite; then, its number.
+* **Shift+S**: replace the selection with its translation. **Shift+I**: two-way translation.
+* **Shift+C**: translate what is copied to the clipboard. **Shift+V**: translate subtitles. **Shift+O**: watch the navigator object.
+* **Shift+U**: review the latest translations with the number keys. **Shift+E**: correct the last translation.
+* **Shift+A**: language assistant. **Shift+D**: download the missing language. **Shift+M**: measure the speed of the models.
+* **Shift+B**: persistent translation on the braille display.
 * **H**: layer help: a window with one key per line, which you can move through with the arrow keys or by list items.
 
 Any other key leaves the layer with the closing sound; pressing the layer key again also closes it.
+
+## Language assistant
+
+The easiest way to get the models you need. It opens by itself the first time, if there are no models, and later from Tools, XeTranslate, “Language assistant...”, with Shift+A in the command layer or with the button in the General tab.
+
+1. **Translate to** (Alt+T): your language.
+2. **Which languages do you want to translate from?** (Alt+L): check one or more with Space. Those you already have say “(installed)”.
+3. **I prefer models that are** (Alt+P): light and fast (recommended) or of higher quality.
+4. **What will be downloaded** (Alt+W) says which models they are and how much space they take. Nothing is downloaded until you press **Download** (Alt+D).
+
+If there is no direct model from a language to yours, the assistant chooses the two that are needed to go through English.
+
+**When a language is missing.** If a text appears in a language that cannot be translated, NVDA says so once per language in each session, with the size of what is missing; Shift+D in the command layer (or the command “Downloads the missing language”) asks and downloads it. In the “Downloads and updates” tab you can choose to be asked directly or not to be notified. There is no notice for very short texts or when the language is doubtful.
+
+## Translating on demand
+
+You do not need to turn on simultaneous translation to use these commands (their key in the layer is in parentheses):
+
+* **The last thing NVDA said** (4): works for anything NVDA reads, including messages that cannot be focused and image descriptions.
+* **The navigator object** (5): its name, value and description or, if it has none, the text it contains.
+* **The word (6), the line (7) or the paragraph (8)** at the review cursor, without selecting anything.
+* **Replace the selection** (Shift+S): in an edit field, replaces the selected text with its translation. Write in your language, select and send. It can be undone with Control+Z. If the selection changes while it is being translated, nothing is touched and the translation stays on the clipboard.
+
+### Both ways
+
+With **Translate both ways the texts I ask for** (Shift+I, or the checkbox in the General tab), what you ask to translate that is already in your language is translated to the **second language**. For example, with Spanish as target and English as second language, the same command translates a message in English into Spanish and what you have written into English. Simultaneous translation does not change. The command that replaces the selection always works this way.
+
+### Favorite languages
+
+In Options, “Profiles and backup” tab, **Favorite languages** button, save up to nine pairs. Then **0** and their number sets that pair, and **9** goes to the next one. When you press 0, NVDA says the list.
+
+### Reviewing the latest translations
+
+**Shift+U** opens the review: **1** says the last translation, **2** the one before, and so on up to **0**, the tenth. Pressing the same number twice copies that translation. You can press several numbers in a row; Escape or another key ends it.
+
+## Subtitles, clipboard and watched objects
+
+They are turned on and off with their command and last until you turn them off or close NVDA. The state command (E) says which ones are on. Sentences are said in order; if too many pile up, the oldest are skipped.
+
+### Subtitles
+
+1. Turn on the subtitles in the player of the page (in YouTube, the C key) and go back to the document.
+2. Press the layer key and **Shift+V**.
+
+NVDA translates each sentence when it ends, also with automatic subtitles that appear word by word. It works in Chrome, Edge and Firefox while the page has the focus, with the players of YouTube, Netflix, Prime Video, Disney+, Vimeo and those based on video.js, JW Player, Shaka, Plyr and other common ones.
+
+For **any other sound** (a video player, a video call, the radio) use **Windows 11 live captions**: open them with Windows+Control+L. The first time, Windows asks for permission and downloads the audio language. While they are open, Shift+V translates what they transcribe, in any window. If the page shows subtitles, they take priority so that everything is not said twice.
+
+In the “Subtitles and clipboard” tab you can choose the source, whether they are presented with speech, braille or both, how long to wait for a sentence to end and how often they are read. With “Braille only” you can hear the video and read the translation on the braille display.
+
+### Clipboard
+
+**Shift+C** automatically translates everything you copy, with no other command. By default, only in the application where you turned it on. What password managers copy marked as private is not read, nor what XeTranslate itself copies.
+
+### An object
+
+Move the object navigator to a chat, a log or the text area of a game and press **Shift+O**. From then on, each new line that appears in it is translated, even if you are in another window. Shift+O again ends it.
+
+## Corrected translations and packs
+
+When you do not like a translation, press **Shift+E** in the command layer: the dialog opens with the last text and its translation. Write the correct one and press **Save correction** (Alt+S). From then on it will always be said that way.
+
+* The correction is only valid in the application written in **Only in the application**; leave it empty to make it valid in all.
+* If the text has numbers, it also works with others: when you correct “3 lives left”, “7 lives left” is corrected too. The numbers 0 and 1 are not generalized, because they change the plural.
+* Corrections are saved apart from the translation memory: they are not lost when you change models or options.
+* In **Show** (Alt+W) you can choose the remembered translations of each application, to review them and correct the ones you want.
+* **Delete** in the list removes a correction.
+
+**Export pack** saves your corrections and custom terms in a file, those of one application or all of them, to give them to someone else: for example, the careful translation of a game. **Import pack** adds them to yours; when they match, the imported ones win.
+
+## Measuring the speed
+
+Tools, XeTranslate, “Measure the speed of the models...” (or Shift+M) measures how long each installed model takes with sentences like those NVDA says, and tells you whether it is ideal, good or slow for simultaneous speech. Do not use the computer while it measures. The result can be copied.
 
 ## Translating the selection and the clipboard
 
@@ -189,7 +308,7 @@ Details:
 * To paste, XeTranslate uses the clipboard and Control+V, as you would. With the option “Restore the clipboard after pasting a written text” (on by default), it then puts back what the clipboard held before, if it was text.
 * If the focus was not in a text field, or it cannot go back to it, nothing is pasted: the translation stays on the clipboard and NVDA tells you.
 * This feature always translates what you wrote, even if it seems to be in the target language already.
-* It needs a model from the language you write in to the target language: direct (for example, Spanish → English), through English, or a multilingual model (NLLB-200 or M2M-100) that has both languages.
+* It needs a model from the language you write in to the target language: direct (for example, Spanish → English), through English, or a multilingual model (NLLB-200, SMaLL-100 or M2M-100) that has both languages.
 
 ## Translate a file
 
@@ -330,7 +449,7 @@ The letter **Y** in the layer (or Tools, XeTranslate, “Translation history...�
 
 ## Control+H help
 
-In any add-on window (the options and their tabs, model manager, profiles, glossary, list configuration, translate a file, long text, write translated, translation result, history, alternatives, dictionaries and the new version window), **Control+H** says the name of the focused control, what it is for, what changes if you modify it and which value is recommended.
+In any add-on window (the options and their tabs, model manager, profiles, glossary, list configuration, translate a file, long text, write translated, translation result, history, alternatives, dictionaries, language assistant, corrected translations, favorite languages, speed of the models and the new version window), **Control+H** says the name of the focused control, what it is for, what changes if you modify it and which value is recommended.
 
 ## Add-on lists
 
@@ -353,7 +472,7 @@ A non-modal window: you can close it and downloads continue.
 ### Filters
 
 * **Source** (Alt+S) and **Target** (Alt+T): model languages. When opening, the target is the configured one.
-* **Provider** (Alt+P): All, Firefox, OPUS-MT, Argos, HPLT, NLLB, M2M100 or the language detector. The multilingual ones (NLLB, M2M100 and the OPUS-MT group models) appear with all their languages in the source and target filters.
+* **Provider** (Alt+P): All, Firefox, OPUS-MT, Softcatalà, Argos, HPLT, NLLB-200, SMaLL-100, M2M-100 or the language detector. The multilingual ones (NLLB-200, SMaLL-100, M2M-100 and the OPUS-MT group models) appear with all their languages in the source and target filters.
 * **Show** (Alt+W): “Recommended and installed” (the best option per pair and provider; OPUS-MT group models are not recommended), installed only, available only or all compatible (includes large, slower variants and the group models).
 * **Search** (Alt+R): filters as you type by language name or identifier.
 
@@ -368,7 +487,7 @@ A non-modal window: you can close it and downloads continue.
 * **Download checked** (Alt+K): downloads and installs the checked models, or the focused one if nothing is checked. It first tells you the total size.
 * **Remove checked** (Alt+D): deletes the checked installed models from the disk, with confirmation.
 * **Cancel downloads** (Alt+C): stops all downloads in progress (they can be resumed later).
-* **Refresh catalog** (Alt+G): checks what Firefox, OPUS-MT, Argos and HPLT offer (NLLB and M2M100 are included in the add-on, with their files pinned by SHA-256 sum).
+* **Refresh catalog** (Alt+G): checks what Firefox, OPUS-MT, Argos, HPLT and Softcatalà offer (NLLB-200, SMaLL-100 and M2M-100 are included in the add-on, with their files pinned by SHA-256 sum).
 * **Information** (Alt+I or Enter): model details, license and attribution.
 * **Use as preferred** (Alt+F): fixes the model for its pair when there are several.
 * **Verify** (Alt+V): checks the files with SHA-256 checksums.
@@ -397,7 +516,8 @@ NVDA menu, Preferences, Settings, “XeTranslate (translator)” category. The o
 * **If the language is not detected, assume**: for very short or ambiguous texts. By default the original is kept.
 * **Enable translation when NVDA starts.**
 * **Allow an Internet connection to download models and dictionaries**: if turned off, XeTranslate does not use the network at all.
-* **Model manager** and **Offline dictionaries** buttons.
+* **Translate both ways the texts I ask for** and **Second language**: see “Both ways”.
+* **Language assistant**, **Model manager** and **Offline dictionaries** buttons.
 
 ### Simultaneous translation tab
 
@@ -407,6 +527,8 @@ NVDA menu, Preferences, Settings, “XeTranslate (translator)” category. The o
 * **Switch the voice to the target language.**
 * **Translate say all.**
 * **Show the translation in braille** (off: braille keeps the original).
+* **Keep the translation on the braille display until I move** (off): the translation stays on the braille display instead of disappearing after a few seconds. It needs the previous option and messages turned on in NVDA's braille settings. It also works with speech off.
+* **Separate words joined with underscores before translating** (on): “save_file” is translated as “save file”. Paths, addresses and e-mails are left alone.
 * **Bilingual mode**: say the original and then the translation.
 * **Translate only messages and notifications**: translates NVDA and application alerts and Windows notifications, and leaves navigation through menus, buttons and documents in its own language.
 * **Language filter** and **Filter languages**: translate all, never translate the checked languages (for example, one you understand) or translate only the checked ones. It applies to simultaneous speech and to the whole page.
@@ -423,6 +545,7 @@ NVDA menu, Preferences, Settings, “XeTranslate (translator)” category. The o
 * **Sounds when turning on and off and in the command layer**: also when downloads and long translations finish, on errors and when capturing the screen for OCR.
 * **Play a sound while a long text is being translated**: if it takes a while, a soft sound plays until it finishes. Simultaneous speech translation never uses it.
 * **Sound alert when a translation seems doubtful** (off by default).
+* **When a requested translation starts**: say “Translating...”, only a sound, or nothing.
 
 ### Tools tab
 
@@ -433,6 +556,14 @@ NVDA menu, Preferences, Settings, “XeTranslate (translator)” category. The o
 * **Translations kept in the history** (100; 0 turns it off).
 * **Text recognition (OCR) language** and **Game mode interval** (1500 milliseconds).
 
+### Subtitles and clipboard tab
+
+* **Subtitles to translate**: those of the video on the page or, if there are none, Windows live captions; only the former or only the latter.
+* **Present the subtitles with**: speech and braille, speech only or braille only.
+* **Also say those that are already in the target language** (off).
+* **Wait until the subtitle stops changing** (900 milliseconds) and **Read the subtitles every** (400 milliseconds).
+* **Translate what is copied to the clipboard in**: the application where it is turned on or all of them.
+
 ### Engine and memory tab
 
 * **Beam size** (1 recommended: the fastest and allows instant cancellation).
@@ -440,19 +571,23 @@ NVDA menu, Preferences, Settings, “XeTranslate (translator)” category. The o
 * **Models loaded at once** (2): more models switch language without waiting but use more memory.
 * **Translation cache entries** (4000; 0 disables it).
 * **Keep the translations of each application between sessions** (on): menus and buttons already translated are said translated instantly also after restarting NVDA. It is cleared by itself when the model, the family or the glossary changes.
+* **Reuse translations that only change in their numbers** (on): after translating “3 new messages”, “7 new messages” is said instantly. It does not apply to languages whose plural depends on the figure, such as Russian or Polish.
 * **Unload unused models from memory after** (15 minutes; 0 = never): frees the memory of models that are not used; they load again by themselves when needed.
 * **Allow pivot routes**: chain two models when there is no direct one.
-* **Preferred family when there are several**: Firefox (recommended), OPUS-MT, Argos or HPLT. The multilingual ones are only used when there is no other model.
+* **Preferred family when there are several**: Firefox (recommended), OPUS-MT, Softcatalà, Argos or HPLT. The multilingual ones are only used when there is no other model; among them, first NLLB-200, then SMaLL-100 and then M2M-100.
+* **Measure the speed of the models** button.
 
 ### Downloads and updates tab
 
 * **Simultaneous downloads** (2).
 * **Download notifications**: none, when finished or failed, or also every 25 %.
+* **When the model for a language is missing**: do not notify, say it once per language (default) or ask whether to download it.
 * **Check for add-on updates automatically** and **Update languages and documentation automatically**: see the “Updates” section.
 
 ### Profiles and backup tab
 
-* **Per-application profiles**, **Custom terms (glossary)**, **Configure lists and columns**, **Export the configuration** and **Import the configuration** buttons. Export saves all the options, profiles, preferred models and the glossary (not the models) to a JSON file, to keep a copy or take them to another computer; when importing, options that do not exist or are not valid are ignored.
+* **Per-application profiles**, **Custom terms (glossary)**, **Configure lists and columns**, **Export the configuration** and **Import the configuration** buttons. Export saves all the options, profiles, preferred models, the glossary and the corrected translations (not the models) to a JSON file, to keep a copy or take them to another computer; when importing, options that do not exist or are not valid are ignored.
+* **Corrected translations and packs** and **Favorite languages** buttons.
 * **Remove all traces of XeTranslate when uninstalling it** (off by default): if it is checked when you remove the add-on from the Add-on Store, after restarting NVDA nothing of XeTranslate is left: its section of the NVDA configuration (nvda.ini and the configuration profiles), the keys you assigned to it in Input gestures, and the “xeTranslate” folder of the NVDA user configuration with the models, dictionaries, translation memory and glossary. If it is unchecked, all of that is kept so a later reinstall finds everything as it was.
 
 ### Per-application profiles
@@ -467,7 +602,7 @@ Translations that take priority:
 * **Correct words in the translation**: changes a word inside any translation.
 * **Keep the term inside sentences**: protects a word or name while translating (for example, the name of a program or a brand) and writes it the way you say, without spoiling the rest of the sentence.
 
-Each entry states the source language (or “Any”), the target language and whether it matches case. **Import** accepts JSON or tab-separated text (source, target, original, translation).
+Each entry states the source language (or “Any”), the target language and whether it matches case. **Import** accepts JSON or tab-separated text (source, target, original, translation). With **Only in the application**, the term is only valid in it; empty, in all.
 
 ### Configure lists and columns
 
@@ -480,20 +615,20 @@ When NVDA is about to speak, XeTranslate receives the text before the synthesize
 
 Password fields, character-by-character spelling, NVDA's own interface and its add-ons, anything on the secure desktop and anything while Windows is locked (lock screen) are never translated.
 
-With NVDA speech off or in beeps mode nothing is translated, because NVDA would not say it. In the on-demand speech mode, NVDA only speaks with the commands that ask for it (for example, reporting the title); then XeTranslate waits for the translation for at most a second and a half and, if it does not arrive in time, the original is said. The XeTranslate commands that only serve to say something (status, repeat the original or the translation, detect the language and copy the last translation) also speak in that mode.
+With NVDA speech off or in beeps mode nothing is translated, because NVDA would not say it, unless “Show the translation in braille” is on: then the translation is shown on the braille display. In the on-demand speech mode, NVDA only speaks with the commands that ask for it (for example, reporting the title); then XeTranslate waits for the translation for at most a second and a half and, if it does not arrive in time, the original is said. The XeTranslate commands that only serve to say something (status, repeat the original or the translation, detect the language and copy the last translation) also speak in that mode.
 
 ## Where data is stored
 
-Models, the catalog, the glossary, the dictionaries and the per-application translation memory (“cache” subfolder) are stored in the NVDA configuration folder, “xeTranslate” subfolder (in a portable copy, inside its configuration folder). They are kept when the add-on is updated. When uninstalling, that folder is kept, unless you checked “Remove all traces of XeTranslate when uninstalling it” in the “Profiles and backup” tab: then the folder, the configuration and the gestures of the add-on are also deleted.
+Models, the catalog, the glossary, the corrected translations (“correcciones.json”), the dictionaries and the per-application translation memory (“cache” subfolder) are stored in the NVDA configuration folder, “xeTranslate” subfolder (in a portable copy, inside its configuration folder). They are kept when the add-on is updated. When uninstalling, that folder is kept, unless you checked “Remove all traces of XeTranslate when uninstalling it” in the “Profiles and backup” tab: then the folder, the configuration and the gestures of the add-on are also deleted.
 
 ## Interface language
 
-The add-on follows the NVDA language: Spanish, English or Turkish (translation by Umut KORKMAZ). To translate it into another language, use the `xeTranslate.pot` template from the repository with Poedit (see docs/Traducciones.md in the project).
+The add-on follows the NVDA language: Spanish, English or Turkish (translation by Umut KORKMAZ). If there is no translation into NVDA's language, it appears in English (in Spanish if NVDA is in Catalan, Galician, Basque, Aragonese or Asturian). To translate it into another language, use the `xeTranslate.pot` template from the repository with Poedit (see docs/Traducciones.md in the project).
 
 ## Privacy
 
 * Translation and detection are completely local.
-* Only “Refresh catalog”, downloads and updates connect to the providers' official servers (Mozilla, University of Helsinki, Argos, Hugging Face for HPLT, NLLB and M2M100, FreeDict, GitHub and Facebook for fastText), always over HTTPS and never with your text. Files are checked with SHA-256 sums (SHA-512 for FreeDict).
+* Only “Refresh catalog”, downloads and updates connect to the providers' official servers (Mozilla, University of Helsinki, Argos, Hugging Face for HPLT, Softcatalà, NLLB-200, SMaLL-100, M2M-100 and the OPUS-MT “tiny” models, FreeDict, GitHub and Facebook for fastText), always over HTTPS and never with your text. Files are checked with SHA-256 sums (SHA-512 for FreeDict).
 * Text recognition uses Windows OCR, also offline.
 * The history only lives in memory. The per-application translation memory is saved on your computer (it can be turned off in “Engine and memory”); it never leaves it.
 
@@ -509,6 +644,9 @@ Models are not included; they are downloaded from their authors:
 * HPLT: CC-BY 4.0 (HPLT project, funded by the European Union).
 * NLLB-200 (Meta): CC-BY-NC 4.0, non-commercial use only.
 * M2M-100 (Meta): MIT.
+* OPUS-MT “tiny” from Hugging Face: CC-BY 4.0 or Apache-2.0, depending on the model.
+* Softcatalà: MIT (the data they were trained with have their own licenses, cited in their project).
+* SMaLL-100 (Alireza Mohammadshahi and others, based on Meta's M2M-100): MIT.
 * FreeDict dictionaries: each with its own free license (usually GPL), kept in its folder.
 * fastText lid.176: CC BY-SA 3.0 (Facebook AI Research).
 
@@ -523,8 +661,11 @@ The new sounds come from OpenGameArt under the CC0 license (public domain); deta
 * **OCR says it is not available**: install a language with text recognition in Windows (Settings, Time & language, Language, language options).
 * **Letter 1 says there is no dictionary**: install the one for your languages in “Offline dictionaries”. With automatic source, the word may be detected as another language: choose a fixed source language or select more text.
 * **Write translated pastes nothing**: check that the focus was in a text field before opening the dialog. If it was not, the translation stays on the clipboard and you can paste it with Control+V.
-* **A model shows as “Not compatible”**: OPUS-MT “tiny” models use a decoder that CTranslate2 does not support (about 55 models). Choose another model for the pair (there is usually a Firefox, OPUS-MT or HPLT one) or a multilingual model.
+* **A model shows as “Not compatible”**: it uses an architecture the core does not support. Choose another model for the pair or a multilingual model. The OPUS-MT “tiny” models, which used to show this way, work since version 1.1.3.
+* **Subtitles are not translated**: check that they are turned on in the player, that the focus is on the page and that there is a model for their language. In applications that are not a browser use Windows live captions (Windows+Control+L).
+* **The translation does not appear on the braille display**: turn on “Show the translation in braille” and, in NVDA's braille settings, “Show messages”.
+* **A translation is always said wrong**: correct it with Shift+E in the command layer.
 * **A download fails**: move to it, press Error explanation and follow the advice; Resume is usually enough.
-* **NVDA is slow or uses a lot of memory**: use Firefox models, reduce “Models loaded at once”, avoid the “big” variants and keep NLLB-200 and M2M-100 for pairs that have no other model (each one takes about 500 to 650 MB of memory). The “Unload unused models from memory” option frees the memory when they are not used.
+* **NVDA is slow or uses a lot of memory**: use Firefox models, reduce “Models loaded at once”, avoid the “big” variants and keep NLLB-200, SMaLL-100 and M2M-100 for pairs that have no other model (each one takes about 350 to 650 MB of memory). The “Unload unused models from memory” option frees the memory when they are not used.
 * **The first sentence takes a while after some time without translating**: the model had been unloaded from memory because it was not used; it loads again by itself. You can set it to 0 in “Engine and memory” to keep it always loaded.
 * **If NVDA stopped responding**: restart it without add-ons (Exit menu, “Restart with add-ons disabled”, or hold Shift while starting NVDA) and disable XeTranslate in the add-on store.

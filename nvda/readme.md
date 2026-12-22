@@ -3,7 +3,7 @@
 Autor: Héctor J. Benítez Corredera. Licencia: GPL versión 2 o posterior.
 Página del proyecto y código fuente: <https://github.com/hxebolax/XeTranslate>
 
-XeTranslate traduce en tiempo real, y sin conexión a Internet, todo lo que NVDA verbaliza: menús, diálogos, páginas web, documentos, mensajes de juegos o de cualquier aplicación. La traducción la hace un núcleo nativo de 64 bits (XeTranslate.dll) con modelos neuronales de seis familias que se ejecutan en su propio equipo, para más de 200 idiomas. **El texto nunca sale del ordenador.**
+XeTranslate traduce en tiempo real, y sin conexión a Internet, todo lo que NVDA verbaliza: menús, diálogos, páginas web, documentos, mensajes de juegos o de cualquier aplicación. La traducción la hace un núcleo nativo de 64 bits (XeTranslate.dll) con modelos neuronales de ocho familias que se ejecutan en su propio equipo, para más de 200 idiomas. **El texto nunca sale del ordenador.**
 
 Además de la voz, traduce la selección, el portapapeles, lo que usted escribe, archivos y carpetas completos (también PDF e imágenes), páginas web enteras y el texto de la pantalla que NVDA no puede leer (con el reconocimiento de texto de Windows), y consulta diccionarios sin conexión.
 
@@ -11,27 +11,33 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 
 * Windows 10 u 11 de 64 bits.
 * NVDA 2026.1 o 2027.1 de 64 bits.
-* Espacio en disco para los modelos, según la familia: Firefox, de 10 a 45 MB por modelo; Argos, unos 80 a 100 MB; OPUS-MT y HPLT, unos 260 a 300 MB; los multilingües NLLB-200, unos 600 MB, y M2M-100, unos 470 MB. Los diccionarios de FreeDict se descargan comprimidos (la mayoría, menos de 1 MB; el mayor, unos 35 MB) y ocupan bastante más una vez instalados (el de inglés a español, unos 20 MB).
-* Memoria: unos 40 MB por cada modelo de Firefox cargado; unos 100 MB por cada modelo de OPUS-MT, Argos o HPLT; unos 650 MB por NLLB-200 y 500 MB por M2M-100. Los modelos sin uso se descargan solos de la memoria pasados 15 minutos (configurable).
+* Espacio en disco para los modelos, según la familia: Firefox, de 10 a 45 MB por modelo; Argos, unos 80 a 100 MB; OPUS-MT y HPLT, unos 260 a 300 MB; los multilingües NLLB-200, unos 600 MB, SMaLL-100, unos 345 MB, y M2M-100, unos 470 MB; los «tiny» de OPUS-MT y los de Softcatalà, unos 70 MB. Los diccionarios de FreeDict se descargan comprimidos (la mayoría, menos de 1 MB; el mayor, unos 35 MB) y ocupan bastante más una vez instalados (el de inglés a español, unos 20 MB).
+* Memoria: unos 40 MB por cada modelo de Firefox cargado; unos 100 MB por cada modelo de OPUS-MT, Argos o HPLT; unos 650 MB por NLLB-200, 500 MB por M2M-100 y 350 MB por SMaLL-100. Los modelos sin uso se descargan solos de la memoria pasados 15 minutos (configurable).
 * Conexión a Internet solo para descargar los modelos y los diccionarios.
 * Para el reconocimiento de texto (OCR): un idioma de OCR de Windows instalado (Configuración de Windows, Hora e idioma, Idioma).
 
 ## Qué incluye
 
 * Traducción simultánea de la voz de NVDA, sin bloquear NVDA.
-* Seis familias de modelos que se pueden combinar:
+* Ocho familias de modelos que se pueden combinar:
   * **Firefox Translations** (Mozilla): unos 120 modelos (115 pares de 59 idiomas), todos con el inglés. Los más rápidos y ligeros; aconsejados para la traducción simultánea. Los idiomas nuevos que publique Mozilla aparecen solos al actualizar el catálogo.
-  * **OPUS-MT** (Universidad de Helsinki): unos 1000 modelos bilingües (más de 600 pares de 97 idiomas, muchos sin pasar por el inglés), y además unos 550 **modelos de grupo** que traducen de un idioma a toda una familia (por ejemplo inglés → lenguas romances) o de una familia al inglés.
+  * **OPUS-MT** (Universidad de Helsinki): unos 1000 modelos bilingües (más de 600 pares de 104 idiomas, 81 de ellos «tiny», mucho más rápidos y pequeños; muchos sin pasar por el inglés), y además unos 550 **modelos de grupo** que traducen de un idioma a toda una familia (por ejemplo inglés → lenguas romances) o de una familia al inglés.
   * **Argos Translate**: 100 pares de 50 idiomas, todos con el inglés.
   * **HPLT** (proyecto europeo High Performance Language Technologies): unos 260 modelos (101 pares de 52 idiomas), muchos de idiomas con pocos recursos (gaélico, vasco, maltés...).
   * **NLLB-200** (Meta): un solo modelo para 200 idiomas, con traducción directa entre cualquier par, sin pasar por el inglés. Licencia no comercial.
   * **M2M-100** (Meta): un solo modelo para 100 idiomas, también con traducción directa entre ellos. Licencia MIT.
+  * **Softcatalà**: 20 modelos entre el catalán y otros diez idiomas (alemán, español, euskera, francés, gallego, inglés, italiano, japonés, neerlandés y occitano). Licencia MIT.
+  * **SMaLL-100**: un solo modelo para 100 idiomas, destilado de M2M-100: ocupa menos (unos 345 MB) y tarda menos de la mitad. Es algo menos preciso con palabras sueltas. Licencia MIT.
 
   En total, el catálogo tiene más de 2000 modelos. Las cifras son las del catálogo de diciembre de 2026 y cambian cuando los proveedores publican modelos nuevos.
 * Rutas encadenadas: si no hay un modelo directo, se traduce a través del inglés (por ejemplo francés → inglés → español). Si hay un modelo multilingüe instalado, se prefiere la traducción directa con él antes que encadenar dos modelos.
 * Detección automática del idioma, también frase a frase en textos mixtos, con un detector opcional de 176 idiomas.
 * Gestor de modelos con casillas, filtros, descargas por lotes que se pueden pausar, reanudar y cancelar, verificación, exportación e importación.
 * Traducción de la selección y del portapapeles, con la opción de verla en un diálogo junto al original y de copiarla.
+* **Traducción a petición** de lo último que dijo NVDA, del objeto del navegador y de la palabra, línea o párrafo de revisión, también en los dos sentidos.
+* **Subtítulos** de vídeos y subtítulos en directo de Windows, **vigilancia del portapapeles** y de un objeto.
+* **Traducciones corregidas** por usted, por aplicación, que se comparten en paquetes.
+* **Asistente de idiomas** y medida de la velocidad de los modelos.
 * **Modo bilingüe**: dice el original y después la traducción, para aprender un idioma o comprobar la traducción.
 * **Alternativas** de la última traducción y **volver a traducir con más calidad**, y un aviso sonoro opcional cuando una traducción parece dudosa.
 * **Reconocimiento de texto (OCR) y traducción** del objeto del navegador, de la ventana o de toda la pantalla, y un **modo juego** que traduce el texto nuevo que aparece en la ventana.
@@ -47,6 +53,22 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 * Memoria de traducciones por aplicación que se conserva entre sesiones, y descarga automática de la memoria de los modelos que no se usan.
 * Ayuda con **Control+H** en todas las opciones.
 * Interfaz y manual en español, inglés y turco, traducible a otros idiomas.
+
+## Novedades de la versión 1.1.3
+
+* **Traducir a petición sin activar nada**: lo último que dijo NVDA, el objeto del navegador y la palabra, la línea o el párrafo del cursor de revisión (apartado «Traducir a petición»).
+* **Traducción en los dos sentidos** y **sustituir la selección**: una sola orden traduce a su idioma lo que recibe y al otro lo que usted escribe, y puede cambiar en el propio campo el texto seleccionado por su traducción.
+* **Idiomas favoritos**: hasta nueve pares de idiomas que se ponen con un número.
+* **Subtítulos**: traduce los de los vídeos de la web (YouTube, Netflix, Prime Video, Vimeo...) y los subtítulos en directo de Windows 11, con voz, braille o los dos.
+* **Vigilar el portapapeles** o **un objeto**: traduce solo lo que copie, o el texto nuevo que aparezca en un chat, un registro o un juego.
+* **Traducciones corregidas**: corrija una traducción para siempre, en todas las aplicaciones o solo en una, y compártalas en paquetes. El glosario también admite términos para una sola aplicación.
+* **Asistente de idiomas**: elija de qué idiomas quiere traducir y descargue lo necesario sin conocer los modelos. Además, NVDA puede avisar cuando falta el modelo de un idioma.
+* **Modelos nuevos**: SMaLL-100 (100 idiomas, más ligero y rápido que M2M-100, que se mantiene), Softcatalà (catalán con diez idiomas) y los «tiny» de OPUS-MT, varias veces más rápidos que los normales.
+* **Medir la velocidad** de los modelos en su equipo.
+* **Braille**: la traducción puede quedarse fija en la línea braille.
+* **Repasar las últimas traducciones** con las cifras y copiarlas.
+* Las traducciones que solo cambian en los números se reutilizan al instante, las palabras unidas con guiones bajos se separan antes de traducir, y el aviso «Traduciendo...» puede ser un sonido o nada.
+* La interfaz sale en inglés, en lugar de en español, si no hay traducción al idioma de NVDA.
 
 ## Novedades de la versión 1.1.2
 
@@ -76,7 +98,7 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 ## Primeros pasos
 
 1. **Asigne sus teclas.** XeTranslate no trae ninguna tecla asignada, para no chocar con NVDA ni con otros complementos. Vaya a menú de NVDA, Herramientas, XeTranslate, «Asignar teclas (gestos de entrada)» y asigne al menos «Activa o desactiva la traducción simultánea» y «Capa de órdenes de XeTranslate». El apartado «Asignar teclas» explica cómo. Mientras tanto, todo se puede hacer desde el menú.
-2. **Descargue un modelo.** Menú de NVDA, Herramientas, XeTranslate, Gestor de modelos. Marque con **Espacio** «inglés → español» de Firefox (o el par que necesite) y «Detección de idioma (176 idiomas)», y pulse **Descargar marcados** (Alt+G). Puede seguir trabajando: NVDA avisará cuando termine.
+2. **Descargue sus idiomas.** La primera vez que inicia NVDA con XeTranslate se abre el **asistente de idiomas** (después está en Herramientas, XeTranslate). Marque con **Espacio** los idiomas de los que quiere traducir y pulse **Descargar** (Alt+D). Puede seguir trabajando: NVDA avisará cuando termine. Si prefiere elegir usted los modelos, use el Gestor de modelos; allí conviene instalar también «Detección de idioma (176 idiomas)».
 3. **Active la traducción** con la tecla que haya asignado, o desde el menú Herramientas, XeTranslate, «Activar o desactivar la traducción simultánea». Oirá el sonido de activación y «Traducción simultánea activada».
 
 ## Menú del complemento
@@ -88,8 +110,11 @@ Menú de NVDA (NVDA+N), Herramientas, XeTranslate:
 * **Traducir un archivo...**: traduce un archivo completo a otro idioma (apartado «Traducir un archivo»).
 * **Traducir un texto largo...**: escribir, pegar o abrir un texto, traducirlo y guardarlo con formato (apartado «Traducir un texto largo»).
 * **Historial de traducciones...** (apartado «Historial»).
+* **Asistente de idiomas...**: elegir idiomas y descargar lo necesario (apartado «Asistente de idiomas»).
 * **Gestor de modelos...**
 * **Diccionarios sin conexión...** (apartado «Diccionarios sin conexión»).
+* **Traducciones corregidas...** (apartado «Traducciones corregidas y paquetes»).
+* **Medir la velocidad de los modelos...** (apartado «Medir la velocidad»).
 * **Opciones...**: abre la categoría de XeTranslate en las opciones de NVDA.
 * **Asignar teclas (gestos de entrada)...**: abre el diálogo Gestos de entrada de NVDA.
 * **Buscar actualizaciones...**: comprueba si hay una versión nueva del complemento y si hay traducciones o manuales nuevos (apartado «Actualizaciones»).
@@ -112,7 +137,7 @@ Combinaciones sugeridas, libres en NVDA de serie (compruebe que no las usa otro 
 Órdenes disponibles (todas sin tecla de fábrica):
 
 * **Activa o desactiva la traducción simultánea.**
-* **Capa de órdenes de XeTranslate**: tras pulsarla oirá el sonido de apertura; después pulse una letra (lista más abajo).
+* **Capa de órdenes de XeTranslate**: tras pulsarla oirá el sonido de apertura; después pulse una tecla (lista más abajo).
 * **Cambia al siguiente idioma de origen instalado** (incluye «Automático»).
 * **Cambia al siguiente idioma de destino instalado.**
 * **Intercambia los idiomas de origen y destino.**
@@ -138,6 +163,20 @@ Combinaciones sugeridas, libres en NVDA de serie (compruebe que no las usa otro 
 * **Busca en el diccionario sin conexión la palabra seleccionada o la del cursor de revisión.**
 * **Traduce la página completa del modo exploración.**
 * **Abre el gestor de diccionarios sin conexión.**
+* **Traduce lo último que dijo NVDA**, aunque la traducción simultánea esté desactivada.
+* **Traduce el objeto del navegador**, **la palabra**, **la línea** y **el párrafo del cursor de revisión** (cuatro órdenes).
+* **Sustituye el texto seleccionado en un campo de edición por su traducción.**
+* **Elige un par de idiomas favorito** por su número y **Cambia al siguiente par de idiomas favorito.**
+* **Activa o desactiva la traducción en los dos sentidos.**
+* **Activa o desactiva la traducción automática de lo que se copia al portapapeles.**
+* **Activa o desactiva la traducción de subtítulos.**
+* **Activa o desactiva la vigilancia del objeto del navegador.**
+* **Repasa las últimas traducciones con las cifras.**
+* **Corrige la última traducción.**
+* **Descarga el idioma que falta.**
+* **Abre el asistente de idiomas.**
+* **Activa o desactiva la traducción fija en la línea braille.**
+* **Mide la velocidad de los modelos instalados.**
 * **Muestra las teclas de la capa de órdenes.**
 
 ### Capa de órdenes
@@ -160,9 +199,89 @@ Si asigna una tecla a la capa, no necesita una tecla para cada orden. Pulse la t
 * **N**: alternativas de la última traducción. **Q**: volver a traducirla con más calidad.
 * **G**: OCR y traducción del objeto del navegador. **V**: de la ventana. **Z**: de toda la pantalla. **J**: modo juego.
 * **1**: buscar la palabra en el diccionario. **2**: traducir la página completa. **3**: gestor de diccionarios.
+* **4**: traducir lo último que dijo NVDA. **5**: el objeto del navegador. **6**, **7** y **8**: la palabra, la línea y el párrafo del cursor de revisión.
+* **9**: siguiente par de idiomas favorito. **0**: elegir un favorito; después, su número.
+* **Mayús+S**: sustituir la selección por su traducción. **Mayús+I**: traducción en los dos sentidos.
+* **Mayús+C**: traducir lo que se copie al portapapeles. **Mayús+V**: traducir los subtítulos. **Mayús+O**: vigilar el objeto del navegador.
+* **Mayús+U**: repasar las últimas traducciones con las cifras. **Mayús+E**: corregir la última traducción.
+* **Mayús+A**: asistente de idiomas. **Mayús+D**: descargar el idioma que falta. **Mayús+M**: medir la velocidad de los modelos.
+* **Mayús+B**: traducción fija en la línea braille.
 * **H**: ayuda de la capa: una ventana con una tecla por línea, que se recorre con las flechas o por elementos de lista.
 
 Cualquier otra tecla sale de la capa con el sonido de cierre; pulsar otra vez la tecla de la capa también la cierra.
+
+## Asistente de idiomas
+
+La forma más sencilla de tener los modelos que necesita. Se abre solo la primera vez, si no hay ningún modelo, y después desde Herramientas, XeTranslate, «Asistente de idiomas...», con Mayús+A en la capa de órdenes o con el botón de la pestaña General.
+
+1. **Traducir al** (Alt+T): su idioma.
+2. **¿De qué idiomas quiere traducir?** (Alt+I): marque con Espacio uno o varios. Los que ya tiene dicen «(instalado)».
+3. **Prefiero modelos** (Alt+P): ligeros y rápidos (aconsejado) o de más calidad.
+4. **Se descargará** (Alt+S) dice qué modelos son y cuánto ocupan. Nada se descarga hasta que pulse **Descargar** (Alt+D).
+
+Si no hay un modelo directo de un idioma al suyo, el asistente elige los dos que hacen falta para pasar por el inglés.
+
+**Cuando falta un idioma.** Si aparece un texto en un idioma que no puede traducir, NVDA lo dice una vez por idioma en cada sesión, con el tamaño de lo que falta; con Mayús+D en la capa de órdenes (o la orden «Descarga el idioma que falta») se pregunta y se descarga. En la pestaña «Descargas y actualizaciones» puede elegir que se pregunte directamente o que no se avise. Con textos muy cortos o de idioma dudoso no se avisa.
+
+## Traducir a petición
+
+No hace falta activar la traducción simultánea para usar estas órdenes (entre paréntesis, su tecla en la capa):
+
+* **Lo último que dijo NVDA** (4): sirve para cualquier cosa que NVDA lea, también los mensajes que no se pueden enfocar y las descripciones de imágenes.
+* **El objeto del navegador** (5): su nombre, valor y descripción o, si no tiene, el texto que contiene.
+* **La palabra (6), la línea (7) o el párrafo (8)** donde está el cursor de revisión, sin seleccionar nada.
+* **Sustituir la selección** (Mayús+S): en un campo de edición, cambia el texto seleccionado por su traducción. Escriba en su idioma, seleccione y envíe. Se puede deshacer con Control+Z. Si mientras se traduce cambia la selección, no se toca nada y la traducción queda en el portapapeles.
+
+### En los dos sentidos
+
+Con **Traducir en los dos sentidos** (Mayús+I, o la casilla de la pestaña General), lo que pida traducir y ya esté en su idioma se traduce al **segundo idioma**. Por ejemplo, con destino español y segundo idioma inglés, la misma orden traduce al español un mensaje en inglés y al inglés lo que usted haya escrito. No cambia la traducción simultánea. La orden de sustituir la selección trabaja siempre así.
+
+### Idiomas favoritos
+
+En Opciones, pestaña «Perfiles y copias», botón **Idiomas favoritos**, guarde hasta nueve pares. Después, **0** y su número ponen ese par, y **9** pasa al siguiente. Al pulsar 0, NVDA dice la lista.
+
+### Repasar las últimas traducciones
+
+**Mayús+U** abre el repaso: **1** dice la última traducción, **2** la anterior, y así hasta **0**, la décima. Pulsar dos veces la misma cifra copia esa traducción. Puede pulsar varias cifras seguidas; Escape u otra tecla termina.
+
+## Subtítulos, portapapeles y objetos vigilados
+
+Se activan y desactivan con su orden y duran hasta que las desactive o cierre NVDA. La orden de estado (E) dice cuáles están activas. Las frases se dicen por orden; si se acumulan demasiadas, se saltan las más antiguas.
+
+### Subtítulos
+
+1. Active los subtítulos en el reproductor de la página (en YouTube, la tecla C) y vuelva al documento.
+2. Pulse la tecla de la capa y **Mayús+V**.
+
+NVDA traduce cada frase cuando termina, también con los subtítulos automáticos que aparecen palabra a palabra. Funciona en Chrome, Edge y Firefox mientras la página tiene el foco, con los reproductores de YouTube, Netflix, Prime Video, Disney+, Vimeo y los basados en video.js, JW Player, Shaka, Plyr y otros habituales.
+
+Para **cualquier otro sonido** (un reproductor de vídeo, una videollamada, la radio) use los **subtítulos en directo de Windows 11**: ábralos con Windows+Control+L. La primera vez, Windows pide permiso y descarga el idioma del audio. Con ellos abiertos, Mayús+V traduce lo que transcriben, en cualquier ventana. Si la página muestra subtítulos, tienen prioridad para no decir todo dos veces.
+
+En la pestaña «Subtítulos y portapapeles» puede elegir la fuente, si se dicen con voz, en braille o las dos cosas, cuánto se espera a que una frase termine y cada cuánto se leen. Con «Solo braille» se puede oír el vídeo y leer la traducción en la línea braille.
+
+### Portapapeles
+
+**Mayús+C** traduce solo todo lo que copie, sin más órdenes. Por defecto, solo en la aplicación donde lo activó. Lo que copian los gestores de contraseñas marcado como privado no se lee, ni lo que copia el propio XeTranslate.
+
+### Un objeto
+
+Lleve el navegador de objetos a un chat, un registro o la zona de texto de un juego y pulse **Mayús+O**. A partir de entonces se traduce cada línea nueva que aparezca en él, aunque esté en otra ventana. Mayús+O otra vez termina.
+
+## Traducciones corregidas y paquetes
+
+Cuando una traducción no le guste, pulse **Mayús+E** en la capa de órdenes: se abre el diálogo con el último texto y su traducción. Escriba la correcta y pulse **Guardar corrección** (Alt+G). Desde ese momento se dirá siempre así.
+
+* La corrección vale solo en la aplicación escrita en **Solo en la aplicación**; déjelo vacío para que valga en todas.
+* Si el texto tiene números, vale también con otros: al corregir «Quedan 3 vidas», queda corregido «Quedan 7 vidas». Los números 0 y 1 no se generalizan, porque cambian el plural.
+* Las correcciones se guardan aparte de la memoria de traducciones: no se pierden al cambiar de modelo ni de opciones.
+* En **Mostrar** (Alt+M) puede elegir las traducciones recordadas de cada aplicación, para repasarlas y corregir las que quiera.
+* **Suprimir** en la lista quita una corrección.
+
+**Exportar paquete** guarda en un archivo sus correcciones y términos fijos, los de una aplicación o todos, para dárselos a otra persona: por ejemplo, la traducción cuidada de un juego. **Importar paquete** los añade a los suyos; si coinciden, manda lo importado.
+
+## Medir la velocidad
+
+Herramientas, XeTranslate, «Medir la velocidad de los modelos...» (o Mayús+M) mide cuánto tarda cada modelo instalado en frases como las que dice NVDA, y dice si es ideal, bueno o lento para la voz simultánea. No use el equipo mientras mide. El resultado se puede copiar.
 
 ## Traducir la selección y el portapapeles
 
@@ -189,7 +308,7 @@ Detalles:
 * Para pegar, XeTranslate usa el portapapeles y Control+V, como haría usted. Con la opción «Restaurar el portapapeles después de pegar un texto escrito» (activada por defecto), después vuelve a dejar lo que tenía antes en el portapapeles, si era texto.
 * Si el foco no estaba en un campo de texto, o no se puede volver a él, no se pega nada: la traducción queda en el portapapeles y NVDA lo avisa.
 * Esta traducción traduce siempre lo escrito, aunque crea que ya está en el idioma de destino.
-* Necesita un modelo del idioma en que escribe al idioma de destino: directo (por ejemplo, español → inglés), a través del inglés, o un modelo multilingüe (NLLB-200 o M2M-100) que tenga los dos idiomas.
+* Necesita un modelo del idioma en que escribe al idioma de destino: directo (por ejemplo, español → inglés), a través del inglés, o un modelo multilingüe (NLLB-200, SMaLL-100 o M2M-100) que tenga los dos idiomas.
 
 ## Traducir un archivo
 
@@ -329,7 +448,7 @@ La letra **Y** de la capa (o Herramientas, XeTranslate, «Historial de traduccio
 
 ## Ayuda con Control+H
 
-En cualquier ventana del complemento (opciones y sus pestañas, gestor de modelos, perfiles, glosario, configuración de listas, traducir un archivo, texto largo, escribir traducido, resultado de una traducción, historial, alternativas, diccionarios y la ventana de nueva versión), **Control+H** dice el nombre del control enfocado, para qué sirve, qué cambia si lo modifica y qué valor se aconseja.
+En cualquier ventana del complemento (opciones y sus pestañas, gestor de modelos, perfiles, glosario, configuración de listas, traducir un archivo, texto largo, escribir traducido, resultado de una traducción, historial, alternativas, diccionarios, asistente de idiomas, traducciones corregidas, idiomas favoritos, velocidad de los modelos y la ventana de nueva versión), **Control+H** dice el nombre del control enfocado, para qué sirve, qué cambia si lo modifica y qué valor se aconseja.
 
 ## Listas del complemento
 
@@ -352,7 +471,7 @@ Ventana no modal: puede cerrarla y las descargas continúan.
 ### Filtros
 
 * **Origen** (Alt+O) y **Destino** (Alt+E): idiomas del modelo. Al abrir, el destino es el configurado.
-* **Proveedor** (Alt+P): Todos, Firefox, OPUS-MT, Argos, HPLT, NLLB, M2M100 o el detector de idioma. Los multilingües (NLLB, M2M100 y los modelos de grupo de OPUS-MT) aparecen con todos sus idiomas en los filtros de origen y destino.
+* **Proveedor** (Alt+P): Todos, Firefox, OPUS-MT, Softcatalà, Argos, HPLT, NLLB-200, SMaLL-100, M2M-100 o el detector de idioma. Los multilingües (NLLB-200, SMaLL-100, M2M-100 y los modelos de grupo de OPUS-MT) aparecen con todos sus idiomas en los filtros de origen y destino.
 * **Mostrar** (Alt+M): «Recomendados e instalados» (la mejor opción por par y proveedor; los modelos de grupo de OPUS-MT no se recomiendan), solo instalados, solo disponibles o todos los compatibles (incluye variantes grandes, más lentas, y los modelos de grupo).
 * **Buscar** (Alt+B): filtra mientras escribe por nombre de idioma o identificador.
 
@@ -367,7 +486,7 @@ Ventana no modal: puede cerrarla y las descargas continúan.
 * **Descargar marcados** (Alt+G): descarga e instala los marcados, o el enfocado si no hay marcas. Antes indica el tamaño total.
 * **Quitar marcados** (Alt+Q): borra del disco los instalados marcados, con confirmación.
 * **Cancelar descargas** (Alt+C): detiene todas las descargas en curso (se pueden reanudar después).
-* **Actualizar catálogo** (Alt+U): consulta qué ofrecen Firefox, OPUS-MT, Argos y HPLT (NLLB y M2M100 van incluidos en el complemento, con sus archivos fijados por suma SHA-256).
+* **Actualizar catálogo** (Alt+U): consulta qué ofrecen Firefox, OPUS-MT, Argos, HPLT y Softcatalà (NLLB-200, SMaLL-100 y M2M-100 van incluidos en el complemento, con sus archivos fijados por suma SHA-256).
 * **Información** (Alt+I o Intro): detalles, licencia y atribución del modelo.
 * **Usar como preferido** (Alt+F): fija el modelo para su par cuando hay varios.
 * **Verificar** (Alt+V): comprueba los archivos con sumas SHA-256.
@@ -396,7 +515,8 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». L
 * **Si no se detecta el idioma, suponer**: para textos muy cortos o ambiguos. Por defecto se conserva el original.
 * **Activar la traducción al iniciar NVDA.**
 * **Permitir la conexión a Internet para descargar modelos y diccionarios**: si se desactiva, XeTranslate no usa la red en absoluto.
-* Botones **Gestor de modelos** y **Diccionarios sin conexión**.
+* **Traducir en los dos sentidos los textos que se piden** y **Segundo idioma**: ver «En los dos sentidos».
+* Botones **Asistente de idiomas**, **Gestor de modelos** y **Diccionarios sin conexión**.
 
 ### Pestaña Traducción simultánea
 
@@ -406,6 +526,8 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». L
 * **Cambiar la voz al idioma destino.**
 * **Traducir la lectura continua.**
 * **Mostrar la traducción en braille** (desactivado: el braille queda con el original).
+* **Dejar fija la traducción en braille hasta cambiar de sitio** (desactivado): la traducción se queda en la línea braille en lugar de desaparecer a los pocos segundos. Necesita la opción anterior y que los mensajes en braille estén activados en las opciones de braille de NVDA. También funciona con la voz apagada.
+* **Separar las palabras unidas con guiones bajos antes de traducir** (activado): «guardar_archivo» se traduce como «guardar archivo». Rutas, direcciones y correos no se tocan.
 * **Modo bilingüe**: decir el original y después la traducción.
 * **Traducir solo los mensajes y notificaciones**: traduce los avisos de NVDA y de las aplicaciones y las notificaciones de Windows, y deja en su idioma la navegación por menús, botones y documentos.
 * **Filtro de idiomas** e **Idiomas del filtro**: traducir todos, no traducir nunca los idiomas marcados (por ejemplo, uno que usted entiende) o traducir solo los marcados. Se aplica a la voz simultánea y a la página completa.
@@ -422,6 +544,7 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». L
 * **Sonidos al activar y desactivar y en la capa de órdenes**: también al terminar descargas y traducciones largas, en los errores y al capturar la pantalla para el OCR.
 * **Reproducir un sonido mientras se traduce un texto largo**: si tarda, suena un aviso suave hasta que termina. La traducción simultánea de la voz nunca lo usa.
 * **Aviso sonoro cuando una traducción parece dudosa** (desactivado por defecto).
+* **Al empezar una traducción pedida**: decir «Traduciendo...», solo un sonido o nada.
 
 ### Pestaña Herramientas
 
@@ -432,6 +555,14 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». L
 * **Traducciones que guarda el historial** (100; 0 lo desactiva).
 * **Idioma del reconocimiento de texto (OCR)** e **Intervalo del modo juego** (1500 milisegundos).
 
+### Pestaña Subtítulos y portapapeles
+
+* **Subtítulos que se traducen**: los del vídeo de la página o, si no hay, los subtítulos en directo de Windows; solo los primeros o solo los segundos.
+* **Decir los subtítulos con**: voz y braille, solo voz o solo braille.
+* **Decir también los que ya están en el idioma de destino** (desactivado).
+* **Esperar a que el subtítulo deje de cambiar** (900 milisegundos) y **Leer los subtítulos cada** (400 milisegundos).
+* **Traducir lo que se copie al portapapeles en**: la aplicación donde se activa o todas.
+
 ### Pestaña Motor y memoria
 
 * **Haz de búsqueda** (1 aconsejado: lo más rápido y permite cancelar al instante).
@@ -439,19 +570,23 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». L
 * **Modelos cargados a la vez** (2): más modelos cambian de idioma sin esperas pero usan más memoria.
 * **Entradas de la caché de traducciones** (4000; 0 la desactiva).
 * **Guardar las traducciones de cada aplicación entre sesiones** (activado): los menús y botones que ya se tradujeron se dicen traducidos al instante también después de reiniciar NVDA. Se borra sola al cambiar de modelo, de familia o de glosario.
+* **Reutilizar las traducciones que solo cambian en los números** (activado): después de traducir «3 mensajes nuevos», «7 mensajes nuevos» se dice al instante. No se aplica en idiomas cuyo plural depende de la cifra, como el ruso o el polaco.
 * **Descargar de la memoria los modelos sin uso tras** (15 minutos; 0 = nunca): libera la memoria de los modelos que no se usan; se vuelven a cargar solos al necesitarlos.
 * **Permitir rutas con idioma pivote**: encadenar dos modelos si no hay uno directo.
-* **Familia preferida si hay varias**: Firefox (aconsejada), OPUS-MT, Argos o HPLT. Los multilingües se usan solo si no hay otro modelo.
+* **Familia preferida si hay varias**: Firefox (aconsejada), OPUS-MT, Softcatalà, Argos o HPLT. Los multilingües se usan solo si no hay otro modelo; entre ellos, primero NLLB-200, después SMaLL-100 y después M2M-100.
+* Botón **Medir la velocidad de los modelos**.
 
 ### Pestaña Descargas y actualizaciones
 
 * **Descargas simultáneas** (2).
 * **Avisos de las descargas**: ninguno, al terminar o fallar, o también cada 25 %.
+* **Cuando falte el modelo de un idioma**: no avisar, avisar con la voz una vez por idioma (de fábrica) o preguntar si se descarga.
 * **Buscar actualizaciones del complemento automáticamente** y **Actualizar idiomas y documentación automáticamente**: ver el apartado «Actualizaciones».
 
 ### Pestaña Perfiles y copias
 
-* Botones **Perfiles por aplicación**, **Términos fijos (glosario)**, **Configurar listas y columnas**, **Exportar la configuración** e **Importar la configuración**. Exportar guarda en un archivo JSON todas las opciones, los perfiles, los modelos preferidos y el glosario (no los modelos), para tener una copia o llevarlos a otro equipo; al importar, las opciones que no existan o no sean válidas se ignoran.
+* Botones **Perfiles por aplicación**, **Términos fijos (glosario)**, **Configurar listas y columnas**, **Exportar la configuración** e **Importar la configuración**. Exportar guarda en un archivo JSON todas las opciones, los perfiles, los modelos preferidos, el glosario y las traducciones corregidas (no los modelos), para tener una copia o llevarlos a otro equipo; al importar, las opciones que no existan o no sean válidas se ignoran.
+* Botones **Traducciones corregidas y paquetes** e **Idiomas favoritos**.
 * **Borrar todo rastro de XeTranslate al desinstalarlo** (desactivada por defecto): si está marcada cuando quite el complemento en la tienda de complementos, al reiniciar NVDA no queda nada de XeTranslate: su sección de la configuración de NVDA (nvda.ini y los perfiles de configuración), las teclas que le asignó en Gestos de entrada y la carpeta «xeTranslate» de la configuración de usuario con los modelos, diccionarios, memoria de traducciones y glosario. Al actualizar el complemento nunca se borra nada. Si está desmarcada, todo se conserva y una reinstalación lo encuentra como estaba.
 
 ### Perfiles por aplicación
@@ -466,7 +601,7 @@ Traducciones que tienen prioridad:
 * **Corregir palabras en la traducción**: cambia una palabra dentro de cualquier traducción.
 * **Respetar el término dentro de las frases**: protege una palabra o nombre al traducir (por ejemplo, el nombre de un programa o de una marca) y lo pone como usted indique, sin estropear el resto de la frase.
 
-Cada entrada indica el idioma de origen (o «Cualquiera»), el de destino y si distingue mayúsculas. **Importar** admite JSON o texto tabulado (origen, destino, original, traducción).
+Cada entrada indica el idioma de origen (o «Cualquiera»), el de destino y si distingue mayúsculas. **Importar** admite JSON o texto tabulado (origen, destino, original, traducción). Con **Solo en la aplicación**, el término vale únicamente en ella; vacío, en todas.
 
 ### Configurar listas y columnas
 
@@ -479,20 +614,20 @@ Cuando NVDA va a hablar, XeTranslate recibe el texto antes que el sintetizador. 
 
 Nunca se traducen los campos de contraseña, el deletreo letra a letra, la propia interfaz de NVDA y sus complementos, nada en el escritorio seguro ni nada mientras Windows está bloqueado (pantalla de bloqueo).
 
-Con la voz de NVDA desactivada o en modo pitidos no se traduce nada, porque NVDA no lo diría. En el modo de voz «a petición», NVDA solo habla con las órdenes que lo piden (por ejemplo, decir el título); entonces XeTranslate espera la traducción como mucho un segundo y medio y, si no llega a tiempo, se dice el original. Las órdenes de XeTranslate que solo sirven para decir algo (estado, repetir el original o la traducción, detectar el idioma y copiar la última traducción) hablan también en ese modo.
+Con la voz de NVDA desactivada o en modo pitidos no se traduce nada, porque NVDA no lo diría, salvo que tenga activado «Mostrar la traducción en braille»: entonces la traducción se muestra en la línea braille. En el modo de voz «a petición», NVDA solo habla con las órdenes que lo piden (por ejemplo, decir el título); entonces XeTranslate espera la traducción como mucho un segundo y medio y, si no llega a tiempo, se dice el original. Las órdenes de XeTranslate que solo sirven para decir algo (estado, repetir el original o la traducción, detectar el idioma y copiar la última traducción) hablan también en ese modo.
 
 ## Dónde se guardan los datos
 
-Los modelos, el catálogo, el glosario, los diccionarios y la memoria de traducciones por aplicación (subcarpeta «cache») se guardan en la carpeta de configuración de NVDA, subcarpeta «xeTranslate» (en una copia portátil, dentro de su carpeta de configuración). No se pierden al actualizar el complemento. Al desinstalarlo, esa carpeta se conserva, salvo que haya marcado «Borrar todo rastro de XeTranslate al desinstalarlo» en la pestaña «Perfiles y copias»: entonces se borran también la carpeta, la configuración y los gestos del complemento.
+Los modelos, el catálogo, el glosario, las traducciones corregidas («correcciones.json»), los diccionarios y la memoria de traducciones por aplicación (subcarpeta «cache») se guardan en la carpeta de configuración de NVDA, subcarpeta «xeTranslate» (en una copia portátil, dentro de su carpeta de configuración). No se pierden al actualizar el complemento. Al desinstalarlo, esa carpeta se conserva, salvo que haya marcado «Borrar todo rastro de XeTranslate al desinstalarlo» en la pestaña «Perfiles y copias»: entonces se borran también la carpeta, la configuración y los gestos del complemento.
 
 ## Idioma de la interfaz
 
-El complemento usa el idioma de NVDA: español, inglés o turco (traducción de Umut KORKMAZ). Para traducirlo a otro idioma, use la plantilla `xeTranslate.pot` del repositorio con Poedit (ver docs/Traducciones.md en el proyecto).
+El complemento usa el idioma de NVDA: español, inglés o turco (traducción de Umut KORKMAZ). Si no hay traducción al idioma de NVDA, sale en inglés (en español si NVDA está en catalán, gallego, euskera, aragonés o asturiano). Para traducirlo a otro idioma, use la plantilla `xeTranslate.pot` del repositorio con Poedit (ver docs/Traducciones.md en el proyecto).
 
 ## Privacidad
 
 * La traducción y la detección son completamente locales.
-* Solo «Actualizar catálogo», las descargas y las actualizaciones conectan con los servidores oficiales de los proveedores (Mozilla, Universidad de Helsinki, Argos, Hugging Face para HPLT, NLLB y M2M100, FreeDict, GitHub y Facebook para fastText), siempre por HTTPS y nunca con su texto. Los archivos se comprueban con sumas SHA-256 (SHA-512 en FreeDict).
+* Solo «Actualizar catálogo», las descargas y las actualizaciones conectan con los servidores oficiales de los proveedores (Mozilla, Universidad de Helsinki, Argos, Hugging Face para HPLT, Softcatalà, NLLB-200, SMaLL-100, M2M-100 y los OPUS-MT «tiny», FreeDict, GitHub y Facebook para fastText), siempre por HTTPS y nunca con su texto. Los archivos se comprueban con sumas SHA-256 (SHA-512 en FreeDict).
 * El reconocimiento de texto usa el OCR de Windows, también sin conexión.
 * El historial vive solo en memoria. La memoria de traducciones por aplicación se guarda en su equipo (se puede desactivar en «Motor y memoria»); nunca sale de él.
 
@@ -508,6 +643,9 @@ Los modelos no se incluyen; se descargan desde sus autores:
 * HPLT: CC-BY 4.0 (proyecto HPLT, financiado por la Unión Europea).
 * NLLB-200 (Meta): CC-BY-NC 4.0, solo para uso no comercial.
 * M2M-100 (Meta): MIT.
+* OPUS-MT «tiny» de Hugging Face: CC-BY 4.0 o Apache-2.0, según el modelo.
+* Softcatalà: MIT (los datos con los que se entrenaron tienen sus propias licencias, citadas en su proyecto).
+* SMaLL-100 (Alireza Mohammadshahi y otros, a partir de M2M-100 de Meta): MIT.
 * Diccionarios FreeDict: cada uno con su licencia libre (normalmente GPL), guardada en su carpeta.
 * fastText lid.176: CC BY-SA 3.0 (Facebook AI Research).
 
@@ -522,8 +660,11 @@ Los sonidos nuevos son de OpenGameArt con licencia CC0 (dominio público); el de
 * **El OCR dice que no está disponible**: instale un idioma con reconocimiento de texto en Windows (Configuración, Hora e idioma, Idioma, opciones del idioma).
 * **La letra 1 dice que no hay diccionario**: instale el de sus idiomas en «Diccionarios sin conexión». Con origen automático, la palabra puede detectarse en otro idioma: elija un idioma de origen fijo o seleccione más texto.
 * **Escribir traducido no pega nada**: compruebe que el foco estaba en un campo de texto antes de abrir el diálogo. Si no lo estaba, la traducción queda en el portapapeles y puede pegarla con Control+V.
-* **Un modelo aparece como «No compatible»**: los OPUS-MT «tiny» usan un decodificador que CTranslate2 no admite (unos 55 modelos). Elija otro modelo para el par (normalmente hay uno de Firefox, OPUS-MT o HPLT) o un modelo multilingüe.
+* **Un modelo aparece como «No compatible»**: usa una arquitectura que el núcleo no admite. Elija otro modelo para el par o un modelo multilingüe. Los OPUS-MT «tiny», que antes salían así, funcionan desde la versión 1.1.3.
+* **Los subtítulos no se traducen**: compruebe que están activados en el reproductor, que el foco está en la página y que hay un modelo de su idioma. En aplicaciones que no son un navegador use los subtítulos en directo de Windows (Windows+Control+L).
+* **La traducción no sale en la línea braille**: active «Mostrar la traducción en braille» y, en las opciones de braille de NVDA, «Mostrar mensajes».
+* **Una traducción se dice mal siempre**: corríjala con Mayús+E en la capa de órdenes.
 * **Una descarga falla**: sitúese en ella, pulse Detalle del error y siga la indicación; casi siempre basta con Reanudar.
-* **NVDA va lento o usa mucha memoria**: use modelos de Firefox, reduzca «Modelos cargados a la vez», evite las variantes «big» y deje NLLB-200 y M2M-100 para los pares que no tengan otro modelo (cada uno ocupa unos 500 a 650 MB de memoria). La opción «Descargar de la memoria los modelos sin uso» libera la memoria cuando no se usan.
+* **NVDA va lento o usa mucha memoria**: use modelos de Firefox, reduzca «Modelos cargados a la vez», evite las variantes «big» y deje NLLB-200, SMaLL-100 y M2M-100 para los pares que no tengan otro modelo (cada uno ocupa entre 350 y 650 MB de memoria). La opción «Descargar de la memoria los modelos sin uso» libera la memoria cuando no se usan.
 * **La primera frase tarda tras un rato sin traducir**: el modelo se había descargado de la memoria por no usarse; se vuelve a cargar solo. Puede ponerlo a 0 en «Motor y memoria» para mantenerlo siempre cargado.
 * **Si NVDA dejase de responder**: reinícielo sin complementos (menú Salir, «Reiniciar con complementos desactivados», o mantenga pulsada Mayúsculas al iniciar NVDA) y desactive XeTranslate en la tienda de complementos.

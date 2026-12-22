@@ -1,4 +1,4 @@
-# API C de XeTranslate.dll (ABI 1, versión 1.1.0)
+# API C de XeTranslate.dll (ABI 1, versión 1.1.3)
 
 Cabecera: `include/XeTranslate.h`. Cliente Python de referencia: `python/xetranslate.py` (ctypes, solo biblioteca estándar; cada función de la DLL tiene su método, indicado entre paréntesis en cada apartado).
 
@@ -111,20 +111,20 @@ xt_destroy(h);               /* fase 2: espera a los hilos internos y libera */
 ```
 
 * `xt_abi_version()`: devuelve `XT_ABI_VERSION`.
-* `xt_version_string()` (Python: `version`): cadena estática, no se libera. Ejemplo: `XeTranslate 1.1.0 (CTranslate2 4.9.4 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64`.
+* `xt_version_string()` (Python: `version`): cadena estática, no se libera. Ejemplo: `XeTranslate 1.1.3 (CTranslate2 4.9.4 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64`.
 * `xt_create(&opciones, &h)`: rápido; no carga modelos ni usa la red. `flags` y `reserved` están reservados: déjelos a 0. Errores: `XT_E_ABI` si `struct_size` es menor que el de la estructura o `abi_version` no coincide; `XT_E_INVALID_ARG` si falta `data_dir` o no es una ruta absoluta; `XT_E_IO` si la carpeta no se puede crear.
 * `xt_shutdown(h, &inactiva)` (Python: `shutdown`) y `xt_destroy(h)` (Python: `close`): apagado en dos fases. Tras `xt_shutdown`, las funciones que aceptan trabajo devuelven `XT_E_SHUTDOWN`.
 * `xt_free_buffer(ptr)`: libera cualquier búfer de salida. Acepta `NULL`.
 * `xt_capabilities(h, &json)` (Python: `capabilities`):
 
 ```json
-{"schema":1, "version":"1.1.0", "abi_version":1, "arch":"x64", "async":true, "thread_safe":true,
+{"schema":1, "version":"1.1.3", "abi_version":1, "arch":"x64", "async":true, "thread_safe":true,
  "cpu":{"brand":"...", "logical_processors":24, "sse4_1":true, "sse4_2":true, "avx":true, "avx2":true, "fma":true,
         "avx512f":false, "avx512bw":false, "avx512_vnni":false, "avx_vnni":true},
  "cpu_supported":true, "memory_total_mb":32000, "memory_available_mb":20000, "data_dir":"...",
  "network_enabled":false, "engines":["ctranslate2","marian"],
- "providers":["firefox","opusmt","argos","hplt","nllb","m2m100","fasttext"],
- "families":["firefox","opusmt","argos","hplt","nllb","m2m100"],
+ "providers":["firefox","softcatala","opusmt","argos","hplt","nllb","small100","m2m100","fasttext"],
+ "families":["firefox","softcatala","opusmt","argos","hplt","nllb","small100","m2m100"],
  "detector":{"builtin":true, "fasttext_loaded":false}}
 ```
 
@@ -146,7 +146,7 @@ xt_destroy(h);               /* fase 2: espera a los hilos internos y libera */
 | cache_entries | entero | 4000 | 0-200000 | caché LRU de traducciones en memoria (0 = sin caché) |
 | pivot_enabled | bool | true | | permite rutas de dos etapas |
 | pivot_language | idioma | "en" | | idioma pivote preferido |
-| family_preference | lista | ["firefox","opusmt","argos","hplt","nllb","m2m100"] | | orden de preferencia entre familias cuando hay varios modelos para un par |
+| family_preference | lista | ["firefox","softcatala","opusmt","argos","hplt","nllb","small100","m2m100"] | | orden de preferencia entre familias cuando hay varios modelos para un par |
 | preferred_models | objeto | {} | | `{"en>es":"opusmt:eng-spa/..."}`: modelo fijo por par, sin sustituciones silenciosas; los códigos se normalizan (`"eng>spa"` se guarda como `"en>es"`) |
 | blocked_models | lista | [] | | modelos que nunca se usan |
 | detect_threshold | real | 0.45 | 0-1 | confianza mínima de la detección |
@@ -161,13 +161,15 @@ xt_destroy(h);               /* fase 2: espera a los hilos internos y libera */
 
 * `xt_catalog_refresh(h, opciones, &tarea)` (Python: `catalog_refresh(probe=True)`): tarea asíncrona (`kind = "catalog"`) que descarga los índices de los proveedores:
   * Firefox: Mozilla Remote Settings `translations-models-v2`; por par y arquitectura se elige la versión completa más alta y se descartan los modelos solo para Android. Cada entrada lleva `files` con URL, tamaño y SHA-256 comprimido y descomprimido.
-  * OPUS-MT: Tatoeba-Challenge `released-models.txt`, incluidos los modelos de grupo (con `*` en un lado, `group` y `name`).
+  * OPUS-MT: Tatoeba-Challenge `released-models.txt`, incluidos los modelos de grupo (con `*` en un lado, `group` y `name`). Desde la 1.1.3, además los «tiny» de Hugging Face (`models?author=Helsinki-NLP&search=tiny`; se omiten los que no publican licencia) y los «tiny» con decodificador SSRU de `released-models.txt`, que antes salían como incompatibles.
+  * Softcatalà (1.1.3): API de Hugging Face (`models?author=softcatala&search=translate-`), 20 pares con el catalán.
+  * Un proveedor que falle no impide actualizar los demás.
   * Argos: `argospm-index/index.json`. Con `{"probe":true}` (por defecto) se lee el directorio central de cada ZIP con una petición `Range` para conocer el tamaño y el tokenizador sin descargarlo.
   * HPLT: API de Hugging Face (`models?author=HPLT&search=translate-`).
-  * NLLB-200 y M2M-100: entradas integradas en la DLL, con revisión de Hugging Face y SHA-256 fijados por archivo.
+  * NLLB-200, SMaLL-100 (1.1.3) y M2M-100: entradas integradas en la DLL, con revisión de Hugging Face y SHA-256 fijados por archivo.
   * fastText `lid.176`: entrada integrada.
   Si falla, se conserva el catálogo anterior. Las entradas de modelos ya instalados no se pierden aunque el proveedor las retire.
-* `xt_catalog_list(h, filtro, &json)` (Python: `catalog_list(**filtro)`): filtro opcional `{"provider":"opusmt","src":"en","tgt":"es","installed":true,"compatible":true}` (todas las claves son opcionales; `compatible: true` oculta los incompatibles). Devuelve `{"schema":1,"updated":"2026-12-22T08:48:38Z","entries":[...]}`. Cada entrada: `id, provider, family, engine, src, tgt, src_name, tgt_name, version, variant, url, license, notes, tokenizer, compatibility (compatible | incompatible | desconocida), reason, size, sha256, chrf, bleu, date, builtin, installed, downloading`, y según el caso `files` (Firefox, NLLB, M2M-100), `name` y `group` (modelos de grupo), `src_langs`/`tgt_langs` (multilingües instalados).
+* `xt_catalog_list(h, filtro, &json)` (Python: `catalog_list(**filtro)`): filtro opcional `{"provider":"opusmt","src":"en","tgt":"es","installed":true,"compatible":true}` (todas las claves son opcionales; `compatible: true` oculta los incompatibles). Devuelve `{"schema":1,"updated":"2026-12-22T08:48:38Z","entries":[...]}`. Cada entrada: `id, provider, family, engine, src, tgt, src_name, tgt_name, version, variant, url, license, notes, tokenizer, compatibility (compatible | incompatible | desconocida), reason, size, sha256, chrf, bleu, date, builtin, installed, downloading`, y según el caso `files` (Firefox, NLLB, SMaLL-100, M2M-100), `name` y `group` (modelos de grupo), `src_langs`/`tgt_langs` (multilingües instalados).
 * `xt_language_list(h, &json)` (Python: `languages`): `{"schema":1,"languages":[{"code","name","name_en","iso3","script","available_as_source","available_as_target","installed_as_source","installed_as_target"}]}`. Incluye los idiomas de los modelos multilingües instalados. `*` nunca aparece como idioma.
 * `xt_pair_list(h, &json)` (Python: `pairs`): `{"schema":1,"pairs":[{"src","tgt","src_name","tgt_name","available","installed","families":[...]}]}`. Solo pares de modelos bilingües; los multilingües y los de grupo se ven en `xt_language_list`.
 * `xt_model_info(h, id, &json)` (Python: `model_info`): `{"schema":1,"id","installed","loaded","path","size_on_disk","catalog":{entrada del catálogo},"manifest":{manifiesto instalado}}`. `XT_E_NOT_FOUND` si el modelo no está ni en el catálogo ni instalado.
@@ -184,7 +186,9 @@ Instalación según el proveedor:
 
 * Firefox: cada archivo se descarga, se comprueba con el SHA-256 publicado por Mozilla, se descomprime con zstd (con límite de tamaño) y se vuelve a comprobar; manifiesto con `engine: "marian"`, `model_file`, `shortlist` y `tokenizer`.
 * OPUS-MT, Argos y HPLT: descarga a `.part` con reanudación (`Range` + `If-Range` con ETag), SHA-256 de la descarga (HPLT: el SHA-256 LFS de Hugging Face), extracción segura (sin rutas absolutas, `..`, enlaces ni ejecutables; nunca los `.pt` de Stanza) y preparación: Argos se copia; OPUS-MT y HPLT se convierten de Marian a CTranslate2 int8 con el conversor nativo. En los OPUS-MT de grupo, los idiomas de destino se leen de los tokens `>>xxx<<` del vocabulario (o del README).
-* NLLB-200 y M2M-100: cada archivo se descarga de la revisión fijada de Hugging Face y se comprueban su tamaño y su SHA-256; los idiomas se leen del vocabulario (`lang_tokens`).
+* NLLB-200, SMaLL-100 y M2M-100: cada archivo se descarga de la revisión fijada de Hugging Face y se comprueban su tamaño y su SHA-256; los idiomas se leen del vocabulario (`lang_tokens`).
+* Softcatalà y OPUS-MT «tiny» de Hugging Face (1.1.3): se pregunta la revisión actual del repositorio y cada archivo se descarga de esa revisión, comprobando el tamaño y, en los archivos LFS (los pesos), el SHA-256 que publica Hugging Face. Softcatalà ya viene en formato CTranslate2; los «tiny» se convierten a CTranslate2 int8 al instalar.
+* OPUS-MT «tiny» con SSRU (1.1.3): el `.npz` se cuantiza a int8 en el formato binario de Marian y lo ejecuta el motor Marian propio (`engine: "marian"`), igual que los de Firefox.
 * En todos: inventario con SHA-256 por archivo, **prueba de carga y traducción en una instancia temporal del motor**, y activación atómica, conservando la versión anterior hasta el final y con recuperación tras un cierre abrupto.
 
 ## 7. Tareas
@@ -236,7 +240,7 @@ Las tareas (catálogo, descargas, instalaciones, exportaciones, importaciones) c
 
   `potential_loss`: `"ninguna"` en una ruta directa, o un aviso de posible pérdida de matices en una ruta de dos etapas.
 
-  Prioridad: modelo preferido del usuario; coincidencia exacta de código; modelo bilingüe por preferencia de familia; variante base (más rápida); chrF. Si no hay modelo bilingüe, un modelo multilingüe directo (NLLB-200, M2M-100, OPUS-MT de grupo) antes que un pivote. Sin ruta directa, pivote de dos etapas (primero el idioma pivote configurado), sin ciclos. Errores: `XT_E_UNKNOWN_LANG`, `XT_E_NO_PAIR`.
+  Prioridad: modelo preferido del usuario; coincidencia exacta de código; modelo bilingüe por preferencia de familia; variante base (más rápida); chrF. Si no hay modelo bilingüe, un modelo multilingüe directo (NLLB-200, SMaLL-100, M2M-100, OPUS-MT de grupo) antes que un pivote. Sin ruta directa, pivote de dos etapas (primero el idioma pivote configurado), sin ciclos. Errores: `XT_E_UNKNOWN_LANG`, `XT_E_NO_PAIR`.
 * `xt_get_active_model(h, src, tgt, &json)` (Python: `active_model`): la ruta que se usaría, como `xt_resolve_route`, con `loaded` (si sus modelos están en memoria).
 * `xt_load(h, src, tgt)` (Python: `load`): carga en memoria los modelos de la ruta (calentamiento). No usa red.
 * `xt_unload(h, id)` (Python: `unload`): descarga de la memoria un modelo; con `NULL` o `""`, todos. Los trabajos en curso terminan con su referencia.
@@ -247,7 +251,7 @@ Las tareas (catálogo, descargas, instalaciones, exportaciones, importaciones) c
 
 * `src`: `"auto"`, un idioma, o una lista priorizada `"auto:en,fr"` (candidatos de la detección). `tgt`: un idioma. Los códigos se normalizan (BCP 47 o ISO 639-3: `"eng"` es `"en"`, `"pt-BR"` se reconoce).
 * `xt_translate(h, texto, lon, src, tgt, banderas, &texto_out, &info)` (Python: `translate`, `translate_info`): síncrona. `info` es opcional (`NULL` si no se quiere) y tiene la forma `{"schema":1,"items":[item],"ms"}`.
-* `xt_translate_with_model(h, id, texto, lon, banderas, &texto_out, &info)` (Python: `translate_with_model`): fija el modelo, sin sustituciones; usa sus idiomas.
+* `xt_translate_with_model(h, id, texto, lon, banderas, &texto_out, &info)` (Python: `translate_with_model`): fija el modelo, sin sustituciones; usa sus idiomas. Con un modelo multilingüe o de grupo hay que decir el par: `"small100:330M@int8|en>es"` (desde la 1.1.3).
 * `xt_translate_async(h, textos, lons, n, src, tgt, banderas, prioridad, grupo, &trabajo)` (Python: `translate_async`, que devuelve un objeto con `poll`, `wait`, `result`, `texts`, `cancel` y `release`): hasta 4096 textos; las entradas se copian antes de volver. `grupo` es una etiqueta del cliente para cancelar en bloque (por ejemplo, una generación de voz; -1 si no se usa).
 * `xt_poll(h, trabajo, &estado)`: consulta sin bloquear.
 * `xt_wait(h, trabajo, ms, &estado)`: espera hasta `ms` (0 = no esperar). Si el trabajo no termina devuelve `XT_E_TIMEOUT` con el estado actual en `estado`.
@@ -344,14 +348,21 @@ Identificadores de modelo (estables):
 | Argos | `argos:<src>-<tgt>@<versión>` | `argos:en-es@1.0` |
 | HPLT | `hplt:<src>-<tgt>@<versión>-hplt_opus` | `hplt:en-eu@v2.0-hplt_opus` |
 | NLLB-200 | `nllb:<versión>@<variante>` | `nllb:200-distilled-600M@int8` |
+| SMaLL-100 | `small100:<versión>@<variante>` | `small100:330M@int8` |
 | M2M-100 | `m2m100:<versión>@<variante>` | `m2m100:418M@int8` |
+| OPUS-MT «tiny» de Hugging Face | `opusmt:hf/<repositorio>` | `opusmt:hf/opus-mt_tiny_eng-spa` |
+| Softcatalà | `softcatala:<src>-<tgt>` (códigos del repositorio) | `softcatala:eng-cat` |
 | fastText | `fasttext:lid.176` | `fasttext:lid.176` |
 
 Manifiesto de un modelo instalado (`manifest.json`, también en `xt_installed_list` y `xt_model_info`). Campos comunes: `id, provider, family, engine (ctranslate2 | marian | fasttext), src, tgt, src_name, tgt_name, version, variant, license, source_url, installed_at, size_on_disk, download_size, downloaded_files, files {ruta: {size, sha256}}, tokenizer {type, source, target}, test_load_ms`. Según el motor:
 
-* CTranslate2: `ct2_dir`, `compute_type`, `architecture`, `parameters`, `shared_vocabulary`, `preprocess` (`opusmt`, `argos`...), `converted_by` (modelos convertidos por la DLL), `revision` (HPLT, NLLB, M2M-100).
-* Marian (Firefox): `model_file`, `shortlist`.
-* Multilingües (versión 1.1): `multilingual` (`nllb`, `m2m100` o `marian` para los OPUS-MT de grupo), `src_langs` y `tgt_langs` (cuando `src` o `tgt` es `*`), `lang_tokens` (código canónico → token del modelo, por ejemplo `"es":"spa_Latn"`), `unknown_languages` (tokens del vocabulario sin idioma conocido en la tabla de la DLL) y `name`. NLLB-200 y M2M-100 reciben el token del idioma de origen al principio y `target_prefix` con el de destino; los OPUS-MT de grupo, `>>xxx<<` al principio del texto. Al traducir con un multilingüe, cada etapa de la ruta lleva sus idiomas concretos.
+* CTranslate2: `ct2_dir`, `compute_type`, `architecture`, `parameters`, `shared_vocabulary`, `preprocess` (`opusmt`, `argos`...), `converted_by` (modelos convertidos por la DLL), `revision` (HPLT, NLLB, SMaLL-100, M2M-100, Softcatalà, OPUS-MT «tiny»).
+* Marian (Firefox y OPUS-MT «tiny» con SSRU): `model_file`, `shortlist` (Firefox).
+* Multilingües (versión 1.1): `multilingual` (`nllb`, `m2m100`, `small100` o `marian` para los OPUS-MT de grupo), `src_langs` y `tgt_langs` (cuando `src` o `tgt` es `*`), `lang_tokens` (código canónico → token del modelo, por ejemplo `"es":"spa_Latn"`), `unknown_languages` (tokens del vocabulario sin idioma conocido en la tabla de la DLL) y `name`. NLLB-200 y M2M-100 reciben el token del idioma de origen al principio y `target_prefix` con el de destino; los OPUS-MT de grupo, `>>xxx<<` al principio del texto. Al traducir con un multilingüe, cada etapa de la ruta lleva sus idiomas concretos.
+
+SMaLL-100 recibe el símbolo del idioma de **destino** en la entrada y no lleva prefijo en la salida.
+
+Mapa de vocabulario (1.1.3): al instalar o cargar un modelo multilingüe con símbolos de idioma, la DLL escribe `vmap.txt` en su carpeta. Si el origen y el destino se escriben en letra latina, el motor solo puntúa las piezas que pueden aparecer, lo que acelera la traducción. Si falta el archivo, el modelo funciona igual, más despacio.
 
 ## 14. Ejemplo completo en C
 

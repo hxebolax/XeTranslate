@@ -2002,7 +2002,7 @@ msgstr "Çevi&ri:"
 
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:659
 msgid "&Modo:"
-msgstr "Ki&p:"
+msgstr "K&ip:"
 
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:660
 msgid "Sustituir el texto completo antes de traducir"

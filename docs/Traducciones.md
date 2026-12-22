@@ -13,7 +13,7 @@ Idiomas disponibles: español (base), inglés (`en`) y turco (`tr`, de Umut KORK
 Antes de publicar una versión, compruebe cada idioma:
 
 * `msgfmt --check` sin errores y todas las cadenas traducidas frente a la plantilla (incluida `nvda/buildVars.py`: resumen, descripción y novedades del manifiesto).
-* Las letras de acceso sin repetir en ninguna ventana: `XT_IDIOMA=<idioma> python tests/python/test_dialogos_wx.py` las revisa (en idiomas distintos del español y el inglés fallan además las comprobaciones de textos concretos, que se pueden ignorar).
+* Las letras de acceso sin repetir en ninguna ventana: `XT_IDIOMA=<idioma> python tests/python/test_dialogos_wx.py` las revisa (en idiomas distintos del español, el inglés y el turco fallan además las comprobaciones de textos concretos, que se pueden ignorar).
 * El manual con los mismos apartados que el español y las letras de acceso de su idioma.
 
 Los nombres de idiomas se muestran con `languageHandler.getLanguageDescription` de NVDA, así que salen automáticamente en el idioma de la interfaz de NVDA.

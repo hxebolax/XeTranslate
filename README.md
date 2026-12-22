@@ -2,7 +2,7 @@
 
 **Traducción simultánea y sin conexión para el lector de pantalla NVDA.**
 
-XeTranslate traduce en tiempo real todo lo que NVDA dice (menús, diálogos, páginas web, documentos, juegos) con modelos neuronales que se ejecutan en su propio ordenador: más de 2000 modelos de seis familias, para más de 200 idiomas. No envía su texto a ningún servidor y, una vez descargados los idiomas, funciona sin Internet.
+XeTranslate traduce en tiempo real todo lo que NVDA dice (menús, diálogos, páginas web, documentos, juegos) con modelos neuronales que se ejecutan en su propio ordenador: más de 2000 modelos de ocho familias, para más de 200 idiomas. No envía su texto a ningún servidor y, una vez descargados los idiomas, funciona sin Internet.
 
 Además traduce la selección, el portapapeles, lo que usted escribe, archivos y carpetas completos (también PDF e imágenes), páginas web enteras y el texto de la pantalla que NVDA no puede leer (con el reconocimiento de texto de Windows), y consulta diccionarios sin conexión.
 
@@ -11,6 +11,22 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 * Requisitos: Windows 10 u 11 de 64 bits y NVDA 2026.1 o 2027.1 de 64 bits.
 
 ---
+
+## Novedades de la versión 1.1.3
+
+* **Traducir a petición sin activar nada**: lo último que dijo NVDA, el objeto del navegador y la palabra, la línea o el párrafo del cursor de revisión.
+* **Traducción en los dos sentidos** y **sustituir la selección**: una sola orden traduce a su idioma lo que recibe y al otro lo que usted escribe, y puede cambiar en el propio campo el texto seleccionado por su traducción.
+* **Idiomas favoritos**: hasta nueve pares de idiomas que se ponen con un número.
+* **Subtítulos**: traduce los de los vídeos de la web (YouTube, Netflix, Prime Video, Vimeo...) y los subtítulos en directo de Windows 11, con voz, braille o los dos.
+* **Vigilar el portapapeles** o **un objeto**: traduce solo lo que copie, o el texto nuevo que aparezca en un chat, un registro o un juego.
+* **Traducciones corregidas**: corrija una traducción para siempre, en todas las aplicaciones o solo en una, y compártalas en paquetes. El glosario también admite términos para una sola aplicación.
+* **Asistente de idiomas**: elija de qué idiomas quiere traducir y descargue lo necesario sin conocer los modelos. Además, NVDA puede avisar cuando falta el modelo de un idioma.
+* **Modelos nuevos**: SMaLL-100 (100 idiomas, más ligero y rápido que M2M-100, que se mantiene), Softcatalà (catalán con diez idiomas) y los «tiny» de OPUS-MT, varias veces más rápidos que los normales.
+* **Medir la velocidad** de los modelos en su equipo.
+* **Braille**: la traducción puede quedarse fija en la línea braille.
+* **Repasar las últimas traducciones** con las cifras y copiarlas.
+* Las traducciones que solo cambian en los números se reutilizan al instante, las palabras unidas con guiones bajos se separan antes de traducir, y el aviso «Traduciendo...» puede ser un sonido o nada.
+* La interfaz sale en inglés, en lugar de en español, si no hay traducción al idioma de NVDA.
 
 ## Novedades de la versión 1.1.2
 
@@ -58,11 +74,13 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 
 **Modelos de idioma**
 
-* Seis familias, que se pueden combinar:
+* Ocho familias, que se pueden combinar:
   * **Firefox Translations** (Mozilla): unos 120 modelos (115 pares de 59 idiomas, todos con el inglés), los más rápidos y ligeros.
-  * **OPUS-MT** (Universidad de Helsinki): unos 1000 modelos bilingües (más de 600 pares de 97 idiomas) y unos 550 modelos de grupo (por ejemplo inglés → lenguas romances).
+  * **OPUS-MT** (Universidad de Helsinki): unos 1000 modelos bilingües (más de 600 pares de 104 idiomas; 81 son «tiny», mucho más rápidos) y unos 550 modelos de grupo (por ejemplo inglés → lenguas romances).
   * **Argos Translate**: 100 pares de 50 idiomas.
   * **HPLT**: unos 260 modelos (101 pares de 52 idiomas), muchos de idiomas con pocos recursos.
+  * **Softcatalà**: 20 modelos entre el catalán y otros diez idiomas (MIT).
+  * **SMaLL-100** (100 idiomas, MIT): multilingüe, más ligero y rápido que M2M-100.
   * **NLLB-200** (200 idiomas, licencia no comercial) y **M2M-100** (100 idiomas, MIT) de Meta: traducción directa entre cualquier par, sin pasar por el inglés.
 * Si no hay un modelo directo, XeTranslate encadena dos a través del inglés (francés → inglés → español), o usa un modelo multilingüe si está instalado.
 * Detección de idioma integrada, y un detector opcional de 176 idiomas (fastText, 1 MB).
@@ -70,13 +88,16 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 
 **Más allá de la voz**
 
+* Traducción a petición de lo último que dijo NVDA, del objeto del navegador y de la palabra, línea o párrafo de revisión, sin activar la traducción simultánea y también en los dos sentidos.
+* Subtítulos de los vídeos de la web y subtítulos en directo de Windows 11, con voz, braille o los dos; vigilancia del portapapeles y de un objeto.
 * Reconocimiento de texto (OCR de Windows) y traducción del objeto del navegador, la ventana o la pantalla, y modo juego.
 * Diccionarios bilingües sin conexión (FreeDict, unos 350).
 * Traducción de la página completa del modo exploración, conservando títulos y listas.
 * Traducción de archivos (67 extensiones, también PDF, imágenes y carpetas enteras) con comparación lado a lado; en los .po se respetan marcadores, letras de acceso y formas plurales, validado con `msgfmt --check`.
 
-**Gestor de modelos**
+**Gestor de modelos y asistente de idiomas**
 
+* Asistente que elige y descarga los modelos según los idiomas que marque, aviso cuando falta uno y medida de la velocidad en su equipo.
 * Catálogo filtrable por idioma de origen y de destino, proveedor y texto, con modelos recomendados.
 * Lista con casillas: Espacio marca y Control+A marca todo; las descargas y eliminaciones se hacen por lotes.
 * Descargas con progreso, velocidad y tiempo restante, que se pueden **pausar, reanudar y cancelar**. Una descarga interrumpida continúa donde se quedó.
@@ -88,8 +109,8 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 
 * Todas las listas se recorren también por columnas (flechas izquierda y derecha, o Control+1 a 9). Usted elige qué se dice: número de fila, nombre de la columna y contenido. Las columnas visibles del gestor y su orden se configuran y se guardan.
 * **Control+H** en cualquier control de cualquier ventana del complemento explica para qué sirve, qué cambia y qué se aconseja.
-* Opciones ordenadas en ocho pestañas dentro de las opciones de NVDA, con letras de acceso únicas en cada pestaña (comprobado automáticamente en español y en inglés).
-* Sin teclas asignadas de fábrica: cada usuario elige las suyas en Gestos de entrada (el menú del complemento tiene un acceso directo). Una capa de órdenes con letras permite, con una sola tecla asignada, cambiar idiomas, repetir el original, traducir la selección o el portapapeles, el modo bilingüe, el historial, las alternativas, el OCR, el diccionario, la página completa, consultar el estado y más.
+* Opciones ordenadas en nueve pestañas dentro de las opciones de NVDA, con letras de acceso únicas en cada pestaña (comprobado automáticamente en español, inglés y turco).
+* Sin teclas asignadas de fábrica: cada usuario elige las suyas en Gestos de entrada (el menú del complemento tiene un acceso directo). Una capa de órdenes con letras y cifras permite, con una sola tecla asignada, cambiar idiomas, repetir el original, traducir la selección o el portapapeles, el modo bilingüe, el historial, las alternativas, el OCR, el diccionario, la página completa, consultar el estado y más.
 * Traducción de la selección y del portapapeles, que se puede mostrar en un diálogo con el original, volver a traducir a otro idioma y copiar.
 * **Escribir traducido**: escriba en su idioma, elija el idioma de destino y la traducción se pega en el campo enfocado (un chat, un correo, un formulario).
 * Sonidos libres de derechos para cada momento (activar, capa de órdenes, descargas, errores, captura de OCR) y un aviso sonoro mientras se traduce un texto largo de la selección, el portapapeles o lo escrito (nunca en la voz simultánea).
@@ -98,7 +119,8 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 * Las traducciones largas se hacen de una en una, para no frenar nunca la voz.
 * **Actualizaciones**: avisa de cada versión nueva con sus novedades y la instala con un clic; las versiones van firmadas digitalmente (RSA-3072) y se comprueban su tamaño y su SHA-256. Las traducciones y los manuales se actualizan solos desde GitHub con [Actualizador-Recursos-NVDA](https://github.com/hxebolax/Actualizador-Recursos-NVDA). Las dos cosas se pueden desactivar.
 * Perfiles por aplicación: traducir siempre, nunca o según la configuración general, con idiomas propios.
-* Glosario de términos fijos (por ejemplo, «Home» se dirá siempre «Inicio»), correcciones de la salida y términos que se respetan dentro de las frases.
+* Traducciones corregidas por el usuario, por aplicación, que se comparten en paquetes, y pares de idiomas favoritos.
+* Glosario de términos fijos, generales o por aplicación (por ejemplo, «Home» se dirá siempre «Inicio»), correcciones de la salida y términos que se respetan dentro de las frases.
 * Exportar e importar toda la configuración, y opción para borrar todo rastro del complemento al desinstalarlo.
 * Interfaz y manual en español, inglés y turco (traducción de Umut KORKMAZ), traducible a otros idiomas.
 
@@ -112,8 +134,8 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 ### Instalación y primeros pasos
 
 1. Descargue `xeTranslate-x.y.z.nvda-addon` desde la sección de publicaciones y ábralo; NVDA pedirá confirmación y reiniciará.
-2. Abra el gestor de modelos: menú de NVDA, Herramientas, XeTranslate, Gestor de modelos.
-3. Marque con Espacio los modelos que quiera (por ejemplo, «inglés → español» de Firefox, y el detector de idioma) y pulse Descargar marcados.
+2. Al reiniciar se abre el asistente de idiomas (también en Herramientas, XeTranslate).
+3. Marque con Espacio los idiomas de los que quiere traducir y pulse Descargar. Si prefiere elegir los modelos, use el gestor de modelos.
 4. Asigne sus teclas en Herramientas, XeTranslate, «Asignar teclas (gestos de entrada)» (categoría «XeTranslate») y active la traducción con la tecla elegida o desde ese mismo menú.
 
 El manual completo está en el propio complemento (Herramientas, XeTranslate, Documentación), en español en [nvda/readme.md](nvda/readme.md) y en inglés en [nvda/addon/doc/en/readme.md](nvda/addon/doc/en/readme.md).
@@ -132,10 +154,10 @@ El manual completo está en el propio complemento (Herramientas, XeTranslate, Do
 
 Motores dentro de la DLL:
 
-* **CTranslate2 4.9.4** con **oneDNN 3.7.3** (estáticos): OPUS-MT, Argos, HPLT, NLLB-200 y M2M-100, en int8 con despacho por CPU. Los paquetes Marian originales de OPUS-MT y HPLT se convierten dentro de la DLL con el mismo conversor nativo; con OPUS-MT se comprobó que el resultado es idéntico byte a byte al del conversor oficial.
-* **Motor multilingüe**: tokens de idioma de NLLB y M2M-100 (`target_prefix`) y `>>xxx<<` en los OPUS-MT de grupo; los idiomas se leen del vocabulario al instalar.
+* **CTranslate2 4.9.4** con **oneDNN 3.7.3** (estáticos): OPUS-MT, Softcatalà, Argos, HPLT, NLLB-200, SMaLL-100 y M2M-100, en int8 con despacho por CPU. Los paquetes Marian originales de OPUS-MT y HPLT se convierten dentro de la DLL con el mismo conversor nativo; con OPUS-MT se comprobó que el resultado es idéntico byte a byte al del conversor oficial.
+* **Motor multilingüe**: tokens de idioma de NLLB, SMaLL-100 y M2M-100 (`target_prefix`) y `>>xxx<<` en los OPUS-MT de grupo; los idiomas se leen del vocabulario al instalar.
 * **Marcadores de programación** (printf, llaves, etiquetas, entidades, direcciones, términos del glosario) apartados antes de traducir y repuestos después; **puntuaciones**, **alternativas** (`xt_translate_alternatives`), **caché persistente** (`xt_cache_save`/`xt_cache_load`) y **descarga de modelos inactivos** (`xt_unload_idle`).
-* **Motor Marian propio** (`src/motor_marian.cpp`): ejecuta los estudiantes de Firefox (codificador Transformer y decodificador SSRU, pesos intgemm8, shortlist léxica) con GEMM int8 de oneDNN.
+* **Motor Marian propio** (`src/motor_marian.cpp`): ejecuta los estudiantes de Firefox y los OPUS-MT «tiny» con SSRU (codificador Transformer y decodificador SSRU, pesos intgemm8, shortlist léxica) con GEMM int8 de oneDNN.
 * **Tokenizadores**: SentencePiece 0.2.1 y un port nativo de Moses + BPE (`src/moses.cpp`), idéntico a sacremoses y subword-nmt en el corpus de prueba.
 * **Detección**: escritura Unicode, palabras frecuentes y fastText opcional.
 * **Red**: WinHTTP (HTTPS, dominios permitidos, reanudación con ETag); ZIP con miniz y zstd para los adjuntos de Firefox.

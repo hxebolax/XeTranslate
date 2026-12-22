@@ -184,7 +184,9 @@ XT_API xt_status XT_CALL xt_get_active_model(xt_handle h, const char* src, const
    traducido en *out_text (liberar con xt_free_buffer). out_info_json opcional. */
 XT_API xt_status XT_CALL xt_translate(xt_handle h, const char* text, int32_t text_len,
 	const char* src, const char* tgt, uint32_t flags, char** out_text, char** out_info_json);
-/* Igual que xt_translate pero fijando el modelo (sin sustituciones). */
+/* Igual que xt_translate pero fijando el modelo (sin sustituciones). Con un modelo
+   multilingüe (NLLB-200, SMaLL-100, M2M-100 u OPUS-MT de grupo) el par se añade al
+   identificador (desde la 1.1.3): "small100:330M@int8|en>es". */
 XT_API xt_status XT_CALL xt_translate_with_model(xt_handle h, const char* model_id, const char* text,
 	int32_t text_len, uint32_t flags, char** out_text, char** out_info_json);
 

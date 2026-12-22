@@ -34,6 +34,25 @@ Fecha: 2026-12-21. Equipo: Intel Core i9-12900K (AVX2, sin AVX-512), Windows 11 
 
 El motor de Firefox atiende varios hilos a la vez sobre los mismos pesos, por eso escala con los clientes; CTranslate2 serializa por réplica.
 
+### Medianas de la versión 1.1.3 (2026-12-22, mismo equipo)
+
+Frases como las que dice NVDA, sin caché. Los márgenes son los de varios pares de idiomas o repeticiones.
+
+| Familia o modelo | Mediana |
+|---|---|
+| OPUS-MT «tiny» (CTranslate2) en→es, es→ca | 7 ms |
+| Firefox | 17 ms |
+| Argos | 31 ms |
+| OPUS-MT «tiny» con SSRU (motor Marian) | 37 a 56 ms |
+| HPLT | 38 ms |
+| Softcatalà | 40 a 52 ms |
+| OPUS-MT | 47 ms |
+| SMaLL-100 | 140 a 250 ms |
+| M2M-100 | 360 a 430 ms |
+| NLLB-200 | 590 a 640 ms |
+
+El complemento mide lo mismo en cada equipo con «Medir la velocidad de los modelos».
+
 ## Estrés
 
 `xt_pruebas estres en es 200`: 4 hilos × 200 trabajos asíncronos, un tercio cancelados: 532 traducciones, 268 cancelaciones, 0 errores, 0 trabajos retenidos al terminar, 119 MB de RAM privada, latencia p95 104 ms.

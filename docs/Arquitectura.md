@@ -67,6 +67,23 @@ Medido en un i9-12900K con 2 traducciones simultáneas (valor por defecto) mient
 
 Con un solo lote en vuelo siempre queda un hilo libre para la voz. Además, el complemento solo permite una acción larga a la vez (archivo, texto largo, selección, portapapeles, escribir traducido): una segunda ocuparía ese hilo.
 
+## Versión 1.1.3
+
+### Núcleo
+
+* **OPUS-MT «tiny»**: los de Hugging Face (Transformer pequeño) se convierten a CTranslate2; los de Tatoeba con decodificador SSRU los cuantiza `conversor_marian` y los ejecuta `motor_marian`, que ahora admite la activación swish y los embeddings de origen y destino separados. Se comprueba que el vocabulario de Marian sigue el orden de SentencePiece.
+* **Softcatalà**: modelos CTranslate2 publicados en Hugging Face, sin conversión.
+* **SMaLL-100**: como M2M-100, pero con el símbolo del idioma de destino en la entrada y sin prefijo en la salida.
+* **`vmap.txt`**: vocabulario de salida reducido en los multilingües cuando los dos idiomas usan letra latina.
+* `xt_translate_with_model` admite el par en los modelos multilingües (`id|origen>destino`).
+
+### Complemento
+
+* `vigilantes.py`: portapapeles, subtítulos (de la página por IAccessible2 y de los subtítulos en directo de Windows por UIA en un hilo propio) y objeto vigilado. Cada lectura invalida antes la caché de propiedades de NVDA (`AutoPropertyObject.invalidateCaches`).
+* `memoria.py`: correcciones (`correcciones.json`), con generalización de números, y paquetes.
+* `ordenes.py`: órdenes a petición, dos sentidos, favoritos, repaso y sustitución de la selección. `planes.py`: qué modelos hacen falta para un idioma. `gui_asistente.py`, `gui_correcciones.py`: diálogos nuevos.
+* `idioma_ui.py`: interfaz en inglés cuando no hay traducción al idioma de NVDA.
+
 ## Versión 1.1
 
 ### Núcleo
@@ -89,6 +106,8 @@ Medidos con 10 frases correctas y 10 sin sentido (inglés a español). Peor fras
 | Argos | -0.25 | -0.32 | -0.45 |
 | NLLB | -0.37 | -1.16 | -0.65 |
 | M2M100 | -0.51 | -0.98 | -0.75 |
+
+SMaLL-100 (-0.75) y Softcatalà (-0.60) usan valores tomados de las familias parecidas, sin medir todavía.
 
 Los modelos pequeños (Firefox, OPUS-MT) dan puntuaciones altas también al texto sin sentido: el aviso solo salta en casos claros.
 
