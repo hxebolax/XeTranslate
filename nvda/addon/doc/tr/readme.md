@@ -56,6 +56,11 @@ Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve kla
 * Tüm seçeneklerde **Control+H** ile yardım.
 * İspanyolca, İngilizce ve Türkçe arayüz ve kılavuz; başka dillere çevrilebilir.
 
+## 1.1.4 sürümündeki yenilikler
+
+* **Tercih edilen olarak kullan** her modelde çalışır: önceden çok dilli modellerde (NLLB-200, SMaLL-100 ve M2M-100) ve OPUS-MT grup modellerinde «[2] Bilinmeyen dil» hatası veriyordu. Artık hangi diller için kullanmak istediğinizi sorar ve her zaman son seçtiğiniz tercih geçerli olur.
+* Yönetici özeti, bir çiftin doğrudan modeli olmadığında çok dilli bir modelin de işe yaradığını belirtir.
+
 ## 1.1.3 sürümündeki yenilikler
 
 * **Hiçbir şeyi açmadan istek üzerine çeviri**: NVDA’nın son söylediği, nesne sunucusundaki nesne ve inceleme imlecindeki sözcük, satır veya paragraf («İstek üzerine çeviri» bölümü).
@@ -490,7 +495,7 @@ Kalıcı (modal) olmayan bir penceredir: kapatabilirsiniz, indirmeler sürer.
 * **İndirmeleri iptal et** (Alt+P): süren tüm indirmeleri durdurur (daha sonra sürdürülebilir).
 * **Kataloğu güncelle** (Alt+Ğ): Firefox, OPUS-MT, Argos, HPLT ve Softcatalà’nın sunduklarını sorgular (NLLB-200, SMaLL-100 ve M2M-100, dosyaları SHA-256 toplamıyla sabitlenmiş olarak eklentide yer alır).
 * **Bilgi** (Alt+B veya Enter): modelin ayrıntıları, lisansı ve atfı.
-* **Tercih edilen olarak kullan** (Alt+C): birden çok model olduğunda çifti için modeli sabitler.
+* **Tercih edilen olarak kullan** (Alt+C): birden çok model olduğunda çifti için modeli sabitler. Çok dilli bir modelde ne zaman kullanılacağını sorar: yalnızca süzgeçlerde seçilen çift için, herhangi bir dilden hedef dile, tüm diller için ya da yalnızca başka doğrudan model olmadığında (varsayılan). Birden fazla tercih varsa son seçtiğiniz geçerli olur. Kendi modeli olmayan bir çifti (örneğin Çince → İspanyolca) doğrudan çevirmek için modelin kurulu olması yeterlidir.
 * **Doğrula** (Alt+O): dosyaları SHA-256 toplamlarıyla denetler.
 * **Dışa aktar** (Alt+R) ve **İçe aktar** (Alt+Ç): İnternet’i olmayan bilgisayarlara kurmak için «.xtmodel» paketleri.
 * **Kapat** (Alt+T veya Escape).

@@ -24,9 +24,11 @@ archivos y carpetas completos (EPUB, Word, PDF, archivos de traducción de progr
 el texto de la pantalla con reconocimiento de texto. Incluye asistente de idiomas, traducciones corregibles, diccionarios
 sin conexión, gestor de modelos, perfiles por aplicación, glosario y ayuda Control+H en todas las opciones. El texto
 nunca sale del equipo."""),
-	addon_version="1.1.3",
+	addon_version="1.1.4",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y la palabra, línea o párrafo de revisión.
+	addon_changelog=_("""Corregido (1.1.4): «Usar como preferido» funciona con los modelos multilingües y de grupo, que daban «Idioma desconocido»; pregunta para
+qué idiomas usarlos y manda siempre el último que se elige.
+Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y la palabra, línea o párrafo de revisión.
 Nuevo (1.1.3): traducción en los dos sentidos, idiomas favoritos y sustituir la selección por su traducción.
 Nuevo (1.1.3): traducción de los subtítulos de vídeos y de los subtítulos en directo de Windows, de lo que se copia al
 portapapeles y del texto nuevo de un objeto.

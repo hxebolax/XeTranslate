@@ -209,6 +209,70 @@ class PruebasDialogos(unittest.TestCase):
 		finally:
 			d.Destroy()
 
+	def test_preferido_multilingue(self):
+		"""Un multilingüe pregunta el alcance y nunca se guarda sin que la DLL lo acepte."""
+		wxm = sys.modules["wx"]
+		d = self.gestor.GestorModelos(self.frame, self.plugin)
+		fijados, guardados, vistos = [], [], []
+		eleccion = {"i": 1}
+
+		class Dlg:
+			def __init__(self, padre, mensaje, titulo, textos):
+				vistos.append(textos)
+
+			def SetSelection(self, i):
+				vistos.append(i)
+
+			def ShowModal(self):
+				return wxm.ID_OK
+
+			def GetSelection(self):
+				return eleccion["i"]
+
+			def Destroy(self):
+				pass
+		original = wxm.SingleChoiceDialog
+		guardar = self.plugin.guardarPreferido
+		conf = sys.modules["config"].conf["xeTranslate"]
+		previo = conf.get("preferidos", "{}")
+		try:
+			d.temporizador.Stop()
+			e = {"id": "m2m100:418M@int8", "provider": "m2m100", "src": "*", "tgt": "*", "installed": True,
+				"src_langs": ["zh", "en", "es"], "tgt_langs": ["zh", "en", "es"]}
+			d._enfocado = lambda: e
+			d._codigosOrigen, d._codigosDestino = ["*", "zh"], ["*", "es"]
+			for f in (d.filtroOrigen, d.filtroDestino):
+				f.SetItems(["a", "b"])
+				f.SetSelection(1)
+			d.xt = types.SimpleNamespace(set_preferred_model=lambda *a: fijados.append(a),
+				resolve_route=lambda o, t: {"direct": True, "stages": [{"model": e["id"]}]})
+			self.plugin.guardarPreferido = lambda *a: guardados.append(a)
+			wxm.SingleChoiceDialog = Dlg
+			conf["preferidos"] = "{}"
+			self.assertEqual([a[:2] for a in d._alcancesPreferido(e)], [("zh", "es"), ("*", "es"), ("zh", "*"), ("*", "*")])
+			d.preferido(None)
+			self.assertEqual(vistos[1], 4)  # sin preferencia: «lo normal»
+			self.assertEqual(fijados, [("*", "es", e["id"])])
+			self.assertEqual(guardados, fijados)
+			# Manda lo último elegido: se quitan los preferidos más concretos que el nuevo alcance abarca.
+			previos = {"en>es": "opus", "en>fr": "opus", "*>en": "otro", "zh>es": "opus"}
+			self.assertEqual(d._cambiosPreferido(e, "*", "es", previos),
+				[("*", "es", e["id"]), ("en", "es", ""), ("zh", "es", "")])
+			self.assertEqual(d._cambiosPreferido(e, "*", "*", previos),
+				[("*", "*", e["id"]), ("en", "es", ""), ("*", "en", ""), ("zh", "es", "")])  # no tiene francés
+			self.assertEqual(d._cambiosPreferido(e, "zh", "*", previos),
+				[("zh", "*", e["id"]), ("zh", "en", e["id"]), ("zh", "es", "")])
+			conf["preferidos"] = '{"*>es": "m2m100:418M@int8", "en>es": "otro"}'
+			eleccion["i"] = 4
+			d.preferido(None)
+			self.assertEqual(vistos[3], 1)
+			self.assertEqual(guardados[1:], [("*", "es", "")])
+		finally:
+			wxm.SingleChoiceDialog = original
+			self.plugin.guardarPreferido = guardar
+			conf["preferidos"] = previo
+			d.Destroy()
+
 	def test_columnas_configurables(self):
 		sys.modules["config"].conf["xeTranslate"]["columnasGestor"] = "par,estado"
 		d = self.gestor.GestorModelos(self.frame, self.plugin)

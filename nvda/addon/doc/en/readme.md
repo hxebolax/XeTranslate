@@ -54,6 +54,11 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 * **Control+H** help on every option.
 * Interface and manual in Spanish, English and Turkish, translatable into other languages.
 
+## What's new in version 1.1.4
+
+* **Use as preferred** works with any model: before, multilingual models (NLLB-200, SMaLL-100 and M2M-100) and OPUS-MT group models gave the error “[2] Unknown language”. Now it asks for which languages you want to use it, and the last preferred model you choose always applies.
+* The manager summary says that, when a pair has no direct model, a multilingual one also works.
+
 ## What's new in version 1.1.3
 
 * **Translate on demand without turning anything on**: the last thing NVDA said, the navigator object, and the word, line or paragraph at the review cursor (“Translating on demand” section).
@@ -489,7 +494,7 @@ A non-modal window: you can close it and downloads continue.
 * **Cancel downloads** (Alt+C): stops all downloads in progress (they can be resumed later).
 * **Refresh catalog** (Alt+G): checks what Firefox, OPUS-MT, Argos, HPLT and Softcatalà offer (NLLB-200, SMaLL-100 and M2M-100 are included in the add-on, with their files pinned by SHA-256 sum).
 * **Information** (Alt+I or Enter): model details, license and attribution.
-* **Use as preferred** (Alt+F): fixes the model for its pair when there are several.
+* **Use as preferred** (Alt+F): fixes the model for its pair when there are several. For a multilingual model it asks when to use it: only for the pair chosen in the filters, from any language to the target one, for all languages, or only when there is no other direct model, which is the default. If there are several preferred models, the last one you chose applies. To translate directly a pair without its own model (for example, Chinese → Spanish), having it installed is enough.
 * **Verify** (Alt+V): checks the files with SHA-256 checksums.
 * **Export** (Alt+X) and **Import** (Alt+M): “.xtmodel” packages to install on computers without Internet.
 * **Close** (Alt+O or Escape).

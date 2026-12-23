@@ -88,9 +88,61 @@ class TestMotoresNuevos(unittest.TestCase):
 		with self.assertRaises(Exception):
 			self.xt.translate_with_model(m, "The house is big.", 0, src="en", tgt="xx")
 
+	def test_preferido_multilingue(self):
+		"""Regresión: «Usar como preferido» en un multilingüe (par *>*) daba «[2] Idioma desconocido»."""
+		m = self.modelo("small100")["id"]
+		tiny = self.modelo("opus-mt_tiny_eng-spa")["id"]
+
+		def usado(o, d):
+			return self.xt.resolve_route(o, d)["stages"][0]["model"]
+		self.assertEqual(usado("zh", "es"), m)  # directo sin preferirlo
+		self.assertEqual(usado("en", "es"), tiny)
+		try:
+			for o, d in (("*", "*"), ("*", "es"), ("en", "*")):
+				self.xt.set_preferred_model(o, d, m)
+				self.assertEqual(usado("en", "es"), m, (o, d))
+				self.xt.set_preferred_model("en", "es", tiny)  # el par exacto manda
+				self.assertEqual(usado("en", "es"), tiny)
+				self.xt.set_preferred_model("en", "es", "")
+				self.xt.set_preferred_model(o, d, "")
+				self.assertEqual(usado("en", "es"), tiny)
+			self.xt.configure(preferred_models={"*>es": m})  # así llega al reiniciar NVDA
+			self.assertEqual(usado("en", "es"), m)
+			with self.assertRaises(XeTranslateError):
+				self.xt.set_preferred_model("*", "es", tiny)
+		finally:
+			self.xt.configure(preferred_models={})
+
 	def test_verificar(self):
 		for m in self.xt.installed()["models"]:
 			self.assertTrue(self.xt.verify(m["id"]).get("ok"), m["id"])
+
+
+DATOS_MULTI = os.environ.get("XT_DATOS_MULTI", os.path.join(comun.RAIZ, "adjuntos", "pruebas", "datos_multi"))
+
+
+@unittest.skipUnless(os.path.isdir(os.path.join(DATOS_MULTI, "modelos")), "sin modelos multilingües ni de grupo")
+class TestPreferidos(unittest.TestCase):
+	"""«Usar como preferido» vale para cualquier modelo instalado: de un par, de grupo o multilingüe."""
+
+	def test_todos_los_instalados(self):
+		de_grupo = 0
+		xt = XeTranslate(DATOS_MULTI, config={"network_enabled": False, "cache_entries": 0}, dll_path=comun.DLL)
+		try:
+			for m in xt.installed()["models"]:
+				if m["provider"] == "fasttext":
+					continue
+				de_grupo += (m["src"] == "*") != (m["tgt"] == "*")
+				o = m["src"] if m["src"] != "*" else next(x for x in ("ru", "pl", "zh") if x in m["src_langs"])
+				d = m["tgt"] if m["tgt"] != "*" else "es"
+				for clave in {(m["src"], m["tgt"]), (o, d)}:
+					with self.subTest(modelo=m["id"], clave=clave):
+						xt.set_preferred_model(*clave, m["id"])
+						self.assertEqual([e["model"] for e in xt.resolve_route(o, d)["stages"]], [m["id"]])
+						xt.set_preferred_model(*clave, "")
+			self.assertGreaterEqual(de_grupo, 2)
+		finally:
+			xt.close()
 
 
 if __name__ == "__main__":

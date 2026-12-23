@@ -233,7 +233,8 @@ class GestorModelos(wx.Dialog):
 			"en cuando para ver idiomas nuevos. No envía ningún texto suyo."))
 		ponerAyuda(self.bInfo, _("Muestra los detalles del modelo enfocado: origen, tamaño, licencia y atribución. También con Intro en la lista."))
 		ponerAyuda(self.bPreferido, _("Si tiene varios modelos para el mismo par, este será el que se use. Sin preferido, "
-			"XeTranslate elige el más rápido según la familia preferida de las opciones."))
+			"XeTranslate elige el más rápido según la familia preferida de las opciones. En los multilingües pregunta para qué "
+			"idiomas; no hace falta para los pares sin otro modelo directo."))
 		ponerAyuda(self.bVerificar, _("Comprueba que los archivos del modelo enfocado no están dañados. Si falla, quítelo y vuelva a descargarlo."))
 		ponerAyuda(self.bExportar, _("Guarda el modelo enfocado en un archivo .xtmodel para instalarlo en otro equipo sin Internet."))
 		ponerAyuda(self.bImportar, _("Instala un modelo desde un archivo .xtmodel creado con Exportar. No necesita Internet."))
@@ -468,7 +469,8 @@ class GestorModelos(wx.Dialog):
 			except XeTranslateError:
 				if not any(e.get("src") == o and e.get("tgt") == d for e in self.entradas):
 					# Translators: No direct model exists for the pair.
-					partes.append(_("No hay modelo directo para este par; instale dos modelos que pasen por otro idioma (por ejemplo, el inglés)."))
+					partes.append(_("No hay modelo directo para este par; instale dos modelos que pasen por otro idioma (por ejemplo, el inglés) o "
+						"un multilingüe (SMaLL-100, M2M-100 o NLLB-200), que traduce directamente."))
 		fecha = getattr(self, "fechaCatalogo", "")
 		# Translators: Date of the last catalog update.
 		partes.append(_("Catálogo actualizado: {f}.").format(f=fecha) if fecha else _("Catálogo sin actualizar: pulse Actualizar catálogo."))
@@ -615,6 +617,9 @@ class GestorModelos(wx.Dialog):
 		if not e or not e.get("installed") or e.get("provider") == "fasttext":
 			gui.messageBox(_("Sitúese en un modelo de traducción instalado."), _("Usar como preferido"), wx.OK, self)
 			return
+		if "*" in (e["src"], e["tgt"]):
+			self._preferidoMultilingue(e)
+			return
 		try:
 			self.xt.set_preferred_model(e["src"], e["tgt"], e["id"])
 		except XeTranslateError as err:
@@ -622,6 +627,79 @@ class GestorModelos(wx.Dialog):
 			return
 		self.plugin.guardarPreferido(e["src"], e["tgt"], e["id"])
 		self.plugin.interceptor.anunciar(_("Preferido para {par}: {m}").format(par=self._textoPar(e), m=e["id"]))
+
+	def _alcancesPreferido(self, e) -> list:
+		"""Para qué pares puede preferirse un multilingüe: [(origen, destino, texto)], del más concreto al más general.
+
+		Usa los idiomas elegidos en los filtros del gestor; «*» significa cualquier idioma."""
+		o = e["src"] if e["src"] != "*" else self._valor(self.filtroOrigen, self._codigosOrigen)
+		d = e["tgt"] if e["tgt"] != "*" else self._valor(self.filtroDestino, self._codigosDestino)
+		res = []
+		if o != "*" and d != "*" and o != d and self._admite(e, "src", o) and self._admite(e, "tgt", d):
+			# Translators: Scope of a preferred multilingual model: a single language pair.
+			res.append((o, d, _("Solo de {o} a {d}").format(o=nombreIdioma(o), d=nombreIdioma(d))))
+		if e["src"] == "*" and d != "*" and self._admite(e, "tgt", d):
+			# Translators: Scope of a preferred multilingual model: from any language to one language.
+			res.append(("*", d, _("De cualquier idioma a {d}").format(d=nombreIdioma(d))))
+		if e["tgt"] == "*" and o != "*" and self._admite(e, "src", o):
+			# Translators: Scope of a preferred multilingual model: from one language to any language.
+			res.append((o, "*", _("De {o} a cualquier idioma").format(o=nombreIdioma(o))))
+		if e["src"] == "*" and e["tgt"] == "*":
+			# Translators: Scope of a preferred multilingual model: every language pair.
+			res.append(("*", "*", _("De cualquier idioma a cualquier idioma")))
+		return res
+
+	def _cambiosPreferido(self, e, o: str, d: str, guardados: dict) -> list:
+		"""Cambios (origen, destino, modelo) para que el modelo se use en todo el alcance elegido.
+
+		En el núcleo gana el preferido más concreto, así que se quitan los anteriores que el nuevo alcance abarca
+		(si el modelo tiene esos idiomas): manda siempre lo último que se eligió."""
+		cambios = [(o, d, e["id"])]
+		for clave in guardados:
+			o2, sep, d2 = clave.partition(">")
+			if not sep or (o2, d2) == (o, d):
+				continue
+			admite = (o2 == "*" or self._admite(e, "src", o2)) and (d2 == "*" or self._admite(e, "tgt", d2))
+			if o in ("*", o2) and d in ("*", d2) and admite:
+				cambios.append((o2, d2, ""))
+			elif o != "*" and d == "*" and o2 == "*" and d2 not in ("*", o) and self._admite(e, "tgt", d2):
+				# «*>d2» gana a «o>*»: el par común se fija aparte, sin tocar los demás orígenes.
+				cambios.append((o, d2, e["id"]))
+		return cambios
+
+	def _preferidoMultilingue(self, e) -> None:
+		"""Un multilingüe no tiene un par propio: se pregunta para qué idiomas se prefiere."""
+		alcances = self._alcancesPreferido(e)
+		guardados = configuracion.preferidos()
+		# Translators: Choice that removes the preference of a multilingual model.
+		textos = [a[2] for a in alcances] + [_("Solo cuando no haya otro modelo directo (lo normal)")]
+		actual = next((i for i, (o, d, _t) in enumerate(alcances) if guardados.get(f"{o}>{d}") == e["id"]), len(alcances))
+		dlg = wx.SingleChoiceDialog(self,
+			# Translators: Question when a multilingual model is made the preferred one.
+			_("Este modelo ya traduce directamente, sin pasar por el inglés, los pares que no tienen otro modelo directo. Si lo "
+				"prefiere, se usará también en lugar de los demás, que suelen ser más rápidos. ¿Cuándo quiere usarlo?"),
+			_("Usar como preferido"), textos)
+		dlg.SetSelection(actual)
+		try:
+			if dlg.ShowModal() != wx.ID_OK:
+				return
+			i = dlg.GetSelection()
+		finally:
+			dlg.Destroy()
+		if i < len(alcances):
+			cambios = self._cambiosPreferido(e, alcances[i][0], alcances[i][1], guardados)
+		else:
+			cambios = [(*k.split(">", 1), "") for k, m in guardados.items() if m == e["id"] and ">" in k]
+		try:
+			for o, d, modelo in cambios:
+				self.xt.set_preferred_model(o, d, modelo)
+				self.plugin.guardarPreferido(o, d, modelo)
+		except XeTranslateError as err:
+			gui.messageBox(str(err), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		self._actualizarResumen()
+		# Translators: Announced after choosing when to use a multilingual model; {m} is the model and {c} the choice.
+		self.plugin.interceptor.anunciar(_("{m}: {c}").format(m=_etiquetaProveedor(e.get("provider", "")), c=textos[i]))
 
 	def verificar(self, evt):
 		e = self._enfocado()

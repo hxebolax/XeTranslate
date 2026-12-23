@@ -104,8 +104,8 @@ void Config::aplicar(const nlohmann::json& j) {
 				if (sep == std::string::npos) {
 					continue;
 				}
-				const std::string o = normalizar_idioma(clave.substr(0, sep));
-				const std::string d = normalizar_idioma(clave.substr(sep + 1));
+				const std::string o = normalizar_idioma_o_todos(clave.substr(0, sep));
+				const std::string d = normalizar_idioma_o_todos(clave.substr(sep + 1));
 				if (o.empty() || d.empty()) {
 					continue;
 				}

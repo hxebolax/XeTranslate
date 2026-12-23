@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: xeTranslate 1.1.3\n"
+"Project-Id-Version: xeTranslate 1.1.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 17:13+0100\n"
 "PO-Revision-Date: 2026-12-21 21:15+0100\n"
@@ -3594,11 +3594,13 @@ msgstr ""
 msgid ""
 "Si tiene varios modelos para el mismo par, este será el que se use. Sin "
 "preferido, XeTranslate elige el más rápido según la familia preferida de las "
-"opciones."
+"opciones. En los multilingües pregunta para qué idiomas; no hace falta para "
+"los pares sin otro modelo directo."
 msgstr ""
 "If you have several models for the same pair, this one will be used. Without "
 "a preferred one, XeTranslate chooses the fastest according to the preferred "
-"family in the options."
+"family in the options. For multilingual models it asks for which languages; "
+"this is not needed for pairs without another direct model."
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:237
 msgid ""
@@ -3789,10 +3791,12 @@ msgstr "Installed pair: {m}."
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:471
 msgid ""
 "No hay modelo directo para este par; instale dos modelos que pasen por otro "
-"idioma (por ejemplo, el inglés)."
+"idioma (por ejemplo, el inglés) o un multilingüe (SMaLL-100, M2M-100 o NLLB-"
+"200), que traduce directamente."
 msgstr ""
 "There is no direct model for this pair; install two models that go through "
-"another language (for example, English)."
+"another language (for example, English) or a multilingual one (SMaLL-100, "
+"M2M-100 or NLLB-200), which translates directly."
 
 #. Translators: Date of the last catalog update.
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:474
@@ -5956,6 +5960,8 @@ msgstr ""
 #. Translators: What's new in this version.
 #: buildVars.py:29
 msgid ""
+"Corregido (1.1.4): «Usar como preferido» funciona con los modelos multilingües y de grupo, que daban «Idioma desconocido»; pregunta para\n"
+"qué idiomas usarlos y manda siempre el último que se elige.\n"
 "Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y "
 "la palabra, línea o párrafo de revisión.\n"
 "Nuevo (1.1.3): traducción en los dos sentidos, idiomas favoritos y sustituir "
@@ -6015,6 +6021,8 @@ msgid ""
 "Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los "
 "marcadores de programación al traducir."
 msgstr ""
+"Fixed (1.1.4): “Use as preferred” works with multilingual and group models, which gave “Unknown language”; it asks for which\n"
+"languages to use them, and the last one you choose always applies.\n"
 "New (1.1.3): translate the last thing NVDA said, the navigator object, and the word, line or paragraph at the review cursor.\n"
 "New (1.1.3): two-way translation, favorite languages and replacing the selection with its translation.\n"
 "New (1.1.3): translation of video subtitles and Windows live captions, of what is copied to the clipboard and of the new\n"
@@ -6048,3 +6056,35 @@ msgstr ""
 "remove all traces of the add-on when uninstalling it.\n"
 "Improved: new royalty-free sounds for each moment; a sound now also plays when leaving the command layer.\n"
 "Improved: core with CTranslate2 4.9.4, 78 more languages and protection of programming placeholders when translating."
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Solo de {o} a {d}"
+msgstr "Only from {o} to {d}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "De cualquier idioma a {d}"
+msgstr "From any language to {d}"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "De {o} a cualquier idioma"
+msgstr "From {o} to any language"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "De cualquier idioma a cualquier idioma"
+msgstr "From any language to any language"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Solo cuando no haya otro modelo directo (lo normal)"
+msgstr "Only when there is no other direct model (the default)"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Este modelo ya traduce directamente, sin pasar por el inglés, los pares que no tienen otro modelo directo. Si lo prefiere, se usará también en lugar de los demás, que suelen ser más rápidos. ¿Cuándo quiere usarlo?"
+msgstr "This model already translates directly, without going through English, the pairs that have no other direct model. If you make it preferred, it will also be used instead of the others, which are usually faster. When do you want to use it?"
+
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "{m}: {c}"
+msgstr "{m}: {c}"

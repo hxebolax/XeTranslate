@@ -1,8 +1,8 @@
-# API C de XeTranslate.dll (ABI 1, versión 1.1.3)
+# API C de XeTranslate.dll (ABI 1, versión 1.1.4)
 
 Cabecera: `include/XeTranslate.h`. Cliente Python de referencia: `python/xetranslate.py` (ctypes, solo biblioteca estándar; cada función de la DLL tiene su método, indicado entre paréntesis en cada apartado).
 
-La DLL exporta 56 funciones, todas descritas aquí. Esta página se ha comprobado contra la cabecera, `src/api.cpp`, la tabla de exportaciones de la DLL y las respuestas reales de la DLL (versión 1.1.3, 22 de diciembre de 2026).
+La DLL exporta 56 funciones, todas descritas aquí. Esta página se ha comprobado contra la cabecera, `src/api.cpp`, la tabla de exportaciones de la DLL y las respuestas reales de la DLL (versión 1.1.3, 22 de diciembre de 2026; los preferidos con `*`, con la 1.1.4).
 
 ## Índice
 
@@ -111,14 +111,14 @@ xt_destroy(h);               /* fase 2: espera a los hilos internos y libera */
 ```
 
 * `xt_abi_version()`: devuelve `XT_ABI_VERSION`.
-* `xt_version_string()` (Python: `version`): cadena estática, no se libera. Ejemplo: `XeTranslate 1.1.3 (CTranslate2 4.9.4 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64`.
+* `xt_version_string()` (Python: `version`): cadena estática, no se libera. Ejemplo: `XeTranslate 1.1.4 (CTranslate2 4.9.4 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64`.
 * `xt_create(&opciones, &h)`: rápido; no carga modelos ni usa la red. `flags` y `reserved` están reservados: déjelos a 0. Errores: `XT_E_ABI` si `struct_size` es menor que el de la estructura o `abi_version` no coincide; `XT_E_INVALID_ARG` si falta `data_dir` o no es una ruta absoluta; `XT_E_IO` si la carpeta no se puede crear.
 * `xt_shutdown(h, &inactiva)` (Python: `shutdown`) y `xt_destroy(h)` (Python: `close`): apagado en dos fases. Tras `xt_shutdown`, las funciones que aceptan trabajo devuelven `XT_E_SHUTDOWN`.
 * `xt_free_buffer(ptr)`: libera cualquier búfer de salida. Acepta `NULL`.
 * `xt_capabilities(h, &json)` (Python: `capabilities`):
 
 ```json
-{"schema":1, "version":"1.1.3", "abi_version":1, "arch":"x64", "async":true, "thread_safe":true,
+{"schema":1, "version":"1.1.4", "abi_version":1, "arch":"x64", "async":true, "thread_safe":true,
  "cpu":{"brand":"...", "logical_processors":24, "sse4_1":true, "sse4_2":true, "avx":true, "avx2":true, "fma":true,
         "avx512f":false, "avx512bw":false, "avx512_vnni":false, "avx_vnni":true},
  "cpu_supported":true, "memory_total_mb":32000, "memory_available_mb":20000, "data_dir":"...",
@@ -245,7 +245,7 @@ Las tareas (catálogo, descargas, instalaciones, exportaciones, importaciones) c
 * `xt_load(h, src, tgt)` (Python: `load`): carga en memoria los modelos de la ruta (calentamiento). No usa red.
 * `xt_unload(h, id)` (Python: `unload`): descarga de la memoria un modelo; con `NULL` o `""`, todos. Los trabajos en curso terminan con su referencia.
 * `xt_unload_idle(h, segundos, &n)` (Python: `unload_idle`, versión 1.1): descarga los modelos que no se han usado en los últimos `segundos` (0 = todos); `n` es cuántos se liberaron. Se vuelven a cargar solos al pedir una traducción.
-* `xt_set_preferred_model(h, src, tgt, id)` (Python: `set_preferred_model`): fija el modelo de un par (equivale a una entrada de `preferred_models`); con `NULL` o `""`, quita la preferencia. El modelo debe estar instalado (`XT_E_MODEL_MISSING`) y traducir ese par (`XT_E_INVALID_ARG`); en un multilingüe basta con que tenga los dos idiomas.
+* `xt_set_preferred_model(h, src, tgt, id)` (Python: `set_preferred_model`): fija el modelo de un par (equivale a una entrada de `preferred_models`); con `NULL` o `""`, quita la preferencia. El modelo debe estar instalado (`XT_E_MODEL_MISSING`) y traducir ese par (`XT_E_INVALID_ARG`); en un multilingüe basta con que tenga los dos idiomas. En el lado en que el modelo es multilingüe se admite desde la 1.1.4 `*` (cualquier idioma): `*>es`, `en>*` o `*>*`, también en `preferred_models`. Gana el par exacto, después `*>destino`, `origen>*` y `*>*`.
 
 ## 10. Traducción
 

@@ -128,8 +128,12 @@ Ruta Instancia::resolver_ruta(const std::string& o0, const std::string& d0, uint
 			salida.origen = m->origen == "*" ? a : m->origen;
 			salida.destino = m->destino == "*" ? b : m->destino;
 		};
-		auto pref = c.preferidos.find(clave_par(a, b));
-		if (pref != c.preferidos.end()) {
+		// Del más concreto al más general: el par exacto, «*>destino», «origen>*» y «*>*».
+		for (const auto& clave : {clave_par(a, b), clave_par("*", b), clave_par(a, "*"), clave_par("*", "*")}) {
+			auto pref = c.preferidos.find(clave);
+			if (pref == c.preferidos.end()) {
+				continue;
+			}
 			for (const auto* m : cand) {
 				if (m->id == pref->second) {
 					concretar(m);
@@ -218,17 +222,20 @@ void Instancia::descargar_modelo(const std::string& id) {
 }
 
 void Instancia::fijar_preferido(const std::string& o0, const std::string& d0, const std::string& id) {
-	const std::string o = normalizar_idioma(o0);
-	const std::string d = normalizar_idioma(d0);
+	// «*» vale como «cualquier idioma» en el lado en que el modelo es multilingüe.
+	const std::string o = normalizar_idioma_o_todos(o0);
+	const std::string d = normalizar_idioma_o_todos(d0);
 	if (o.empty() || d.empty()) {
-		throw Error(XT_E_UNKNOWN_LANG, "Idioma desconocido.");
+		throw Error(XT_E_UNKNOWN_LANG, "Idioma desconocido: " + (o.empty() ? o0 : d0));
 	}
 	if (!id.empty()) {
 		ManifiestoModelo m;
 		if (!instalado(id, &m)) {
 			throw Error(XT_E_MODEL_MISSING, "El modelo no está instalado: " + id);
 		}
-		if (!m.admite_origen(o) || !m.admite_destino(d)) {
+		const bool sirve_o = o == "*" ? m.origen == "*" : m.admite_origen(o);
+		const bool sirve_d = d == "*" ? m.destino == "*" : m.admite_destino(d);
+		if (!sirve_o || !sirve_d) {
 			throw Error(XT_E_INVALID_ARG, "El modelo no traduce de " + o + " a " + d + ".");
 		}
 	}

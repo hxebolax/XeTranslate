@@ -12,6 +12,10 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 
 ---
 
+## Novedades de la versión 1.1.4
+
+* **Usar como preferido** funciona también con los modelos multilingües y de grupo, que daban «[2] Idioma desconocido». Pregunta para qué idiomas usarlos y manda siempre el último que se elige.
+
 ## Novedades de la versión 1.1.3
 
 * **Traducir a petición sin activar nada**: lo último que dijo NVDA, el objeto del navegador y la palabra, la línea o el párrafo del cursor de revisión.

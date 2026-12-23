@@ -309,6 +309,10 @@ bool es_idioma_concreto(std::string_view codigo) {
 	return !normalizar_idioma(codigo).empty();
 }
 
+std::string normalizar_idioma_o_todos(const std::string& codigo) {
+	return codigo == "*" ? codigo : normalizar_idioma(codigo);
+}
+
 bool coincide_idioma(const std::string& modelo, const std::string& pedido) {
 	return modelo == pedido || idioma_base(modelo) == idioma_base(pedido);
 }

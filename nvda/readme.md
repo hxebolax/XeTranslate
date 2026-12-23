@@ -54,6 +54,11 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 * Ayuda con **Control+H** en todas las opciones.
 * Interfaz y manual en español, inglés y turco, traducible a otros idiomas.
 
+## Novedades de la versión 1.1.4
+
+* **Usar como preferido** funciona con cualquier modelo: antes, con los multilingües (NLLB-200, SMaLL-100 y M2M-100) y los modelos de grupo de OPUS-MT salía el error «[2] Idioma desconocido». Ahora pregunta para qué idiomas quiere usarlo, y manda siempre el último preferido que elija.
+* El resumen del gestor indica que, si un par no tiene modelo directo, también sirve un multilingüe.
+
 ## Novedades de la versión 1.1.3
 
 * **Traducir a petición sin activar nada**: lo último que dijo NVDA, el objeto del navegador y la palabra, la línea o el párrafo del cursor de revisión (apartado «Traducir a petición»).
@@ -488,7 +493,7 @@ Ventana no modal: puede cerrarla y las descargas continúan.
 * **Cancelar descargas** (Alt+C): detiene todas las descargas en curso (se pueden reanudar después).
 * **Actualizar catálogo** (Alt+U): consulta qué ofrecen Firefox, OPUS-MT, Argos, HPLT y Softcatalà (NLLB-200, SMaLL-100 y M2M-100 van incluidos en el complemento, con sus archivos fijados por suma SHA-256).
 * **Información** (Alt+I o Intro): detalles, licencia y atribución del modelo.
-* **Usar como preferido** (Alt+F): fija el modelo para su par cuando hay varios.
+* **Usar como preferido** (Alt+F): fija el modelo para su par cuando hay varios. En un multilingüe pregunta cuándo usarlo: solo para el par elegido en los filtros, de cualquier idioma al de destino, para todos los idiomas, o solo cuando no haya otro modelo directo, que es lo normal. Si hay varios preferidos, manda el último que eligió. Para traducir directamente un par sin modelo propio (por ejemplo, chino → español) basta con tenerlo instalado.
 * **Verificar** (Alt+V): comprueba los archivos con sumas SHA-256.
 * **Exportar** (Alt+X) e **Importar** (Alt+T): paquetes «.xtmodel» para instalar en equipos sin Internet.
 * **Cerrar** (Alt+R o Escape).

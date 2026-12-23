@@ -33,6 +33,8 @@ const InfoIdioma* buscar_idioma(std::string_view codigo_canonico);
 std::string nombre_idioma(std::string_view codigo);
 
 /// Cierto si un código de modelo sirve para el pedido: iguales o con el mismo idioma base ("pt" y "pt-BR").
+/// Como normalizar_idioma, pero acepta «*» (cualquier idioma): lados de un modelo preferido.
+std::string normalizar_idioma_o_todos(const std::string& codigo);
 bool coincide_idioma(const std::string& modelo, const std::string& pedido);
 
 /// Cierto si el código es un idioma concreto (no un grupo de idiomas de OPUS-MT).
