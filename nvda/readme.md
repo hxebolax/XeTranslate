@@ -31,7 +31,7 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 
   En total, el catálogo tiene más de 2000 modelos. Las cifras son las del catálogo de diciembre de 2026 y cambian cuando los proveedores publican modelos nuevos.
 * Rutas encadenadas: si no hay un modelo directo, se traduce a través del inglés (por ejemplo francés → inglés → español). Si hay un modelo multilingüe instalado, se prefiere la traducción directa con él antes que encadenar dos modelos.
-* Detección automática del idioma, también frase a frase en textos mixtos, con un detector opcional de 176 idiomas.
+* Detección automática del idioma, también frase a frase en textos mixtos, con dos detectores opcionales de 176 idiomas: uno preciso y otro muy pequeño.
 * Gestor de modelos con casillas, filtros, descargas por lotes que se pueden pausar, reanudar y cancelar, verificación, exportación e importación.
 * Traducción de la selección y del portapapeles, con la opción de verla en un diálogo junto al original y de copiarla.
 * **Traducción a petición** de lo último que dijo NVDA, del objeto del navegador y de la palabra, línea o párrafo de revisión, también en los dos sentidos.
@@ -53,6 +53,11 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 * Memoria de traducciones por aplicación que se conserva entre sesiones, y descarga automática de la memoria de los modelos que no se usan.
 * Ayuda con **Control+H** en todas las opciones.
 * Interfaz y manual en español, inglés y turco, traducible a otros idiomas.
+
+## Novedades de la versión 1.1.5
+
+* **Detector de idioma preciso**: acierta mucho más con palabras sueltas, botones y textos cortos, donde más se equivocaba el anterior. Se descarga en el gestor de modelos (16 MB; en Proveedor elija «Detector de idioma») y desde ese momento se usa solo; no hay que configurar nada. Combina ELD (60 idiomas) con fastText (176 idiomas). El detector pequeño sigue disponible, y si elimina el preciso se vuelve a usar.
+* **Descargar y quitar varios modelos a la vez**: puede marcar juntos modelos instalados y sin instalar. Cada acción se aplica solo a los que la admiten y la ventana de confirmación dice cuáles se omiten y por qué.
 
 ## Novedades de la versión 1.1.4
 
@@ -488,8 +493,8 @@ Ventana no modal: puede cerrarla y las descargas continúan.
 
 ### Botones
 
-* **Descargar marcados** (Alt+G): descarga e instala los marcados, o el enfocado si no hay marcas. Antes indica el tamaño total.
-* **Quitar marcados** (Alt+Q): borra del disco los instalados marcados, con confirmación.
+* **Descargar marcados** (Alt+G): descarga e instala los marcados, o el enfocado si no hay marcas. Antes indica el tamaño total y avisa si puede faltar espacio en el disco. Omite, y lo dice, los que ya están instalados, los que se están descargando y los no compatibles.
+* **Quitar marcados** (Alt+Q): borra del disco los instalados marcados, o el enfocado si no hay marcas, con confirmación. Los marcados que no estén instalados se omiten y siguen marcados. Si otro programa tiene abierto algún archivo, el modelo deja de usarse y se termina de borrar al reiniciar NVDA.
 * **Cancelar descargas** (Alt+C): detiene todas las descargas en curso (se pueden reanudar después).
 * **Actualizar catálogo** (Alt+U): consulta qué ofrecen Firefox, OPUS-MT, Argos, HPLT y Softcatalà (NLLB-200, SMaLL-100 y M2M-100 van incluidos en el complemento, con sus archivos fijados por suma SHA-256).
 * **Información** (Alt+I o Intro): detalles, licencia y atribución del modelo.
@@ -632,7 +637,7 @@ El complemento usa el idioma de NVDA: español, inglés o turco (traducción de 
 ## Privacidad
 
 * La traducción y la detección son completamente locales.
-* Solo «Actualizar catálogo», las descargas y las actualizaciones conectan con los servidores oficiales de los proveedores (Mozilla, Universidad de Helsinki, Argos, Hugging Face para HPLT, Softcatalà, NLLB-200, SMaLL-100, M2M-100 y los OPUS-MT «tiny», FreeDict, GitHub y Facebook para fastText), siempre por HTTPS y nunca con su texto. Los archivos se comprueban con sumas SHA-256 (SHA-512 en FreeDict).
+* Solo «Actualizar catálogo», las descargas y las actualizaciones conectan con los servidores oficiales de los proveedores (Mozilla, Universidad de Helsinki, Argos, Hugging Face para HPLT, Softcatalà, NLLB-200, SMaLL-100, M2M-100 y los OPUS-MT «tiny», FreeDict, GitHub, Facebook para fastText y PyPI, files.pythonhosted.org, para el detector preciso), siempre por HTTPS y nunca con su texto. Los archivos se comprueban con sumas SHA-256 (SHA-512 en FreeDict).
 * El reconocimiento de texto usa el OCR de Windows, también sin conexión.
 * El historial vive solo en memoria. La memoria de traducciones por aplicación se guarda en su equipo (se puede desactivar en «Motor y memoria»); nunca sale de él.
 
@@ -653,13 +658,14 @@ Los modelos no se incluyen; se descargan desde sus autores:
 * SMaLL-100 (Alireza Mohammadshahi y otros, a partir de M2M-100 de Meta): MIT.
 * Diccionarios FreeDict: cada uno con su licencia libre (normalmente GPL), guardada en su carpeta.
 * fastText lid.176: CC BY-SA 3.0 (Facebook AI Research).
+* Detector ELD: Apache 2.0 (Nito T.M.).
 
 Los sonidos nuevos son de OpenGameArt con licencia CC0 (dominio público); el detalle está en la carpeta «sonidos», archivo CREDITOS.txt.
 
 ## Solución de problemas
 
 * **No pasa nada al pulsar una tecla**: el complemento no trae teclas; asígnelas en Gestos de entrada (apartado «Asignar teclas») o use el menú.
-* **No se traduce nada**: con la orden de estado (letra E de la capa) compruebe que la traducción está activada y que hay un modelo para sus idiomas. Con origen automático y textos muy cortos, instale el detector o elija un idioma en «Si no se detecta el idioma, suponer».
+* **No se traduce nada**: con la orden de estado (letra E de la capa) compruebe que la traducción está activada y que hay un modelo para sus idiomas. Con origen automático y textos muy cortos, instale el detector preciso o elija un idioma en «Si no se detecta el idioma, suponer».
 * **Al traducir dice «Espere: ya hay una traducción en curso»**: termine o cancele la traducción anterior (en Traducir un archivo o en Traducir un texto largo) y vuelva a intentarlo. La orden de estado (letra E) dice cuál está en curso.
 * **Un archivo no se puede traducir**: compruebe que su formato está en la lista de formatos admitidos y que el archivo no está dañado ni abierto en exclusiva por otro programa. Para .doc, conviértalo antes. Un PDF protegido con contraseña no se puede leer.
 * **El OCR dice que no está disponible**: instale un idioma con reconocimiento de texto en Windows (Configuración, Hora e idioma, Idioma, opciones del idioma).

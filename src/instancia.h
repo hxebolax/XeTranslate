@@ -203,6 +203,8 @@ public:
 	/// Modelos Marian de HPLT (Hugging Face): se descargan y se convierten a CTranslate2 int8.
 	void instalar_softcatala(Tarea& t, const EntradaCatalogo& e);
 	void instalar_hf_marian(Tarea& t, const EntradaCatalogo& e);
+	/// Detector preciso: base de datos de ELD (convertida del paquete de su autor) y lid.176.ftz.
+	void instalar_eld(Tarea& t, const EntradaCatalogo& e);
 	void preparar_fasttext(Tarea& t, const EntradaCatalogo& e, const fs::path& archivo, const fs::path& staging, nlohmann::json& man);
 	void probar_y_activar(Tarea& t, const fs::path& staging, nlohmann::json& man);
 	fs::path carpeta_modelo(const std::string& id) const;
@@ -238,6 +240,7 @@ public:
 	CacheTraducciones cache_;
 
 	std::shared_mutex reg_m_;
+	std::mutex cambios_m_;  // descargar, reanudar y eliminar se deciden de una en una
 	std::map<std::string, ManifiestoModelo> instalados_;
 
 	std::mutex glos_m_;

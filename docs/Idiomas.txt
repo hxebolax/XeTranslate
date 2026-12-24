@@ -45,6 +45,7 @@ Los paquetes OPUS-MT se convierten automáticamente a CTranslate2 int8 al instal
 Formato: id | par | proveedor | variante | tamaño | estado | URL
 
 fasttext:lid.176 | varios -> varios | fasttext | lid176 | 938013 | descubierto, compatible | https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz
+eldc:0.4.0+lid.176 | varios -> varios | eldc | eld60 | 15643909 | descubierto, compatible | https://files.pythonhosted.org/packages/87/8b/aa380e744ee46369312cce87c3bc948f9d46ae0074da4729533fd9f95117/eldc-0.4.0.tar.gz
 m2m100:418M@int8 | varios -> varios | m2m100 | int8 | 493120956 | descubierto, compatible | https://huggingface.co/Rohith04/ct2fast_m2m100_418M
 nllb:200-distilled-600M@int8 | varios -> varios | nllb | int8 | 630016302 | descubierto, compatible | https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8
 small100:330M@int8 | varios -> varios | small100 | int8 | 344075494 | traducido con éxito (instalado y probado) | https://huggingface.co/solavr/small100-ctranslate2-int8

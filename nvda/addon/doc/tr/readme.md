@@ -33,7 +33,7 @@ Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve kla
 
   Katalogda toplam 2000’den fazla model vardır. Rakamlar Aralık 2026 kataloğuna aittir ve sağlayıcılar yeni modeller yayımladıkça değişir.
 * Zincirleme yollar: doğrudan bir model yoksa çeviri İngilizce üzerinden yapılır (örneğin Fransızca → İngilizce → İspanyolca). Çok dilli bir model yüklüyse, iki modeli zincirlemek yerine onunla doğrudan çeviri tercih edilir.
-* Karışık metinlerde cümle cümle de dahil olmak üzere otomatik dil algılama ve isteğe bağlı 176 dilli bir algılayıcı.
+* Karışık metinlerde cümle cümle de dahil olmak üzere otomatik dil algılama ve isteğe bağlı 176 dilli iki algılayıcı: biri hassas, diğeri çok küçük.
 * Onay kutulu, filtreli, duraklatılabilen, sürdürülebilen ve iptal edilebilen toplu indirmeler, doğrulama, dışa ve içe aktarma özellikli model yöneticisi.
 * Seçimin ve panonun çevirisi; isteğe bağlı olarak özgün metnin yanında bir iletişim kutusunda gösterilir ve kopyalanır.
 * NVDA’nın son söylediğinin, nesne sunucusundaki nesnenin ve inceleme imlecindeki sözcük, satır veya paragrafın, iki yönde de **istek üzerine çevirisi**.
@@ -55,6 +55,11 @@ Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve kla
 * Oturumlar arasında korunan uygulamaya göre çeviri belleği ve kullanılmayan modellerin bellekten otomatik boşaltılması.
 * Tüm seçeneklerde **Control+H** ile yardım.
 * İspanyolca, İngilizce ve Türkçe arayüz ve kılavuz; başka dillere çevrilebilir.
+
+## 1.1.5 sürümündeki yenilikler
+
+* **Hassas dil algılayıcısı**: önceki algılayıcının en çok yanıldığı tek sözcüklerde, düğmelerde ve kısa metinlerde çok daha isabetlidir. Model yöneticisinden indirilir (16 MB; Sağlayıcı alanında «Dil algılayıcısı»nı seçin) ve o andan itibaren kendiliğinden kullanılır; ayar gerekmez. ELD (60 dil) ile fastText’i (176 dil) birleştirir. Küçük algılayıcı hâlâ kullanılabilir; hassas olanı kaldırırsanız yeniden o kullanılır.
+* **Birden çok modeli birlikte indirme ve kaldırma**: kurulu olan ve olmayan modelleri birlikte işaretleyebilirsiniz. Her işlem yalnızca uygun olanlara uygulanır; onay penceresi hangilerinin neden atlandığını söyler.
 
 ## 1.1.4 sürümündeki yenilikler
 
@@ -490,8 +495,8 @@ Kalıcı (modal) olmayan bir penceredir: kapatabilirsiniz, indirmeler sürer.
 
 ### Düğmeler
 
-* **İşaretlileri indir** (Alt+D): işaretli olanları ya da işaret yoksa odaktakini indirir ve kurar. Önce toplam boyutu belirtir.
-* **İşaretlileri kaldır** (Alt+İ): işaretli yüklü modelleri onayla diskten siler.
+* **İşaretlileri indir** (Alt+D): işaretli olanları ya da işaret yoksa odaktakini indirir ve kurar. Önce toplam boyutu belirtir ve disk alanı yetmeyebilecekse uyarır. Zaten kurulu olanları, indirilmekte olanları ve uyumlu olmayanları atlar ve bunu bildirir.
+* **İşaretlileri kaldır** (Alt+İ): işaretli yüklü modelleri ya da işaret yoksa odaktakini onayla diskten siler. Yüklü olmayan işaretli modeller atlanır ve işaretli kalır. Başka bir program bir dosyayı açık tutuyorsa model artık kullanılmaz ve NVDA yeniden başlatıldığında tamamen silinir.
 * **İndirmeleri iptal et** (Alt+P): süren tüm indirmeleri durdurur (daha sonra sürdürülebilir).
 * **Kataloğu güncelle** (Alt+Ğ): Firefox, OPUS-MT, Argos, HPLT ve Softcatalà’nın sunduklarını sorgular (NLLB-200, SMaLL-100 ve M2M-100, dosyaları SHA-256 toplamıyla sabitlenmiş olarak eklentide yer alır).
 * **Bilgi** (Alt+B veya Enter): modelin ayrıntıları, lisansı ve atfı.
@@ -634,7 +639,7 @@ Eklenti NVDA’nın dilini kullanır: İspanyolca, İngilizce veya Türkçe (Umu
 ## Gizlilik
 
 * Çeviri ve algılama tamamen yereldir.
-* Yalnızca «Kataloğu güncelle», indirmeler ve güncellemeler sağlayıcıların resmi sunucularına (Mozilla, Helsinki Üniversitesi, Argos, Softcatalà, HPLT, NLLB-200, SMaLL-100, M2M-100 ve OPUS-MT «tiny» için Hugging Face, FreeDict, GitHub ve fastText için Facebook) her zaman HTTPS üzerinden ve asla metninizle birlikte olmadan bağlanır. Dosyalar SHA-256 toplamlarıyla denetlenir (FreeDict’te SHA-512).
+* Yalnızca «Kataloğu güncelle», indirmeler ve güncellemeler sağlayıcıların resmi sunucularına (Mozilla, Helsinki Üniversitesi, Argos, Softcatalà, HPLT, NLLB-200, SMaLL-100, M2M-100 ve OPUS-MT «tiny» için Hugging Face, FreeDict, GitHub, fastText için Facebook ve hassas algılayıcı için PyPI, files.pythonhosted.org) her zaman HTTPS üzerinden ve asla metninizle birlikte olmadan bağlanır. Dosyalar SHA-256 toplamlarıyla denetlenir (FreeDict’te SHA-512).
 * Metin tanıma, yine çevrimdışı olan Windows OCR’yi kullanır.
 * Geçmiş yalnızca bellekte yaşar. Uygulamaya göre çeviri belleği bilgisayarınıza kaydedilir («Motor ve bellek» sekmesinden kapatılabilir); asla bilgisayardan çıkmaz.
 
@@ -655,13 +660,14 @@ Modeller dahil değildir; yazarlarından indirilir:
 * SMaLL-100 (Alireza Mohammadshahi ve diğerleri, Meta’nın M2M-100 modelinden): MIT.
 * FreeDict sözlükleri: her birinin kendi özgür lisansı (genellikle GPL), kendi klasöründe saklanır.
 * fastText lid.176: CC BY-SA 3.0 (Facebook AI Research).
+* ELD algılayıcısı: Apache 2.0 (Nito T.M.).
 
 Yeni sesler OpenGameArt’tan, CC0 lisansıyla (kamu malı); ayrıntılar «sonidos» klasöründeki CREDITOS.txt dosyasındadır.
 
 ## Sorun giderme
 
 * **Bir tuşa basınca hiçbir şey olmuyor**: eklentide tuş yoktur; Girdi hareketlerinde atayın («Tuş atama» bölümü) veya menüyü kullanın.
-* **Hiçbir şey çevrilmiyor**: durum komutuyla (katmanın E harfi) çevirinin etkin olduğunu ve dilleriniz için bir model olduğunu denetleyin. Otomatik kaynak ve çok kısa metinlerde algılayıcıyı kurun veya «Dil algılanmazsa varsay» alanında bir dil seçin. Windows kilitliyken veya NVDA konuşması kapalıyken hiçbir şey çevrilmez.
+* **Hiçbir şey çevrilmiyor**: durum komutuyla (katmanın E harfi) çevirinin etkin olduğunu ve dilleriniz için bir model olduğunu denetleyin. Otomatik kaynak ve çok kısa metinlerde hassas algılayıcıyı kurun veya «Dil algılanmazsa varsay» alanında bir dil seçin. Windows kilitliyken veya NVDA konuşması kapalıyken hiçbir şey çevrilmez.
 * **Çevirirken «Bekleyin: zaten süren bir çeviri var» diyor**: önceki çeviriyi bitirin veya iptal edin (Dosya çevir’de veya Uzun metin çevir’de) ve yeniden deneyin. Durum komutu (E harfi) hangisinin sürdüğünü söyler.
 * **Bir dosya çevrilemiyor**: biçiminin desteklenen biçimler listesinde olduğunu ve dosyanın bozuk olmadığını veya başka bir program tarafından kilitlenmediğini denetleyin. .doc için önce dönüştürün. Parolayla korunan bir PDF okunamaz.
 * **OCR kullanılamıyor diyor**: Windows’ta metin tanıma özellikli bir dil kurun (Ayarlar, Saat ve dil, Dil, dil seçenekleri).

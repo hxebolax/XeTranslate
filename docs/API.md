@@ -1,4 +1,4 @@
-# API C de XeTranslate.dll (ABI 1, versión 1.1.4)
+# API C de XeTranslate.dll (ABI 1, versión 1.1.5)
 
 Cabecera: `include/XeTranslate.h`. Cliente Python de referencia: `python/xetranslate.py` (ctypes, solo biblioteca estándar; cada función de la DLL tiene su método, indicado entre paréntesis en cada apartado).
 
@@ -111,21 +111,21 @@ xt_destroy(h);               /* fase 2: espera a los hilos internos y libera */
 ```
 
 * `xt_abi_version()`: devuelve `XT_ABI_VERSION`.
-* `xt_version_string()` (Python: `version`): cadena estática, no se libera. Ejemplo: `XeTranslate 1.1.4 (CTranslate2 4.9.4 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64`.
+* `xt_version_string()` (Python: `version`): cadena estática, no se libera. Ejemplo: `XeTranslate 1.1.5 (CTranslate2 4.9.4 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64`.
 * `xt_create(&opciones, &h)`: rápido; no carga modelos ni usa la red. `flags` y `reserved` están reservados: déjelos a 0. Errores: `XT_E_ABI` si `struct_size` es menor que el de la estructura o `abi_version` no coincide; `XT_E_INVALID_ARG` si falta `data_dir` o no es una ruta absoluta; `XT_E_IO` si la carpeta no se puede crear.
 * `xt_shutdown(h, &inactiva)` (Python: `shutdown`) y `xt_destroy(h)` (Python: `close`): apagado en dos fases. Tras `xt_shutdown`, las funciones que aceptan trabajo devuelven `XT_E_SHUTDOWN`.
 * `xt_free_buffer(ptr)`: libera cualquier búfer de salida. Acepta `NULL`.
 * `xt_capabilities(h, &json)` (Python: `capabilities`):
 
 ```json
-{"schema":1, "version":"1.1.4", "abi_version":1, "arch":"x64", "async":true, "thread_safe":true,
+{"schema":1, "version":"1.1.5", "abi_version":1, "arch":"x64", "async":true, "thread_safe":true,
  "cpu":{"brand":"...", "logical_processors":24, "sse4_1":true, "sse4_2":true, "avx":true, "avx2":true, "fma":true,
         "avx512f":false, "avx512bw":false, "avx512_vnni":false, "avx_vnni":true},
  "cpu_supported":true, "memory_total_mb":32000, "memory_available_mb":20000, "data_dir":"...",
  "network_enabled":false, "engines":["ctranslate2","marian"],
- "providers":["firefox","softcatala","opusmt","argos","hplt","nllb","small100","m2m100","fasttext"],
+ "providers":["firefox","softcatala","opusmt","argos","hplt","nllb","small100","m2m100","fasttext","eldc"],
  "families":["firefox","softcatala","opusmt","argos","hplt","nllb","small100","m2m100"],
- "detector":{"builtin":true, "fasttext_loaded":false}}
+ "detector":{"builtin":true, "fasttext_loaded":false, "eld_loaded":true}}
 ```
 
 * `xt_stats(h, &json)` (Python: `stats`): `{"schema":1, "uptime_s", "translations", "segments", "segments_kept", "errors", "jobs_pending", "jobs_running", "jobs_retained", "jobs_cancelled", "jobs_dropped", "cache":{"entries","hits","misses"}, "latency_ms":{"p50","p95","p99","samples"}, "loaded_models":[{"id","compute_type","load_ms"}], "process_private_mb", "process_peak_working_set_mb"}`. Las latencias son `null` mientras no hay muestras.
@@ -168,6 +168,7 @@ xt_destroy(h);               /* fase 2: espera a los hilos internos y libera */
   * HPLT: API de Hugging Face (`models?author=HPLT&search=translate-`).
   * NLLB-200, SMaLL-100 (1.1.3) y M2M-100: entradas integradas en la DLL, con revisión de Hugging Face y SHA-256 fijados por archivo.
   * fastText `lid.176`: entrada integrada.
+  * Detector preciso (`eldc`): entrada integrada. Descarga el paquete de código de ELD-C de PyPI y `lid.176.ftz`, con SHA-256 fijado, y convierte la base de datos a `eld.bin`.
   Si falla, se conserva el catálogo anterior. Las entradas de modelos ya instalados no se pierden aunque el proveedor las retire.
 * `xt_catalog_list(h, filtro, &json)` (Python: `catalog_list(**filtro)`): filtro opcional `{"provider":"opusmt","src":"en","tgt":"es","installed":true,"compatible":true}` (todas las claves son opcionales; `compatible: true` oculta los incompatibles). Devuelve `{"schema":1,"updated":"2026-12-22T08:48:38Z","entries":[...]}`. Cada entrada: `id, provider, family, engine, src, tgt, src_name, tgt_name, version, variant, url, license, notes, tokenizer, compatibility (compatible | incompatible | desconocida), reason, size, sha256, chrf, bleu, date, builtin, installed, downloading`, y según el caso `files` (Firefox, NLLB, SMaLL-100, M2M-100), `name` y `group` (modelos de grupo), `src_langs`/`tgt_langs` (multilingües instalados).
 * `xt_language_list(h, &json)` (Python: `languages`): `{"schema":1,"languages":[{"code","name","name_en","iso3","script","available_as_source","available_as_target","installed_as_source","installed_as_target"}]}`. Incluye los idiomas de los modelos multilingües instalados. `*` nunca aparece como idioma.
@@ -177,9 +178,16 @@ xt_destroy(h);               /* fase 2: espera a los hilos internos y libera */
 * `xt_list_engines(h, &json)` (Python: `engines`): `{"schema":1,"engines":[{"id":"ctranslate2","version":"4.9.4","backend":"oneDNN 3.7 (estático)","quantization":["int8"],"families":[...]}, {"id":"marian",...}, {"id":"fasttext",...}],"families":[{"id","name","engine","provider","format"}],"cpu":{"avx2","avx512f","avx512_vnni","avx_vnni","int8_acelerado"}}`.
 * `xt_list_variants(h, src, tgt, &json)` (Python: `variants`): `{"schema":1,"src","tgt","variants":[...],"active":{ruta activa como en xt_get_active_model, o null}}`. `variants` son las entradas del catálogo de ese par exacto y, además, los modelos multilingües o de grupo instalados que tienen los dos idiomas (con `"multilingual": true`).
 * `xt_download(h, "[\"id1\",\"id2\"]", &grupo)` (Python: `download([ids])`): una tarea `download` por modelo dentro de un grupo; `xt_task_cancel(h, grupo)` las cancela todas.
+  * Se comprueba la lista entera antes de empezar: si un identificador no está en el catálogo (`XT_E_NOT_FOUND`) o no es compatible (`XT_E_INCOMPATIBLE`), no se descarga ninguno. Lista vacía: `XT_E_INVALID_ARG`. Red desactivada: `XT_E_NETWORK_DISABLED`.
+  * Los repetidos y los que ya se están descargando se omiten sin error, así que el grupo puede quedar sin tareas.
+  * La tarea nueva sustituye a las pausadas, canceladas o con error del mismo modelo y continúa lo que dejaron descargado.
+  * Un modelo ya instalado se vuelve a descargar e instalar (sirve para reparar uno dañado). Si no es lo que se quiere, consulte antes `xt_installed_list`; el gestor del complemento los omite.
 * `xt_install(h, id, archivo, &tarea)` (Python: `install_file`): instala sin red un archivo ya descargado del proveedor (tarea `install`).
 * `xt_export_package(h, id, archivo, &tarea)` y `xt_import_package(h, archivo, &tarea)` (Python: `export_package`, `import_package`): paquetes `.xtmodel` (ZIP con `xtpackage.json` y `model/...`, con sumas SHA-256 comprobadas al importar) para equipos sin Internet. Tareas `export` e `import`.
-* `xt_remove(h, "[ids]", &json)` (Python: `remove`): `{"schema":1,"results":[{"id","ok","freed","error_code","error"}]}`. Un modelo con una tarea en curso da `XT_E_BUSY`; los trabajos de traducción en marcha conservan su referencia al modelo hasta terminar.
+* `xt_remove(h, "[ids]", &json)` (Python: `remove`): `{"schema":1,"results":[{"id","ok","freed","error_code","error","pending"}]}`. Cada modelo se trata por separado: que uno falle no impide quitar los demás ni hace fallar la llamada.
+  * Los repetidos dan un solo resultado. Uno sin instalar da `ok: false` con `XT_E_MODEL_MISSING`, y uno con una tarea en curso, `XT_E_BUSY`.
+  * Si otro programa tiene abierto algún archivo, da `XT_E_IO` con `pending: true`: el modelo deja de estar instalado y su carpeta, marcada con el archivo `.eliminar`, se borra en el siguiente `xt_create`. Con `pending: false` no se pudo ni marcar y sigue registrado.
+  * Los trabajos de traducción en marcha conservan su referencia al modelo hasta terminar.
 * `xt_verify(h, id, &json)` (Python: `verify`): recalcula las sumas SHA-256 del manifiesto: `{"schema":1,"id","ok","message","files":[{"file","ok"}]}`.
 
 Instalación según el proveedor:
@@ -212,7 +220,7 @@ Las tareas (catálogo, descargas, instalaciones, exportaciones, importaciones) c
   * `pausable` y `resumable` dicen qué acciones son válidas (solo en descargas).
 * `xt_task_cancel(h, id_o_grupo)` (Python: `task_cancel`): cancela una tarea o todas las de un grupo.
 * `xt_task_pause(h, id_o_grupo)` (Python: `task_pause`): detiene una descarga conservando lo descargado (estado `paused`).
-* `xt_task_resume(h, id, &nueva)` (Python: `task_resume`): reanuda una descarga pausada, cancelada o con error desde el archivo `.part`; en Firefox omite los archivos ya completos y verificados. Devuelve el identificador de la nueva tarea.
+* `xt_task_resume(h, id, &nueva)` (Python: `task_resume`): reanuda una descarga pausada, cancelada o con error desde el archivo `.part`; en Firefox omite los archivos ya completos y verificados. Devuelve el identificador de la nueva tarea. Si el modelo ya se está descargando en otra tarea da `XT_E_BUSY`, y si ya no está en el catálogo, `XT_E_NOT_FOUND`; en los dos casos la tarea sigue en la lista.
 * `xt_task_clear(h)` (Python: `tasks_clear()`): olvida las tareas terminadas.
 * `xt_task_clear_filter(h, filtro)` (Python: `tasks_clear(filtro)`): `"done"`, `"failed"` (con error y canceladas), `"paused"` (descarta lo descargado) o `"all"` (todas las terminadas).
 
@@ -225,7 +233,7 @@ Las tareas (catálogo, descargas, instalaciones, exportaciones, importaciones) c
  "alternatives":[{"lang":"es","p":0.03}]}
 ```
 
-  Orden de decisión (`reason`): escritura Unicode exclusiva (`escritura`); fastText si está instalado (`fasttext`, o `fasttext+palabras` si en un texto corto de escritura latina duda y se combina con el detector de palabras); detector integrado de palabras y caracteres (`palabras`); pista del cliente (`pista`). Sin indicios, `lang` vacío con `reason` `indeterminado` o `sin_letras`.
+  Orden de decisión (`reason`): escritura Unicode exclusiva (`escritura`); detector preciso si está instalado (`eld`: ELD combinado con fastText y con las palabras frecuentes); si no, fastText si está instalado (`fasttext`, o `fasttext+palabras` si en un texto corto de escritura latina duda y se combina con el detector de palabras); detector integrado de palabras y caracteres (`palabras`); pista del cliente (`pista`). Sin indicios, `lang` vacío con `reason` `indeterminado` o `sin_letras`.
 * `xt_detect_segments(h, texto, lon, opciones, &json)` (Python: `detect_segments`): `{"schema":1,"global":{detección del texto entero},"segments":[{"start","end","text","translatable","detection":{...}}]}`. `start` y `end` son desplazamientos en bytes UTF-8; el cliente Python los convierte a índices de cadena con `offsets_a_indices()`.
 
 ## 9. Rutas y modelos en memoria
@@ -353,8 +361,9 @@ Identificadores de modelo (estables):
 | OPUS-MT «tiny» de Hugging Face | `opusmt:hf/<repositorio>` | `opusmt:hf/opus-mt_tiny_eng-spa` |
 | Softcatalà | `softcatala:<src>-<tgt>` (códigos del repositorio) | `softcatala:eng-cat` |
 | fastText | `fasttext:lid.176` | `fasttext:lid.176` |
+| Detector preciso | `eldc:<versión>+lid.176` | `eldc:0.4.0+lid.176` |
 
-Manifiesto de un modelo instalado (`manifest.json`, también en `xt_installed_list` y `xt_model_info`). Campos comunes: `id, provider, family, engine (ctranslate2 | marian | fasttext), src, tgt, src_name, tgt_name, version, variant, license, source_url, installed_at, size_on_disk, download_size, downloaded_files, files {ruta: {size, sha256}}, tokenizer {type, source, target}, test_load_ms`. Según el motor:
+Manifiesto de un modelo instalado (`manifest.json`, también en `xt_installed_list` y `xt_model_info`). Campos comunes: `id, provider, family, engine (ctranslate2 | marian | fasttext | eldc), src, tgt, src_name, tgt_name, version, variant, license, source_url, installed_at, size_on_disk, download_size, downloaded_files, files {ruta: {size, sha256}}, tokenizer {type, source, target}, test_load_ms`. Según el motor:
 
 * CTranslate2: `ct2_dir`, `compute_type`, `architecture`, `parameters`, `shared_vocabulary`, `preprocess` (`opusmt`, `argos`...), `converted_by` (modelos convertidos por la DLL), `revision` (HPLT, NLLB, SMaLL-100, M2M-100, Softcatalà, OPUS-MT «tiny»).
 * Marian (Firefox y OPUS-MT «tiny» con SSRU): `model_file`, `shortlist` (Firefox).

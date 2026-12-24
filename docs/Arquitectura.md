@@ -10,6 +10,7 @@
 * `moses.{h,cpp}` y `moses_datos.inc`: port nativo, sin expresiones regulares, de sacremoses 0.1.1 (normalizador, tokenizador y destokenizador Moses) y de apply_bpe de subword-nmt, para los paquetes Argos con `bpe.model`. Las clases Unicode y los prefijos se generan desde los datos de sacremoses (`scripts/generar_datos_moses.py`). Verificado línea a línea con `tests/python/comparar_moses.py` (396/396 idénticas).
 * `conversor_marian.{h,cpp}`: lector NPZ/NPY, parser de vocabularios YAML de Marian y escritor `model.bin` (formato binario 6, `TransformerSpec` revisión 7) con cuantización int8 por filas.
 * `catalogo.{h,cpp}`: descubrimiento y normalización de OPUS-MT (Tatoeba `released-models.txt`), Argos (`index.json` + sondeo `Range` del directorio central ZIP) y fastText. Última copia válida en disco; entradas mínimas integradas para inglés↔español.
+* `detector_eld.{h,cpp}`: port a C++ de ELD-C 0.4.0 (Apache-2.0); lee `large_db.h` del paquete de su autor al instalar y lo guarda como `eld.bin`.
 * `detector.{h,cpp}`, `segmentador.{h,cpp}`, `idiomas.{h,cpp}`: detección combinada, frases con desplazamientos UTF-8 y tabla de idiomas BCP 47 / ISO 639-3.
 * `red.{h,cpp}`: WinHTTP con TLS 1.2/1.3, dominios permitidos (URL inicial y final), redirecciones HTTPS→HTTP prohibidas, límites, espacio en disco, reanudación y cancelación inmediata (cierre de la asa desde el hilo que cancela).
 * `zipseguro.{h,cpp}`: miniz con validación de nombres, tipos, tamaños declarados y CRC.

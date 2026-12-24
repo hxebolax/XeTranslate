@@ -77,6 +77,8 @@ public:
 	size_t pausar(int64_t id_o_grupo);
 	/// Datos de una tarea terminada (para reanudarla) y la quita del registro.
 	bool retirar(int64_t id, std::string& tipo, std::string& objetivo, int64_t& grupo);
+	/// Olvida las descargas pausadas, fallidas o canceladas de un modelo (las sustituye una descarga nueva).
+	void olvidar_descargas(const std::string& objetivo);
 	/// Cancela todo y deja de aceptar tareas. Devuelve true si no queda nada en ejecución.
 	bool apagar();
 	bool activas() const;
@@ -87,6 +89,7 @@ public:
 private:
 	void bucle();
 	void asegurar_hilos_locked();
+	void quitar_de_cola_locked(const std::shared_ptr<Tarea>& t);
 	struct Pendiente {
 		std::shared_ptr<Tarea> tarea;
 		std::function<void(Tarea&)> f;

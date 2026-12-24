@@ -9,7 +9,7 @@
 
 cmake_minimum_required(VERSION 3.21)
 cmake_policy(SET CMP0091 NEW)
-project(XeTranslate VERSION 1.1.4 LANGUAGES C CXX)
+project(XeTranslate VERSION 1.1.5 LANGUAGES C CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
 	message(FATAL_ERROR "XeTranslate solo admite compilación x64 (AMD64).")
@@ -63,6 +63,7 @@ set(XT_SOURCES
 	src/motor.cpp
 	src/motor_marian.cpp
 	src/detector.cpp
+	src/detector_eld.cpp
 	src/segmentador.cpp
 	src/moses.cpp
 	src/tareas.cpp

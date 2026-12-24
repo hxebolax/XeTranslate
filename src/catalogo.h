@@ -8,6 +8,7 @@
 //   - "firefox": modelos de Firefox Translations (Remote Settings translations-models-v2),
 //     estudiantes Marian con decodificador SSRU, ejecutados por el motor nativo motor_marian.
 //   - "fasttext": modelo de identificación de idioma lid.176.ftz (detector opcional).
+//   - "eldc": detector preciso, ELD-C combinado con lid.176.ftz (opcional, recomendado).
 // Añadir un proveedor consiste en implementar su función de descubrimiento aquí y su
 // preparación en instancia.cpp; los clientes no cambian.
 #pragma once
@@ -24,9 +25,9 @@ namespace xt {
 
 struct EntradaCatalogo {
 	std::string id;            // identificador estable: "opusmt:eng-spa/opus-2021-02-19"
-	std::string proveedor;     // "opusmt" | "argos" | "fasttext"
+	std::string proveedor;     // "opusmt" | "argos" | "fasttext" | "eldc"...
 	std::string familia;       // familia de modelo (para preferencias): "opusmt", "argos", "detector"
-	std::string motor;         // "ctranslate2" | "fasttext"
+	std::string motor;         // "ctranslate2" | "marian" | "fasttext" | "eldc"
 	std::string origen;        // código canónico o "*" para el detector
 	std::string destino;
 	std::string version;

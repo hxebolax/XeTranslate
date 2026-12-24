@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Héctor J. Benítez Corredera <xebolax@gmail.com>. Licencia GPL-2.0-or-later (ver COPYING.txt).
 #include "tareas.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "red.h"
@@ -126,6 +127,7 @@ void GestorTareas::bucle() {
 			p = std::move(cola_.front());
 			cola_.pop_front();
 			++ejecutando_;
+			p.tarea->estado = XT_JOB_RUNNING;  // con el cerrojo: desde aquí ya no se puede sacar de la cola
 		}
 		Tarea& t = *p.tarea;
 		auto fijar = [&t](xt_status c, const std::string& e) {
@@ -133,13 +135,13 @@ void GestorTareas::bucle() {
 			t.codigo = c;
 			t.error = e;
 		};
-		if (t.cancelacion.load() || t.estado.load() == XT_JOB_CANCELLED || t.estado.load() == XT_JOB_PAUSED) {
-			t.estado = t.pausar.load() ? XT_JOB_PAUSED : XT_JOB_CANCELLED;
-			t.codigo = t.pausar.load() ? XT_OK : XT_E_CANCELLED;
+		if (t.cancelacion.load()) {
+			fijar(t.pausar.load() ? XT_OK : XT_E_CANCELLED, "");
+			t.etapa(t.pausar.load() ? "pausado" : "cancelado");
 			t.t_fin = reloj_ms();
+			t.estado = t.pausar.load() ? XT_JOB_PAUSED : XT_JOB_CANCELLED;
 		} else {
 			t.t_inicio = reloj_ms();
-			t.estado = XT_JOB_RUNNING;
 			try {
 				p.f(t);
 				if (t.cancelacion.load()) {
@@ -202,6 +204,11 @@ bool GestorTareas::estado(int64_t id, nlohmann::json& salida) const {
 	return true;
 }
 
+void GestorTareas::quitar_de_cola_locked(const std::shared_ptr<Tarea>& t) {
+	// Así se puede reanudar en el momento, sin esperar a que le llegue el turno.
+	std::erase_if(cola_, [&](const Pendiente& p) { return p.tarea == t; });
+}
+
 size_t GestorTareas::cancelar(int64_t id) {
 	std::lock_guard<std::mutex> l(m_);
 	size_t n = 0;
@@ -214,6 +221,7 @@ size_t GestorTareas::cancelar(int64_t id) {
 				t->codigo = XT_E_CANCELLED;
 				t->etapa("cancelado");
 				t->t_fin = reloj_ms();
+				quitar_de_cola_locked(t);
 			}
 			++n;
 		}
@@ -234,6 +242,7 @@ size_t GestorTareas::pausar(int64_t id) {
 				t->estado = XT_JOB_PAUSED;
 				t->etapa("pausado", "Descarga en pausa.");
 				t->t_fin = reloj_ms();
+				quitar_de_cola_locked(t);
 			}
 			++n;
 		}
@@ -287,6 +296,16 @@ bool GestorTareas::retirar(int64_t id, std::string& tipo, std::string& objetivo,
 	grupo = it->second->grupo;
 	tareas_.erase(it);
 	return true;
+}
+
+void GestorTareas::olvidar_descargas(const std::string& objetivo) {
+	std::lock_guard<std::mutex> l(m_);
+	std::erase_if(tareas_, [&](const auto& par) {
+		const auto& t = par.second;
+		const int e = t->estado.load();
+		return t->tipo == "download" && t->objetivo == objetivo && (e == XT_JOB_PAUSED || e == XT_JOB_FAILED || e == XT_JOB_CANCELLED) &&
+			std::none_of(cola_.begin(), cola_.end(), [&](const Pendiente& p) { return p.tarea == t; });
+	});
 }
 
 void GestorTareas::limpiar_terminadas() {

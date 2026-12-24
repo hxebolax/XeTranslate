@@ -3,7 +3,8 @@
 //
 // Orden de decisión (de mayor a menor prioridad), documentado y calibrado:
 //   1. Escritura Unicode exclusiva (hangul -> ko, kana -> ja, tailandés -> th, griego -> el...).
-//   2. fastText lid.176.ftz si está instalado (opcional, 176 idiomas).
+//   2. Detector preciso (ELD combinado con fastText) si está instalado; si no, fastText lid.176.ftz
+//      si está instalado (opcionales, 176 idiomas).
 //   3. Detector integrado de palabras frecuentes y caracteres distintivos (sin descargas).
 //   4. Pista del cliente (contexto reciente de la ventana) cuando la confianza es baja.
 // Si no hay indicios suficientes se devuelve idioma vacío y el cliente conserva el original.
@@ -23,7 +24,7 @@ namespace xt {
 struct ResultadoDeteccion {
 	std::string idioma;            // código canónico o "" si es indeterminado
 	double confianza = 0.0;        // 0..1
-	std::string motivo;            // "escritura", "fasttext", "palabras", "pista", "sin_letras", "indeterminado"
+	std::string motivo;            // "escritura", "eld", "fasttext", "palabras", "pista", "sin_letras", "indeterminado"
 	std::string escritura;         // escritura dominante (ISO 15924)
 	std::vector<std::pair<std::string, double>> alternativas;
 	nlohmann::json a_json() const;
@@ -45,6 +46,10 @@ public:
 	bool cargar_fasttext(const fs::path& p, std::string* error = nullptr);
 	void descargar_fasttext();
 	bool fasttext_disponible() const;
+	/// Carga el detector preciso: la base de datos de ELD y el lid.176.ftz que la acompaña (no lanza).
+	bool cargar_eld(const fs::path& base, const fs::path& fasttext, std::string* error = nullptr);
+	void descargar_eld();
+	bool eld_disponible() const;
 	ResultadoDeteccion detectar(std::string_view texto, const OpcionesDeteccion& op) const;
 
 private:

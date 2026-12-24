@@ -67,9 +67,30 @@ El complemento mide lo mismo en cada equipo con «Medir la velocidad de los mode
 | Instalado OPUS-MT en-es (int8) | 81,7 MiB |
 | Descarga / instalado Argos en-es 1.0 | 83 MiB / 91 MiB |
 | fastText lid.176 | 0,9 MiB |
+| Detector preciso (ELD + fastText): descarga / instalado | 14,9 MiB / 23 MiB |
 | Descarga / instalado Firefox en-es base-memory (zstd) | 23 MiB / 35 MiB |
 | Descarga / instalado Firefox az-en tiny | 15 MiB / 22 MiB |
 | XeTranslate.dll con las tres familias | 17,7 MiB |
+
+## Detección de idioma (1.1.5)
+
+Aciertos con textos que no se usaron para ajustar los pesos (57 946; noruegos, bosnio y croata, e indonesio y malayo cuentan como uno):
+
+| Textos | 1.1.4 con fastText pequeño | 1.1.5 con detector preciso |
+|---|---|---|
+| Interfaz de NVDA, hasta 22 caracteres (32 idiomas) | 64,8 % | 79,3 % |
+| Interfaz de NVDA, de 23 a 60 | 87,7 % | 93,3 % |
+| Interfaz de NVDA, de 61 a 300 | 95,9 % | 98,4 % |
+| Palabras sueltas | 61,2 % | 81,4 % |
+| Pares de palabras | 77,7 % | 93,4 % |
+| Frases cortas (Tatoeba, 50 idiomas) | 88,5 % | 97,6 % |
+| Frases (Lingua) | 96,2 % | 98,1 % |
+
+Tiempo por texto desde Python, con una sola medida a la vez: 37 µs con la 1.1.4 y 47 µs con el preciso. Memoria: unos 23 MiB más.
+
+Las listas de frases y palabras son las que publica el autor de ELD; la interfaz de NVDA es independiente de todos los modelos.
+La ventaja de partida del gallego sí se eligió mirando estos textos, de modo que su cifra es algo optimista.
+Punto débil: el gallego muy corto se sigue confundiendo con el español y el portugués (en textos de hasta 60 caracteres, ninguno de los probados pasa del 41 %).
 
 ## Notas
 

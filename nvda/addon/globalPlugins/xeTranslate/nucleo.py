@@ -16,6 +16,7 @@ from typing import Optional
 from logHandler import log
 
 from . import configuracion
+from .idiomas import DETECTORES
 from .xetranslate import XeTranslate, XeTranslateError
 
 _CARPETA = os.path.dirname(os.path.abspath(__file__))
@@ -71,7 +72,7 @@ class Nucleo:
 			candidatos = [reserva] if reserva else []
 			try:
 				for m in self.xt.installed().get("models", []):
-					if m.get("engine") in ("fasttext", None) or not m.get("src") or m.get("src") == "*":
+					if m.get("engine") in (None, *DETECTORES) or not m.get("src") or m.get("src") == "*":
 						continue
 					if m["src"] not in candidatos:
 						candidatos.append(m["src"])

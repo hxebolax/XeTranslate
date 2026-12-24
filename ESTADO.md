@@ -1,4 +1,4 @@
-# Estado de XeTranslate (2026-12-23, versión 1.1.4)
+# Estado de XeTranslate (2026-12-24, versión 1.1.5)
 
 Autor: Héctor J. Benítez Corredera. Licencia: GPL-2.0-or-later.
 
@@ -25,6 +25,7 @@ Autor: Héctor J. Benítez Corredera. Licencia: GPL-2.0-or-later.
 
 * **Versión 1.1.3** (rama `desarrollo-1.1.3`): ocho familias (se añaden SMaLL-100, Softcatalà y los OPUS-MT «tiny», también con SSRU), traducción a petición, dos sentidos, favoritos, subtítulos, vigilancia del portapapeles y de objetos, correcciones y paquetes, asistente de idiomas, medida de velocidad y braille fijo. Probada además con los módulos auténticos de NVDA 2026.3.2 (`tests/nvda_real`).
 * **Versión 1.1.4**: «Usar como preferido» con modelos multilingües y de grupo (`*` como idioma en los preferidos).
+* **Versión 1.1.5**: detector preciso `eldc:0.4.0+lid.176` (ELD-C combinado con fastText). Para volver a la 1.1.4: rama `punto-guardado-1.1.4` o etiqueta `v1.1.4`. Descargar y quitar admiten marcas mezcladas.
 
 ## Reproducir la primera traducción offline
 
@@ -42,4 +43,4 @@ Autor: Héctor J. Benítez Corredera. Licencia: GPL-2.0-or-later.
 
 ## Siguiente acción
 
-Instalar `dist/xeTranslate-1.1.4.nvda-addon` en NVDA y seguir la guía de validación manual de `docs/Pruebas.md`.
+Instalar `dist/xeTranslate-1.1.5.nvda-addon` en NVDA y seguir la guía de validación manual de `docs/Pruebas.md`.

@@ -20,7 +20,7 @@ import wx
 from gui import guiHelper
 from . import configuracion
 from .controles import COLUMNAS_GESTOR, ListaAccesible, columnasGestor, instalarAyuda, ponerAyuda
-from .idiomas import nombreIdioma, tamanoLegible, tiempoLegible
+from .idiomas import DETECTORES, nombreIdioma, tamanoLegible, tiempoLegible
 from .xetranslate import XeTranslateError
 
 from .idioma_ui import iniciar as iniciarTraduccion
@@ -42,6 +42,8 @@ def _etiquetaProveedor(p: str) -> str:
 		"softcatala": "Softcatalà",
 		# Translators: Provider name for the language detector.
 		"fasttext": _("Detector fastText"),
+		# Translators: Provider name for the precise language detector (ELD combined with fastText).
+		"eldc": _("Detector ELD"),
 	}.get(p, p)
 
 
@@ -85,7 +87,7 @@ class GestorModelos(wx.Dialog):
 		self.filtroOrigen = filtros.addLabeledControl(_("&Origen:"), wx.Choice, choices=[])
 		# Translators: Label of the target language filter.
 		self.filtroDestino = filtros.addLabeledControl(_("D&estino:"), wx.Choice, choices=[])
-		self.opcionesProveedor = [FILTRO_TODOS, "firefox", "opusmt", "softcatala", "argos", "hplt", "nllb", "small100", "m2m100", "fasttext"]
+		self.opcionesProveedor = [FILTRO_TODOS, "firefox", "opusmt", "softcatala", "argos", "hplt", "nllb", "small100", "m2m100", "detector"]
 		self.filtroProveedor = filtros.addLabeledControl(
 			# Translators: Label of the provider filter.
 			_("&Proveedor:"), wx.Choice,
@@ -215,7 +217,7 @@ class GestorModelos(wx.Dialog):
 			"idioma de destino configurado, que suele ser lo que necesita."))
 		ponerAyuda(self.filtroProveedor, _("Filtra por la procedencia de los modelos. Firefox: los más rápidos y ligeros, "
 			"aconsejados para la traducción simultánea. OPUS-MT: la mayor variedad de idiomas. Argos: alternativa con buena "
-			"calidad. Detector: mejora la detección automática del idioma."))
+			"calidad. Detector: mejora la detección automática del idioma; aconsejado, el preciso."))
 		ponerAyuda(self.filtroMostrar, _("«Recomendados e instalados» enseña, por cada par y proveedor, la mejor opción para "
 			"empezar. «Todos los compatibles» añade variantes grandes, más lentas. Aconsejado: Recomendados."))
 		ponerAyuda(self.busqueda, _("Escriba parte del nombre de un idioma o del identificador para filtrar la lista mientras escribe."))
@@ -224,9 +226,11 @@ class GestorModelos(wx.Dialog):
 			"Después use Descargar marcados o Quitar marcados."))
 		ponerAyuda(self.resumen, _("Resumen de la lista: cuántos modelos hay, cuántos ha marcado, si el par elegido necesita "
 			"dos modelos encadenados y la fecha del catálogo."))
-		ponerAyuda(self.bDescargar, _("Descarga e instala los modelos marcados (o el enfocado si no hay marcas). Necesita "
+		ponerAyuda(self.bDescargar, _("Descarga e instala los modelos marcados (o el enfocado si no hay marcas); los que ya "
+			"están instalados o descargándose se omiten. Necesita "
 			"Internet solo durante la descarga; después funcionan sin conexión. Puede seguir trabajando mientras descarga."))
-		ponerAyuda(self.bEliminar, _("Borra del disco los modelos instalados que haya marcado. Pide confirmación. Podrá volver "
+		ponerAyuda(self.bEliminar, _("Borra del disco los modelos instalados que haya marcado (o el enfocado si no hay marcas); los "
+			"que no estén instalados se omiten. Pide confirmación. Podrá volver "
 			"a descargarlos cuando quiera."))
 		ponerAyuda(self.bCancelar, _("Detiene todas las descargas en curso. Podrá reanudarlas después desde la lista de descargas."))
 		ponerAyuda(self.bCatalogo, _("Consulta en Internet los modelos que ofrecen Firefox, OPUS-MT y Argos. Aconsejado de vez "
@@ -297,8 +301,8 @@ class GestorModelos(wx.Dialog):
 		texto = self.busqueda.GetValue().strip().lower()
 		res = []
 		for e in self.entradas:
-			detector = e.get("provider") == "fasttext"
-			if prov != FILTRO_TODOS and e.get("provider") != prov:
+			detector = e.get("provider") in DETECTORES
+			if prov != FILTRO_TODOS and ("detector" if detector else e.get("provider")) != prov:
 				continue
 			if not detector:
 				if o != FILTRO_TODOS and not self._admite(e, "src", o):
@@ -334,9 +338,9 @@ class GestorModelos(wx.Dialog):
 		# OPUS-MT tiny: casi la misma calidad que los normales y varias veces más rápido, lo mejor para la voz.
 		rango_variante = {"base-memory": 0, "tiny": 1, "base": 2, "big": 3}
 		mejores: dict = {}
-		res = [e for e in entradas if e.get("installed") or e.get("provider") == "fasttext" or e.get("builtin")]
+		res = [e for e in entradas if e.get("installed") or e.get("provider") in DETECTORES or e.get("builtin")]
 		for e in entradas:
-			if e.get("installed") or e.get("provider") == "fasttext" or e.get("compatibility") == "incompatible":
+			if e.get("installed") or e.get("provider") in DETECTORES or e.get("compatibility") == "incompatible":
 				continue
 			# Los modelos de grupo de OPUS-MT (cientos) solo se ven en «Todos los compatibles».
 			if e.get("variant") == "big" or e.get("group"):
@@ -355,6 +359,9 @@ class GestorModelos(wx.Dialog):
 		if e.get("provider") == "fasttext":
 			# Translators: Description of the language detector entry.
 			return _("Detección de idioma (176 idiomas)")
+		if e.get("provider") == "eldc":
+			# Translators: Description of the precise language detector entry.
+			return _("Detección de idioma precisa (176 idiomas, recomendada)")
 		if e.get("provider") == "nllb":
 			# Translators: Name of the NLLB-200 multilingual model in the model manager.
 			return _("NLLB-200: 200 idiomas, traducción directa entre ellos")
@@ -492,62 +499,178 @@ class GestorModelos(wx.Dialog):
 		evt.Skip()
 
 	# ------------------------------------------------------------ acciones
+	def _pedidos(self) -> list:
+		"""Los modelos marcados; el enfocado solo cuenta si no hay ninguna marca."""
+		e = self._enfocado()
+		return self._marcados() or ([e] if e else [])
+
+	def _repartir(self, pedidos: list, descargar: bool) -> tuple:
+		"""(los que admiten la acción, frase con los que se omiten y por qué).
+
+		Se pregunta a la DLL en ese momento: la lista puede haberse quedado atrás si algo terminó o se quitó."""
+		instalados = {m.get("id") for m in self.xt.installed().get("models", [])}
+		enCurso = {t["target"] for t in self.xt.tasks() if t["state"] in ("queued", "running")}
+		validos, enMarcha, sobran, incompatibles = [], 0, 0, 0
+		for e in pedidos:
+			if e["id"] in enCurso:
+				enMarcha += 1
+			elif (e["id"] in instalados) == descargar:
+				sobran += 1
+			elif descargar and e.get("compatibility") == "incompatible":
+				incompatibles += 1
+			else:
+				validos.append(e)
+		frases = []
+		if sobran:
+			frases.append(
+				# Translators: Checked models that are skipped when downloading because they are already installed.
+				(_("Ya instalados, no se vuelven a descargar: {n}.") if descargar
+				# Translators: Checked models that are skipped when removing because they are not installed.
+				else _("Sin instalar, no hay nada que quitar: {n}.")).format(n=sobran))
+		if enMarcha:
+			# Translators: Checked models that are skipped because a download or installation is running for them.
+			frases.append(_("Con una descarga en curso: {n}.").format(n=enMarcha))
+		if incompatibles:
+			# Translators: Checked models that are skipped when downloading because they are not compatible.
+			frases.append(_("No compatibles: {n}.").format(n=incompatibles))
+		return validos, " ".join(frases)
+
+	def _desmarcar(self, ids) -> None:
+		for i, e in enumerate(self.visibles):
+			if e.get("id") in ids and i < self.lista.GetItemCount():
+				self.lista.CheckItem(i, False)
+
 	def descargar(self, evt):
-		marcados = [e for e in self._marcados() if not e.get("installed") and e.get("compatibility") != "incompatible"]
-		if not marcados:
-			e = self._enfocado()
-			if e and not e.get("installed") and e.get("compatibility") != "incompatible":
-				marcados = [e]
-		if not marcados:
+		pedidos = self._pedidos()
+		if not pedidos:
 			# Translators: Nothing to download.
 			gui.messageBox(_("Marque con Espacio los modelos disponibles que quiera descargar."), _("Descargar"), wx.OK, self)
 			return
-		total = sum(int(e.get("size") or 0) for e in marcados)
-		desconocidos = sum(1 for e in marcados if not e.get("size"))
-		texto = _("Se descargarán {n} modelos ({t}{extra}). Necesita conexión a Internet; después funcionarán sin conexión. ¿Continuar?").format(
-			n=len(marcados), t=tamanoLegible(total),
-			extra=_(" más {k} de tamaño desconocido").format(k=desconocidos) if desconocidos else "")
-		if gui.messageBox(texto, _("Descargar modelos"), wx.YES_NO | wx.ICON_QUESTION, self) != wx.YES:
-			return
 		try:
-			self.xt.download([e["id"] for e in marcados])
+			validos, omitidos = self._repartir(pedidos, True)
+			if not validos:
+				# Translators: None of the chosen models can be downloaded; the reasons follow.
+				gui.messageBox(_("No hay nada que descargar.") + " " + omitidos, _("Descargar"), wx.OK, self)
+				return
+			total = sum(int(e.get("size") or 0) for e in validos)
+			desconocidos = sum(1 for e in validos if not e.get("size"))
+			texto = _("Se descargarán {n} modelos ({t}{extra}). Necesita conexión a Internet; después funcionarán sin conexión. ¿Continuar?").format(
+				n=len(validos), t=tamanoLegible(total),
+				extra=_(" más {k} de tamaño desconocido").format(k=desconocidos) if desconocidos else "")
+			if omitidos:
+				texto = omitidos + "\n\n" + texto
+			libre = int(self.xt.installed().get("disk_free") or 0)
+			if libre and total > libre:
+				# Translators: Warning before downloading; {l} is the free disk space.
+				texto = _("Atención: puede que no quepan. Solo hay {l} libres en el disco.").format(l=tamanoLegible(libre)) + "\n\n" + texto
+			if gui.messageBox(texto, _("Descargar modelos"), wx.YES_NO | wx.ICON_QUESTION, self) != wx.YES:
+				return
+			# Mientras se respondía pudo terminar o empezar otra descarga.
+			validos, omitidos = self._repartir(validos, True)
+			iniciados, fallos = self._lanzarDescargas([e["id"] for e in validos])
 		except XeTranslateError as e:
-			gui.messageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			gui.messageBox(self._explicarFalloDescarga(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
 			return
-		self.plugin.vigilarTareas()
-		for i in range(self.lista.GetItemCount()):
-			self.lista.CheckItem(i, False)
+		if iniciados:
+			self.plugin.vigilarTareas()
+			self._desmarcar(iniciados)
+			self.plugin.interceptor.anunciar(_("Descargando {n} modelos. Le avisaré al terminar.").format(n=len(iniciados)))
+		elif not fallos:
+			gui.messageBox(_("No hay nada que descargar.") + " " + omitidos, _("Descargar"), wx.OK, self)
 		self._tick(None)
+		if fallos:
+			# Translators: Some downloads could not be started; {l} is the list of models with the reason.
+			gui.messageBox(_("No se pudieron descargar:\n{l}").format(l="\n".join(fallos)), _("Error"), wx.OK | wx.ICON_ERROR, self)
+
+	def _lanzarDescargas(self, ids: list) -> tuple:
+		"""(ids encargados, fallos). Si la DLL rechaza el lote por un modelo, los demás se descargan igualmente."""
+		if not ids:
+			return [], []
+		try:
+			self.xt.download(ids)
+			return ids, []
+		except XeTranslateError as e:
+			# 13: ya no está en el catálogo; 16: no compatible. El resto de errores afecta a todos.
+			if e.code not in (13, 16):
+				raise
+		iniciados, fallos = [], []
+		for i in ids:
+			try:
+				self.xt.download([i])
+				iniciados.append(i)
+			except XeTranslateError as e:
+				if e.code not in (13, 16):
+					raise
+				fallos.append(f"{i}: " + (_("El servidor ya no ofrece este archivo.") if e.code == 13 else _("Este modelo no es compatible con XeTranslate.")))
+		return iniciados, fallos
+
+	@staticmethod
+	def _explicarFalloDescarga(e) -> str:
+		if e.code == 9:
+			# Translators: Shown when trying to download with the Internet connection disabled in the options.
+			return _("La conexión a Internet de XeTranslate está desactivada. Actívela en Opciones, «Permitir conexión a Internet para "
+				"descargar modelos», y vuelva a intentarlo.")
+		return str(e)
 
 	def eliminar(self, evt):
-		marcados = [e for e in self._marcados() if e.get("installed")]
-		if not marcados:
-			e = self._enfocado()
-			if e and e.get("installed"):
-				marcados = [e]
-		if not marcados:
+		pedidos = self._pedidos()
+		if not pedidos:
 			gui.messageBox(_("Marque con Espacio los modelos instalados que quiera quitar."), _("Quitar"), wx.OK, self)
 			return
-		nombres = "\n".join(f"{self._textoPar(e)} ({e.get('id')})" for e in marcados)
-		# Translators: Confirmation before deleting models.
-		texto = _("Se borrarán del disco estos {n} modelos. No se puede deshacer; podrá volver a descargarlos.\n\n{lista}\n\n¿Quitar los modelos?").format(
-			n=len(marcados), lista=nombres)
-		if gui.messageBox(texto, _("Quitar modelos"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, self) != wx.YES:
-			return
 		try:
-			res = self.xt.remove([e["id"] for e in marcados])
+			validos, omitidos = self._repartir(pedidos, False)
+			if not validos:
+				# Translators: None of the chosen models can be removed; the reasons follow.
+				gui.messageBox(_("No hay nada que quitar.") + " " + omitidos, _("Quitar"), wx.OK, self)
+				return
+			nombres = "\n".join(f"{self._textoPar(e)} ({e.get('id')})" for e in validos)
+			# Translators: Confirmation before deleting models.
+			texto = _("Se borrarán del disco estos {n} modelos. No se puede deshacer; podrá volver a descargarlos.\n\n{lista}\n\n¿Quitar los modelos?").format(
+				n=len(validos), lista=nombres)
+			# Los importados que no están en el catálogo llegan con los datos de su manifiesto.
+			importados = sum(1 for e in validos if e.get("installed_at"))
+			if importados:
+				# Translators: Warning before removing models imported from a package that are not in the catalog.
+				texto = _("Atención: {n} se importaron de un paquete y no están en el catálogo; para recuperarlos necesitará ese paquete.").format(
+					n=importados) + "\n\n" + texto
+			if omitidos:
+				texto = omitidos + "\n\n" + texto
+			if gui.messageBox(texto, _("Quitar modelos"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, self) != wx.YES:
+				return
+			res = self.xt.remove([e["id"] for e in validos])
 		except XeTranslateError as e:
 			gui.messageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR, self)
 			return
-		ok = [r for r in res if r.get("ok")]
-		fallos = [r for r in res if not r.get("ok")]
-		liberado = sum(int(r.get("freed") or 0) for r in ok)
-		msg = _("Quitados {n} modelos; liberados {t}.").format(n=len(ok), t=tamanoLegible(liberado))
-		if fallos:
-			msg += " " + _("No se pudieron quitar: {l}").format(l="; ".join(f"{r['id']}: {r.get('error')}" for r in fallos))
+		quitados = [r for r in res if r.get("ok")]
+		# 4: ya no estaba instalado (se quitó mientras se respondía): es lo que se pedía, no un error.
+		fallos = [r for r in res if not r.get("ok") and r.get("error_code") != 4]
+		foco = max(0, self.lista.GetFocusedItem())
+		idFoco = (self._enfocado() or {}).get("id")
+		self._desmarcar({r["id"] for r in res} - {r["id"] for r in fallos if not r.get("pending")})
 		self.plugin.alCambiarModelos()
 		self.cargarDatos()
-		self.plugin.interceptor.anunciar(msg)
+		if self.visibles and (self._enfocado() or {}).get("id") != idFoco:
+			# El enfocado ya no está en la lista: el foco queda en el que ocupa su lugar.
+			foco = min(foco, len(self.visibles) - 1)
+			self.lista.Select(self.lista.GetFocusedItem(), False)
+			self.lista.Focus(foco)
+			self.lista.Select(foco)
+		if quitados or not fallos:
+			self.plugin.interceptor.anunciar(_("Quitados {n} modelos; liberados {t}.").format(
+				n=len(quitados), t=tamanoLegible(sum(int(r.get("freed") or 0) for r in quitados))))
+		if fallos:
+			gui.messageBox(_("No se pudieron quitar: {l}").format(l="\n" + "\n".join(f"{r['id']}: {self._motivoNoQuitado(r)}" for r in fallos)),
+				_("Quitar"), wx.OK | wx.ICON_WARNING, self)
+
+	@staticmethod
+	def _motivoNoQuitado(r: dict) -> str:
+		if r.get("pending"):
+			# Translators: A model could not be fully deleted because another program is using its files.
+			return _("algún archivo está en uso; ya no se usará y se terminará de borrar al reiniciar NVDA.")
+		if r.get("error_code") == 12:
+			# Translators: A model could not be removed because it is being downloaded or installed.
+			return _("se está descargando o instalando; espere a que termine o cancélelo.")
+		return r.get("error") or ""
 
 	def cancelarDescargas(self, evt):
 		activas = [t for t in self._estadoTareas.values() if t["state"] in ("queued", "running")]
@@ -614,7 +737,7 @@ class GestorModelos(wx.Dialog):
 
 	def preferido(self, evt):
 		e = self._enfocado()
-		if not e or not e.get("installed") or e.get("provider") == "fasttext":
+		if not e or not e.get("installed") or e.get("provider") in DETECTORES:
 			gui.messageBox(_("Sitúese en un modelo de traducción instalado."), _("Usar como preferido"), wx.OK, self)
 			return
 		if "*" in (e["src"], e["tgt"]):
@@ -881,6 +1004,8 @@ class GestorModelos(wx.Dialog):
 				_("Compruebe su conexión y pulse Reanudar: se continuará donde se quedó.")),
 			13: (_("El servidor ya no ofrece este archivo."),
 				_("Pulse Actualizar catálogo para obtener la versión vigente y descárguela de nuevo.")),
+			# Translators: Explanation of a download error and what to do about it.
+			12: (_("Este modelo ya se está descargando."), _("Espere a que termine; no hace falta reanudar esta entrada.")),
 			5: (_("El archivo descargado está dañado o no coincide con la suma de control publicada."),
 				_("Limpie esta entrada y vuelva a descargar el modelo; se descargará de cero.")),
 			16: (_("Este modelo no es compatible con XeTranslate."), _("Elija otro modelo para el mismo par de idiomas.")),

@@ -28,6 +28,7 @@ const char* kDominios[] = {
 	"cas-bridge.xethub.hf.co",
 	"hf.co",  // CDN de Hugging Face (us.aws.cdn.hf.co, cdn-lfs.hf.co...)
 	"dl.fbaipublicfiles.com",
+	"files.pythonhosted.org",  // archivos de PyPI: base de datos del detector ELD (SHA-256 fijado en el catálogo)
 	"firefox.settings.services.mozilla.com",
 	"firefox-settings-attachments.cdn.mozilla.net",
 };

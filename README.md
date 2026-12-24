@@ -12,6 +12,11 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 
 ---
 
+## Novedades de la versión 1.1.5
+
+* **Detector de idioma preciso**: acierta mucho más con palabras sueltas, botones y textos cortos. Se descarga en el gestor de modelos (16 MB) y desde ese momento se usa solo.
+* **Gestor de modelos más robusto**: al descargar o quitar varios a la vez, los marcados que no admiten la acción se omiten y se dice por qué.
+
 ## Novedades de la versión 1.1.4
 
 * **Usar como preferido** funciona también con los modelos multilingües y de grupo, que daban «[2] Idioma desconocido». Pregunta para qué idiomas usarlos y manda siempre el último que se elige.
@@ -87,7 +92,7 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
   * **SMaLL-100** (100 idiomas, MIT): multilingüe, más ligero y rápido que M2M-100.
   * **NLLB-200** (200 idiomas, licencia no comercial) y **M2M-100** (100 idiomas, MIT) de Meta: traducción directa entre cualquier par, sin pasar por el inglés.
 * Si no hay un modelo directo, XeTranslate encadena dos a través del inglés (francés → inglés → español), o usa un modelo multilingüe si está instalado.
-* Detección de idioma integrada, y un detector opcional de 176 idiomas (fastText, 1 MB).
+* Detección de idioma integrada, y dos detectores opcionales de 176 idiomas: uno preciso (ELD combinado con fastText, 16 MB) y otro muy pequeño (fastText, 1 MB).
 * Las cifras son las del catálogo de diciembre de 2026; los idiomas nuevos que publiquen los proveedores aparecen al actualizar el catálogo.
 
 **Más allá de la voz**

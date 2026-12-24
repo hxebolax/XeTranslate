@@ -21,7 +21,7 @@ from .controles import CheckListBoxAccesible, ListaAccesible, ponerAyuda
 from .gui_ajustes import _seleccionar, listaIdiomas
 from .gui_extras import _DialogoUnico
 from .idioma_ui import iniciar as iniciarTraduccion
-from .idiomas import nombreIdioma, tamanoLegible
+from .idiomas import DETECTORES, nombreIdioma, tamanoLegible
 from .xetranslate import TF_NO_CACHE
 
 iniciarTraduccion()
@@ -273,7 +273,7 @@ class DialogoVelocidad(_DialogoUnico):
 			self._parar.set()
 			return
 		xt = self.plugin.nucleo.xt
-		modelos = [m for m in xt.installed().get("models", []) if m.get("engine") != "fasttext"] if xt else []
+		modelos = [m for m in xt.installed().get("models", []) if m.get("engine") not in DETECTORES] if xt else []
 		if not modelos:
 			self._decir(_("No hay modelos instalados."))
 			return

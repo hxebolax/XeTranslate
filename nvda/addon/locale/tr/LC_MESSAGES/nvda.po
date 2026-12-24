@@ -3352,6 +3352,11 @@ msgstr "Sözlük kaldırıldı: {d}"
 msgid "Detector fastText"
 msgstr "FastText algılayıcısı"
 
+#. Translators: Provider name for the precise language detector (ELD combined with fastText).
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Detector ELD"
+msgstr "ELD algılayıcısı"
+
 #. Translators: Title of the model manager dialog.
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:70
 msgid "XeTranslate: gestor de modelos"
@@ -3502,11 +3507,11 @@ msgid ""
 "Filtra por la procedencia de los modelos. Firefox: los más rápidos y "
 "ligeros, aconsejados para la traducción simultánea. OPUS-MT: la mayor "
 "variedad de idiomas. Argos: alternativa con buena calidad. Detector: mejora "
-"la detección automática del idioma."
+"la detección automática del idioma; aconsejado, el preciso."
 msgstr ""
 "Modelleri kaynağına göre filtreler. Firefox: en hızlı ve en hafif modeller, "
 "anlık çeviri için önerilir. OPUS-MT: en geniş dil çeşitliliği. Argos: iyi "
-"kaliteli bir seçenek. Algılayıcı: otomatik dil algılamayı iyileştirir."
+"kaliteli bir seçenek. Algılayıcı: otomatik dil algılamayı iyileştirir; hassas olan önerilir."
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:219
 msgid ""
@@ -3548,20 +3553,23 @@ msgstr ""
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:227
 msgid ""
-"Descarga e instala los modelos marcados (o el enfocado si no hay marcas). "
-"Necesita Internet solo durante la descarga; después funcionan sin conexión. "
+"Descarga e instala los modelos marcados (o el enfocado si no hay marcas); "
+"los que ya están instalados o descargándose se omiten. Necesita Internet solo durante la descarga; después funcionan sin conexión. "
 "Puede seguir trabajando mientras descarga."
 msgstr ""
-"İşaretli modelleri (işaret yoksa odaklanılanı) indirip kurar. Yalnızca "
+"İşaretli modelleri (işaret yoksa odaklanılanı) indirip kurar; zaten kurulu "
+"olanlar veya indirilmekte olanlar atlanır. Yalnızca "
 "indirme sırasında İnternet gerekir; sonrasında çevrimdışı çalışır. İndirme "
 "sürerken çalışmaya devam edebilirsiniz."
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:229
 msgid ""
-"Borra del disco los modelos instalados que haya marcado. Pide confirmación. "
+"Borra del disco los modelos instalados que haya marcado (o el enfocado si no "
+"hay marcas); los que no estén instalados se omiten. Pide confirmación. "
 "Podrá volver a descargarlos cuando quiera."
 msgstr ""
-"İşaretlediğiniz kurulu modelleri diskten siler. Onay ister. İstediğiniz "
+"İşaretlediğiniz kurulu modelleri (işaret yoksa odaklanılanı) diskten siler; "
+"kurulu olmayanlar atlanır. Onay ister. İstediğiniz "
 "zaman yeniden indirebilirsiniz."
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:231
@@ -3683,6 +3691,11 @@ msgstr "Yöneticiyi kapatır. İndirmeler sürer ve bittiğinde NVDA haber verir
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:356
 msgid "Detección de idioma (176 idiomas)"
 msgstr "Dil algılama (176 dil)"
+
+#. Translators: Description of the precise language detector entry.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Detección de idioma precisa (176 idiomas, recomendada)"
+msgstr "Hassas dil algılama (176 dil, önerilir)"
 
 #. Translators: Name of the NLLB-200 multilingual model in the model manager.
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:359
@@ -3874,6 +3887,83 @@ msgstr "{n} model kaldırıldı; {t} boşaltıldı."
 #, python-brace-format
 msgid "No se pudieron quitar: {l}"
 msgstr "Kaldırılamayanlar: {l}"
+
+#. Translators: Checked models that are skipped when downloading because they are already installed.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Ya instalados, no se vuelven a descargar: {n}."
+msgstr "Zaten kurulu, yeniden indirilmeyecek: {n}."
+
+#. Translators: Checked models that are skipped when removing because they are not installed.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Sin instalar, no hay nada que quitar: {n}."
+msgstr "Kurulu değil, kaldırılacak bir şey yok: {n}."
+
+#. Translators: Checked models that are skipped because a download or installation is running for them.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Con una descarga en curso: {n}."
+msgstr "İndirmesi sürüyor: {n}."
+
+#. Translators: Checked models that are skipped when downloading because they are not compatible.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "No compatibles: {n}."
+msgstr "Uyumlu değil: {n}."
+
+#. Translators: None of the chosen models can be downloaded; the reasons follow.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "No hay nada que descargar."
+msgstr "İndirilecek bir şey yok."
+
+#. Translators: Warning before downloading; {l} is the free disk space.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Atención: puede que no quepan. Solo hay {l} libres en el disco."
+msgstr "Dikkat: sığmayabilirler. Diskte yalnızca {l} boş alan var."
+
+#. Translators: Some downloads could not be started; {l} is the list of models with the reason.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "No se pudieron descargar:\n{l}"
+msgstr "İndirilemeyenler:\n{l}"
+
+#. Translators: Shown when trying to download with the Internet connection disabled in the options.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "La conexión a Internet de XeTranslate está desactivada. Actívela en Opciones, «Permitir conexión a Internet para descargar modelos», y vuelva a intentarlo."
+msgstr "XeTranslate’in İnternet bağlantısı kapalı. Seçenekler’de «Modelleri indirmek için İnternet bağlantısına izin ver» seçeneğini açıp yeniden deneyin."
+
+#. Translators: None of the chosen models can be removed; the reasons follow.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "No hay nada que quitar."
+msgstr "Kaldırılacak bir şey yok."
+
+#. Translators: Warning before removing models imported from a package that are not in the catalog.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Atención: {n} se importaron de un paquete y no están en el catálogo; para recuperarlos necesitará ese paquete."
+msgstr "Dikkat: {n} model bir paketten içe aktarıldı ve katalogda yok; geri almak için o pakete ihtiyacınız olacak."
+
+#. Translators: A model could not be fully deleted because another program is using its files.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "algún archivo está en uso; ya no se usará y se terminará de borrar al reiniciar NVDA."
+msgstr "bir dosya kullanımda; model artık kullanılmayacak ve NVDA yeniden başlatıldığında tamamen silinecek."
+
+#. Translators: A model could not be removed because it is being downloaded or installed.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "se está descargando o instalando; espere a que termine o cancélelo."
+msgstr "indiriliyor veya kuruluyor; bitmesini bekleyin ya da iptal edin."
+
+#. Translators: Explanation of a download error.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Este modelo ya se está descargando."
+msgstr "Bu model zaten indiriliyor."
+
+#. Translators: What to do about a download error.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Espere a que termine; no hace falta reanudar esta entrada."
+msgstr "Bitmesini bekleyin; bu girdiyi sürdürmeniz gerekmez."
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:553
 msgid "No hay descargas activas."
@@ -5125,8 +5215,8 @@ msgid ""
 "Translations de Mozilla (MPL 2.0), OPUS-MT de la Universidad de Helsinki (CC-"
 "BY 4.0), Argos Translate (licencia de cada paquete), HPLT (CC-BY 4.0), "
 "Softcatalà (MIT), NLLB-200 de Meta (CC-BY-NC 4.0, solo uso no comercial), "
-"M2M-100 de Meta (MIT), SMaLL-100 (MIT) y fastText lid.176 (CC BY-SA 3.0)."
-msgstr "Modeller (yazarlarından indirilir, pakete dâhil değildir): Mozilla’nın Firefox Translations modelleri (MPL 2.0), Helsinki Üniversitesi’nin OPUS-MT modelleri (CC-BY 4.0), Argos Translate (her paketin kendi lisansı), HPLT (CC-BY 4.0), Softcatalà (MIT), Meta’nın NLLB-200 modeli (CC-BY-NC 4.0, yalnızca ticari olmayan kullanım), Meta’nın M2M-100 modeli (MIT), SMaLL-100 (MIT) ve fastText lid.176 (CC BY-SA 3.0)."
+"M2M-100 de Meta (MIT), SMaLL-100 (MIT), fastText lid.176 (CC BY-SA 3.0) y el detector ELD de Nito T.M. (Apache 2.0)."
+msgstr "Modeller (yazarlarından indirilir, pakete dâhil değildir): Mozilla’nın Firefox Translations modelleri (MPL 2.0), Helsinki Üniversitesi’nin OPUS-MT modelleri (CC-BY 4.0), Argos Translate (her paketin kendi lisansı), HPLT (CC-BY 4.0), Softcatalà (MIT), Meta’nın NLLB-200 modeli (CC-BY-NC 4.0, yalnızca ticari olmayan kullanım), Meta’nın M2M-100 modeli (MIT), SMaLL-100 (MIT), fastText lid.176 (CC BY-SA 3.0) ve Nito T.M.’nin ELD algılayıcısı (Apache 2.0)."
 
 #: addon/globalPlugins/xeTranslate/__init__.py:588
 msgid ""
@@ -5943,6 +6033,8 @@ msgstr ""
 #. Translators: What's new in this version.
 #: buildVars.py:29
 msgid ""
+"Nuevo (1.1.5): detector de idioma preciso, que se descarga en el gestor de modelos: acierta mucho más con palabras sueltas y textos cortos.\n"
+"El gestor de modelos omite, y lo dice, los marcados que no admiten la acción: al quitar, los que no están instalados; al descargar, los que ya lo están, los que se están descargando y los no compatibles.\n"
 "Corregido (1.1.4): «Usar como preferido» funciona con los modelos multilingües y de grupo, que daban «Idioma desconocido»; pregunta para\n"
 "qué idiomas usarlos y manda siempre el último que se elige.\n"
 "Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y "
@@ -6004,6 +6096,8 @@ msgid ""
 "Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los "
 "marcadores de programación al traducir."
 msgstr ""
+"Yeni (1.1.5): model yöneticisinden indirilen hassas dil algılayıcısı: tek sözcüklerde ve kısa metinlerde çok daha isabetli.\n"
+"Model yöneticisi, işlemin uygulanamadığı işaretli modelleri atlar ve bunu bildirir: kaldırırken kurulu olmayanları; indirirken zaten kurulu olanları, indirilmekte olanları ve uyumlu olmayanları.\n"
 "Düzeltildi (1.1.4): «Tercih edilen olarak kullan», «Bilinmeyen dil» hatası veren çok dilli modellerde ve grup modellerinde çalışır;\n"
 "hangi diller için kullanılacağını sorar ve her zaman son seçilen geçerli olur.\n"
 "Yeni (1.1.3): NVDA’nın son söylediğini, nesne sunucusundaki nesneyi ve inceleme imlecindeki sözcük, satır veya paragrafı çevirme.\n"

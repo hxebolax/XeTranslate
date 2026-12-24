@@ -10,6 +10,9 @@ from .idioma_ui import iniciar as iniciarTraduccion
 
 iniciarTraduccion()
 
+# Motores que detectan el idioma: están en el catálogo y entre lo instalado, pero no traducen.
+DETECTORES = ("fasttext", "eldc")
+
 
 def nombreIdioma(codigo: str, nombreReserva: str = "") -> str:
 	"""Nombre localizado por NVDA; si no lo conoce, el nombre que da la DLL o el código."""

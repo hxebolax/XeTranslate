@@ -3,6 +3,7 @@
 #include "detector.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <fstream>
 #include <functional>
@@ -12,6 +13,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
+#include "detector_eld.h"
 #include "fasttext.h"
 #include "idiomas.h"
 
@@ -186,10 +188,8 @@ void sumar_caracteres(char32_t c, std::map<std::string, double>& p) {
 	}
 }
 
-/// Detector integrado de palabras frecuentes y caracteres distintivos (escritura latina).
-bool puntuar_palabras(std::string_view texto, const std::function<bool(const std::string&)>& permitido,
-	ResultadoDeteccion& r) {
-	std::map<std::string, double> puntos;
+/// Suma los puntos de cada idioma por palabras frecuentes y caracteres distintivos; devuelve cuántas palabras hay.
+size_t contar_palabras(std::string_view texto, std::map<std::string, double>& puntos) {
 	std::string palabra;
 	size_t n_palabras = 0;
 	auto cerrar = [&] {
@@ -218,6 +218,14 @@ bool puntuar_palabras(std::string_view texto, const std::function<bool(const std
 		}
 	}
 	cerrar();
+	return n_palabras;
+}
+
+/// Detector integrado de palabras frecuentes y caracteres distintivos (escritura latina).
+bool puntuar_palabras(std::string_view texto, const std::function<bool(const std::string&)>& permitido,
+	ResultadoDeteccion& r) {
+	std::map<std::string, double> puntos;
+	const size_t n_palabras = contar_palabras(texto, puntos);
 	std::vector<std::pair<std::string, double>> orden;
 	double total = 0.0;
 	for (const auto& [l, p] : puntos) {
@@ -242,6 +250,215 @@ bool puntuar_palabras(std::string_view texto, const std::function<bool(const std
 	}
 	return false;
 }
+
+/// Abre un modelo fastText comprobando su cabecera (lanza si no es válido).
+std::unique_ptr<fasttext::FastText> abrir_fasttext(const fs::path& p) {
+	std::ifstream f(p, std::ios::binary);
+	if (!f) {
+		throw std::runtime_error("no se puede abrir el archivo");
+	}
+	// Cabecera de fastText: número mágico y versión (lo que comprueba checkModel()).
+	int32_t magico = 0;
+	int32_t version = 0;
+	f.read(reinterpret_cast<char*>(&magico), 4);
+	f.read(reinterpret_cast<char*>(&version), 4);
+	if (!f || magico != 793712314 || version > 12) {
+		throw std::runtime_error("no es un modelo fastText válido");
+	}
+	auto ft = std::make_unique<fasttext::FastText>();
+	ft->loadModel(f);
+	return ft;
+}
+
+/// Detector preciso: combina las puntuaciones de ELD (60 idiomas, muy bueno con palabras sueltas y textos
+/// cortos) con las de fastText (176 idiomas). Los pesos se ajustaron con textos de la interfaz de NVDA en 60
+/// idiomas, frases, pares de palabras y palabras sueltas, y se comprobaron con textos distintos (docs/Rendimiento.md).
+class Combinado {
+public:
+	Combinado(const fs::path& base, const fs::path& ftz) : eld_(base), ft_(abrir_fasttext(ftz)) {
+		std::map<std::string, int> pos_eld;
+		for (size_t i = 0; i < eld_.idiomas().size(); ++i) {
+			// El kurdo de ELD es el escrito en árabe (sorani); fastText distingue los dos.
+			const std::string& c = eld_.idiomas()[i];
+			pos_eld[c == "ku" ? "ckb" : c] = static_cast<int>(i);
+		}
+		// ELD no separa el indonesio del malayo: comparten puntuación y decide fastText.
+		pos_eld.emplace("id", pos_eld.count("ms") ? pos_eld["ms"] : -1);
+		auto clase = [&](const std::string& codigo) {
+			const std::string g = grupo(codigo);
+			const auto [it, nueva] = indice_.emplace(g, clases_.size());
+			if (nueva) {
+				const auto e = pos_eld.find(g);
+				clases_.push_back({g, e == pos_eld.end() ? -1 : e->second, frecuencia(g, e != pos_eld.end()), {g}});
+			}
+			auto& m = clases_[it->second].miembros;
+			if (m.size() < kMaxMiembros && std::find(m.begin(), m.end(), codigo) == m.end()) {
+				m.push_back(codigo);
+			}
+			return it->second;
+		};
+		for (const auto& [codigo, i] : pos_eld) {
+			clase(codigo);
+		}
+		clase("nb");  // fastText lo llama «no»; así también vale como candidato
+		for (int32_t i = 0; i < ft_->getDictionary()->nlabels(); ++i) {
+			const std::string etiqueta = ft_->getDictionary()->getLabel(i);
+			const std::string codigo = normalizar_idioma(empieza_por(etiqueta, "__label__") ? etiqueta.substr(9) : etiqueta);
+			Etiqueta x;
+			if (!codigo.empty()) {
+				x.clase = static_cast<int>(clase(codigo));
+				const auto& m = clases_[x.clase].miembros;
+				x.miembro = static_cast<int>(std::find(m.begin(), m.end(), codigo) - m.begin());
+			}
+			etiquetas_.push_back(x);
+		}
+	}
+
+	bool detectar(std::string_view texto, size_t letras, const std::function<bool(const std::string&)>& permitido,
+		bool hay_candidatos, ResultadoDeteccion& r) const {
+		DetectorEld::Puntos crudos;
+		if (!eld_.puntuar(texto, crudos)) {
+			return false;
+		}
+		// Como en el ajuste, solo cuentan las 20 mejores puntuaciones de ELD.
+		DetectorEld::Puntos orden = crudos;
+		std::nth_element(orden.begin(), orden.begin() + 20, orden.end(), std::greater<float>());
+		const float corte = orden[20];
+		float mejor = 0.0f;
+		for (auto& v : crudos) {
+			v = v > corte ? std::min(v, 13.8f) : 0.0f;
+			mejor = std::max(mejor, v);
+		}
+
+		std::vector<double> prob(clases_.size(), 0.0);
+		std::vector<std::array<float, kMaxMiembros>> por_miembro(clases_.size(), std::array<float, kMaxMiembros>{});
+		std::string linea(texto);
+		std::replace(linea.begin(), linea.end(), '\n', ' ');
+		std::istringstream in(linea + "\n");
+		std::vector<int32_t> palabras_ft;
+		std::vector<int32_t> etiquetas_ft;
+		ft_->getDictionary()->getLine(in, palabras_ft, etiquetas_ft);
+		if (!palabras_ft.empty()) {
+			fasttext::Predictions pred;
+			ft_->predict(static_cast<int32_t>(etiquetas_.size()), palabras_ft, pred, 1e-4f);
+			for (const auto& [log_p, i] : pred) {
+				const Etiqueta& x = etiquetas_[i];
+				if (x.clase >= 0) {
+					const float p = std::exp(log_p);
+					prob[x.clase] += p;
+					por_miembro[x.clase][x.miembro] += p;
+				}
+			}
+		}
+
+		// El peso de cada detector depende de la longitud: cuanto más corto el texto, más manda ELD.
+		struct Pesos { double a0, a1, a2, b0, b1, b2, g, t, s0, s1; };
+		static constexpr Pesos kLatina{1.365, -0.010, -1.198, -0.823, 0.707, -0.139, 0.193, -0.027, 0.488, 2.015};
+		static constexpr Pesos kCirilica{2.538, 0.754, -0.295, -0.158, 0.712, 0.016, 0.662, 0.654, -0.753, 1.535};
+		static constexpr Pesos kOtras{0.533, -0.348, 0.643, -0.028, 0.433, 0.317, 0.808, -0.356, 0.596, 0.656};
+		const Pesos& w = r.escritura == "Latn" ? kLatina : r.escritura == "Cyrl" ? kCirilica : kOtras;
+		const double x = std::clamp(std::log(static_cast<double>(std::max<size_t>(1, letras)) / 12.0), -1.6, 3.0);
+		const double pa = std::exp(w.a0 + w.a1 * x + 0.3 * w.a2 * x * x);
+		const double pb = std::exp(w.b0 + w.b1 * x + 0.3 * w.b2 * x * x);
+		std::vector<double> z(clases_.size());
+		for (size_t i = 0; i < clases_.size(); ++i) {
+			const Clase& c = clases_[i];
+			const double e = c.eld >= 0 ? crudos[c.eld] : w.g * mejor + w.t;
+			// En textos largos el gallego necesita menos ayuda, o se quedaría con los portugueses.
+			z[i] = pa * e + pb * std::log(prob[i] + 1e-5) + c.frecuencia + (c.eld >= 0 ? 0.0 : w.s0 + w.s1 * x - (c.grupo == "gl" ? 1.5 * std::max(0.0, x) : 0.0));
+		}
+		// Las palabras frecuentes (también las de menús y botones) deciden los textos muy cortos.
+		if (r.escritura == "Latn" && letras <= 60) {
+			std::map<std::string, double> puntos;
+			const double n = static_cast<double>(std::max<size_t>(1, contar_palabras(texto, puntos)));
+			for (const auto& [codigo, p] : puntos) {
+				const auto it = indice_.find(grupo(codigo));
+				if (it != indice_.end()) {
+					z[it->second] += std::min(1.0, p / n);
+				}
+			}
+		}
+		const double maximo = *std::max_element(z.begin(), z.end());
+		double suma = 0.0;
+		for (auto& v : z) {
+			v = std::exp(v - maximo);
+			suma += v;
+		}
+
+		std::vector<std::pair<std::string, double>> res;
+		double total = 0.0;
+		for (size_t i = 0; i < clases_.size(); ++i) {
+			// De cada grupo (bosnio y croata, los noruegos...) se da el miembro que ve claro fastText.
+			std::string codigo;
+			double p_miembro = -1.0;
+			const auto& miembros = clases_[i].miembros;
+			for (size_t k = 0; k < miembros.size(); ++k) {
+				const double p = por_miembro[i][k] * (k == 0 ? 1.5 : 1.0);
+				if (p > p_miembro && permitido(miembros[k])) {
+					codigo = miembros[k];
+					p_miembro = p;
+				}
+			}
+			if (!codigo.empty()) {
+				res.emplace_back(codigo, z[i] / suma);
+				total += z[i] / suma;
+			}
+		}
+		if (res.empty() || total <= 0.0) {
+			return false;
+		}
+		const size_t n = std::min<size_t>(5, res.size());
+		std::partial_sort(res.begin(), res.begin() + n, res.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
+		res.resize(n);
+		if (hay_candidatos) {
+			for (auto& [c, p] : res) {
+				p = p / total * std::min(1.0, total + 0.35);
+			}
+		}
+		r.idioma = res.front().first;
+		r.confianza = res.front().second;
+		r.alternativas.assign(res.begin() + 1, res.end());
+		r.motivo = "eld";
+		return true;
+	}
+
+private:
+	struct Clase {
+		std::string grupo;
+		int eld;            // posición en ELD, o -1 si no conoce el idioma
+		double frecuencia;  // ventaja de partida, para desempatar
+		std::vector<std::string> miembros;
+	};
+
+	struct Etiqueta {
+		int clase = -1;
+		int miembro = 0;
+	};
+	static constexpr size_t kMaxMiembros = 4;  // el grupo mayor tiene tres (no, nb, nn)
+
+	static std::string grupo(const std::string& c) {
+		static const std::map<std::string, std::string> g = {{"nb", "no"}, {"nn", "no"}, {"bs", "hr"}, {"arz", "ar"},
+			{"fil", "tl"}, {"zh-Hant", "zh"}};
+		const auto it = g.find(c);
+		return it == g.end() ? c : it->second;
+	}
+	static double frecuencia(const std::string& c, bool en_eld) {
+		static const std::map<std::string, double> f = {{"en", 0.8}, {"es", 0.4}, {"fr", 0.3}, {"de", 0.3}, {"it", 0.2},
+			{"pt", 0.3}, {"ru", 0.3}, {"zh", 0.3}, {"ja", 0.2}};
+		const auto it = f.find(c);
+		if (it != f.end()) {
+			return it->second;
+		}
+		// Los que ELD no conoce tienden a perder con sus parientes, sobre todo el gallego con el español y el portugués.
+		return en_eld ? 0.0 : c == "gl" ? 2.0 : 0.5;
+	}
+
+	DetectorEld eld_;
+	std::unique_ptr<fasttext::FastText> ft_;
+	std::vector<Clase> clases_;
+	std::map<std::string, size_t> indice_;
+	std::vector<Etiqueta> etiquetas_;  // por número de etiqueta de fastText
+};
 
 } // namespace
 
@@ -278,6 +495,7 @@ std::string escritura_dominante(std::string_view texto, size_t* letras) {
 
 struct Detector::Impl {
 	std::unique_ptr<fasttext::FastText> ft;
+	std::unique_ptr<Combinado> eld;
 };
 
 Detector::Detector() : impl_(std::make_unique<Impl>()) {}
@@ -285,20 +503,7 @@ Detector::~Detector() = default;
 
 bool Detector::cargar_fasttext(const fs::path& p, std::string* error) {
 	try {
-		std::ifstream f(p, std::ios::binary);
-		if (!f) {
-			throw std::runtime_error("no se puede abrir el archivo");
-		}
-		// Cabecera de fastText: número mágico y versión (lo que comprueba checkModel()).
-		int32_t magico = 0;
-		int32_t version = 0;
-		f.read(reinterpret_cast<char*>(&magico), 4);
-		f.read(reinterpret_cast<char*>(&version), 4);
-		if (!f || magico != 793712314 || version > 12) {
-			throw std::runtime_error("no es un modelo fastText válido");
-		}
-		auto ft = std::make_unique<fasttext::FastText>();
-		ft->loadModel(f);
+		auto ft = abrir_fasttext(p);
 		std::lock_guard<std::mutex> l(m_);
 		impl_->ft = std::move(ft);
 		return true;
@@ -318,6 +523,30 @@ void Detector::descargar_fasttext() {
 bool Detector::fasttext_disponible() const {
 	std::lock_guard<std::mutex> l(m_);
 	return impl_->ft != nullptr;
+}
+
+bool Detector::cargar_eld(const fs::path& base, const fs::path& fasttext, std::string* error) {
+	try {
+		auto eld = std::make_unique<Combinado>(base, fasttext);
+		std::lock_guard<std::mutex> l(m_);
+		impl_->eld = std::move(eld);
+		return true;
+	} catch (const std::exception& e) {
+		if (error) {
+			*error = e.what();
+		}
+		return false;
+	}
+}
+
+void Detector::descargar_eld() {
+	std::lock_guard<std::mutex> l(m_);
+	impl_->eld.reset();
+}
+
+bool Detector::eld_disponible() const {
+	std::lock_guard<std::mutex> l(m_);
+	return impl_->eld != nullptr;
 }
 
 ResultadoDeteccion Detector::detectar(std::string_view texto, const OpcionesDeteccion& op) const {
@@ -371,9 +600,13 @@ ResultadoDeteccion Detector::detectar(std::string_view texto, const OpcionesDete
 		return r;
 	}
 
-	// 2. fastText.
+	// 2. Detector preciso (ELD + fastText) o fastText solo.
 	{
 		std::lock_guard<std::mutex> l(m_);
+		if (impl_->eld && impl_->eld->detectar(texto, letras, permitido, !op.candidatos.empty(), r)) {
+			con_pista(r);
+			return r;
+		}
 		if (impl_->ft) {
 			std::string linea(texto);
 			std::replace(linea.begin(), linea.end(), '\n', ' ');

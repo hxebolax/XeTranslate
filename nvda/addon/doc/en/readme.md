@@ -31,7 +31,7 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 
   In total, the catalog has more than 2000 models. These figures come from the December 2026 catalog and change when the providers publish new models.
 * Chained routes: if there is no direct model, translation goes through English (for example French → English → Spanish). If a multilingual model is installed, direct translation with it is preferred over chaining two models.
-* Automatic language detection, also sentence by sentence in mixed texts, with an optional 176-language detector.
+* Automatic language detection, also sentence by sentence in mixed texts, with two optional 176-language detectors: a precise one and a very small one.
 * Model manager with checkboxes, filters, batch downloads that can be paused, resumed and cancelled, verification, export and import.
 * Translation of the selection and of the clipboard, optionally shown in a dialog next to the original and copied.
 * **Translation on demand** of the last thing NVDA said, the navigator object, and the word, line or paragraph at the review cursor, also both ways.
@@ -53,6 +53,11 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 * A translation memory per application kept between sessions, and automatic unloading of unused models from memory.
 * **Control+H** help on every option.
 * Interface and manual in Spanish, English and Turkish, translatable into other languages.
+
+## What's new in version 1.1.5
+
+* **Precise language detector**: far more accurate with single words, buttons and short texts, where the previous one failed most. Download it from the model manager (16 MB; in Provider choose “Language detector”) and it is used from then on; there is nothing to configure. It combines ELD (60 languages) with fastText (176 languages). The small detector is still available, and is used again if you remove the precise one.
+* **Downloading and removing several models at once**: you can check installed and not installed models together. Each action applies only to those that allow it, and the confirmation window says which ones are skipped and why.
 
 ## What's new in version 1.1.4
 
@@ -489,8 +494,8 @@ A non-modal window: you can close it and downloads continue.
 
 ### Buttons
 
-* **Download checked** (Alt+K): downloads and installs the checked models, or the focused one if nothing is checked. It first tells you the total size.
-* **Remove checked** (Alt+D): deletes the checked installed models from the disk, with confirmation.
+* **Download checked** (Alt+K): downloads and installs the checked models, or the focused one if nothing is checked. It first tells you the total size and warns you if disk space may run out. It skips, and says so, those already installed, those being downloaded and the incompatible ones.
+* **Remove checked** (Alt+D): deletes the checked installed models from the disk, or the focused one if nothing is checked, with confirmation. Checked models that are not installed are skipped and stay checked. If another program has a file open, the model is no longer used and is fully deleted when NVDA restarts.
 * **Cancel downloads** (Alt+C): stops all downloads in progress (they can be resumed later).
 * **Refresh catalog** (Alt+G): checks what Firefox, OPUS-MT, Argos, HPLT and Softcatalà offer (NLLB-200, SMaLL-100 and M2M-100 are included in the add-on, with their files pinned by SHA-256 sum).
 * **Information** (Alt+I or Enter): model details, license and attribution.
@@ -633,7 +638,7 @@ The add-on follows the NVDA language: Spanish, English or Turkish (translation b
 ## Privacy
 
 * Translation and detection are completely local.
-* Only “Refresh catalog”, downloads and updates connect to the providers' official servers (Mozilla, University of Helsinki, Argos, Hugging Face for HPLT, Softcatalà, NLLB-200, SMaLL-100, M2M-100 and the OPUS-MT “tiny” models, FreeDict, GitHub and Facebook for fastText), always over HTTPS and never with your text. Files are checked with SHA-256 sums (SHA-512 for FreeDict).
+* Only “Refresh catalog”, downloads and updates connect to the providers' official servers (Mozilla, University of Helsinki, Argos, Hugging Face for HPLT, Softcatalà, NLLB-200, SMaLL-100, M2M-100 and the OPUS-MT “tiny” models, FreeDict, GitHub, Facebook for fastText and PyPI, files.pythonhosted.org, for the precise detector), always over HTTPS and never with your text. Files are checked with SHA-256 sums (SHA-512 for FreeDict).
 * Text recognition uses Windows OCR, also offline.
 * The history only lives in memory. The per-application translation memory is saved on your computer (it can be turned off in “Engine and memory”); it never leaves it.
 
@@ -654,13 +659,14 @@ Models are not included; they are downloaded from their authors:
 * SMaLL-100 (Alireza Mohammadshahi and others, based on Meta's M2M-100): MIT.
 * FreeDict dictionaries: each with its own free license (usually GPL), kept in its folder.
 * fastText lid.176: CC BY-SA 3.0 (Facebook AI Research).
+* ELD detector: Apache 2.0 (Nito T.M.).
 
 The new sounds come from OpenGameArt under the CC0 license (public domain); details are in the “sonidos” folder, CREDITOS.txt file.
 
 ## Troubleshooting
 
 * **Nothing happens when pressing a key**: the add-on has no keys; assign them in Input gestures (“Assigning keys” section) or use the menu.
-* **Nothing is translated**: with the state command (letter E in the layer) check that translation is on and that there is a model for your languages. With automatic source and very short texts, install the detector or choose a language in “If the language is not detected, assume”.
+* **Nothing is translated**: with the state command (letter E in the layer) check that translation is on and that there is a model for your languages. With automatic source and very short texts, install the precise detector or choose a language in “If the language is not detected, assume”.
 * **Translating says “Wait: a translation is already in progress”**: finish or cancel the previous translation (in Translate a file or Translate a long text) and try again. The status command (letter E) says which one is running.
 * **A file cannot be translated**: check that its format is in the list of supported formats and that the file is not damaged or locked by another program. For .doc, convert it first. A password-protected PDF cannot be read.
 * **OCR says it is not available**: install a language with text recognition in Windows (Settings, Time & language, Language, language options).

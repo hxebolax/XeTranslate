@@ -252,6 +252,31 @@ std::vector<EntradaCatalogo> Catalogo::integradas() const {
 	f.integrado = true;
 	f.notas = "Detector estadístico de 176 idiomas (opcional; mejora la detección en textos cortos).";
 	v.push_back(f);
+	EntradaCatalogo d;
+	d.id = "eldc:0.4.0+lid.176";
+	d.proveedor = "eldc";
+	d.familia = "detector";
+	d.motor = "eldc";
+	d.origen = "*";
+	d.destino = "*";
+	d.version = "0.4.0";
+	d.variante = "eld60";
+	d.url = "https://github.com/nitotm/eldc";
+	d.licencia = "Apache-2.0 (ELD-C, Nito T.M.) y CC BY-SA 3.0 (lid.176, Facebook AI Research)";
+	d.compatibilidad = "compatible";
+	d.integrado = true;
+	d.notas = "Detector preciso: combina ELD (60 idiomas, muy fiable con palabras sueltas y textos cortos) con fastText "
+		"(176 idiomas). Mientras está instalado se usa en lugar del detector fastText.";
+	// Paquete de código que publica el autor en PyPI, con su SHA-256 fijado: de él solo se lee la base de datos.
+	d.archivos = nlohmann::json::array({
+		{{"name", "eldc-0.4.0.tar.gz"},
+			{"url", "https://files.pythonhosted.org/packages/87/8b/aa380e744ee46369312cce87c3bc948f9d46ae0074da4729533fd9f95117/eldc-0.4.0.tar.gz"},
+			{"size", 14705896}, {"sha256", "889f7c2ce0719502684277583d4cf8495e4944a90908fb8bf0da02d0bc394c66"}, {"zstd", false}},
+		{{"name", "lid.176.ftz"}, {"url", kUrlLid}, {"size", 938013},
+			{"sha256", "8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83"}, {"zstd", false}},
+	});
+	d.tamano = 14705896 + 938013;
+	v.push_back(d);
 	for (auto& m : entradas_multilingues()) {
 		v.push_back(std::move(m));
 	}

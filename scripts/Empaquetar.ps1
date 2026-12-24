@@ -17,10 +17,15 @@ Get-ChildItem -Path (Join-Path $Raiz "nvda\addon") -Recurse -Directory -Filter "
 $scons = Join-Path $Raiz "adjuntos\herramientas\venv\Scripts\scons.exe"
 Push-Location (Join-Path $Raiz "nvda")
 try {
+	# SCons no siempre nota que solo ha cambiado la DLL: se quita el paquete de esta versión para rehacerlo.
+	$version = [regex]::Match((Get-Content -Raw "buildVars.py"), 'addon_version="([^"]+)"').Groups[1].Value
+	if (-not $version) { throw "No se encuentra la versión en buildVars.py" }
+	$nombre = "xeTranslate-$version.nvda-addon"
+	if (Test-Path $nombre) { Remove-Item $nombre }
 	& $scons
 	if ($LASTEXITCODE -ne 0) { throw "SCons falló" }
 	& $scons pot
-	$paquete = Get-ChildItem -Filter "*.nvda-addon" | Sort-Object LastWriteTime | Select-Object -Last 1
+	$paquete = Get-Item $nombre
 	New-Item -ItemType Directory -Force (Join-Path $Raiz "dist") | Out-Null
 	Copy-Item $paquete.FullName (Join-Path $Raiz "dist") -Force
 	Copy-Item (Get-ChildItem -Filter "*.pot" | Select-Object -Last 1).FullName (Join-Path $Raiz "dist") -Force -ErrorAction SilentlyContinue
@@ -29,3 +34,14 @@ try {
 }
 python -I (Join-Path $PSScriptRoot "verificar_paquete.py") (Join-Path $Raiz ("dist\" + $paquete.Name))
 if ($LASTEXITCODE -ne 0) { throw "El paquete no supera la verificación" }
+# La DLL del paquete tiene que ser la recién compilada.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $Raiz ("dist\" + $paquete.Name)))
+try {
+	$flujo = $zip.GetEntry("globalPlugins/xeTranslate/XeTranslate.dll").Open()
+	$dentro = (Get-FileHash -InputStream $flujo -Algorithm SHA256).Hash
+	$flujo.Dispose()
+} finally {
+	$zip.Dispose()
+}
+if ($dentro -ne (Get-FileHash (Join-Path $Raiz "build\XeTranslate.dll") -Algorithm SHA256).Hash) { throw "El paquete lleva una DLL distinta de la compilada" }

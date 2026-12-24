@@ -47,7 +47,7 @@ except ImportError:
 	isLockScreenModeActive = None
 
 from . import configuracion, funciones, ordenes, planes, sonidos, vigilantes
-from .idiomas import nombreIdioma, tamanoLegible
+from .idiomas import DETECTORES, nombreIdioma, tamanoLegible
 from .nucleo import Nucleo
 
 from .idioma_ui import iniciar as iniciarTraduccion
@@ -139,7 +139,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _hayModelos(self) -> bool:
 		try:
-			return any(m.get("engine") != "fasttext" for m in self.nucleo.xt.installed().get("models", []))
+			return any(m.get("engine") not in DETECTORES for m in self.nucleo.xt.installed().get("models", []))
 		except Exception:
 			return True  # ante la duda no se molesta
 
@@ -584,7 +584,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			_("Modelos (se descargan desde sus autores, no se incluyen): Firefox Translations de Mozilla (MPL 2.0), "
 				"OPUS-MT de la Universidad de Helsinki (CC-BY 4.0), Argos Translate (licencia de cada paquete), HPLT "
 				"(CC-BY 4.0), Softcatalà (MIT), NLLB-200 de Meta (CC-BY-NC 4.0, solo uso no comercial), M2M-100 de Meta (MIT), "
-				"SMaLL-100 (MIT) y fastText lid.176 (CC BY-SA 3.0)."),
+				"SMaLL-100 (MIT), fastText lid.176 (CC BY-SA 3.0) y el detector ELD de Nito T.M. (Apache 2.0)."),
 			_("Diccionarios FreeDict (se descargan aparte): cada uno con su licencia libre, normalmente GPL."),
 			_("Sonidos: OpenGameArt.org, licencia CC0 (dominio público); detalle en sonidos/CREDITOS.txt."),
 		])

@@ -140,14 +140,16 @@ XT_API xt_status XT_CALL xt_list_engines(xt_handle h, char** out_json);
 XT_API xt_status XT_CALL xt_list_variants(xt_handle h, const char* src, const char* tgt, char** out_json);
 
 /* Descarga e instala uno o varios modelos (JSON: ["id1","id2"]).
-   Crea una tarea por modelo dentro de un mismo grupo. */
+   Crea una tarea por modelo dentro de un mismo grupo. Omite los repetidos y los que ya se están descargando;
+   si alguno no está en el catálogo o no es compatible, devuelve error y no descarga ninguno. */
 XT_API xt_status XT_CALL xt_download(xt_handle h, const char* model_ids_json, int64_t* out_group);
 /* Instala desde un archivo local ya descargado del proveedor (sin red). */
 XT_API xt_status XT_CALL xt_install(xt_handle h, const char* model_id, const char* file_path, int64_t* out_task);
 /* Importa/exporta un paquete completo .xtmodel para equipos sin Internet. */
 XT_API xt_status XT_CALL xt_import_package(xt_handle h, const char* file_path, int64_t* out_task);
 XT_API xt_status XT_CALL xt_export_package(xt_handle h, const char* model_id, const char* file_path, int64_t* out_task);
-/* Elimina modelos instalados (JSON: ["id1","id2"]). Resultado por modelo. */
+/* Elimina modelos instalados (JSON: ["id1","id2"]). Resultado por modelo: el fallo de uno (sin instalar, con una tarea
+   en curso o con archivos en uso) no afecta a los demás. */
 XT_API xt_status XT_CALL xt_remove(xt_handle h, const char* model_ids_json, char** out_json);
 /* Comprueba sumas e integridad de un modelo instalado. */
 XT_API xt_status XT_CALL xt_verify(xt_handle h, const char* model_id, char** out_json);
@@ -164,7 +166,7 @@ XT_API xt_status XT_CALL xt_task_clear_filter(xt_handle h, const char* filter);
 /* Pausa una descarga (o un grupo): se detiene conservando lo descargado. */
 XT_API xt_status XT_CALL xt_task_pause(xt_handle h, int64_t task_or_group_id);
 /* Reanuda una descarga pausada, fallida o cancelada continuando donde quedó (Range + ETag).
-   Devuelve el identificador de la nueva tarea. */
+   Devuelve el identificador de la nueva tarea; XT_E_BUSY si el modelo ya se está descargando en otra. */
 XT_API xt_status XT_CALL xt_task_resume(xt_handle h, int64_t task_id, int64_t* out_task);
 
 /* --------------------------------------------------------- detección */

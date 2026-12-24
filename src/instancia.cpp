@@ -11,6 +11,7 @@
 #include <sstream>
 
 #include "conversor_marian.h"
+#include "detector_eld.h"
 #include "idiomas.h"
 #include "red.h"
 #include "zipseguro.h"
@@ -351,8 +352,8 @@ nlohmann::json Instancia::capacidades() {
 	j["arch"] = "x64";
 	j["engines"] = {"ctranslate2", "marian"};
 	j["families"] = {"firefox", "softcatala", "opusmt", "argos", "hplt", "nllb", "small100", "m2m100"};
-	j["providers"] = {"firefox", "softcatala", "opusmt", "argos", "hplt", "nllb", "small100", "m2m100", "fasttext"};
-	j["detector"] = {{"builtin", true}, {"fasttext_loaded", detector_.fasttext_disponible()}};
+	j["providers"] = {"firefox", "softcatala", "opusmt", "argos", "hplt", "nllb", "small100", "m2m100", "fasttext", "eldc"};
+	j["detector"] = {{"builtin", true}, {"fasttext_loaded", detector_.fasttext_disponible()}, {"eld_loaded", detector_.eld_disponible()}};
 	j["cpu"] = {{"brand", recortar(marca)}, {"logical_processors", si.dwNumberOfProcessors}, {"sse4_1", sse41},
 		{"sse4_2", sse42}, {"avx", avx}, {"fma", fma}, {"avx2", avx2}, {"avx512f", avx512f}, {"avx512bw", avx512bw},
 		{"avx512_vnni", vnni}, {"avx_vnni", avxvnni}};
@@ -415,6 +416,18 @@ nlohmann::json Instancia::estadisticas() {
 
 // ================================================================ registro de instalados
 
+// Archivo que marca una carpeta que no se pudo borrar del todo porque algún archivo estaba en uso.
+static constexpr const wchar_t* kMarcaEliminar = L".eliminar";
+
+static bool marcar_para_eliminar(const fs::path& carpeta) {
+	try {
+		escribir_atomico(carpeta / kMarcaEliminar, "");
+		return true;
+	} catch (...) {
+		return false;
+	}
+}
+
 fs::path Instancia::carpeta_modelo(const std::string& id) const {
 	return dir_modelos_ / a_wide(nombre_seguro(id));
 }
@@ -425,7 +438,11 @@ void Instancia::recuperar_tras_cierre() {
 	std::vector<fs::path> anteriores;
 	for (fs::directory_iterator it(dir_modelos_, ec), fin; it != fin; it.increment(ec)) {
 		const std::wstring n = it->path().filename().wstring();
-		if (n.find(L".staging-") != std::wstring::npos || n.find(L".borrando-") != std::wstring::npos) {
+		if (fs::exists(it->path() / kMarcaEliminar, ec)) {
+			if (!borrar_carpeta(it->path())) {
+				marcar_para_eliminar(it->path());  // sigue en uso: el borrado parcial pudo llevarse la marca
+			}
+		} else if (n.find(L".staging-") != std::wstring::npos || n.find(L".borrando-") != std::wstring::npos) {
 			fs::remove_all(it->path(), ec);
 		} else if (n.find(L".anterior-") != std::wstring::npos) {
 			anteriores.push_back(it->path());
@@ -458,7 +475,7 @@ void Instancia::escanear_instalados() {
 			continue;
 		}
 		const fs::path man = it->path() / L"manifest.json";
-		if (!fs::exists(man, ec)) {
+		if (!fs::exists(man, ec) || fs::exists(it->path() / kMarcaEliminar, ec)) {
 			continue;
 		}
 		try {
@@ -507,14 +524,22 @@ void Instancia::desregistrar(const std::string& id) {
 }
 
 void Instancia::cargar_detector_instalado() {
+	bool ft = false;
+	bool eld = false;
 	for (const auto& m : instalados()) {
 		if (m.motor == "fasttext") {
 			const std::string archivo = m.bruto.value("file", "lid.176.ftz");
-			detector_.cargar_fasttext(m.carpeta / a_wide(archivo));
-			return;
+			ft = detector_.cargar_fasttext(m.carpeta / a_wide(archivo)) || ft;
+		} else if (m.motor == "eldc") {
+			eld = detector_.cargar_eld(m.carpeta / L"eld.bin", m.carpeta / L"lid.176.ftz") || eld;
 		}
 	}
-	detector_.descargar_fasttext();
+	if (!ft) {
+		detector_.descargar_fasttext();
+	}
+	if (!eld) {
+		detector_.descargar_eld();
+	}
 }
 
 // ================================================================ catálogo
@@ -618,7 +643,7 @@ nlohmann::json Instancia::listar_idiomas() {
 		}
 	}
 	for (const auto& m : instalados()) {
-		if (m.motor == "fasttext") {
+		if (m.familia == "detector") {
 			continue;
 		}
 		const std::vector<std::string> os = m.origen == "*" ? m.idiomas_origen : std::vector<std::string>{m.origen};
@@ -663,7 +688,7 @@ nlohmann::json Instancia::listar_pares() {
 		p.familias.insert(e.familia);
 	}
 	for (const auto& m : instalados()) {
-		if (m.motor == "fasttext" || m.origen == "*" || m.destino == "*") {
+		if (m.familia == "detector" || m.origen == "*" || m.destino == "*") {
 			continue;
 		}
 		auto& p = pares[{m.origen, m.destino}];
@@ -778,6 +803,7 @@ nlohmann::json Instancia::listar_motores() {
 	r["engines"].push_back({{"id", "marian"}, {"version", "nativo XeTranslate"}, {"backend", "oneDNN int8"},
 		{"families", {"firefox", "opusmt"}}, {"quantization", {"intgemm8"}}, {"architectures", {"transformer + SSRU"}}});
 	r["engines"].push_back({{"id", "fasttext"}, {"version", "0.9.2+"}, {"families", {"detector"}}});
+	r["engines"].push_back({{"id", "eldc"}, {"version", "0.4.0"}, {"families", {"detector"}}});
 	r["families"] = nlohmann::json::array();
 	r["families"].push_back({{"id", "firefox"}, {"name", "Firefox Translations (Mozilla)"}, {"engine", "marian"},
 		{"provider", "firefox"}, {"format", "Marian intgemm8 + shortlist + SentencePiece, adjuntos zstd"}});
@@ -813,7 +839,7 @@ nlohmann::json Instancia::listar_variantes(const std::string& o0, const std::str
 	// También los modelos multilingües y de grupo instalados que tienen los dos idiomas (en el catálogo
 	// llevan «*» y el filtro por par exacto no los encuentra).
 	for (const auto& m : instalados()) {
-		if (m.motor == "fasttext" || (m.origen != "*" && m.destino != "*") || !m.admite_origen(o) || !m.admite_destino(d)) {
+		if (m.familia == "detector" || (m.origen != "*" && m.destino != "*") || !m.admite_origen(o) || !m.admite_destino(d)) {
 			continue;
 		}
 		nlohmann::json e = info_modelo(m.id)["catalog"];
@@ -842,7 +868,11 @@ int64_t Instancia::descargar(const std::vector<std::string>& ids) {
 		throw Error(XT_E_INVALID_ARG, "No se indicó ningún modelo.");
 	}
 	std::vector<EntradaCatalogo> entradas;
+	std::set<std::string> vistos;
 	for (const auto& id : ids) {
+		if (!vistos.insert(id).second) {
+			continue; // repetido en la lista
+		}
 		EntradaCatalogo e;
 		if (!catalogo_.buscar(id, e)) {
 			throw Error(XT_E_NOT_FOUND, "El modelo no está en el catálogo: " + id);
@@ -852,11 +882,13 @@ int64_t Instancia::descargar(const std::vector<std::string>& ids) {
 		}
 		entradas.push_back(e);
 	}
+	std::lock_guard<std::mutex> l(cambios_m_);
 	const int64_t grupo = tareas_.nuevo_grupo();
 	for (const auto& e : entradas) {
 		if (tareas_.objetivo_en_curso(e.id)) {
 			continue; // ya se está descargando
 		}
+		tareas_.olvidar_descargas(e.id); // la nueva continúa lo que dejaron a medias
 		tareas_.lanzar("download", e.id, grupo, [this, e](Tarea& t) { tarea_descarga(t, e); });
 	}
 	return grupo;
@@ -866,18 +898,27 @@ int64_t Instancia::reanudar(int64_t id) {
 	if (!cfg().red) {
 		throw Error(XT_E_NETWORK_DISABLED, "La red está deshabilitada en la configuración.");
 	}
-	std::string tipo;
-	std::string objetivo;
-	int64_t grupo = 0;
-	if (!tareas_.retirar(id, tipo, objetivo, grupo)) {
+	std::lock_guard<std::mutex> l(cambios_m_);
+	nlohmann::json previa;
+	if (!tareas_.estado(id, previa)) {
 		throw Error(XT_E_NOT_FOUND, "No hay ninguna descarga pausada, fallida o cancelada con ese identificador.");
 	}
+	std::string tipo = previa.value("kind", "");
+	std::string objetivo = previa.value("target", "");
 	if (tipo != "download") {
 		throw Error(XT_E_INVALID_ARG, "Solo se pueden reanudar descargas.");
 	}
+	// Se comprueba todo antes de retirar la tarea: si no se puede reanudar, sigue en la lista.
 	EntradaCatalogo e;
 	if (!catalogo_.buscar(objetivo, e)) {
 		throw Error(XT_E_NOT_FOUND, "El modelo ya no está en el catálogo: " + objetivo);
+	}
+	if (previa.value("resumable", false) && tareas_.objetivo_en_curso(objetivo)) {
+		throw Error(XT_E_BUSY, "Este modelo ya se está descargando.");
+	}
+	int64_t grupo = 0;
+	if (!tareas_.retirar(id, tipo, objetivo, grupo)) {
+		throw Error(XT_E_NOT_FOUND, "No hay ninguna descarga pausada, fallida o cancelada con ese identificador.");
 	}
 	// La descarga continúa desde el archivo .part (Range + If-Range con ETag).
 	return tareas_.lanzar("download", e.id, grupo, [this, e](Tarea& t) { tarea_descarga(t, e); });
@@ -893,6 +934,10 @@ void Instancia::tarea_descarga(Tarea& t, const EntradaCatalogo& e) {
 	}
 	if (e.proveedor == "nllb" || e.proveedor == "m2m100" || e.proveedor == "small100") {
 		instalar_multilingue(t, e);
+		return;
+	}
+	if (e.proveedor == "eldc") {
+		instalar_eld(t, e);
 		return;
 	}
 	if (e.proveedor == "softcatala") {
@@ -1848,6 +1893,37 @@ void Instancia::preparar_fasttext(Tarea& t, const EntradaCatalogo& e, const fs::
 	man["tgt"] = "*";
 }
 
+void Instancia::instalar_eld(Tarea& t, const EntradaCatalogo& e) {
+	const std::string base = nombre_seguro(e.id);
+	const fs::path tmp = dir_tmp_ / a_wide(base);
+	const fs::path staging = dir_modelos_ / a_wide(base + ".staging-" + std::to_string(GetTickCount64()));
+	std::error_code ec;
+	try {
+		descargar_archivos(t, e.archivos, tmp, staging);
+		t.etapa("convirtiendo", "Preparando la base de datos del detector...");
+		const fs::path paquete = staging / a_wide(e.archivos.at(0).value("name", ""));
+		DetectorEld::convertir(paquete, staging / L"eld.bin", staging / L"LICENSE", &t.cancelacion);
+		fs::remove(paquete, ec);
+		t.etapa("probando", "Comprobando el detector...");
+		Detector prueba;
+		std::string err;
+		if (!prueba.cargar_eld(staging / L"eld.bin", staging / L"lid.176.ftz", &err)) {
+			throw Error(XT_E_CORRUPT, "El detector descargado no es válido: " + err);
+		}
+		if (prueba.detectar("El archivo no se pudo abrir", {}).idioma != "es") {
+			throw Error(XT_E_CORRUPT, "El detector se cargó, pero no reconoce una frase de prueba.");
+		}
+		nlohmann::json man = {{"schema", 1}, {"id", e.id}, {"provider", e.proveedor}, {"family", e.familia}, {"engine", e.motor},
+			{"src", "*"}, {"tgt", "*"}, {"version", e.version}, {"variant", e.variante}, {"license", e.licencia},
+			{"installed_at", fecha_utc_iso()}, {"source_url", e.url}, {"download_size", e.tamano}, {"downloaded_files", e.archivos}};
+		probar_y_activar(t, staging, man);
+	} catch (...) {
+		fs::remove_all(staging, ec);
+		throw;
+	}
+	fs::remove_all(tmp, ec);
+}
+
 void Instancia::probar_y_activar(Tarea& t, const fs::path& staging, nlohmann::json& man) {
 	comprobar_cancelacion(&t.cancelacion);
 	// Inventario con sumas de cada archivo (para verificar y reparar después).
@@ -1925,7 +2001,7 @@ void Instancia::probar_y_activar(Tarea& t, const fs::path& staging, nlohmann::js
 	}
 	ManifiestoModelo activo = manifiesto_desde_json(man, final);
 	registrar(activo);
-	if (activo.motor == "fasttext") {
+	if (activo.motor == "fasttext" || activo.motor == "eldc") {
 		cargar_detector_instalado();
 	}
 	t.dato("installed", id);
@@ -1936,7 +2012,12 @@ nlohmann::json Instancia::eliminar(const std::vector<std::string>& ids) {
 	nlohmann::json r;
 	r["schema"] = 1;
 	r["results"] = nlohmann::json::array();
+	std::lock_guard<std::mutex> l(cambios_m_);
+	std::set<std::string> vistos;
 	for (const auto& id : ids) {
+		if (!vistos.insert(id).second) {
+			continue; // repetido en la lista
+		}
 		ManifiestoModelo m;
 		nlohmann::json e = {{"id", id}};
 		if (!instalado(id, &m)) {
@@ -1952,6 +2033,8 @@ nlohmann::json Instancia::eliminar(const std::vector<std::string>& ids) {
 			modelos_.descargar(id); // los trabajos en curso conservan su referencia hasta terminar
 			if (m.motor == "fasttext") {
 				detector_.descargar_fasttext();
+			} else if (m.motor == "eldc") {
+				detector_.descargar_eld();
 			}
 			const uint64_t tam = tamano_carpeta(m.carpeta);
 			const bool ok = borrar_carpeta(m.carpeta);
@@ -1959,7 +2042,14 @@ nlohmann::json Instancia::eliminar(const std::vector<std::string>& ids) {
 			e["freed"] = ok ? tam : 0;
 			if (!ok) {
 				e["error_code"] = XT_E_IO;
-				e["error"] = "No se pudo borrar la carpeta; se eliminará al reiniciar.";
+				// Otro programa tiene abierto algún archivo: se marca para terminar de borrarlo al abrir la DLL otra vez.
+				const bool marcado = marcar_para_eliminar(m.carpeta);
+				e["pending"] = marcado;
+				e["error"] = marcado ? "Hay archivos en uso; se terminará de borrar al reiniciar." : "No se pudo borrar la carpeta.";
+				if (!marcado) {
+					registrar(m);
+					cargar_detector_instalado();
+				}
 			}
 		}
 		r["results"].push_back(e);
@@ -2061,7 +2151,7 @@ int64_t Instancia::importar(const fs::path& archivo) {
 			throw Error(XT_E_CORRUPT, "Manifiesto del paquete no válido.");
 		}
 		const std::string motor = jm.value("engine", "");
-		if (motor != "ctranslate2" && motor != "fasttext" && motor != "marian") {
+		if (motor != "ctranslate2" && motor != "fasttext" && motor != "eldc" && motor != "marian") {
 			throw Error(XT_E_INCOMPATIBLE, "Motor no soportado en el paquete: " + motor);
 		}
 		// Extensiones permitidas: datos de modelo, nunca código.

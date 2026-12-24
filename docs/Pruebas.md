@@ -42,6 +42,8 @@ py -3.13 -X utf8 tests\nvda_real\prueba_nvda.py
 
 `tests/python/test_motores.py` prueba los modelos nuevos si `XT_DATOS_MOTORES` apunta a una carpeta de datos con ellos instalados, y `tests/python/test_v113.py` las funciones nuevas del complemento.
 
+El detector preciso y el borrado de modelos (mezclados, repetidos y con archivos en uso) se prueban en `test_motores.py` con `XT_DATOS_ELD`, una carpeta de datos con el detector instalado. Las descargas reales (lotes con errores, repetidos, pausadas, canceladas y reanudadas) necesitan Internet y solo se ejecutan con `XT_RED=1`. Las marcas mezcladas del gestor están en `test_dialogos_wx.py`.
+
 ## Validación manual con NVDA (pendiente de realizar por una persona)
 
 Requisitos: NVDA 2026.1 o 2027.1 de 64 bits. Instale `dist/xeTranslate-1.0.0.nvda-addon` y reinicie NVDA.

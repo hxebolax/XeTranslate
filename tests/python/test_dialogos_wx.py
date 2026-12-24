@@ -209,6 +209,188 @@ class PruebasDialogos(unittest.TestCase):
 		finally:
 			d.Destroy()
 
+	def test_detectores(self):
+		"""Los dos detectores salen con su nombre, con el filtro «Detector de idioma» y entre los recomendados."""
+		d = self.gestor.GestorModelos(self.frame, self.plugin)
+		try:
+			d.temporizador.Stop()
+			base = {"src": "*", "tgt": "*", "compatibility": "compatible", "builtin": True, "installed": False}
+			d.entradas = [{**base, "id": "fasttext:lid.176", "provider": "fasttext"}, {**base, "id": "eldc:0.4.0+lid.176", "provider": "eldc"},
+				{**base, "id": "m2m100:418M@int8", "provider": "m2m100"}]
+			d.filtroProveedor.SetSelection(d.opcionesProveedor.index("detector"))
+			d.filtroMostrar.SetSelection(d.opcionesMostrar.index("recomendados"))
+			self.assertEqual({e["provider"] for e in d._filtradas()}, {"fasttext", "eldc"})
+			nombres = {d._textoPar(e) for e in d._filtradas()}
+			self.assertEqual(len(nombres), 2)
+			self.assertFalse(any("*" in n or "→" in n for n in nombres), nombres)
+			self.assertEqual(d.filtroProveedor.GetCount(), len(d.opcionesProveedor))
+		finally:
+			d.Destroy()
+
+	def test_marcas_mezcladas(self):
+		"""Quitar y Descargar solo actúan sobre los modelos que admiten la acción, sin errores por los demás."""
+		wxm, gui = sys.modules["wx"], self.gestor.gui
+		error = self.gestor.XeTranslateError
+		d = self.gestor.GestorModelos(self.frame, self.plugin)
+		d.temporizador.Stop()
+		original, mensajes = gui.messageBox, []
+		estado = {}
+
+		class Falso:
+			def _e(self, i, **k):
+				return {"id": i, "provider": "firefox", "src": i, "tgt": "es", "size": 1000, "compatibility": "compatible",
+					"installed": i in estado["inst"], **k}
+
+			def catalog_list(self):
+				extra = [self._e("imp", installed_at="2026")] if "imp" in estado["inst"] else []
+				return {"entries": [self._e(i) for i in ("aa", "bb", "cc", "dd")] + [self._e("mal", compatibility="incompatible")] + extra}
+
+			def languages(self):
+				return []
+
+			def installed(self):
+				return {"models": [{"id": i} for i in estado["inst"]], "disk_free": estado["libre"], "total_size": 0}
+
+			def tasks(self):
+				return [{"id": n, "kind": "download", "target": i, "state": "running", "stage": "descargando", "fraction": 0}
+					for n, i in enumerate(sorted(estado["curso"]))]
+
+			def download(self, ids):
+				estado["pedidas"].append(list(ids))
+				if estado["error"] and (estado["error"] == 9 or "bb" in ids):
+					raise error(estado["error"], "fallo")
+				estado["curso"] |= set(ids)
+
+			def remove(self, ids):
+				estado["quitadas"].append(list(ids))
+				res = []
+				for i in ids:
+					if i in estado["bloqueado"]:
+						res.append({"id": i, "ok": False, **estado["bloqueado"][i]})
+					elif i not in estado["inst"]:
+						res.append({"id": i, "ok": False, "error_code": 4, "error": "No está instalado."})
+					else:
+						res.append({"id": i, "ok": True, "freed": 10})
+					estado["inst"].discard(i)
+				return res
+
+		def preparar(marcas, foco="aa", respuesta=wxm.YES, alResponder=None, **k):
+			estado.clear()
+			estado.update({"inst": {"aa", "cc"}, "curso": set(), "libre": 10**9, "error": 0, "bloqueado": {}, "pedidas": [], "quitadas": []}, **k)
+			mensajes.clear()
+			self.dichos.clear()
+
+			def caja(texto, titulo="", estilo=0, padre=None):
+				mensajes.append(texto)
+				if estilo & wxm.YES_NO:
+					if alResponder:
+						alResponder()
+					return respuesta
+				return wxm.OK
+			gui.messageBox = caja
+			d.cargarDatos()
+			for i, e in enumerate(d.visibles):
+				d.lista.CheckItem(i, e["id"] in marcas)
+				if e["id"] == foco:
+					d.lista.Focus(i)
+
+		def marcados():
+			return {e["id"] for e in d._marcados()}
+
+		try:
+			d.xt = Falso()
+			d.filtroProveedor.SetSelection(0)
+			d.filtroOrigen.SetSelection(0)
+			d.filtroDestino.SetSelection(0)
+			d.busqueda.ChangeValue("")
+			d.filtroMostrar.SetSelection(d.opcionesMostrar.index("todos"))
+			# Uno instalado y otro no: solo se quita el instalado, se explica y el otro sigue marcado.
+			preparar({"aa", "bb"})
+			d.eliminar(None)
+			self.assertEqual(estado["quitadas"], [["aa"]])
+			self.assertEqual(len(mensajes), 1)
+			self.assertNotIn("(bb)", mensajes[0])
+			self.assertEqual(marcados(), {"bb"})
+			self.assertEqual(len(self.dichos), 1)
+			# Marcado solo uno sin instalar y el foco en uno instalado: no se toca nada.
+			preparar({"bb"}, foco="aa")
+			d.eliminar(None)
+			self.assertEqual((estado["quitadas"], len(mensajes)), ([], 1))
+			# Sin marcas cuenta el enfocado; al responder No no se hace nada.
+			preparar(set(), foco="cc")
+			d.eliminar(None)
+			self.assertEqual(estado["quitadas"], [["cc"]])
+			preparar({"aa"}, respuesta=wxm.NO)
+			d.eliminar(None)
+			self.assertEqual((estado["quitadas"], marcados()), ([], {"aa"}))
+			# Se quitó en otro sitio mientras se respondía: no es un error.
+			preparar({"aa", "cc"}, alResponder=lambda: estado["inst"].discard("aa"))
+			d.eliminar(None)
+			self.assertEqual((len(mensajes), len(self.dichos)), (1, 1))
+			# Con un archivo en uso se avisa de ese y los demás se quitan.
+			preparar({"aa", "cc"}, bloqueado={"aa": {"error_code": 11, "pending": True, "error": "x"}})
+			d.eliminar(None)
+			self.assertEqual((len(mensajes), len(self.dichos)), (2, 1))
+			self.assertIn("aa: ", mensajes[1])
+			self.assertNotIn("cc: ", mensajes[1])
+			# Uno instalado con una descarga en curso se omite.
+			preparar({"aa", "cc"}, curso={"aa"})
+			d.eliminar(None)
+			self.assertEqual(estado["quitadas"], [["cc"]])
+			# Los importados que no están en el catálogo llevan aviso.
+			preparar({"aa"})
+			d.eliminar(None)
+			normal = mensajes[0].count("\n")
+			preparar({"imp"}, inst={"imp"})
+			d.eliminar(None)
+			self.assertGreater(mensajes[0].count("\n"), normal)
+			# Descargar: solo lo que falta, ni instalados, ni en curso, ni incompatibles.
+			preparar({"aa", "bb", "dd"}, curso={"dd"})
+			d.descargar(None)
+			self.assertEqual(estado["pedidas"], [["bb"]])
+			self.assertEqual(marcados(), {"aa", "dd"})
+			preparar({"aa", "cc"}, foco="bb")
+			d.descargar(None)
+			self.assertEqual((estado["pedidas"], len(mensajes)), ([], 1))
+			d.filtroMostrar.SetSelection(d.opcionesMostrar.index("disponibles"))  # aquí sí salen los incompatibles
+			preparar({"mal"}, foco="bb")
+			self.assertEqual(marcados(), {"mal"})
+			d.descargar(None)
+			self.assertEqual((estado["pedidas"], len(mensajes)), ([], 1))
+			preparar({"mal", "bb"})
+			d.descargar(None)
+			self.assertEqual(estado["pedidas"], [["bb"]])
+			d.filtroMostrar.SetSelection(d.opcionesMostrar.index("todos"))
+			# Se instaló mientras se respondía: no se vuelve a descargar.
+			preparar({"bb"}, alResponder=lambda: estado["inst"].add("bb"))
+			d.descargar(None)
+			self.assertEqual(estado["pedidas"], [])
+			# Uno que ya no está en el catálogo no impide descargar los demás.
+			preparar({"bb", "dd"}, error=13)
+			d.descargar(None)
+			self.assertEqual(estado["curso"], {"dd"})
+			self.assertIn("bb: ", mensajes[-1])
+			self.assertNotIn("dd: ", mensajes[-1])
+			self.assertEqual(marcados(), {"bb"})
+			# Sin red se explica y se conservan las marcas; con poco disco se avisa antes.
+			preparar({"bb"}, error=9)
+			d.descargar(None)
+			self.assertEqual((len(mensajes), marcados()), (2, {"bb"}))
+			self.assertNotIn("[9]", mensajes[-1])
+			preparar({"bb"}, libre=10, respuesta=wxm.NO)
+			d.descargar(None)
+			self.assertIn(self._t("Atención", "Warning", "Dikkat"), mensajes[0])
+			self.assertEqual(estado["pedidas"], [])
+			# Lista vacía.
+			d.busqueda.ChangeValue("zzzz")
+			preparar(set())
+			d.descargar(None)
+			d.eliminar(None)
+			self.assertEqual((estado["pedidas"], estado["quitadas"], len(mensajes)), ([], [], 2))
+		finally:
+			gui.messageBox = original
+			d.Destroy()
+
 	def test_preferido_multilingue(self):
 		"""Un multilingüe pregunta el alcance y nunca se guarda sin que la DLL lo acepte."""
 		wxm = sys.modules["wx"]

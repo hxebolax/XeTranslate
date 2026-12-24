@@ -5,7 +5,11 @@
 Usa una carpeta de datos aparte (XT_DATOS_MOTORES) con esos modelos instalados; si no existe, se omite.
 """
 
+import concurrent.futures
 import os
+import shutil
+import tempfile
+import time
 import unittest
 
 import comun
@@ -130,7 +134,7 @@ class TestPreferidos(unittest.TestCase):
 		xt = XeTranslate(DATOS_MULTI, config={"network_enabled": False, "cache_entries": 0}, dll_path=comun.DLL)
 		try:
 			for m in xt.installed()["models"]:
-				if m["provider"] == "fasttext":
+				if m["family"] == "detector":
 					continue
 				de_grupo += (m["src"] == "*") != (m["tgt"] == "*")
 				o = m["src"] if m["src"] != "*" else next(x for x in ("ru", "pl", "zh") if x in m["src_langs"])
@@ -143,6 +147,172 @@ class TestPreferidos(unittest.TestCase):
 			self.assertGreaterEqual(de_grupo, 2)
 		finally:
 			xt.close()
+
+
+DATOS_ELD = os.environ.get("XT_DATOS_ELD", os.path.join(comun.RAIZ, "adjuntos", "pruebas", "datos_eld"))
+
+
+@unittest.skipUnless(os.path.isdir(os.path.join(DATOS_ELD, "modelos")), "sin el detector preciso")
+class TestDetectorPreciso(unittest.TestCase):
+	"""Detector ELD combinado con fastText, sobre una copia de los datos para poder dañarla y eliminarla."""
+
+	def setUp(self):
+		self.carpeta = tempfile.mkdtemp(prefix="xt_eld_")
+		shutil.copytree(os.path.join(DATOS_ELD, "modelos"), os.path.join(self.carpeta, "modelos"))
+		self.xt = self._abrir()
+
+	def tearDown(self):
+		self.xt.close()
+		shutil.rmtree(self.carpeta, ignore_errors=True)
+
+	def _abrir(self):
+		return XeTranslate(self.carpeta, config={"network_enabled": False}, dll_path=comun.DLL)
+
+	def _idioma(self, texto, **op):
+		return self.xt.detect(texto, **op)["lang"]
+
+	def test_textos_cortos(self):
+		self.assertTrue(self.xt.capabilities()["detector"]["eld_loaded"])
+		for texto, idioma in (("Papelera", "es"), ("Correo", "es"), ("Submit", "en"), ("Close button", "en"), ("Einstellungen", "de"),
+			("Instellingen", "nl"), ("Rechercher", "fr"), ("Настройки", "ru"), ("设置", "zh"), ("ファイル", "ja"), ("Ayarlar", "tr")):
+			with self.subTest(texto=texto):
+				d = self.xt.detect(texto)
+				self.assertEqual(d["lang"], idioma, d)
+
+	def test_idiomas_que_eld_no_conoce(self):
+		self.assertEqual(self._idioma("Non se puido gardar o documento porque o cartafol xa non existe e a unidade está chea; escolla outro lugar e volva tentalo."), "gl")
+		self.assertEqual(self._idioma("Датотеката не може да се отвори затоа што веќе не постои."), "mk")
+		self.assertEqual(self._idioma("Ní féidir an comhad a oscailt mar níl sé ann a thuilleadh."), "ga")
+
+	def test_candidatos(self):
+		self.assertEqual(self._idioma("Guardar", candidates=["en", "es"]), "es")
+		self.assertEqual(self._idioma("Filen kunne ikke åpnes", candidates=["nb", "en"]), "nb")
+
+	def test_textos_raros(self):
+		for texto in ("", " ", "123", "...", "a", "\n\n", "\u200b", "😀😀", "x" * 5000, "ñ" * 1001, "漢" * 700, "l'", "d'’'", "a\nb " * 900,
+			"palabra " * 2000, "".join(chr(c) for c in range(0x80, 0x3000) if not 0xD800 <= c < 0xE000)):
+			self.assertIn("lang", self.xt.detect(texto))
+
+	def test_eliminar_y_danado(self):
+		m = self.xt.installed()["models"][0]
+		self.assertTrue(self.xt.verify(m["id"]).get("ok"))
+		self.xt.close()
+		base = os.path.join(self.carpeta, "modelos", os.listdir(os.path.join(self.carpeta, "modelos"))[0], "eld.bin")
+		with open(base, "rb") as f:
+			datos = f.read()
+		for mala in (b"", datos[:1000], b"?" + datos[1:], datos[:-10000], datos[:-4] + b"\xff\xff\xff\xff"):
+			with open(base, "wb") as f:
+				f.write(mala)
+			self.xt = self._abrir()
+			self.assertFalse(self.xt.capabilities()["detector"]["eld_loaded"])
+			self.assertEqual(self._idioma("El archivo no se pudo abrir"), "es")
+			self.xt.close()
+		with open(base, "wb") as f:
+			f.write(datos)
+		self.xt = self._abrir()
+		self.assertTrue(self.xt.capabilities()["detector"]["eld_loaded"])
+		self.assertTrue(self.xt.remove([m["id"]])[0]["ok"])
+		self.assertFalse(self.xt.capabilities()["detector"]["eld_loaded"])
+		self.assertEqual(self.xt.detect("El archivo no se pudo abrir")["reason"], "palabras")
+
+	def test_eliminar_mezclados(self):
+		"""Instalados, sin instalar y repetidos en la misma lista: cada uno tiene su resultado y no falla la llamada."""
+		instalado = self.xt.installed()["models"][0]["id"]
+		res = self.xt.remove(["fasttext:lid.176", instalado, "no:existe", instalado])
+		self.assertEqual([(r["id"], r["ok"], r.get("error_code")) for r in res],
+			[("fasttext:lid.176", False, 4), (instalado, True, None), ("no:existe", False, 4)])
+		self.assertEqual(self.xt.installed()["models"], [])
+		self.assertEqual(self.xt.remove([]), [])
+
+	def test_eliminar_con_un_archivo_en_uso(self):
+		"""Si no se puede borrar, deja de usarse, no reaparece al reiniciar y se termina de borrar."""
+		instalado = self.xt.installed()["models"][0]["id"]
+		base = os.path.join(self.carpeta, "modelos", os.listdir(os.path.join(self.carpeta, "modelos"))[0])
+		with open(os.path.join(base, "eld.bin"), "rb"):
+			r = self.xt.remove([instalado])[0]
+			self.assertEqual((r["ok"], r["error_code"], r["pending"]), (False, 11, True), r)
+			self.assertEqual(self.xt.installed()["models"], [])
+			self.xt.close()
+			self.xt = self._abrir()
+			self.assertEqual(self.xt.installed()["models"], [])
+			self.assertFalse(self.xt.capabilities()["detector"]["eld_loaded"])
+		self.xt.close()
+		self.xt = self._abrir()
+		self.assertFalse(os.path.exists(base))
+
+	def test_varios_hilos(self):
+		textos = ["Papelera de reciclaje", "The file was saved", "Datei speichern", "Fichier introuvable"] * 50
+		esperado = [self._idioma(t) for t in textos]
+		with concurrent.futures.ThreadPoolExecutor(8) as ex:
+			self.assertEqual(list(ex.map(self._idioma, textos)), esperado)
+
+
+@unittest.skipUnless(os.environ.get("XT_RED"), "necesita Internet (XT_RED=1)")
+class TestDescargas(unittest.TestCase):
+	"""Descargas reales y pequeñas: lotes con errores, repetidos, canceladas, reanudadas y vueltas a pedir."""
+
+	FT, ELD = "fasttext:lid.176", "eldc:0.4.0+lid.176"
+
+	def setUp(self):
+		self.carpeta = tempfile.mkdtemp(prefix="xt_desc_")
+		self.xt = XeTranslate(self.carpeta, config={"parallel_downloads": 1}, dll_path=comun.DLL)
+
+	def tearDown(self):
+		self.xt.close()
+		shutil.rmtree(self.carpeta, ignore_errors=True)
+
+	def _esperar(self):
+		fin = time.time() + 90
+		while time.time() < fin and any(t["state"] in ("queued", "running") for t in self.xt.tasks()):
+			time.sleep(0.05)
+		return {t["id"]: t["state"] for t in self.xt.tasks()}
+
+	def test_lote_con_uno_malo(self):
+		with self.assertRaises(XeTranslateError) as c:
+			self.xt.download([self.FT, "no:existe"])
+		self.assertEqual(c.exception.code, 13)
+		self.assertEqual(self.xt.tasks(), [])
+
+	def test_repetidos_y_en_curso(self):
+		self.xt.download([self.ELD, self.FT, self.FT])
+		self.xt.download([self.FT, self.ELD])
+		self.assertEqual(sorted(t["target"] for t in self.xt.tasks()), [self.ELD, self.FT])
+		self.assertEqual(set(self._esperar().values()), {"done"})
+		self.assertEqual({m["id"] for m in self.xt.installed()["models"]}, {self.ELD, self.FT})
+
+	def test_volver_a_pedir_una_pausada(self):
+		self.xt.download([self.ELD])
+		vieja = self.xt.tasks()[0]["id"]
+		self.xt.task_pause(vieja)
+		self.assertEqual(self._esperar(), {vieja: "paused"})
+		self.xt.download([self.ELD])
+		self.assertEqual(len(self.xt.tasks()), 1)  # la nueva sustituye a la pausada
+		with self.assertRaises(XeTranslateError):
+			self.xt.task_resume(vieja)
+		self.assertEqual(list(self._esperar().values()), ["done"])
+
+	def test_pausar_y_cancelar_en_cola(self):
+		"""Una descarga detenida antes de empezar se puede reanudar en el momento, aunque otra siga en marcha."""
+		self.xt.download([self.ELD, self.FT])
+		cola = next(t for t in self.xt.tasks() if t["target"] == self.FT)["id"]
+		for parar in (self.xt.task_pause, self.xt.task_cancel):
+			parar(cola)
+			cola = self.xt.task_resume(cola)
+		self.xt.task_pause(cola)
+		self.xt.download([self.FT])
+		self.assertEqual(len(self.xt.tasks()), 2)
+		self.assertEqual(set(self._esperar().values()), {"done"})
+
+	def test_reanudar(self):
+		self.xt.download([self.ELD])
+		vieja = self.xt.tasks()[0]["id"]
+		self.xt.task_cancel(vieja)
+		self.assertEqual(self._esperar(), {vieja: "cancelled"})
+		nueva = self.xt.task_resume(vieja)
+		self.assertEqual(self._esperar(), {nueva: "done"})
+		with self.assertRaises(XeTranslateError):
+			self.xt.task_resume(nueva)
+		self.assertEqual(self._esperar(), {nueva: "done"})
 
 
 if __name__ == "__main__":

@@ -3354,6 +3354,11 @@ msgstr "Dictionary removed: {d}"
 msgid "Detector fastText"
 msgstr "fastText detector"
 
+#. Translators: Provider name for the precise language detector (ELD combined with fastText).
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Detector ELD"
+msgstr "ELD detector"
+
 #. Translators: Title of the model manager dialog.
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:70
 msgid "XeTranslate: gestor de modelos"
@@ -3501,12 +3506,12 @@ msgid ""
 "Filtra por la procedencia de los modelos. Firefox: los más rápidos y "
 "ligeros, aconsejados para la traducción simultánea. OPUS-MT: la mayor "
 "variedad de idiomas. Argos: alternativa con buena calidad. Detector: mejora "
-"la detección automática del idioma."
+"la detección automática del idioma; aconsejado, el preciso."
 msgstr ""
 "Filters by where the models come from. Firefox: the fastest and lightest, "
 "recommended for simultaneous translation. OPUS-MT: the widest variety of "
 "languages. Argos: an alternative with good quality. Detector: improves "
-"automatic language detection."
+"automatic language detection; the precise one is recommended."
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:219
 msgid ""
@@ -3548,20 +3553,22 @@ msgstr ""
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:227
 msgid ""
-"Descarga e instala los modelos marcados (o el enfocado si no hay marcas). "
-"Necesita Internet solo durante la descarga; después funcionan sin conexión. "
+"Descarga e instala los modelos marcados (o el enfocado si no hay marcas); "
+"los que ya están instalados o descargándose se omiten. Necesita Internet solo durante la descarga; después funcionan sin conexión. "
 "Puede seguir trabajando mientras descarga."
 msgstr ""
 "Downloads and installs the checked models (or the focused one if nothing is "
-"checked). The Internet is needed only during the download; afterwards they "
-"work offline. You can keep working while it downloads."
+"checked); those already installed or being downloaded are skipped. The "
+"Internet is needed only during the download; afterwards they work offline. You can keep working while it downloads."
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:229
 msgid ""
-"Borra del disco los modelos instalados que haya marcado. Pide confirmación. "
+"Borra del disco los modelos instalados que haya marcado (o el enfocado si no "
+"hay marcas); los que no estén instalados se omiten. Pide confirmación. "
 "Podrá volver a descargarlos cuando quiera."
 msgstr ""
-"Deletes the checked installed models from the disk. It asks for "
+"Deletes the checked installed models from the disk (or the focused one if "
+"nothing is checked); those not installed are skipped. It asks for "
 "confirmation. You can download them again whenever you want."
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:231
@@ -3684,6 +3691,11 @@ msgstr ""
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:356
 msgid "Detección de idioma (176 idiomas)"
 msgstr "Language detection (176 languages)"
+
+#. Translators: Description of the precise language detector entry.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Detección de idioma precisa (176 idiomas, recomendada)"
+msgstr "Precise language detection (176 languages, recommended)"
 
 #. Translators: Name of the NLLB-200 multilingual model in the model manager.
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:359
@@ -3874,6 +3886,83 @@ msgstr "{n} models removed; {t} freed."
 #, python-brace-format
 msgid "No se pudieron quitar: {l}"
 msgstr "Could not be removed: {l}"
+
+#. Translators: Checked models that are skipped when downloading because they are already installed.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Ya instalados, no se vuelven a descargar: {n}."
+msgstr "Already installed, not downloaded again: {n}."
+
+#. Translators: Checked models that are skipped when removing because they are not installed.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Sin instalar, no hay nada que quitar: {n}."
+msgstr "Not installed, nothing to remove: {n}."
+
+#. Translators: Checked models that are skipped because a download or installation is running for them.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Con una descarga en curso: {n}."
+msgstr "With a download in progress: {n}."
+
+#. Translators: Checked models that are skipped when downloading because they are not compatible.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "No compatibles: {n}."
+msgstr "Not compatible: {n}."
+
+#. Translators: None of the chosen models can be downloaded; the reasons follow.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "No hay nada que descargar."
+msgstr "There is nothing to download."
+
+#. Translators: Warning before downloading; {l} is the free disk space.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Atención: puede que no quepan. Solo hay {l} libres en el disco."
+msgstr "Warning: they may not fit. Only {l} are free on the disk."
+
+#. Translators: Some downloads could not be started; {l} is the list of models with the reason.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "No se pudieron descargar:\n{l}"
+msgstr "Could not be downloaded:\n{l}"
+
+#. Translators: Shown when trying to download with the Internet connection disabled in the options.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "La conexión a Internet de XeTranslate está desactivada. Actívela en Opciones, «Permitir conexión a Internet para descargar modelos», y vuelva a intentarlo."
+msgstr "XeTranslate's Internet connection is turned off. Turn it on in Options, “Allow an Internet connection to download models”, and try again."
+
+#. Translators: None of the chosen models can be removed; the reasons follow.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "No hay nada que quitar."
+msgstr "There is nothing to remove."
+
+#. Translators: Warning before removing models imported from a package that are not in the catalog.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+#, python-brace-format
+msgid "Atención: {n} se importaron de un paquete y no están en el catálogo; para recuperarlos necesitará ese paquete."
+msgstr "Warning: {n} were imported from a package and are not in the catalog; you will need that package to get them back."
+
+#. Translators: A model could not be fully deleted because another program is using its files.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "algún archivo está en uso; ya no se usará y se terminará de borrar al reiniciar NVDA."
+msgstr "a file is in use; the model will no longer be used and will be fully deleted when NVDA restarts."
+
+#. Translators: A model could not be removed because it is being downloaded or installed.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "se está descargando o instalando; espere a que termine o cancélelo."
+msgstr "it is being downloaded or installed; wait until it finishes or cancel it."
+
+#. Translators: Explanation of a download error.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Este modelo ya se está descargando."
+msgstr "This model is already being downloaded."
+
+#. Translators: What to do about a download error.
+#: addon/globalPlugins/xeTranslate/gui_gestor.py
+msgid "Espere a que termine; no hace falta reanudar esta entrada."
+msgstr "Wait until it finishes; there is no need to resume this entry."
 
 #: addon/globalPlugins/xeTranslate/gui_gestor.py:553
 msgid "No hay descargas activas."
@@ -5144,8 +5233,8 @@ msgid ""
 "Translations de Mozilla (MPL 2.0), OPUS-MT de la Universidad de Helsinki (CC-"
 "BY 4.0), Argos Translate (licencia de cada paquete), HPLT (CC-BY 4.0), "
 "Softcatalà (MIT), NLLB-200 de Meta (CC-BY-NC 4.0, solo uso no comercial), "
-"M2M-100 de Meta (MIT), SMaLL-100 (MIT) y fastText lid.176 (CC BY-SA 3.0)."
-msgstr "Models (downloaded from their authors, not included): Firefox Translations by Mozilla (MPL 2.0), OPUS-MT by the University of Helsinki (CC-BY 4.0), Argos Translate (license of each package), HPLT (CC-BY 4.0), Softcatalà (MIT), NLLB-200 by Meta (CC-BY-NC 4.0, non-commercial use only), M2M-100 by Meta (MIT), SMaLL-100 (MIT) and fastText lid.176 (CC BY-SA 3.0)."
+"M2M-100 de Meta (MIT), SMaLL-100 (MIT), fastText lid.176 (CC BY-SA 3.0) y el detector ELD de Nito T.M. (Apache 2.0)."
+msgstr "Models (downloaded from their authors, not included): Firefox Translations by Mozilla (MPL 2.0), OPUS-MT by the University of Helsinki (CC-BY 4.0), Argos Translate (license of each package), HPLT (CC-BY 4.0), Softcatalà (MIT), NLLB-200 by Meta (CC-BY-NC 4.0, non-commercial use only), M2M-100 by Meta (MIT), SMaLL-100 (MIT), fastText lid.176 (CC BY-SA 3.0) and the ELD detector by Nito T.M. (Apache 2.0)."
 
 #: addon/globalPlugins/xeTranslate/__init__.py:588
 msgid ""
@@ -5960,6 +6049,8 @@ msgstr ""
 #. Translators: What's new in this version.
 #: buildVars.py:29
 msgid ""
+"Nuevo (1.1.5): detector de idioma preciso, que se descarga en el gestor de modelos: acierta mucho más con palabras sueltas y textos cortos.\n"
+"El gestor de modelos omite, y lo dice, los marcados que no admiten la acción: al quitar, los que no están instalados; al descargar, los que ya lo están, los que se están descargando y los no compatibles.\n"
 "Corregido (1.1.4): «Usar como preferido» funciona con los modelos multilingües y de grupo, que daban «Idioma desconocido»; pregunta para\n"
 "qué idiomas usarlos y manda siempre el último que se elige.\n"
 "Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y "
@@ -6021,6 +6112,8 @@ msgid ""
 "Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los "
 "marcadores de programación al traducir."
 msgstr ""
+"New (1.1.5): precise language detector, downloaded from the model manager: far more accurate with single words and short texts.\n"
+"The model manager skips the checked models that do not allow the action, and says so: when removing, those not installed; when downloading, those already installed, those being downloaded and the incompatible ones.\n"
 "Fixed (1.1.4): “Use as preferred” works with multilingual and group models, which gave “Unknown language”; it asks for which\n"
 "languages to use them, and the last one you choose always applies.\n"
 "New (1.1.3): translate the last thing NVDA said, the navigator object, and the word, line or paragraph at the review cursor.\n"
