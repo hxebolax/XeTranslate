@@ -3,9 +3,13 @@
 #include "motor_marian.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstring>
+#include <exception>
 #include <map>
+#include <mutex>
+#include <thread>
 #include <unordered_map>
 
 #include <dnnl.h>
@@ -521,210 +525,284 @@ std::string MotorMarian::descripcion() const {
 	return impl_->arquitectura;
 }
 
+namespace {
+
+/// Hilos de más en uso en todo el proceso: [0] la voz y lo pedido directamente, [1] tareas de fondo.
+std::atomic<size_t> hilos_extra[2];
+
+/// Toma hasta n hilos del cupo (como mucho «limite» a la vez) y los devuelve al destruirse.
+class Cupo {
+public:
+	Cupo(size_t n, size_t limite, bool fondo) : contador_(hilos_extra[fondo ? 1 : 0]) {
+		size_t usados = contador_.load();
+		do {
+			tomados_ = usados >= limite ? 0 : std::min(n, limite - usados);
+		} while (tomados_ > 0 && !contador_.compare_exchange_weak(usados, usados + tomados_));
+	}
+	~Cupo() { contador_ -= tomados_; }
+	Cupo(const Cupo&) = delete;
+	Cupo& operator=(const Cupo&) = delete;
+	size_t tomados() const { return tomados_; }
+private:
+	std::atomic<size_t>& contador_;
+	size_t tomados_ = 0;
+};
+
+} // namespace
+
 std::vector<std::string> MotorMarian::traducir(const std::vector<std::string>& frases, size_t max_longitud,
-	const Cancelacion* cancel, std::vector<float>* puntuaciones, size_t rango_inicial) const {
-	const auto& m = *impl_;
-	const int64_t d = m.d;
-	const float raiz = std::sqrt(static_cast<float>(d));
+	const Cancelacion* cancel, std::vector<float>* puntuaciones, size_t rango_inicial, size_t hilos, bool fondo,
+	const std::function<void(size_t, const std::string&)>& al_terminar) const {
 	std::vector<std::string> salida(frases.size());
 	if (puntuaciones) {
 		puntuaciones->assign(frases.size(), 0.0f);
 	}
-	Trabajo t;
-	auto& spd = m.mismo_vocab ? m.sp_origen : m.sp_destino;
-	for (size_t fi = 0; fi < frases.size(); ++fi) {
-		comprobar_cancelacion(cancel);
-		const std::string texto = recortar(frases[fi]);
-		if (texto.empty()) {
-			continue;
-		}
-		std::vector<int> ids;
-		m.sp_origen.Encode(texto, &ids);
-		if (ids.size() > 400) {
-			ids.resize(400);
-		}
-		ids.push_back(m.eos_origen);
-		const int64_t s = static_cast<int64_t>(ids.size());
-
-		// ---- codificador
-		std::vector<float> x(static_cast<size_t>(s * d));
-		for (int64_t i = 0; i < s; ++i) {
-			m.embedding(m.tabla_origen(), ids[static_cast<size_t>(i)], &x[static_cast<size_t>(i * d)]);
-			const auto pos = m.posicion(i);
-			for (int64_t j = 0; j < d; ++j) {
-				x[static_cast<size_t>(i * d + j)] = x[static_cast<size_t>(i * d + j)] * raiz + pos[static_cast<size_t>(j)];
-			}
-		}
-		std::vector<float> q(static_cast<size_t>(s * d));
-		std::vector<float> k(static_cast<size_t>(s * d));
-		std::vector<float> v(static_cast<size_t>(s * d));
-		std::vector<float> a(static_cast<size_t>(s * d));
-		std::vector<float> o(static_cast<size_t>(s * d));
-		for (const auto& capa : m.enc) {
-			const auto& at = capa.self;
-			lineal(x.data(), s, at.wq, at.bq.data(), q.data(), t);
-			lineal(x.data(), s, at.wk, at.bk.data(), k.data(), t);
-			lineal(x.data(), s, at.wv, at.bv.data(), v.data(), t);
-			atencion(q.data(), s, k.data(), v.data(), s, d, m.cabezas, a.data());
-			lineal(a.data(), s, at.wo, at.bo.data(), o.data(), t);
-			for (size_t i = 0; i < x.size(); ++i) {
-				x[i] += o[i];
-			}
-			norma_capa(x.data(), s, d, at.ln_g, at.ln_b);
-			const auto& f = capa.ffn;
-			std::vector<float> h(static_cast<size_t>(s * f.w1.n));
-			lineal(x.data(), s, f.w1, f.b1.data(), h.data(), t);
-			m.activar(h);
-			lineal(h.data(), s, f.w2, f.b2.data(), o.data(), t);
-			for (size_t i = 0; i < x.size(); ++i) {
-				x[i] += o[i];
-			}
-			norma_capa(x.data(), s, d, f.ln_g, f.ln_b);
-		}
-		comprobar_cancelacion(cancel);
-
-		// ---- claves y valores de la atención cruzada (una vez por frase)
-		std::vector<std::vector<float>> kc(m.dec.size()), vc(m.dec.size());
-		for (size_t l = 0; l < m.dec.size(); ++l) {
-			kc[l].resize(static_cast<size_t>(s * d));
-			vc[l].resize(static_cast<size_t>(s * d));
-			lineal(x.data(), s, m.dec[l].ctx.wk, m.dec[l].ctx.bk.data(), kc[l].data(), t);
-			lineal(x.data(), s, m.dec[l].ctx.wv, m.dec[l].ctx.bv.data(), vc[l].data(), t);
-		}
-
-		// ---- vocabulario candidato (shortlist): frecuentes + alineados + fuente (vocabulario compartido)
-		std::vector<int> candidatos;
-		if (m.con_lista) {
-			std::vector<char> marca(static_cast<size_t>(m.vocab), 0);
-			for (uint64_t i = 0; i < m.primeros && i < static_cast<uint64_t>(m.vocab); ++i) {
-				marca[static_cast<size_t>(i)] = 1;
-			}
-			for (int id : ids) {
-				if (m.mismo_vocab) {
-					marca[static_cast<size_t>(id)] = 1;
+	std::atomic<size_t> siguiente{0};
+	std::atomic<bool> parar{false};
+	std::mutex m_error;
+	std::exception_ptr error;
+	// Las frases se toman por orden: las primeras de un párrafo son las primeras en estar listas.
+	auto trabajar = [&]() noexcept {
+		try {
+			while (!parar.load()) {
+				const size_t i = siguiente++;
+				if (i >= frases.size()) {
+					return;
 				}
-				if (static_cast<uint64_t>(id) + 1 < m.desplazamientos.size()) {
-					for (uint64_t j = m.desplazamientos[static_cast<size_t>(id)]; j < m.desplazamientos[static_cast<size_t>(id) + 1]; ++j) {
-						marca[m.listas[static_cast<size_t>(j)]] = 1;
-					}
+				salida[i] = traducir_frase(frases[i], max_longitud, cancel, puntuaciones ? &(*puntuaciones)[i] : nullptr,
+					rango_inicial);
+				if (al_terminar) {
+					al_terminar(i, salida[i]);
 				}
 			}
-			marca[static_cast<size_t>(m.eos_destino)] = 1;
-			for (int64_t i = 0; i < m.vocab; ++i) {
-				if (marca[static_cast<size_t>(i)]) {
-					candidatos.push_back(static_cast<int>(i));
-				}
+		} catch (...) {
+			parar = true;
+			std::lock_guard<std::mutex> l(m_error);
+			if (!error) {
+				error = std::current_exception();
 			}
 		}
-		MatrizQ salida_w;
-		std::vector<float> salida_b;
-		const MatrizQ* wsal = &m.wemb;
-		const float* bsal = m.logit_b.data();
-		if (!candidatos.empty()) {
-			salida_w.n = static_cast<int64_t>(candidatos.size());
-			salida_w.k = d;
-			salida_w.escala = m.wemb.escala;
-			salida_w.w.resize(static_cast<size_t>(salida_w.n * d));
-			salida_b.resize(candidatos.size());
-			for (size_t c = 0; c < candidatos.size(); ++c) {
-				std::memcpy(&salida_w.w[c * static_cast<size_t>(d)], m.wemb.w.data() + static_cast<int64_t>(candidatos[c]) * d,
-					static_cast<size_t>(d));
-				salida_b[c] = m.logit_b[static_cast<size_t>(candidatos[c])];
+	};
+	{
+		const size_t limite = hilos > 1 ? hilos - 1 : 0;
+		const Cupo cupo(frases.size() > 1 ? std::min(limite, frases.size() - 1) : 0, limite, fondo);
+		std::vector<std::thread> extra;
+		try {
+			extra.reserve(cupo.tomados());
+			for (size_t i = 0; i < cupo.tomados(); ++i) {
+				extra.emplace_back(trabajar);
 			}
-			wsal = &salida_w;
-			bsal = salida_b.data();
+		} catch (const std::exception&) {
+			// Sin recursos para más hilos: se sigue con los que haya.
 		}
-
-		// ---- decodificador voraz con SSRU
-		std::vector<std::vector<float>> estado(m.dec.size(), std::vector<float>(static_cast<size_t>(d), 0.0f));
-		std::vector<float> y(static_cast<size_t>(d));
-		std::vector<float> rx(static_cast<size_t>(d)), rf(static_cast<size_t>(d)), qq(static_cast<size_t>(d)),
-			aa(static_cast<size_t>(d)), oo(static_cast<size_t>(d));
-		std::vector<float> logits(static_cast<size_t>(wsal->n));
-		std::vector<int> resultado;
-		int anterior = -1;
-		double logp_total = 0.0;
-		size_t n_pasos = 0;
-		const size_t maximo = std::min<size_t>(max_longitud, static_cast<size_t>(s) * 2 + 10);
-		for (size_t paso = 0; paso < maximo; ++paso) {
-			comprobar_cancelacion(cancel);
-			// Embedding del token anterior (ceros en el primer paso) escalado y con posición.
-			if (anterior < 0) {
-				std::fill(y.begin(), y.end(), 0.0f);
-			} else {
-				m.embedding(m.wemb, anterior, y.data());
-			}
-			const auto pos = m.posicion(static_cast<int64_t>(paso));
-			for (int64_t j = 0; j < d; ++j) {
-				y[static_cast<size_t>(j)] = y[static_cast<size_t>(j)] * raiz + pos[static_cast<size_t>(j)];
-			}
-			for (size_t l = 0; l < m.dec.size(); ++l) {
-				const auto& capa = m.dec[l];
-				// SSRU: c = sig(f)·c + (1 - sig(f))·x ; salida = relu(c)
-				lineal(y.data(), 1, capa.rnn.w, nullptr, rx.data(), t);
-				lineal(y.data(), 1, capa.rnn.wf, capa.rnn.bf.data(), rf.data(), t);
-				auto& c = estado[l];
-				for (int64_t j = 0; j < d; ++j) {
-					const float g = sigmoide(rf[static_cast<size_t>(j)]);
-					c[static_cast<size_t>(j)] = g * c[static_cast<size_t>(j)] + (1.0f - g) * rx[static_cast<size_t>(j)];
-					y[static_cast<size_t>(j)] += std::max(c[static_cast<size_t>(j)], 0.0f);
-				}
-				norma_capa(y.data(), 1, d, capa.rnn.ln_g, capa.rnn.ln_b);
-				// Atención cruzada.
-				lineal(y.data(), 1, capa.ctx.wq, capa.ctx.bq.data(), qq.data(), t);
-				atencion(qq.data(), 1, kc[l].data(), vc[l].data(), s, d, m.cabezas, aa.data());
-				lineal(aa.data(), 1, capa.ctx.wo, capa.ctx.bo.data(), oo.data(), t);
-				for (int64_t j = 0; j < d; ++j) {
-					y[static_cast<size_t>(j)] += oo[static_cast<size_t>(j)];
-				}
-				norma_capa(y.data(), 1, d, capa.ctx.ln_g, capa.ctx.ln_b);
-				// FFN.
-				std::vector<float> h(static_cast<size_t>(capa.ffn.w1.n));
-				lineal(y.data(), 1, capa.ffn.w1, capa.ffn.b1.data(), h.data(), t);
-				m.activar(h);
-				lineal(h.data(), 1, capa.ffn.w2, capa.ffn.b2.data(), oo.data(), t);
-				for (int64_t j = 0; j < d; ++j) {
-					y[static_cast<size_t>(j)] += oo[static_cast<size_t>(j)];
-				}
-				norma_capa(y.data(), 1, d, capa.ffn.ln_g, capa.ffn.ln_b);
-			}
-			lineal(y.data(), 1, *wsal, bsal, logits.data(), t);
-			auto mejor = std::max_element(logits.begin(), logits.end()) - logits.begin();
-			if (paso == 0 && rango_inicial > 0 && static_cast<size_t>(logits.size()) > rango_inicial) {
-				// Alternativa: el primer token es el (rango_inicial+1)-ésimo más probable.
-				std::vector<int64_t> orden(logits.size());
-				for (size_t z = 0; z < orden.size(); ++z) {
-					orden[z] = static_cast<int64_t>(z);
-				}
-				std::partial_sort(orden.begin(), orden.begin() + static_cast<int64_t>(rango_inicial) + 1, orden.end(),
-					[&](int64_t a1, int64_t b1) { return logits[static_cast<size_t>(a1)] > logits[static_cast<size_t>(b1)]; });
-				mejor = orden[rango_inicial];
-			}
-			if (puntuaciones) {
-				// log-softmax del token elegido (log-suma-exp estable) para la confianza.
-				const float maxl = *std::max_element(logits.begin(), logits.end());
-				double suma = 0.0;
-				for (float z : logits) {
-					suma += std::exp(static_cast<double>(z - maxl));
-				}
-				logp_total += static_cast<double>(logits[static_cast<size_t>(mejor)] - maxl) - std::log(suma);
-				++n_pasos;
-			}
-			const int id = candidatos.empty() ? static_cast<int>(mejor) : candidatos[static_cast<size_t>(mejor)];
-			if (id == m.eos_destino) {
-				break;
-			}
-			resultado.push_back(id);
-			anterior = id;
-		}
-		std::string texto_salida;
-		spd.Decode(resultado, &texto_salida);
-		salida[fi] = recortar(texto_salida);
-		if (puntuaciones && n_pasos > 0) {
-			(*puntuaciones)[fi] = static_cast<float>(logp_total / static_cast<double>(n_pasos));
+		trabajar();
+		for (auto& h : extra) {
+			h.join();
 		}
 	}
+	if (error) {
+		std::rethrow_exception(error);
+	}
 	return salida;
+}
+
+std::string MotorMarian::traducir_frase(const std::string& frase, size_t max_longitud, const Cancelacion* cancel,
+	float* puntuacion, size_t rango_inicial) const {
+	const auto& m = *impl_;
+	const int64_t d = m.d;
+	const float raiz = std::sqrt(static_cast<float>(d));
+	Trabajo t;
+	auto& spd = m.mismo_vocab ? m.sp_origen : m.sp_destino;
+	comprobar_cancelacion(cancel);
+	const std::string texto = recortar(frase);
+	if (texto.empty()) {
+		return {};
+	}
+	std::vector<int> ids;
+	m.sp_origen.Encode(texto, &ids);
+	if (ids.size() > 400) {
+		ids.resize(400);
+	}
+	ids.push_back(m.eos_origen);
+	const int64_t s = static_cast<int64_t>(ids.size());
+
+	// ---- codificador
+	std::vector<float> x(static_cast<size_t>(s * d));
+	for (int64_t i = 0; i < s; ++i) {
+		m.embedding(m.tabla_origen(), ids[static_cast<size_t>(i)], &x[static_cast<size_t>(i * d)]);
+		const auto pos = m.posicion(i);
+		for (int64_t j = 0; j < d; ++j) {
+			x[static_cast<size_t>(i * d + j)] = x[static_cast<size_t>(i * d + j)] * raiz + pos[static_cast<size_t>(j)];
+		}
+	}
+	std::vector<float> q(static_cast<size_t>(s * d));
+	std::vector<float> k(static_cast<size_t>(s * d));
+	std::vector<float> v(static_cast<size_t>(s * d));
+	std::vector<float> a(static_cast<size_t>(s * d));
+	std::vector<float> o(static_cast<size_t>(s * d));
+	for (const auto& capa : m.enc) {
+		const auto& at = capa.self;
+		lineal(x.data(), s, at.wq, at.bq.data(), q.data(), t);
+		lineal(x.data(), s, at.wk, at.bk.data(), k.data(), t);
+		lineal(x.data(), s, at.wv, at.bv.data(), v.data(), t);
+		atencion(q.data(), s, k.data(), v.data(), s, d, m.cabezas, a.data());
+		lineal(a.data(), s, at.wo, at.bo.data(), o.data(), t);
+		for (size_t i = 0; i < x.size(); ++i) {
+			x[i] += o[i];
+		}
+		norma_capa(x.data(), s, d, at.ln_g, at.ln_b);
+		const auto& f = capa.ffn;
+		std::vector<float> h(static_cast<size_t>(s * f.w1.n));
+		lineal(x.data(), s, f.w1, f.b1.data(), h.data(), t);
+		m.activar(h);
+		lineal(h.data(), s, f.w2, f.b2.data(), o.data(), t);
+		for (size_t i = 0; i < x.size(); ++i) {
+			x[i] += o[i];
+		}
+		norma_capa(x.data(), s, d, f.ln_g, f.ln_b);
+	}
+	comprobar_cancelacion(cancel);
+
+	// ---- claves y valores de la atención cruzada (una vez por frase)
+	std::vector<std::vector<float>> kc(m.dec.size()), vc(m.dec.size());
+	for (size_t l = 0; l < m.dec.size(); ++l) {
+		kc[l].resize(static_cast<size_t>(s * d));
+		vc[l].resize(static_cast<size_t>(s * d));
+		lineal(x.data(), s, m.dec[l].ctx.wk, m.dec[l].ctx.bk.data(), kc[l].data(), t);
+		lineal(x.data(), s, m.dec[l].ctx.wv, m.dec[l].ctx.bv.data(), vc[l].data(), t);
+	}
+
+	// ---- vocabulario candidato (shortlist): frecuentes + alineados + fuente (vocabulario compartido)
+	std::vector<int> candidatos;
+	if (m.con_lista) {
+		std::vector<char> marca(static_cast<size_t>(m.vocab), 0);
+		for (uint64_t i = 0; i < m.primeros && i < static_cast<uint64_t>(m.vocab); ++i) {
+			marca[static_cast<size_t>(i)] = 1;
+		}
+		for (int id : ids) {
+			if (m.mismo_vocab) {
+				marca[static_cast<size_t>(id)] = 1;
+			}
+			if (static_cast<uint64_t>(id) + 1 < m.desplazamientos.size()) {
+				for (uint64_t j = m.desplazamientos[static_cast<size_t>(id)]; j < m.desplazamientos[static_cast<size_t>(id) + 1]; ++j) {
+					marca[m.listas[static_cast<size_t>(j)]] = 1;
+				}
+			}
+		}
+		marca[static_cast<size_t>(m.eos_destino)] = 1;
+		for (int64_t i = 0; i < m.vocab; ++i) {
+			if (marca[static_cast<size_t>(i)]) {
+				candidatos.push_back(static_cast<int>(i));
+			}
+		}
+	}
+	MatrizQ salida_w;
+	std::vector<float> salida_b;
+	const MatrizQ* wsal = &m.wemb;
+	const float* bsal = m.logit_b.data();
+	if (!candidatos.empty()) {
+		salida_w.n = static_cast<int64_t>(candidatos.size());
+		salida_w.k = d;
+		salida_w.escala = m.wemb.escala;
+		salida_w.w.resize(static_cast<size_t>(salida_w.n * d));
+		salida_b.resize(candidatos.size());
+		for (size_t c = 0; c < candidatos.size(); ++c) {
+			std::memcpy(&salida_w.w[c * static_cast<size_t>(d)], m.wemb.w.data() + static_cast<int64_t>(candidatos[c]) * d,
+				static_cast<size_t>(d));
+			salida_b[c] = m.logit_b[static_cast<size_t>(candidatos[c])];
+		}
+		wsal = &salida_w;
+		bsal = salida_b.data();
+	}
+
+	// ---- decodificador voraz con SSRU
+	std::vector<std::vector<float>> estado(m.dec.size(), std::vector<float>(static_cast<size_t>(d), 0.0f));
+	std::vector<float> y(static_cast<size_t>(d));
+	std::vector<float> rx(static_cast<size_t>(d)), rf(static_cast<size_t>(d)), qq(static_cast<size_t>(d)),
+		aa(static_cast<size_t>(d)), oo(static_cast<size_t>(d));
+	std::vector<float> logits(static_cast<size_t>(wsal->n));
+	std::vector<int> resultado;
+	int anterior = -1;
+	double logp_total = 0.0;
+	size_t n_pasos = 0;
+	const size_t maximo = std::min<size_t>(max_longitud, static_cast<size_t>(s) * 2 + 10);
+	for (size_t paso = 0; paso < maximo; ++paso) {
+		comprobar_cancelacion(cancel);
+		// Embedding del token anterior (ceros en el primer paso) escalado y con posición.
+		if (anterior < 0) {
+			std::fill(y.begin(), y.end(), 0.0f);
+		} else {
+			m.embedding(m.wemb, anterior, y.data());
+		}
+		const auto pos = m.posicion(static_cast<int64_t>(paso));
+		for (int64_t j = 0; j < d; ++j) {
+			y[static_cast<size_t>(j)] = y[static_cast<size_t>(j)] * raiz + pos[static_cast<size_t>(j)];
+		}
+		for (size_t l = 0; l < m.dec.size(); ++l) {
+			const auto& capa = m.dec[l];
+			// SSRU: c = sig(f)·c + (1 - sig(f))·x ; salida = relu(c)
+			lineal(y.data(), 1, capa.rnn.w, nullptr, rx.data(), t);
+			lineal(y.data(), 1, capa.rnn.wf, capa.rnn.bf.data(), rf.data(), t);
+			auto& c = estado[l];
+			for (int64_t j = 0; j < d; ++j) {
+				const float g = sigmoide(rf[static_cast<size_t>(j)]);
+				c[static_cast<size_t>(j)] = g * c[static_cast<size_t>(j)] + (1.0f - g) * rx[static_cast<size_t>(j)];
+				y[static_cast<size_t>(j)] += std::max(c[static_cast<size_t>(j)], 0.0f);
+			}
+			norma_capa(y.data(), 1, d, capa.rnn.ln_g, capa.rnn.ln_b);
+			// Atención cruzada.
+			lineal(y.data(), 1, capa.ctx.wq, capa.ctx.bq.data(), qq.data(), t);
+			atencion(qq.data(), 1, kc[l].data(), vc[l].data(), s, d, m.cabezas, aa.data());
+			lineal(aa.data(), 1, capa.ctx.wo, capa.ctx.bo.data(), oo.data(), t);
+			for (int64_t j = 0; j < d; ++j) {
+				y[static_cast<size_t>(j)] += oo[static_cast<size_t>(j)];
+			}
+			norma_capa(y.data(), 1, d, capa.ctx.ln_g, capa.ctx.ln_b);
+			// FFN.
+			std::vector<float> h(static_cast<size_t>(capa.ffn.w1.n));
+			lineal(y.data(), 1, capa.ffn.w1, capa.ffn.b1.data(), h.data(), t);
+			m.activar(h);
+			lineal(h.data(), 1, capa.ffn.w2, capa.ffn.b2.data(), oo.data(), t);
+			for (int64_t j = 0; j < d; ++j) {
+				y[static_cast<size_t>(j)] += oo[static_cast<size_t>(j)];
+			}
+			norma_capa(y.data(), 1, d, capa.ffn.ln_g, capa.ffn.ln_b);
+		}
+		lineal(y.data(), 1, *wsal, bsal, logits.data(), t);
+		auto mejor = std::max_element(logits.begin(), logits.end()) - logits.begin();
+		if (paso == 0 && rango_inicial > 0 && static_cast<size_t>(logits.size()) > rango_inicial) {
+			// Alternativa: el primer token es el (rango_inicial+1)-ésimo más probable.
+			std::vector<int64_t> orden(logits.size());
+			for (size_t z = 0; z < orden.size(); ++z) {
+				orden[z] = static_cast<int64_t>(z);
+			}
+			std::partial_sort(orden.begin(), orden.begin() + static_cast<int64_t>(rango_inicial) + 1, orden.end(),
+				[&](int64_t a1, int64_t b1) { return logits[static_cast<size_t>(a1)] > logits[static_cast<size_t>(b1)]; });
+			mejor = orden[rango_inicial];
+		}
+		if (puntuacion) {
+			// log-softmax del token elegido (log-suma-exp estable) para la confianza.
+			const float maxl = *std::max_element(logits.begin(), logits.end());
+			double suma = 0.0;
+			for (float z : logits) {
+				suma += std::exp(static_cast<double>(z - maxl));
+			}
+			logp_total += static_cast<double>(logits[static_cast<size_t>(mejor)] - maxl) - std::log(suma);
+			++n_pasos;
+		}
+		const int id = candidatos.empty() ? static_cast<int>(mejor) : candidatos[static_cast<size_t>(mejor)];
+		if (id == m.eos_destino) {
+			break;
+		}
+		resultado.push_back(id);
+		anterior = id;
+	}
+	std::string texto_salida;
+	spd.Decode(resultado, &texto_salida);
+	if (puntuacion && n_pasos > 0) {
+		*puntuacion = static_cast<float>(logp_total / static_cast<double>(n_pasos));
+	}
+	return recortar(texto_salida);
 }
 
 } // namespace xt

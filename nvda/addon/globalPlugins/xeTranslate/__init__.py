@@ -46,7 +46,7 @@ try:
 except ImportError:
 	isLockScreenModeActive = None
 
-from . import configuracion, funciones, ordenes, planes, sonidos, vigilantes
+from . import configuracion, diagnostico, funciones, ordenes, planes, sonidos, vigilantes
 from .idiomas import DETECTORES, nombreIdioma, tamanoLegible
 from .nucleo import Nucleo
 
@@ -83,7 +83,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.activo = False
 		self.ventanaAbierta = 0
 		self.ultimaApp = ""
-		self._perfiles = configuracion.perfiles()
+		self.motivoSinContexto = ""  # por qué la última voz no debía traducirse
+		self._leerPerfiles()
 		self._enCapa = False
 		self._subcapa = ""  # «favoritos» o «recientes»: las cifras eligen un número
 		self._digito = 0
@@ -91,6 +92,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.vigilanteSubtitulos = None
 		self.idiomaPendiente = None  # (origen, destino) del último texto sin modelo
 		self._faltasAvisadas: set = set()
+		self.consejoSentidos = False  # ya se aconsejó en esta sesión la traducción en los dos sentidos
 		self._vigiladas: dict = {}
 		self._temporizadorTareas = None
 		self.aviso = sonidos.AvisoTraduciendo()
@@ -185,10 +187,40 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if modo == "dialogo":
 			self.descargarIdiomaPendiente()
 			return
+		self.interceptor.anunciar(self._textoFalta(par, modelos))
+
+	@staticmethod
+	def _textoFalta(par: tuple, modelos: list) -> str:
 		# Translators: Announced once when a text is in a language without an installed model; {t} is the download size.
-		self.interceptor.anunciar(_("Falta el modelo para traducir de {o} a {d}, {t}. Para descargarlo use la orden "
+		return _("Falta el modelo para traducir de {o} a {d}, {t}. Para descargarlo use la orden "
 			"«Descargar el idioma que falta».").format(o=nombreIdioma(par[0]), d=nombreIdioma(par[1]),
-			t=tamanoLegible(sum(planes.tamano(e) for e in modelos))))
+			t=tamanoLegible(sum(planes.tamano(e) for e in modelos)))
+
+	def comprobarSegundoIdioma(self) -> str:
+		"""Aviso si no se puede traducir del idioma de destino al segundo (dos sentidos), o vacío si todo está listo.
+
+		Si el modelo se puede descargar, queda pendiente para la orden «Descargar el idioma que falta»."""
+		a, b = configuracion.destino(), configuracion.segundoIdioma()
+		if not b:
+			# Translators: Warning when two-way translation is on but there is no second language different from the target.
+			return _("Falta el segundo idioma: elija en las opciones de XeTranslate, pestaña General, uno distinto del de destino.")
+		if not self.nucleo.xt or self.nucleo.origenesConRuta(a, "", b):
+			return ""
+		par = (a.split("-")[0].lower(), b)
+		modelos = self._planIdioma(par) if configuracion.conf()["red"] else []
+		if not modelos:
+			# Translators: Warning when two-way translation lacks the model from the target to the second language.
+			return _("No hay ningún modelo instalado para traducir de {a} a {b}. Búsquelo en el gestor de modelos.").format(
+				a=nombreIdioma(a), b=nombreIdioma(b))
+		self.idiomaPendiente = par
+		self._faltasAvisadas.add(par)
+		return self._textoFalta(par, modelos)
+
+	def avisarSegundoIdioma(self) -> None:
+		"""Tras activar los dos sentidos en las opciones: dice lo que falta, si falta algo."""
+		aviso = self.comprobarSegundoIdioma()
+		if aviso:
+			self.interceptor.anunciar(aviso)
 
 	def descargarIdiomaPendiente(self) -> None:
 		"""Pregunta y descarga lo que falta para el último idioma sin modelo."""
@@ -237,24 +269,43 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		"""Cierto si la traducción está activa o algún perfil la fuerza en una aplicación."""
 		return self.activo or any(p.get("activo") is True for p in self._perfiles.values())
 
+	@staticmethod
+	def sitioActual(foco=None) -> str:
+		"""Dominio de la página web en la que está el foco, o vacío. La dirección la da el documento de NVDA."""
+		try:
+			foco = foco or api.getFocusObject()
+			documento = getattr(foco, "treeInterceptor", None)
+			if documento is None:
+				return ""
+			return (configuracion.sitioDe(getattr(documento, "documentConstantIdentifier", None))
+				or configuracion.sitioDe(getattr(documento, "documentURL", None)))
+		except Exception:
+			log.debugWarning("XeTranslate: no se pudo leer la dirección de la página", exc_info=True)
+			return ""
+
 	def contextoActual(self):
-		"""Idiomas para la voz actual o None si no debe traducirse."""
+		"""Idiomas para la voz actual o None si no debe traducirse (motivoSinContexto dice por qué)."""
 		from .interceptor import Contexto
 		# No se mira si hay ventanas del complemento abiertas: el gestor no es modal y puede quedar
 		# abierto descargando mientras se trabaja en otra aplicación. Las ventanas propias ya quedan
 		# excluidas porque pertenecen a la aplicación «nvda».
+		self.motivoSinContexto = "bloqueada"
 		if self.pantallaBloqueada():
 			return None
+		self.motivoSinContexto = "nucleo"
 		if not self.nucleo.disponible():
 			return None
+		self.motivoSinContexto = "desactivada"
 		try:
 			foco = api.getFocusObject()
 			app = foco.appModule.appName if foco and foco.appModule else ""
 		except Exception:
 			return None
 		if app == "nvda":
+			self.motivoSinContexto = "nvda"
 			return None  # la interfaz de NVDA y sus complementos nunca se traducen
 		self.ultimaApp = app
+		self.motivoSinContexto = "protegido"
 		try:
 			if foco.role == controlTypes.Role.PASSWORDEDIT or controlTypes.State.PROTECTED in foco.states:
 				return None
@@ -265,15 +316,20 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			try:
 				from speech.sayAll import SayAllHandler
 				if SayAllHandler.isRunning():
+					self.motivoSinContexto = "lectura"
 					return None
 			except Exception:
 				pass
 		perfil = self._perfiles.get(app) or {}
-		modo = perfil.get("activo")
+		# El perfil del sitio web manda sobre el del navegador, y este sobre las opciones generales.
+		sitio = self._perfiles.get(configuracion.claveSitio(self._perfiles, self.sitioActual(foco)), {}) if self._haySitios else {}
+		modo = perfil.get("activo") if sitio.get("activo") is None else sitio["activo"]
 		if modo is False or (modo is None and not self.activo):
+			self.motivoSinContexto = "nuncaSitio" if sitio.get("activo") is False else "nunca" if modo is False else "desactivada"
 			return None
-		origen = perfil.get("origen") or c["origen"] or "auto"
-		destino = perfil.get("destino") or configuracion.destino()
+		self.motivoSinContexto = ""
+		origen = sitio.get("origen") or perfil.get("origen") or c["origen"] or "auto"
+		destino = sitio.get("destino") or perfil.get("destino") or configuracion.destino()
 		return Contexto(app, origen, destino)
 
 	def _fijarActivo(self, valor: bool, anunciar: bool = True) -> None:
@@ -364,8 +420,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			c["filtroIdiomas"], c["idiomasFiltro"], c["origenReserva"])
 
 	# ------------------------------------------------------------ cambios de configuración
-	def alCambiarConfiguracion(self) -> None:
+	def _leerPerfiles(self) -> None:
 		self._perfiles = configuracion.perfiles()
+		self._haySitios = any(configuracion.esSitio(k) for k in self._perfiles)
+
+	def alCambiarConfiguracion(self) -> None:
+		self._leerPerfiles()
 		configuracion.sincronizarMarcaBorrado()
 		self.nucleo.aplicarConfiguracion()
 		firma = self._firmaTraduccion()
@@ -470,6 +530,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		mTeclas = menu.Append(wx.ID_ANY, _("Asignar &teclas (gestos de entrada)..."))
 		menu.AppendSeparator()
 		mBuscar = menu.Append(wx.ID_ANY, _("B&uscar actualizaciones..."))
+		mInforme = menu.Append(wx.ID_ANY, _("In&forme para pedir ayuda..."))
 		mDoc = menu.Append(wx.ID_ANY, _("&Documentación"))
 		mCafe = menu.Append(wx.ID_ANY, _("&Invítame a un café si te gusta mi trabajo"))
 		mAcerca = menu.Append(wx.ID_ANY, _("A&cerca de XeTranslate..."))
@@ -491,6 +552,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		enlazar(wx.EVT_MENU, lambda e: self.abrirOpciones(), mOpciones)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(gui.mainFrame.onInputGesturesCommand, None), mTeclas)
 		enlazar(wx.EVT_MENU, lambda e: self.buscarActualizaciones(), mBuscar)
+		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(diagnostico.mostrarInforme, self), mInforme)
 		enlazar(wx.EVT_MENU, lambda e: self._abrirDocumentacion(), mDoc)
 		enlazar(wx.EVT_MENU, lambda e: self._invitarCafe(), mCafe)
 		enlazar(wx.EVT_MENU, lambda e: wx.CallAfter(self.acercaDe), mAcerca)
@@ -697,6 +759,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		"kb:shift+o": "vigilarObjeto", "kb:shift+u": "repasarUltimas", "kb:shift+e": "corregirUltima",
 		"kb:shift+d": "descargarIdiomaFalta", "kb:shift+a": "asistente", "kb:shift+b": "braillePersistente",
 		"kb:shift+i": "dosSentidos", "kb:shift+m": "medirVelocidad",
+		"kb:shift+q": "porQue", "kb:shift+p": "perfilSitio", "kb:shift+r": "informe",
 	}
 	__cifras = {f"kb:{n}": "digito" for n in range(10)}
 
@@ -814,7 +877,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# Translators: Titles of the translation result dialog.
 				titulo = _("XeTranslate: traducción de la selección") if tipo == "seleccion" else _(
 					"XeTranslate: traducción del portapapeles")
-				aviso = error or (_("Traducción terminada y copiada al portapapeles.") if copiado else "")
+				aviso = error or " ".join(filter(None, (
+					_("Traducción terminada y copiada al portapapeles.") if copiado else "",
+					ordenes.avisoDosSentidos(self, destino, siempre=True))))
 				DialogoResultado.mostrar(self, texto, resultado, origen, destino, titulo, aviso)
 				return
 			self.interceptor.decirTraduccion(resultado, destino)
@@ -823,6 +888,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			if copiado:
 				# Translators: Announced after the translation was copied to the clipboard.
 				self.interceptor.anunciar(_("Copiada al portapapeles"))
+			consejo = "" if error else ordenes.avisoDosSentidos(self, destino)
+			if consejo:
+				self.interceptor.anunciar(consejo)
 
 		nombre = _("traducción de la selección") if tipo == "seleccion" else _("traducción del portapapeles")
 		if self.traducirTextoProtegido(nombre, texto, origen, destino, terminado):
@@ -1126,6 +1194,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		perfil = self._perfiles.get(self.ultimaApp)
 		if perfil and perfil.get("activo") is not None:
 			partes.append(_("perfil de {a}: {m}").format(a=self.ultimaApp, m=_("siempre") if perfil["activo"] else _("nunca")))
+		sitio = configuracion.claveSitio(self._perfiles, self.sitioActual()) if self._haySitios else ""
+		if sitio and self._perfiles[sitio].get("activo") is not None:
+			partes.append(_("perfil de {a}: {m}").format(a=sitio.removeprefix(configuracion.PREFIJO_SITIO),
+				m=_("siempre") if self._perfiles[sitio]["activo"] else _("nunca")))
 		if self.nucleo.xt and origen != "auto":
 			try:
 				ruta = self.nucleo.xt.active_model(origen, destino)
@@ -1154,6 +1226,31 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not app:
 			self.interceptor.anunciar(_("No se ha detectado ninguna aplicación."))
 			return
+		self._ciclarPerfil(app, app)
+
+	# Translators: Description of the command that changes the profile of the current website.
+	@script(description=_("Cambia el modo de traducción para el sitio web actual: general, siempre o nunca"))
+	def script_perfilSitio(self, gesture):
+		sitio = self.sitioActual()
+		if not sitio:
+			# Translators: Announced when the command for websites is used outside a web page.
+			self.interceptor.anunciar(_("No está en una página web."))
+			return
+		clave = configuracion.claveSitio(self._perfiles, sitio) or configuracion.PREFIJO_SITIO + sitio
+		self._ciclarPerfil(clave, clave.removeprefix(configuracion.PREFIJO_SITIO))
+
+	# Translators: Description of the command that explains why the last text was not translated.
+	@script(description=_("Explica por qué no se ha traducido el último texto, o con qué modelo se ha traducido"), speakOnDemand=True)
+	def script_porQue(self, gesture):
+		diagnostico.explicarUltimo(self)
+
+	# Translators: Description of the command that shows a report to ask for help.
+	@script(description=_("Muestra un informe para pedir ayuda, sin textos ni datos personales"))
+	def script_informe(self, gesture):
+		wx.CallAfter(diagnostico.mostrarInforme, self)
+
+	def _ciclarPerfil(self, app: str, nombre: str) -> None:
+		"""Pasa el perfil de una aplicación o un sitio a general, siempre o nunca, y lo dice."""
 		perfiles = configuracion.perfiles()
 		p = perfiles.get(app, {"activo": None, "origen": "", "destino": ""})
 		ciclo = [None, True, False]
@@ -1165,7 +1262,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		configuracion.guardarPerfiles(perfiles)
 		self.alCambiarConfiguracion()
 		texto = {None: _("según la configuración general"), True: _("siempre traducir"), False: _("nunca traducir")}[p["activo"]]
-		self.interceptor.anunciar(_("{a}: {t}").format(a=app, t=texto))
+		self.interceptor.anunciar(_("{a}: {t}").format(a=nombre, t=texto))
 
 	# Translators: Description of the command that detects the language of the last original text.
 	@script(description=_("Detecta el idioma del último texto original"), speakOnDemand=True)
@@ -1308,8 +1405,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			# Translators: Announced when two-way translation is turned off.
 			self.interceptor.anunciar(_("Traducción en los dos sentidos desactivada"))
 			return
-		self.interceptor.anunciar(_("Traducción en los dos sentidos activada: lo que ya esté en {a} se traducirá a {b}").format(
-			a=nombreIdioma(configuracion.destino()), b=nombreIdioma(configuracion.segundoIdioma())))
+		aviso = self.comprobarSegundoIdioma()
+		segundo = configuracion.segundoIdioma()
+		if not segundo:
+			self.interceptor.anunciar(aviso)
+			return
+		mensaje = _("Traducción en los dos sentidos activada: lo que ya esté en {a} se traducirá a {b}").format(
+			a=nombreIdioma(configuracion.destino()), b=nombreIdioma(segundo))
+		self.interceptor.anunciar(mensaje + (". " + aviso if aviso else ""))
 
 	# Translators: Description of the command that toggles clipboard watching.
 	@script(description=_("Activa o desactiva la traducción automática de lo que se copia al portapapeles"), speakOnDemand=True)
@@ -1423,6 +1526,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			(_("Mayús+{letra}").format(letra="B"), _("traducción fija en la línea braille")),
 			(_("Mayús+{letra}").format(letra="I"), _("traducción en los dos sentidos")),
 			(_("Mayús+{letra}").format(letra="M"), _("medir la velocidad de los modelos")),
+			(_("Mayús+{letra}").format(letra="Q"), _("explicar por qué no se ha traducido el último texto")),
+			(_("Mayús+{letra}").format(letra="P"), _("modo para el sitio web actual")),
+			(_("Mayús+{letra}").format(letra="R"), _("informe para pedir ayuda")),
 			("H", _("esta ayuda")),
 		]
 		# Translators: Introduction of the command layer help.

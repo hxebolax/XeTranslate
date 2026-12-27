@@ -68,6 +68,16 @@ Medido en un i9-12900K con 2 traducciones simultáneas (valor por defecto) mient
 
 Con un solo lote en vuelo siempre queda un hilo libre para la voz. Además, el complemento solo permite una acción larga a la vez (archivo, texto largo, selección, portapapeles, escribir traducido): una segunda ocuparía ese hilo.
 
+## Versión 1.1.6
+
+* **Frases a la vez** (`MotorMarian::traducir`): los hilos toman las frases por orden; los pesos son de solo lectura y cada frase tiene su memoria de trabajo. Los hilos de más se crean en cada llamada y salen de un cupo global (uno para la voz y otro para el fondo), de modo que varios trabajos no multiplican los hilos. La primera excepción (cancelación incluida) detiene a los demás.
+* **Resultado parcial** (`XT_TF_PARTIAL`, `xt_job_partial`): solo se publica el principio sin huecos, ya con señales, mayúsculas y glosario aplicados. Un tramo cuyas señales se pierden no se publica hasta el final.
+* **Voz por frases** (`interceptor.py`, `_hablarAvance`): dice el primer trozo en cuanto hay veinte letras y no añade otro hasta que la voz entregada está a punto de acabarse. Cada trozo repite los parámetros de voz en vigor, porque NVDA los restablece en cada `speech.speak`. No se usa si la secuencia lleva comandos que NVDA necesita juntos (`_CancellableSpeechCommand`, `ConfigProfileTriggerCommand`).
+* **Turno**: lo que llega ya resuelto mientras hay voz aplazada se pone en la cola; antes se adelantaba.
+* **Adelanto** (`adelanto.py`): tras `script_moveByLine_*` y `script_moveByParagraph_*` se pide a `speech.getTextInfoSpeech` el texto siguiente con una copia de `SpeakTextInfoState`, como hace `sayAll`, y se traduce con `XT_PRIO_LOW`. En la lectura continua no hace falta: NVDA pide cada línea al empezar a decir la anterior.
+* **Perfiles por sitio**: en `perfiles`, con el prefijo `web:`; el dominio sale de `treeInterceptor.documentConstantIdentifier`.
+* **`diagnostico.py`**: explica el último texto (repite la traducción sin caché para tener los motivos de la DLL) y compone el informe. Del registro de NVDA solo toma avisos y errores del complemento; las entradas de voz y teclas no se miran.
+
 ## Versión 1.1.3
 
 ### Núcleo

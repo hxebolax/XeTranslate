@@ -68,6 +68,7 @@ TF_KEEP_TARGET = 2
 TF_MIXED = 4
 TF_NO_PIVOT = 8
 TF_NO_SEGMENT = 16
+TF_PARTIAL = 32
 TF_DEFAULTS = TF_KEEP_TARGET | TF_MIXED
 
 PRIO_HIGH = 0
@@ -191,6 +192,7 @@ def _declarar_prototipos(d: ctypes.CDLL) -> None:
 		"xt_poll": (S, [H, c_int64, POINTER(c_int32)]),
 		"xt_wait": (S, [H, c_int64, c_uint32, POINTER(c_int32)]),
 		"xt_job_result": (S, [H, c_int64, PP]),
+		"xt_job_partial": (S, [H, c_int64, PP]),
 		"xt_cancel": (S, [H, c_int64]),
 		"xt_cancel_group": (S, [H, c_int64]),
 		"xt_release_job": (S, [H, c_int64]),
@@ -246,6 +248,13 @@ class Trabajo:
 		if "error_code" in r and r.get("error_code"):
 			raise XeTranslateError(r["error_code"], r.get("error", ""), "xt_job_result")
 		return r
+
+	def partial(self) -> tuple:
+		"""(textos completos, [textos...]) de un trabajo pedido con TF_PARTIAL, aunque no haya terminado.
+
+		Si hay un texto más que los completos, es el principio exacto de su traducción final."""
+		r = self._xt._json_out("xt_job_partial", self._xt._h, c_int64(self.id))
+		return int(r.get("complete", 0)), r.get("texts", [])
 
 	def texts(self) -> list:
 		return [it.get("text", "") for it in self.result().get("items", [])]

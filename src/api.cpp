@@ -508,6 +508,10 @@ XT_API xt_status XT_CALL xt_job_result(xt_handle h, int64_t job, char** out) {
 	return proteger("xt_job_result", [&] { salida(out, inst(h).resultado_trabajo(job)); });
 }
 
+XT_API xt_status XT_CALL xt_job_partial(xt_handle h, int64_t job, char** out) {
+	return proteger("xt_job_partial", [&] { salida(out, inst(h).resultado_parcial(job)); });
+}
+
 XT_API xt_status XT_CALL xt_cancel(xt_handle h, int64_t job) {
 	return proteger("xt_cancel", [&] { inst(h).cancelar(job); });
 }

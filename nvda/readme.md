@@ -49,10 +49,20 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 * **Traducción de archivos completos** con progreso y cancelación, conservando el formato: libros EPUB y FB2, Word, OpenDocument, RTF, PowerPoint, Excel, páginas web, subtítulos, archivos de localización (respetando las variables de programación) y más (67 extensiones), sin programas externos. También **PDF** (con texto o escaneados), **imágenes** con texto, **carpetas completas** y una **comparación** del original y la traducción.
 * **Traducir un texto largo**: escriba, pegue o abra un texto, tradúzcalo con progreso y guarde la traducción con formato (Word, OpenDocument, RTF, HTML, EPUB, Markdown o texto).
 * Sonidos para cada momento (activar, capa de órdenes, descargas, errores, traducción larga, captura de OCR...), todos libres de derechos (CC0).
-* Perfiles por aplicación, glosario de términos fijos (también términos que se respetan dentro de las frases), configuración de las listas, y exportar e importar la configuración.
+* Perfiles por aplicación y por sitio web, glosario de términos fijos (también términos que se respetan dentro de las frases), configuración de las listas, y exportar e importar la configuración.
 * Memoria de traducciones por aplicación que se conserva entre sesiones, y descarga automática de la memoria de los modelos que no se usan.
 * Ayuda con **Control+H** en todas las opciones.
 * Interfaz y manual en español, inglés y turco, traducible a otros idiomas.
+
+## Novedades de la versión 1.1.6
+
+* **Los textos largos empiezan a sonar mucho antes**: NVDA dice la primera frase de un párrafo en cuanto está traducida y sigue con las demás. Además, las frases se traducen a la vez en varios núcleos del procesador: un párrafo de diez frases tarda menos de la mitad.
+* **Sin espera al bajar por una página**: mientras NVDA dice una línea o un párrafo en modo exploración, se traduce el siguiente.
+* **Perfiles por sitio web**: traducir siempre, nunca o con otros idiomas en un sitio concreto, sin afectar al resto de páginas (Mayús+P en la capa de órdenes).
+* **¿Por qué no se ha traducido?** (Mayús+Q): explica qué pasó con el último texto: ya estaba en su idioma, falta un modelo, lo impide un perfil...
+* **Informe para pedir ayuda** (Mayús+R o el menú): versiones, equipo, modelos, opciones cambiadas y últimos errores, sin textos ni datos personales.
+* **El texto reconocido (OCR) también en los dos sentidos.** Al activar los dos sentidos, NVDA avisa si falta el modelo de vuelta, y si pide traducir algo que ya está en su idioma, le recuerda que existe esa opción.
+* **Corregido**: un texto ya conocido podía decirse antes que otro anterior que aún se estaba traduciendo.
 
 ## Novedades de la versión 1.1.5
 
@@ -128,6 +138,7 @@ Menú de NVDA (NVDA+N), Herramientas, XeTranslate:
 * **Opciones...**: abre la categoría de XeTranslate en las opciones de NVDA.
 * **Asignar teclas (gestos de entrada)...**: abre el diálogo Gestos de entrada de NVDA.
 * **Buscar actualizaciones...**: comprueba si hay una versión nueva del complemento y si hay traducciones o manuales nuevos (apartado «Actualizaciones»).
+* **Informe para pedir ayuda...** (apartado «Solución de problemas»).
 * **Documentación**: este manual.
 * **Invítame a un café si te gusta mi trabajo**: abre en el navegador la página de donaciones del autor.
 * **Acerca de XeTranslate...**: versión, autor, licencia, componentes y licencias de los modelos.
@@ -187,6 +198,9 @@ Combinaciones sugeridas, libres en NVDA de serie (compruebe que no las usa otro 
 * **Abre el asistente de idiomas.**
 * **Activa o desactiva la traducción fija en la línea braille.**
 * **Mide la velocidad de los modelos instalados.**
+* **Cambia el modo de traducción para el sitio web actual.**
+* **Explica por qué no se ha traducido el último texto.**
+* **Muestra un informe para pedir ayuda.**
 * **Muestra las teclas de la capa de órdenes.**
 
 ### Capa de órdenes
@@ -215,6 +229,7 @@ Si asigna una tecla a la capa, no necesita una tecla para cada orden. Pulse la t
 * **Mayús+C**: traducir lo que se copie al portapapeles. **Mayús+V**: traducir los subtítulos. **Mayús+O**: vigilar el objeto del navegador.
 * **Mayús+U**: repasar las últimas traducciones con las cifras. **Mayús+E**: corregir la última traducción.
 * **Mayús+A**: asistente de idiomas. **Mayús+D**: descargar el idioma que falta. **Mayús+M**: medir la velocidad de los modelos.
+* **Mayús+P**: modo para el sitio web actual. **Mayús+Q**: explicar por qué no se ha traducido el último texto. **Mayús+R**: informe para pedir ayuda.
 * **Mayús+B**: traducción fija en la línea braille.
 * **H**: ayuda de la capa: una ventana con una tecla por línea, que se recorre con las flechas o por elementos de lista.
 
@@ -245,6 +260,8 @@ No hace falta activar la traducción simultánea para usar estas órdenes (entre
 ### En los dos sentidos
 
 Con **Traducir en los dos sentidos** (Mayús+I, o la casilla de la pestaña General), lo que pida traducir y ya esté en su idioma se traduce al **segundo idioma**. Por ejemplo, con destino español y segundo idioma inglés, la misma orden traduce al español un mensaje en inglés y al inglés lo que usted haya escrito. No cambia la traducción simultánea. La orden de sustituir la selección trabaja siempre así.
+
+Necesita un modelo de su idioma al segundo (en el ejemplo, de español a inglés), además del que ya usa para leer. Si falta, NVDA lo dice al activar la opción y puede descargarlo con Mayús+D en la capa de órdenes. Y si pide traducir un texto que ya está en su idioma con la opción desactivada, NVDA le recuerda, una vez por sesión, que puede activarla.
 
 ### Idiomas favoritos
 
@@ -435,6 +452,8 @@ Para traducir lo que NVDA no puede leer como texto (imágenes, juegos, programas
 * **G**: reconoce y traduce el objeto del navegador. **V**: la ventana actual. **Z**: toda la pantalla. Suena un sonido de captura y después NVDA dice la traducción (o la muestra en un diálogo si activó «Mostrar en un diálogo la traducción de la selección y del texto reconocido»). Funciona también con la cortina de pantalla activada.
 * **J**: **modo juego**. Lee la ventana cada poco tiempo (1,5 segundos por defecto, configurable) y traduce solo el texto nuevo que aparezca, por ejemplo los diálogos de un juego. Vuelva a pulsar J para desactivarlo.
 
+Con **Traducir en los dos sentidos** activado, G, V y Z traducen al segundo idioma el texto que ya está en el de destino. El modo juego no: solo traduce a su idioma.
+
 Se usa el reconocimiento de texto de Windows, sin conexión. En la pestaña «Herramientas», **Idioma del reconocimiento de texto** permite elegir el idioma; por defecto, el del idioma de origen si está instalado en Windows y, si no, el configurado en NVDA.
 
 ## Diccionarios sin conexión
@@ -535,6 +554,8 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». L
 * **No traducir roles y estados que NVDA ya dice en su idioma** («botón», «marcado»...).
 * **Cambiar la voz al idioma destino.**
 * **Traducir la lectura continua.**
+* **Empezar a hablar con la primera frase de los textos largos** (activado): no espera a tener todo el párrafo. No se aplica con el modo bilingüe ni con el filtro de idiomas.
+* **Traducir por adelantado la línea siguiente en modo exploración** (activado): al moverse con las flechas por líneas o párrafos.
 * **Mostrar la traducción en braille** (desactivado: el braille queda con el original).
 * **Dejar fija la traducción en braille hasta cambiar de sitio** (desactivado): la traducción se queda en la línea braille en lugar de desaparecer a los pocos segundos. Necesita la opción anterior y que los mensajes en braille estén activados en las opciones de braille de NVDA. También funciona con la voz apagada.
 * **Separar las palabras unidas con guiones bajos antes de traducir** (activado): «guardar_archivo» se traduce como «guardar archivo». Rutas, direcciones y correos no se tocan.
@@ -577,6 +598,7 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». L
 
 * **Haz de búsqueda** (1 aconsejado: lo más rápido y permite cancelar al instante).
 * **Hilos por modelo** (1) y **Traducciones simultáneas** (2).
+* **Frases de un texto a la vez** (0 = según el equipo): cuántas frases de un párrafo se traducen al mismo tiempo. 1 las traduce de una en una. Se nota con los modelos de Firefox.
 * **Modelos cargados a la vez** (2): más modelos cambian de idioma sin esperas pero usan más memoria.
 * **Entradas de la caché de traducciones** (4000; 0 la desactiva).
 * **Guardar las traducciones de cada aplicación entre sesiones** (activado): los menús y botones que ya se tradujeron se dicen traducidos al instante también después de reiniciar NVDA. Se borra sola al cambiar de modelo, de familia o de glosario.
@@ -595,13 +617,15 @@ Menú de NVDA, Preferencias, Opciones, categoría «XeTranslate (traductor)». L
 
 ### Pestaña Perfiles y copias
 
-* Botones **Perfiles por aplicación**, **Términos fijos (glosario)**, **Configurar listas y columnas**, **Exportar la configuración** e **Importar la configuración**. Exportar guarda en un archivo JSON todas las opciones, los perfiles, los modelos preferidos, el glosario y las traducciones corregidas (no los modelos), para tener una copia o llevarlos a otro equipo; al importar, las opciones que no existan o no sean válidas se ignoran.
+* Botones **Perfiles por aplicación y sitio web**, **Términos fijos (glosario)**, **Configurar listas y columnas**, **Exportar la configuración** e **Importar la configuración**. Exportar guarda en un archivo JSON todas las opciones, los perfiles, los modelos preferidos, el glosario y las traducciones corregidas (no los modelos), para tener una copia o llevarlos a otro equipo; al importar, las opciones que no existan o no sean válidas se ignoran.
 * Botones **Traducciones corregidas y paquetes** e **Idiomas favoritos**.
 * **Borrar todo rastro de XeTranslate al desinstalarlo** (desactivada por defecto): si está marcada cuando quite el complemento en la tienda de complementos, al reiniciar NVDA no queda nada de XeTranslate: su sección de la configuración de NVDA (nvda.ini y los perfiles de configuración), las teclas que le asignó en Gestos de entrada y la carpeta «xeTranslate» de la configuración de usuario con los modelos, diccionarios, memoria de traducciones y glosario. Al actualizar el complemento nunca se borra nada. Si está desmarcada, todo se conserva y una reinstalación lo encuentra como estaba.
 
-### Perfiles por aplicación
+### Perfiles por aplicación y por sitio web
 
 Para cada aplicación (por el nombre de su módulo de NVDA, por ejemplo «firefox» o «winword»): traducir según la configuración general, siempre o nunca, con idioma de origen y destino propios. **Añadir aplicación** propone la última aplicación usada. También se cambia al vuelo con la orden «Cambia el modo de traducción para la aplicación actual» (letra P de la capa).
+
+Para un **sitio web**, use **Añadir sitio web** y escriba su dirección, por ejemplo «bbc.com» (se propone el de la página en la que estaba), o la orden «Cambia el modo de traducción para el sitio web actual» (Mayús+P) dentro de la página. Vale también para sus subdominios («news.bbc.com»), salvo que tengan su propio perfil. El perfil del sitio manda sobre el del navegador. Solo se guarda el nombre del sitio, nunca la página.
 
 ### Términos fijos (glosario)
 
@@ -620,7 +644,7 @@ Cada entrada indica el idioma de origen (o «Cualquiera»), el de destino y si d
 
 ## Cómo funciona la traducción simultánea
 
-Cuando NVDA va a hablar, XeTranslate recibe el texto antes que el sintetizador. Si la traducción ya está en la memoria, se dice al instante. Si no, la voz original se aplaza unas milésimas mientras la DLL traduce en segundo plano, y después se dice la traducción en el mismo orden, con todas las pausas, cambios de tono e índices de lectura continua. Pulsar Control, cambiar de foco o cualquier otra cancelación de la voz descarta lo pendiente: nunca reaparece un mensaje cancelado. Si algo falla o tarda demasiado, se lee el original una sola vez.
+Cuando NVDA va a hablar, XeTranslate recibe el texto antes que el sintetizador. Si la traducción ya está en la memoria, se dice al instante. Si no, la voz original se aplaza unas milésimas mientras la DLL traduce en segundo plano, y después se dice la traducción en el mismo orden, con todas las pausas, cambios de tono e índices de lectura continua. Un párrafo largo se empieza a decir con la primera frase que está lista. Pulsar Control, cambiar de foco o cualquier otra cancelación de la voz descarta lo pendiente: nunca reaparece un mensaje cancelado. Si algo falla o tarda demasiado, se lee el original una sola vez.
 
 Nunca se traducen los campos de contraseña, el deletreo letra a letra, la propia interfaz de NVDA y sus complementos, nada en el escritorio seguro ni nada mientras Windows está bloqueado (pantalla de bloqueo).
 
@@ -666,6 +690,8 @@ Los sonidos nuevos son de OpenGameArt con licencia CC0 (dominio público); el de
 
 * **No pasa nada al pulsar una tecla**: el complemento no trae teclas; asígnelas en Gestos de entrada (apartado «Asignar teclas») o use el menú.
 * **No se traduce nada**: con la orden de estado (letra E de la capa) compruebe que la traducción está activada y que hay un modelo para sus idiomas. Con origen automático y textos muy cortos, instale el detector preciso o elija un idioma en «Si no se detecta el idioma, suponer».
+* **Un texto concreto no se traduce**: justo después de oírlo, pulse **Mayús+Q** en la capa de órdenes. NVDA dice el motivo o, si sí se traduce, los idiomas y el modelo.
+* **Necesita pedir ayuda**: **Mayús+R** en la capa, o «Informe para pedir ayuda» en el menú, muestra un texto con las versiones, el equipo, los modelos instalados, las opciones cambiadas y los últimos errores. No lleva lo que ha leído o traducido, ni direcciones web, ni nombres de sitios o carpetas. Léalo y use **Copiar al portapapeles**; XeTranslate no lo envía a ninguna parte.
 * **Al traducir dice «Espere: ya hay una traducción en curso»**: termine o cancele la traducción anterior (en Traducir un archivo o en Traducir un texto largo) y vuelva a intentarlo. La orden de estado (letra E) dice cuál está en curso.
 * **Un archivo no se puede traducir**: compruebe que su formato está en la lista de formatos admitidos y que el archivo no está dañado ni abierto en exclusiva por otro programa. Para .doc, conviértalo antes. Un PDF protegido con contraseña no se puede leer.
 * **El OCR dice que no está disponible**: instale un idioma con reconocimiento de texto en Windows (Configuración, Hora e idioma, Idioma, opciones del idioma).

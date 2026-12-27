@@ -409,9 +409,26 @@ std::vector<std::string> ModeloCargado::traducir(const std::vector<std::string>&
 			for (const auto& f : frases) {
 				limpias.push_back(preprocesar_opusmt(f));
 			}
-			return impl_->marian->traducir(limpias, op.max_longitud, c, puntuaciones, op.rango_inicial);
+			return impl_->marian->traducir(limpias, op.max_longitud, c, puntuaciones, op.rango_inicial, op.hilos_frases,
+				op.fondo, op.al_terminar);
 		}
-		return impl_->marian->traducir(frases, op.max_longitud, c, puntuaciones, op.rango_inicial);
+		return impl_->marian->traducir(frases, op.max_longitud, c, puntuaciones, op.rango_inicial, op.hilos_frases,
+			op.fondo, op.al_terminar);
+	}
+	if (op.al_terminar && frases.size() > 1) {
+		// CTranslate2 entrega el lote entero de una vez: la primera frase va sola para tenerla cuanto antes.
+		OpcionesDecodificacion simple = op;
+		simple.al_terminar = {};
+		std::vector<float> p1, p2;
+		auto salida = traducir({frases.front()}, simple, c, puntuaciones ? &p1 : nullptr);
+		op.al_terminar(0, salida.front());
+		auto resto = traducir({frases.begin() + 1, frases.end()}, simple, c, puntuaciones ? &p2 : nullptr);
+		salida.insert(salida.end(), std::make_move_iterator(resto.begin()), std::make_move_iterator(resto.end()));
+		if (puntuaciones) {
+			*puntuaciones = std::move(p1);
+			puntuaciones->insert(puntuaciones->end(), p2.begin(), p2.end());
+		}
+		return salida;
 	}
 	if (puntuaciones) {
 		puntuaciones->assign(frases.size(), 0.0f);

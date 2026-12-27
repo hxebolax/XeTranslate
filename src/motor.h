@@ -3,6 +3,7 @@
 #pragma once
 
 #include <atomic>
+#include <functional>
 #include <future>
 #include <list>
 #include <map>
@@ -63,6 +64,10 @@ struct OpcionesDecodificacion {
 	float penalizacion_repeticion = 1.0f;
 		size_t sin_repetir_ngramas = 0;
 		size_t rango_inicial = 0;    // > 0: alternativa que empieza por el k-ésimo token más probable (motor Marian)
+		size_t hilos_frases = 1;     // frases de un mismo texto que se traducen a la vez (motor Marian)
+		bool fondo = false;          // trabajo de fondo: usa un cupo de hilos distinto del de la voz
+		/// Aviso de cada frase terminada (índice y traducción). Puede llegar desde varios hilos a la vez.
+		std::function<void(size_t, const std::string&)> al_terminar;
 	};
 
 	/// Una traducción alternativa con su puntuación (log-probabilidad media por token).

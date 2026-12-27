@@ -11,7 +11,9 @@ Estrategia (no bloquea el hilo principal):
      pronuncia con speech.speak, marcando la reentrada para no volver a traducirlos.
   4. Cualquier cancelación de la voz (Control, cambio de foco...) invalida lo pendiente:
      las respuestas obsoletas se descartan y nunca reaparecen.
-  5. Si hay error o vence el plazo, se pronuncia la secuencia original una sola vez, y solo si
+  5. Un texto largo se empieza a decir en cuanto está lista su primera frase; el resto sigue detrás, sin repetir nada.
+  6. Lo que llega mientras hay algo aplazado (aunque esté en la caché o no se traduzca) espera su turno.
+  7. Si hay error o vence el plazo, se pronuncia la secuencia original una sola vez, y solo si
      sigue vigente.
 Las secuencias de deletreo (CharacterModeCommand) y las de NVDA en su propio idioma pasan intactas.
 """
@@ -34,8 +36,10 @@ from speech.commands import CharacterModeCommand, LangChangeCommand
 from speech.priorities import Spri
 
 from . import configuracion, memoria, sonidos
+from .adelanto import Adelantador
 from .historial import CacheApps, Historial
-from .xetranslate import JOB_DONE, PRIO_NORMAL, TF_KEEP_TARGET, TF_MIXED, XeTranslateError
+from .xetranslate import (JOB_DONE, JOB_RUNNING, PRIO_LOW, PRIO_NORMAL, TF_KEEP_TARGET, TF_MIXED, TF_PARTIAL,
+	XeTranslateError)
 
 from .idioma_ui import iniciar as iniciarTraduccion
 
@@ -57,14 +61,28 @@ class Contexto:
 
 @dataclass
 class Pendiente:
-	trabajo: object
+	trabajo: object  # None: ya está resuelto y solo espera su turno
 	original: list
 	indices: list
 	prioridad: object
 	nivelSimbolos: object
 	generacion: int
-	contexto: Contexto
+	contexto: Optional[Contexto]
 	inicio: float = field(default_factory=time.monotonic)
+	porFrases: bool = False
+	# Lo que ya se ha dicho: los elementos de la secuencia anteriores a «dicho» y, del texto que está en esa posición,
+	# el principio «prefijo».
+	dicho: int = 0
+	prefijo: str = ""
+	hasta: float = 0.0  # momento estimado en que se acaba la voz ya entregada
+
+
+@dataclass
+class Voz:
+	"""Último texto que pasó por el filtro o que se pidió traducir, para explicar qué ocurrió con él."""
+	texto: str
+	motivo: str = ""  # por qué no se intentó traducir; vacío si se intentó
+	contexto: Optional[Contexto] = None
 
 
 def _contarLetras(texto: str) -> int:
@@ -119,6 +137,18 @@ def _hablaAPeticion() -> bool:
 		return True
 
 
+# Voz por frases: textos más cortos que esto se esperan enteros.
+MIN_POR_FRASES = 120
+# No se empieza a hablar con menos letras: una frase muy corta acabaría antes de estar lista la siguiente.
+MIN_PRIMER_TROZO = 20
+# Letras por segundo de una voz rápida: para saber cuándo se queda sin texto lo ya entregado.
+LETRAS_POR_SEGUNDO = 40
+# Comandos que se pueden repartir entre varios trozos. Con cualquier otro (voz cancelable, cambio de perfil...) se espera
+# al texto entero.
+_REPARTIBLES = tuple(getattr(speech.commands, n) for n in ("SynthParamCommand", "IndexCommand", "BreakCommand",
+	"EndUtteranceCommand", "BaseCallbackCommand") if hasattr(speech.commands, n))
+_PARAMETROS = getattr(speech.commands, "SynthParamCommand", ())
+
 # Espera máxima, en modo «a petición», a que llegue una traducción: allí no se puede aplazar la voz,
 # porque al reinyectarla desde el temporizador ya no hay ninguna orden en curso y NVDA la descartaría.
 ESPERA_A_PETICION_MS = 1500
@@ -144,6 +174,9 @@ class Interceptor:
 		self.ultimoAviso = ""
 		self.ultimoItem = None
 		self._dudosa = False
+		self.ultimaVoz: Optional[Voz] = None
+		self._adelanto = None  # (trabajo, claves) de la línea siguiente
+		self._adelantador = Adelantador(self._adelantar)
 		self.correcciones = memoria.Correcciones()
 		self._dicho: list = []  # lo último que dijo NVDA (solo en memoria), para traducirlo a petición
 		self._horaDicho = 0.0
@@ -172,11 +205,13 @@ class Interceptor:
 			log.debugWarning("XeTranslate: error al quitar el filtro de voz", exc_info=True)
 		self._instalado = False
 		self.descartarTodo()
+		self.anularAdelanto()
 		if self._temporizador:
 			self._temporizador.Stop()
 
 	def limpiarCache(self, borrarDisco: bool = False) -> None:
 		"""Vacía la caché. borrarDisco también borra la copia guardada (modelos o glosario cambiados)."""
+		self.anularAdelanto()
 		self._cache.vaciar(borrarDisco)
 
 	def guardarCache(self) -> None:
@@ -252,8 +287,9 @@ class Interceptor:
 		while self._pendientes:
 			p = self._pendientes.popleft()
 			try:
-				p.trabajo.cancel()
-				p.trabajo.release()
+				if p.trabajo:
+					p.trabajo.cancel()
+					p.trabajo.release()
 			except Exception:
 				pass
 		if nucleo.xt:
@@ -269,12 +305,30 @@ class Interceptor:
 			return secuencia
 		self._recordarDicho(secuencia)
 		if not self.plugin.posibleTraducir:
+			self._anotar(secuencia, "desactivada")
 			return secuencia
 		try:
-			return self._filtrar(secuencia)
+			return self._porTurno(self._filtrar(secuencia))
 		except Exception:
 			log.error("XeTranslate: error en el filtro de voz; se conserva la voz original", exc_info=True)
 			return secuencia
+
+	def _porTurno(self, secuencia):
+		"""Lo que se puede decir ya espera detrás de lo aplazado: si no, sonaría antes que lo que NVDA dijo primero."""
+		if not secuencia or not self._pendientes:
+			return secuencia
+		prioridad, nivel = self._parametrosLlamada()
+		if prioridad != Spri.NORMAL:
+			return secuencia  # lo urgente se adelanta, como en NVDA
+		self._pendientes.append(Pendiente(None, list(secuencia), [], prioridad, nivel, self._generacion, None))
+		self._asegurarTemporizador()
+		return []
+
+	def _anotar(self, secuencia, motivo: str = "", contexto: Optional[Contexto] = None) -> None:
+		"""Recuerda qué se hizo con el último texto. De un campo protegido no se guarda el texto."""
+		texto = " ".join(x.strip() for x in secuencia if isinstance(x, str) and x.strip())
+		if _contarLetras(texto):
+			self.ultimaVoz = Voz("" if motivo == "protegido" else texto, motivo, contexto)
 
 	def _recordarDicho(self, secuencia) -> None:
 		"""Guarda lo último que dice NVDA, solo en memoria, para la orden «traducir lo último que dijo NVDA».
@@ -344,16 +398,19 @@ class Interceptor:
 		c = configuracion.conf()
 		# Con la voz apagada solo se traduce si la traducción se muestra en braille.
 		if _vozSilenciada() and not c["brailleTraducido"]:
+			self._anotar(secuencia, "sinVoz")
 			return secuencia
 		aPeticion = _modoAPeticion()
 		if aPeticion and not _hablaAPeticion():
 			return secuencia  # NVDA la va a descartar: no se traduce para nada
 		ctx = self.plugin.contextoActual()
 		if ctx is None:
+			self._anotar(secuencia, getattr(self.plugin, "motivoSinContexto", "") or "desactivada")
 			return secuencia
 		if any(isinstance(x, CharacterModeCommand) for x in secuencia):
 			return secuencia  # deletreo: nunca se traduce
 		if c["soloMensajes"] and not self._esMensaje():
+			self._anotar(secuencia, "soloMensajes", ctx)
 			return secuencia
 		minimo = int(c["longitudMinima"])
 		omitirVocab = bool(c["omitirVocabularioNVDA"]) and configuracion.idiomaNVDA() == ctx.destino.split("-")[0].lower()
@@ -362,9 +419,18 @@ class Interceptor:
 			if isinstance(x, str) and x.strip() and self._traducible(x, ctx, minimo, omitirVocab)
 		]
 		if not indices:
+			corto = all(_contarLetras(x) < minimo for x in secuencia if isinstance(x, str))
+			self._anotar(secuencia, "corto" if corto else "vocabulario", ctx)
 			return secuencia
 		texto = " ".join(t for _i, t in indices)
 		self.ultimoOriginal = texto
+		self.ultimaVoz = Voz(texto, "", ctx)
+		if c["adelantar"]:
+			try:
+				self._adelantador.programar(getattr(api.getFocusObject(), "treeInterceptor", None))
+			except Exception:
+				log.debugWarning("XeTranslate: no se pudo programar el adelanto", exc_info=True)
+		self._guardarAdelanto()
 		claves = [(ctx.app, ctx.origen, ctx.destino, t) for _i, t in indices]
 		cacheados = [self._conocida(k) for k in claves]
 		if all(v is not None for v in cacheados):
@@ -373,11 +439,10 @@ class Interceptor:
 		if not nucleo.xt:
 			return secuencia
 		nucleo.usarGlosarioDe(ctx.app)
-		flags = (TF_KEEP_TARGET if c["conservarDestino"] else 0) | (TF_MIXED if c["mezclaIdiomas"] else 0)
+		porFrases = not aPeticion and self._admiteFrases(secuencia, texto, c)
 		try:
-			trabajo = nucleo.xt.translate_async(
-				[self._preparar(t) for _i, t in indices], ctx.origen, ctx.destino, flags, PRIO_NORMAL, self._generacion,
-			)
+			trabajo = self._usarAdelanto(claves) or nucleo.xt.translate_async([self._preparar(t) for _i, t in indices], ctx.origen, ctx.destino,
+				self._banderas(c) | (TF_PARTIAL if porFrases else 0), PRIO_NORMAL, self._generacion)
 		except XeTranslateError:
 			log.debugWarning("XeTranslate: no se pudo encolar la traducción", exc_info=True)
 			return secuencia
@@ -405,9 +470,103 @@ class Interceptor:
 				except XeTranslateError:
 					pass
 				return secuencia
-		self._pendientes.append(Pendiente(trabajo, list(secuencia), indices, prioridad, nivel, self._generacion, ctx))
+		self._pendientes.append(Pendiente(trabajo, list(secuencia), indices, prioridad, nivel, self._generacion, ctx,
+			porFrases=porFrases))
 		self._asegurarTemporizador()
 		return []
+
+	@staticmethod
+	def _banderas(c) -> int:
+		return (TF_KEEP_TARGET if c["conservarDestino"] else 0) | (TF_MIXED if c["mezclaIdiomas"] else 0)
+
+	@staticmethod
+	def _admiteFrases(secuencia, texto: str, c) -> bool:
+		"""Cierto si el texto se puede empezar a decir antes de tenerlo entero. El modo bilingüe dice antes el original y el
+		filtro de idiomas decide con el texto completo: con ellos se espera."""
+		return (bool(c["hablarPorFrases"]) and len(texto) > MIN_POR_FRASES and not c["modoBilingue"]
+			and c["filtroIdiomas"] == "ninguno" and all(isinstance(x, (str, *_REPARTIBLES)) for x in secuencia))
+
+	# ------------------------------------------------------------ adelanto de la línea siguiente
+	def _adelantar(self, secuencias: list) -> None:
+		"""Traduce en segundo plano lo que NVDA dirá si se repite el movimiento. Solo llena la caché."""
+		nucleo = self.plugin.nucleo
+		if not self._instalado or not nucleo.xt or not self.plugin.posibleTraducir:
+			return
+		ctx = self.plugin.contextoActual()
+		c = configuracion.conf()
+		if ctx is None or c["soloMensajes"] or _modoAPeticion() or (_vozSilenciada() and not c["brailleTraducido"]):
+			return
+		minimo = int(c["longitudMinima"])
+		omitirVocab = bool(c["omitirVocabularioNVDA"]) and configuracion.idiomaNVDA() == ctx.destino.split("-")[0].lower()
+		# NVDA dice cada secuencia por separado: solo interesa la primera con texto nuevo (casi siempre la única).
+		for s in secuencias:
+			textos = [x for x in s if isinstance(x, str) and x.strip() and self._traducible(x, ctx, minimo, omitirVocab)]
+			claves = [(ctx.app, ctx.origen, ctx.destino, t) for t in textos]
+			if claves and any(self._conocida(k) is None for k in claves):
+				break
+		else:
+			return
+		self.anularAdelanto()
+		nucleo.usarGlosarioDe(ctx.app)
+		porFrases = self._admiteFrases(s, " ".join(textos), c)
+		try:
+			trabajo = nucleo.xt.translate_async([self._preparar(t) for t in textos], ctx.origen, ctx.destino,
+				self._banderas(c) | (TF_PARTIAL if porFrases else 0), PRIO_LOW, -1)
+		except XeTranslateError:
+			log.debugWarning("XeTranslate: no se pudo encolar el adelanto", exc_info=True)
+			return
+		self._adelanto = (trabajo, claves)
+		self._asegurarTemporizador()
+
+	def anularAdelanto(self) -> None:
+		self._adelantador.anular()
+		if self._adelanto:
+			trabajo, _claves = self._adelanto
+			self._adelanto = None
+			try:
+				trabajo.cancel()
+				trabajo.release()
+			except Exception:
+				pass
+
+	def _guardarAdelanto(self) -> None:
+		"""Pasa a la caché el adelanto si ya ha terminado."""
+		if not self._adelanto:
+			return
+		trabajo, claves = self._adelanto
+		try:
+			estado = trabajo.poll()
+			if estado < JOB_DONE:
+				return
+			if estado == JOB_DONE:
+				self._recoger(trabajo, claves, silencioso=True)
+		except XeTranslateError:
+			pass
+		self._adelanto = None
+		try:
+			trabajo.release()
+		except Exception:
+			pass
+
+	def _usarAdelanto(self, claves: list):
+		"""Trabajo del adelanto si es de este mismo texto y ya está en marcha. Si no, lo cancela para no quitarle procesador
+		a la voz."""
+		if not self._adelanto:
+			return None
+		trabajo, suyas = self._adelanto
+		try:
+			if suyas == claves and trabajo.poll() == JOB_RUNNING:
+				self._adelanto = None
+				return trabajo
+		except XeTranslateError:
+			pass
+		self._adelanto = None
+		try:
+			trabajo.cancel()
+			trabajo.release()
+		except Exception:
+			pass
+		return None
 
 	@staticmethod
 	def _preparar(texto: str) -> str:
@@ -444,11 +603,12 @@ class Interceptor:
 				avisar(s["src"], destino, int(s.get("end", 0)) - int(s.get("start", 0)), float(s.get("confidence", 1) or 0))
 				return
 
-	def _recoger(self, trabajo, claves) -> Optional[list]:
+	def _recoger(self, trabajo, claves, silencioso: bool = False) -> Optional[list]:
 		"""Textos traducidos de un trabajo terminado, o None si falló.
 
 		Aplica el filtro de idiomas («nunca traducir» o «traducir solo»): un texto en un idioma
-		filtrado se devuelve tal cual. Marca self._dudosa si alguna traducción tiene poca confianza."""
+		filtrado se devuelve tal cual. Marca self._dudosa si alguna traducción tiene poca confianza.
+		silencioso=True (un adelanto) solo llena la caché: ese texto quizá no llegue a decirse."""
 		try:
 			res = trabajo.result()
 		except XeTranslateError:
@@ -457,7 +617,7 @@ class Interceptor:
 		if len(items) != len(claves):
 			return None
 		textos = []
-		self._dudosa = False
+		dudosa = False
 		for k, it in zip(claves, items):
 			original = k[-1]
 			idioma = (it.get("detected") or {}).get("lang") or k[-3]
@@ -465,16 +625,24 @@ class Interceptor:
 			if not t or t == self._preparar(original) or configuracion.filtrarIdioma(idioma):
 				t = original
 			elif configuracion.esDudosa(it):
-				self._dudosa = True
+				dudosa = True
 			textos.append(t)
+			if silencioso and t == original and any(s.get("reason") == "sin_modelo" for s in it.get("segments", [])):
+				continue  # al llegar a él se vuelve a pedir y se avisa del modelo que falta
+			self._guardar(k, t)
+			if silencioso:
+				continue
 			if t == original:
 				self._avisarFaltas(it, k[-2])
-			self._guardar(k, t)
 			for w in it.get("warnings", []):
 				self.ultimoAviso = w.get("message", "")
+		if not silencioso:
+			self._dudosa = dudosa
 		return textos
 
-	def _reconstruir(self, secuencia, indices, traducidos, ctx: Contexto):
+	def _reconstruir(self, secuencia, indices, traducidos, ctx: Contexto, dicho: int = 0, prefijo: str = ""):
+		"""Secuencia que se dice con la traducción, y anotación en el historial y en braille. dicho y prefijo: lo que ya se
+		dijo por frases, que no se repite."""
 		nueva = list(secuencia)
 		cambiados = []
 		for (i, orig), trad in zip(indices, traducidos):
@@ -486,6 +654,12 @@ class Interceptor:
 		if self.ultimaTraduccion != original:
 			self.historial.anadir(ctx.app, ctx.origen, ctx.destino, original, self.ultimaTraduccion, getattr(self, "_dudosa", False))
 		c = configuracion.conf()
+		if dicho or prefijo:
+			if c["brailleTraducido"]:
+				self.mostrarBraille(self.ultimaTraduccion)
+			if prefijo:
+				nueva[dicho] = nueva[dicho][len(prefijo):]
+			return self._trozo(secuencia, nueva[dicho:], dicho, ctx)
 		if c["cambiarIdiomaVoz"]:
 			# La voz cambia al idioma destino; los cambios de idioma del original ya no aplican.
 			nueva = [x for x in nueva if not isinstance(x, LangChangeCommand)]
@@ -500,6 +674,47 @@ class Interceptor:
 			self.mostrarBraille(self.ultimaTraduccion)
 		return nueva
 
+	# ------------------------------------------------------------ voz por frases
+	@staticmethod
+	def _trozo(secuencia, elementos: list, desde: int, ctx: Contexto) -> list:
+		"""Parte de una secuencia que empieza en «desde», con el tono, volumen e idioma que estaban en vigor allí. NVDA
+		vuelve a los valores normales al acabar cada llamada a speech.speak."""
+		vigentes = {}
+		for x in secuencia[:desde]:
+			if isinstance(x, _PARAMETROS):
+				vigentes[type(x)] = x
+		nueva = list(vigentes.values()) + [x for x in elementos if not isinstance(x, str) or x]
+		if configuracion.conf()["cambiarIdiomaVoz"]:
+			nueva = [x for x in nueva if not isinstance(x, LangChangeCommand)]
+			nueva.insert(0, LangChangeCommand(ctx.destino.replace("-", "_")))
+		return nueva
+
+	def _hablarAvance(self, p: Pendiente, ahora: float) -> None:
+		"""Dice las frases que ya están traducidas si no hay voz en marcha o está a punto de acabarse."""
+		if ahora < p.hasta - 0.3:
+			return
+		completos, textos = p.trabajo.partial()
+		if not textos:
+			return
+		nueva = list(p.original)
+		for (i, _t), t in zip(p.indices, textos):
+			nueva[i] = t
+		if completos >= len(p.indices):
+			return  # acaba de terminar: se entrega entero en la próxima vuelta
+		# Fin de lo disponible: el texto en curso y la parte que tiene lista.
+		i = p.indices[completos][0]
+		listo = textos[completos] if len(textos) > completos else ""
+		elementos = nueva[p.dicho:i] + [listo]
+		if p.prefijo:
+			elementos[0] = elementos[0][len(p.prefijo):]
+		letras = sum(len(x.strip()) for x in elementos if isinstance(x, str))
+		if letras < MIN_PRIMER_TROZO:
+			return
+		self._hablarSinFiltro(self._trozo(p.original, elementos, p.dicho, p.contexto), p.nivelSimbolos, p.prioridad)
+		p.dicho, p.prefijo = i, listo
+		p.hasta = max(ahora, p.hasta) + letras / LETRAS_POR_SEGUNDO
+		p.inicio = ahora  # avanza: el plazo cuenta desde lo último que se dijo
+
 	# ------------------------------------------------------------ entrega en orden
 	def _asegurarTemporizador(self) -> None:
 		if self._temporizador is None:
@@ -510,6 +725,7 @@ class Interceptor:
 	def _procesar(self) -> None:
 		"""Hilo principal: entrega los resultados listos en el orden en que se pidieron."""
 		try:
+			self._guardarAdelanto()
 			limite = int(configuracion.conf()["tiempoMaximo"]) / 1000.0
 			ahora = time.monotonic()
 			while self._pendientes:
@@ -518,8 +734,14 @@ class Interceptor:
 					self._pendientes.popleft()
 					self._soltar(p)
 					continue
+				if p.trabajo is None:
+					self._pendientes.popleft()
+					self._hablarSinFiltro(p.original, p.nivelSimbolos, p.prioridad)
+					continue
 				try:
 					estado = p.trabajo.poll()
+					if estado < JOB_DONE and p.porFrases:
+						self._hablarAvance(p, ahora)
 				except XeTranslateError:
 					estado = 4
 				if estado < JOB_DONE:
@@ -527,7 +749,7 @@ class Interceptor:
 						# Plazo vencido: se descarta la traducción y se dice el original una vez.
 						self._pendientes.popleft()
 						self._soltar(p)
-						self._hablarSinFiltro(p.original, p.nivelSimbolos, p.prioridad)
+						self._hablarOriginal(p)
 						continue
 					break  # el primero aún no está: se conserva el orden
 				self._pendientes.popleft()
@@ -535,22 +757,30 @@ class Interceptor:
 				traducidos = self._recoger(p.trabajo, claves) if estado == JOB_DONE else None
 				self._soltar(p)
 				if traducidos is None:
-					self._hablarSinFiltro(p.original, p.nivelSimbolos, p.prioridad)
+					self._hablarOriginal(p)
 				else:
-					self._hablarSinFiltro(self._reconstruir(p.original, p.indices, traducidos, p.contexto), p.nivelSimbolos, p.prioridad)
+					self._hablarSinFiltro(self._reconstruir(p.original, p.indices, traducidos, p.contexto, p.dicho, p.prefijo),
+						p.nivelSimbolos, p.prioridad)
 					if self._dudosa and configuracion.conf()["avisoDudoso"]:
 						sonidos.reproducir("dudoso")
 		except Exception:
 			log.error("XeTranslate: error al entregar traducciones", exc_info=True)
 		finally:
 			# La voz simultánea no usa el aviso sonoro: solo las traducciones que pide el usuario.
-			if not self._pendientes and self._temporizador:
+			if not self._pendientes and not self._adelanto and self._temporizador:
 				self._temporizador.Stop()
+
+	def _hablarOriginal(self, p: Pendiente) -> None:
+		"""Sin traducción: se dice el original. Si ya se dijo una parte traducida, desde el texto que quedó a medias."""
+		if self.ultimaVoz and self.ultimaVoz.contexto is p.contexto:
+			self.ultimaVoz.motivo = "plazo"
+		self._hablarSinFiltro(p.original[p.dicho:], p.nivelSimbolos, p.prioridad)
 
 	@staticmethod
 	def _soltar(p: Pendiente) -> None:
 		try:
-			p.trabajo.release()
+			if p.trabajo:
+				p.trabajo.release()
 		except Exception:
 			pass
 
@@ -618,6 +848,8 @@ class Interceptor:
 			alTerminar(None, nucleo.error or _("El núcleo de traducción no está disponible."))
 			return
 		app = getattr(self.plugin, "ultimaApp", "")
+		if aviso:  # sin aviso son lecturas automáticas (juego, subtítulos), no algo que se haya pedido
+			self.ultimaVoz = Voz(texto, "", Contexto(app, origen, destino))
 		corregida = self.correcciones.buscar(app, origen, destino, texto)
 		if corregida is not None:
 			self.ultimoItem = None

@@ -146,6 +146,11 @@ def _traducirOcr(plugin, texto: str, error: str, origen: str, destino: str) -> N
 	if error or not texto.strip():
 		plugin.interceptor.anunciar(error or _("No se ha encontrado texto."))
 		return
+	if configuracion.conf()["dosSentidos"]:
+		# El idioma solo se sabe ahora que hay texto: si ya está en el de destino, se traduce al segundo.
+		o2, d2 = ordenes.idiomasPara(plugin, texto)
+		if d2 != configuracion.destino():
+			origen, destino = o2, d2
 
 	def terminado(resultado, err):
 		if not resultado:
@@ -157,6 +162,9 @@ def _traducirOcr(plugin, texto: str, error: str, origen: str, destino: str) -> N
 			DialogoResultado.mostrar(plugin, texto, resultado, origen, destino, _("XeTranslate: traducción del texto reconocido"), err)
 			return
 		plugin.interceptor.decirTraduccion(resultado, destino)
+		aviso = ordenes.avisoDosSentidos(plugin, destino)
+		if aviso:
+			plugin.interceptor.anunciar(aviso)
 
 	if plugin.traducirTextoProtegido(_("traducción del texto reconocido"), texto, origen, destino, terminado):
 		ordenes.avisarInicio(plugin, _("Traduciendo el texto reconocido..."))

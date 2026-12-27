@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: xeTranslate 1.1.4\n"
+"Project-Id-Version: xeTranslate 1.1.6\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 17:13+0100\n"
 "PO-Revision-Date: 2026-12-21 21:15+0100\n"
@@ -1682,10 +1682,6 @@ msgstr ""
 msgid "Perfiles y copias"
 msgstr "Profiles and backup"
 
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:411
-msgid "Per&files por aplicación..."
-msgstr "Per-application pro&files..."
-
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:412
 msgid "Términos fi&jos (glosario)..."
 msgstr "&Custom terms (glossary)..."
@@ -1717,14 +1713,6 @@ msgid ""
 msgstr ""
 "Remove all traces of XeTranslate when &uninstalling it (settings, gestures "
 "and data)"
-
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:421
-msgid ""
-"Permite que una aplicación concreta traduzca siempre, nunca o según la "
-"configuración general, con idiomas propios."
-msgstr ""
-"Lets a specific application always translate, never translate or follow the "
-"general setting, with its own languages."
 
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:422
 msgid ""
@@ -1839,20 +1827,10 @@ msgstr "Could not import the configuration: {e}"
 msgid "Configuración importada: {n} opciones."
 msgstr "Configuration imported: {n} options."
 
-#. Translators: Title of the per-application profiles dialog.
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:541
-msgid "XeTranslate: perfiles por aplicación"
-msgstr "XeTranslate: per-application profiles"
-
 #. Translators: Label of the profile list.
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:546
 msgid "Perfi&les:"
 msgstr "Profi&les:"
-
-#. Translators: Translation mode of a profile.
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:548
-msgid "&Traducción en esta aplicación:"
-msgstr "&Translation in this application:"
 
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:549
 msgid "Según la configuración general"
@@ -1890,14 +1868,6 @@ msgstr "Add appl&ication..."
 msgid "&Quitar perfil"
 msgstr "&Remove profile"
 
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:564
-msgid ""
-"Aplicaciones con un comportamiento propio. Elija una para ver y cambiar su "
-"configuración."
-msgstr ""
-"Applications with their own behaviour. Choose one to see and change its "
-"settings."
-
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:565
 msgid ""
 "«Según la configuración general» sigue el atajo de activar y desactivar; "
@@ -1931,14 +1901,6 @@ msgid ""
 msgstr ""
 "Adds an application by the name of its NVDA module. The last application "
 "used is suggested."
-
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:570
-msgid ""
-"Quita el perfil de la aplicación elegida; volverá a usar la configuración "
-"general."
-msgstr ""
-"Removes the profile of the chosen application; it will use the general "
-"settings again."
 
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:616
 msgid ""
@@ -5710,6 +5672,20 @@ msgid ""
 "piden"
 msgstr "Turns two-way translation of the texts you ask for on or off"
 
+#: addon/globalPlugins/xeTranslate/ordenes.py
+#, python-brace-format
+msgid "El texto ya está en {a}. Para que estos textos se traduzcan a {b}, active la traducción en los dos sentidos: Mayús+I en la capa de órdenes, o en las opciones de XeTranslate, pestaña General."
+msgstr "The text is already in {a}. To have such texts translated into {b}, turn on two-way translation: Shift+I in the command layer, or in the XeTranslate options, General tab."
+
+#: addon/globalPlugins/xeTranslate/__init__.py
+msgid "Falta el segundo idioma: elija en las opciones de XeTranslate, pestaña General, uno distinto del de destino."
+msgstr "The second language is missing: in the XeTranslate options, General tab, choose one other than the target language."
+
+#: addon/globalPlugins/xeTranslate/__init__.py
+#, python-brace-format
+msgid "No hay ningún modelo instalado para traducir de {a} a {b}. Búsquelo en el gestor de modelos."
+msgstr "There is no installed model to translate from {a} to {b}. Look for it in the model manager."
+
 #. Translators: Announced when two-way translation is turned off.
 #: addon/globalPlugins/xeTranslate/__init__.py:1309
 msgid "Traducción en los dos sentidos desactivada"
@@ -6049,69 +6025,54 @@ msgstr ""
 #. Translators: What's new in this version.
 #: buildVars.py:29
 msgid ""
+"Nuevo (1.1.6): los textos largos se empiezan a decir con la primera frase, y sus frases se traducen a la vez en varios núcleos.\n"
+"Nuevo (1.1.6): en modo exploración, la línea o el párrafo siguiente se traduce por adelantado.\n"
+"Nuevo (1.1.6): perfiles por sitio web, la orden «¿Por qué no se ha traducido?» y un informe para pedir ayuda sin datos personales.\n"
+"Nuevo (1.1.6): el texto reconocido con OCR también se traduce en los dos sentidos, y NVDA avisa si falta el modelo de vuelta.\n"
+"Corregido (1.1.6): un texto ya conocido podía decirse antes que otro anterior que aún se estaba traduciendo.\n"
 "Nuevo (1.1.5): detector de idioma preciso, que se descarga en el gestor de modelos: acierta mucho más con palabras sueltas y textos cortos.\n"
 "El gestor de modelos omite, y lo dice, los marcados que no admiten la acción: al quitar, los que no están instalados; al descargar, los que ya lo están, los que se están descargando y los no compatibles.\n"
 "Corregido (1.1.4): «Usar como preferido» funciona con los modelos multilingües y de grupo, que daban «Idioma desconocido»; pregunta para\n"
 "qué idiomas usarlos y manda siempre el último que se elige.\n"
-"Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y "
-"la palabra, línea o párrafo de revisión.\n"
-"Nuevo (1.1.3): traducción en los dos sentidos, idiomas favoritos y sustituir "
-"la selección por su traducción.\n"
-"Nuevo (1.1.3): traducción de los subtítulos de vídeos y de los subtítulos en "
-"directo de Windows, de lo que se copia al\n"
+"Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y la palabra, línea o párrafo de revisión.\n"
+"Nuevo (1.1.3): traducción en los dos sentidos, idiomas favoritos y sustituir la selección por su traducción.\n"
+"Nuevo (1.1.3): traducción de los subtítulos de vídeos y de los subtítulos en directo de Windows, de lo que se copia al\n"
 "portapapeles y del texto nuevo de un objeto.\n"
-"Nuevo (1.1.3): traducciones que se pueden corregir, por aplicación, y "
-"compartir en paquetes.\n"
-"Nuevo (1.1.3): asistente de idiomas, aviso del idioma que falta y medida de "
-"la velocidad de los modelos.\n"
-"Nuevo (1.1.3): familias SMaLL-100 y Softcatalà, y los modelos «tiny» de OPUS-"
-"MT.\n"
-"Nuevo (1.1.3): traducción fija en la línea braille y repaso de las últimas "
-"traducciones con las cifras.\n"
-"Mejorado (1.1.3): la interfaz sale en inglés si no hay traducción al idioma "
-"de NVDA.\n"
+"Nuevo (1.1.3): traducciones que se pueden corregir, por aplicación, y compartir en paquetes.\n"
+"Nuevo (1.1.3): asistente de idiomas, aviso del idioma que falta y medida de la velocidad de los modelos.\n"
+"Nuevo (1.1.3): familias SMaLL-100 y Softcatalà, y los modelos «tiny» de OPUS-MT.\n"
+"Nuevo (1.1.3): traducción fija en la línea braille y repaso de las últimas traducciones con las cifras.\n"
+"Mejorado (1.1.3): la interfaz sale en inglés si no hay traducción al idioma de NVDA.\n"
 "Nuevo (1.1.2): interfaz y manual en turco, gracias a Umut KORKMAZ.\n"
-"Nuevo (1.1.2): con Windows bloqueado no se traduce ni se guarda nada (aporte "
-"de AAyoubelbakhti).\n"
-"Mejorado (1.1.2): con la voz de NVDA desactivada o en pitidos ya no se "
-"traduce para nada, y en el modo de voz\n"
-"«a petición» las órdenes que hablan dicen la traducción en vez de quedarse "
-"mudas.\n"
-"Corregido (1.1.2): al cambiar opciones que afectan al resultado (conservar "
-"el idioma destino, idiomas mezclados,\n"
-"umbral, filtro de idiomas o idioma supuesto) se borra también la memoria de "
-"traducciones guardada en disco.\n"
-"Corregido (1.1.1): en las listas de idiomas de las opciones ya no aparece un "
-"idioma «*» (venía de los modelos de grupo\n"
+"Nuevo (1.1.2): con Windows bloqueado no se traduce ni se guarda nada (aporte de AAyoubelbakhti).\n"
+"Mejorado (1.1.2): con la voz de NVDA desactivada o en pitidos ya no se traduce para nada, y en el modo de voz\n"
+"«a petición» las órdenes que hablan dicen la traducción en vez de quedarse mudas.\n"
+"Corregido (1.1.2): al cambiar opciones que afectan al resultado (conservar el idioma destino, idiomas mezclados,\n"
+"umbral, filtro de idiomas o idioma supuesto) se borra también la memoria de traducciones guardada en disco.\n"
+"Corregido (1.1.1): en las listas de idiomas de las opciones ya no aparece un idioma «*» (venía de los modelos de grupo\n"
 "de OPUS-MT al actualizar el catálogo).\n"
-"Corregido (1.1.1): el gestor muestra NLLB-200 y M2M-100 como variantes de "
-"los pares que traducen, y el núcleo informa de\n"
+"Corregido (1.1.1): el gestor muestra NLLB-200 y M2M-100 como variantes de los pares que traducen, y el núcleo informa de\n"
 "las familias HPLT, NLLB-200 y M2M-100.\n"
-"Nuevo: familias de modelos HPLT, NLLB-200 y M2M-100 y modelos de grupo de "
-"OPUS-MT; con NLLB-200 o M2M-100 se traduce\n"
+"Nuevo: familias de modelos HPLT, NLLB-200 y M2M-100 y modelos de grupo de OPUS-MT; con NLLB-200 o M2M-100 se traduce\n"
 "directamente entre cualquier par de sus idiomas, sin pasar por el inglés.\n"
 "Nuevo: opciones ordenadas en pestañas.\n"
-"Nuevo: modo bilingüe, alternativas, volver a traducir con más calidad y "
-"aviso sonoro de traducción dudosa.\n"
-"Nuevo: reconocimiento de texto (OCR) y traducción del objeto del navegador, "
-"la ventana o la pantalla, y modo juego.\n"
-"Nuevo: diccionarios sin conexión (FreeDict), traducción de la página "
-"completa e historial de traducciones.\n"
-"Nuevo: filtro de idiomas y opción de traducir solo los mensajes y "
-"notificaciones.\n"
-"Nuevo: traducción de PDF, imágenes y carpetas completas, con comparación del "
-"original y la traducción; en los .po se\n"
+"Nuevo: modo bilingüe, alternativas, volver a traducir con más calidad y aviso sonoro de traducción dudosa.\n"
+"Nuevo: reconocimiento de texto (OCR) y traducción del objeto del navegador, la ventana o la pantalla, y modo juego.\n"
+"Nuevo: diccionarios sin conexión (FreeDict), traducción de la página completa e historial de traducciones.\n"
+"Nuevo: filtro de idiomas y opción de traducir solo los mensajes y notificaciones.\n"
+"Nuevo: traducción de PDF, imágenes y carpetas completas, con comparación del original y la traducción; en los .po se\n"
 "respetan los marcadores, las letras de acceso y las formas plurales.\n"
-"Nuevo: memoria de traducciones por aplicación entre sesiones y descarga de "
-"la memoria de los modelos sin uso.\n"
-"Nuevo: términos del glosario que se respetan dentro de las frases, exportar "
-"e importar la configuración, y opción para\n"
+"Nuevo: memoria de traducciones por aplicación entre sesiones y descarga de la memoria de los modelos sin uso.\n"
+"Nuevo: términos del glosario que se respetan dentro de las frases, exportar e importar la configuración, y opción para\n"
 "borrar todo rastro del complemento al desinstalarlo.\n"
-"Mejorado: sonidos nuevos libres de derechos para cada momento; ahora también "
-"suena al salir de la capa de órdenes.\n"
-"Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los "
-"marcadores de programación al traducir."
+"Mejorado: sonidos nuevos libres de derechos para cada momento; ahora también suena al salir de la capa de órdenes.\n"
+"Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los marcadores de programación al traducir."
 msgstr ""
+"New (1.1.6): long texts start being spoken with their first sentence, and their sentences are translated at once on several cores.\n"
+"New (1.1.6): in browse mode, the next line or paragraph is translated in advance.\n"
+"New (1.1.6): website profiles, the “Why was it not translated?” command and a report to get help without personal data.\n"
+"New (1.1.6): text recognized with OCR is also translated both ways, and NVDA warns if the model for the way back is missing.\n"
+"Fixed (1.1.6): an already known text could be spoken before an earlier one that was still being translated.\n"
 "New (1.1.5): precise language detector, downloaded from the model manager: far more accurate with single words and short texts.\n"
 "The model manager skips the checked models that do not allow the action, and says so: when removing, those not installed; when downloading, those already installed, those being downloaded and the incompatible ones.\n"
 "Fixed (1.1.4): “Use as preferred” works with multilingual and group models, which gave “Unknown language”; it asks for which\n"
@@ -6181,3 +6142,275 @@ msgstr "This model already translates directly, without going through English, t
 #, python-brace-format
 msgid "{m}: {c}"
 msgstr "{m}: {c}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "In&forme para pedir ayuda..."
+msgstr "Re&port to get help..."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Cambia el modo de traducción para el sitio web actual: general, siempre o nunca"
+msgstr "Changes the translation mode for the current website: general, always or never"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Explica por qué no se ha traducido el último texto, o con qué modelo se ha traducido"
+msgstr "Explains why the last text was not translated, or which model translated it"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Muestra un informe para pedir ayuda, sin textos ni datos personales"
+msgstr "Shows a report to get help, without texts or personal data"
+
+#: addon/globalPlugins/xeTranslate
+msgid "No está en una página web."
+msgstr "You are not on a web page."
+
+#: addon/globalPlugins/xeTranslate
+msgid "explicar por qué no se ha traducido el último texto"
+msgstr "explain why the last text was not translated"
+
+#: addon/globalPlugins/xeTranslate
+msgid "modo para el sitio web actual"
+msgstr "mode for the current website"
+
+#: addon/globalPlugins/xeTranslate
+msgid "informe para pedir ayuda"
+msgstr "report to get help"
+
+#: addon/globalPlugins/xeTranslate
+msgid "No tiene nada que traducir."
+msgstr "It has nothing to translate."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Informe de XeTranslate"
+msgstr "XeTranslate report"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Tiene una traducción corregida por usted, y es la que se usa."
+msgstr "You corrected its translation, and that one is used."
+
+#: addon/globalPlugins/xeTranslate
+msgid "La traducción falló o tardó más del tiempo máximo, y se dijo el original."
+msgstr "The translation failed or took longer than the maximum time, and the original was spoken."
+
+#: addon/globalPlugins/xeTranslate
+msgid "XeTranslate: informe para pedir ayuda"
+msgstr "XeTranslate: report to get help"
+
+#: addon/globalPlugins/xeTranslate
+msgid "La traducción simultánea está desactivada. Se activa con la letra T de la capa de órdenes."
+msgstr "Simultaneous translation is off. Turn it on with the letter T in the command layer."
+
+#: addon/globalPlugins/xeTranslate
+msgid "El perfil de esta aplicación dice que no se traduzca nunca."
+msgstr "The profile of this application says never to translate."
+
+#: addon/globalPlugins/xeTranslate
+msgid "El perfil de este sitio web dice que no se traduzca nunca."
+msgstr "The profile of this website says never to translate."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Los menús y ventanas de NVDA no se traducen."
+msgstr "NVDA menus and windows are not translated."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Era un campo protegido, como una contraseña: nunca se lee ni se traduce."
+msgstr "It was a protected field, such as a password: it is never read or translated."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Era lectura continua, y la opción «Traducir la lectura continua» está desmarcada."
+msgstr "It was say all, and the “Translate say all” option is unchecked."
+
+#: addon/globalPlugins/xeTranslate
+msgid "La pantalla estaba bloqueada."
+msgstr "The screen was locked."
+
+#: addon/globalPlugins/xeTranslate
+msgid "La voz de NVDA está desactivada y no se ha pedido la traducción en braille."
+msgstr "NVDA speech is off and showing the translation in braille is not enabled."
+
+#: addon/globalPlugins/xeTranslate
+msgid "La opción «Traducir solo los mensajes y notificaciones» está marcada, y ese texto no lo era."
+msgstr "The “Translate only messages and notifications” option is checked, and that text was neither."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Es un nombre de control o de estado que NVDA ya dice en su idioma."
+msgstr "It is the name of a control or state that NVDA already says in your language."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Está en {l}, un idioma que el filtro de idiomas no deja traducir."
+msgstr "It is in {l}, a language that the language filter does not let through."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Ese texto no se ha traducido."
+msgstr "That text was not translated."
+
+#: addon/globalPlugins/xeTranslate
+msgid "No se ha podido averiguar."
+msgstr "The reason could not be found."
+
+#: addon/globalPlugins/xeTranslate
+msgid "(elegida)"
+msgstr "(set)"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Procesador: {n}, {h} hilos ({e})"
+msgstr "Processor: {n}, {h} threads ({e})"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Memoria: {t} MB, libres {l} MB"
+msgstr "Memory: {t} MB, {l} MB free"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Sintetizador: {s}. Línea braille: {b}"
+msgstr "Synthesizer: {s}. Braille display: {b}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Idioma de NVDA: {l}"
+msgstr "NVDA language: {l}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Traducción simultánea: {e}"
+msgstr "Simultaneous translation: {e}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Detector preciso: {e}"
+msgstr "Precise detector: {e}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Modelos instalados: {n}"
+msgstr "Installed models: {n}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "{a} de aplicaciones, {s} de sitios web"
+msgstr "{a} for applications, {s} for websites"
+
+#: addon/globalPlugins/xeTranslate
+msgid "activada"
+msgstr "on"
+
+#: addon/globalPlugins/xeTranslate
+msgid "desactivada"
+msgstr "off"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Opciones distintas de las de fábrica: {n}"
+msgstr "Options different from the defaults: {n}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Último aviso: {a}"
+msgstr "Last warning: {a}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Avisos y errores en el registro de NVDA: {n}"
+msgstr "Warnings and errors in the NVDA log: {n}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Tiene menos letras que el mínimo elegido, que es {n}. Se cambia en las opciones, pestaña Detección y tiempos."
+msgstr "It has fewer letters than the chosen minimum, which is {n}. Change it in the options, Detection and timing tab."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Hay una parte en {l} que sí se traduce, con {m}."
+msgstr "A part in {l} is translated, with {m}."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Sí se traduce: de {o} a {d}, con {m}."
+msgstr "It is translated: from {o} to {d}, with {m}."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Ya está en {l}, el idioma de destino."
+msgstr "It is already in {l}, the target language."
+
+#: addon/globalPlugins/xeTranslate
+msgid "No se ha podido saber con seguridad en qué idioma está. Puede elegir un idioma de origen fijo, o uno que suponer, en las opciones, pestaña General."
+msgstr "Its language could not be determined with confidence. You can choose a fixed source language, or one to assume, in the options, General tab."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Está en {o}, y no hay ningún modelo instalado para traducirlo a {d}. Mayús+D en la capa de órdenes lo descarga, si existe."
+msgstr "It is in {o}, and no installed model translates it into {d}. Shift+D in the command layer downloads one, if it exists."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Solo tiene números, símbolos, direcciones o nombres que no se traducen."
+msgstr "It only has numbers, symbols, addresses or names that are not translated."
+
+#: addon/globalPlugins/xeTranslate
+msgid "El modelo no ha dado una traducción válida ({m})."
+msgstr "The model did not give a valid translation ({m})."
+
+#: addon/globalPlugins/xeTranslate
+msgid "En un párrafo largo, NVDA dice la primera frase en cuanto está traducida y sigue con las demás, en vez de esperar a tenerlas todas. No se aplica con el modo bilingüe ni con el filtro de idiomas. Aconsejado: activado."
+msgstr "In a long paragraph, NVDA says the first sentence as soon as it is translated and goes on with the others, instead of waiting for all of them. It does not apply with bilingual mode or the language filter. Recommended: on."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Al moverse con las flechas por una página, línea a línea o párrafo a párrafo, traduce la siguiente mientras NVDA dice la actual, para que no haya espera al llegar. Gasta algo más de procesador. Aconsejado: activado."
+msgstr "When you move through a page with the arrows, line by line or paragraph by paragraph, it translates the next one while NVDA says the current one, so there is no wait when you get there. It uses a little more processor. Recommended: on."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Frases de un te&xto a la vez (0 = según el equipo):"
+msgstr "Sentences of a te&xt at once (0 = depending on the computer):"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Un párrafo de varias frases se reparte entre varios núcleos del procesador y tarda bastante menos. 1 las traduce de una en una. Solo se nota con los modelos de Firefox y otros del motor Marian. Aconsejado: 0."
+msgstr "A paragraph with several sentences is shared among several processor cores and takes much less time. 1 translates them one by one. It only makes a difference with Firefox models and others of the Marian engine. Recommended: 0."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Permite que una aplicación o un sitio web concretos traduzcan siempre, nunca o según la configuración general, con idiomas propios."
+msgstr "Lets a specific application or website always translate, never translate or follow the general settings, with its own languages."
+
+#: addon/globalPlugins/xeTranslate
+msgid "&Traducción en esta aplicación o sitio:"
+msgstr "&Translation in this application or website:"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Aplicaciones y sitios web con un comportamiento propio. Elija uno para ver y cambiar su configuración. El de un sitio web tiene prioridad sobre el del navegador."
+msgstr "Applications and websites with their own behaviour. Choose one to see and change its settings. The one of a website has priority over the one of the browser."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Añade un sitio web por su dirección, por ejemplo «bbc.com». Vale también para sus subdominios. Se propone el de la página en la que estaba."
+msgstr "Adds a website by its address, for example “bbc.com”. It also applies to its subdomains. The one of the page you were on is suggested."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Quita el perfil elegido; volverá a usar la configuración general."
+msgstr "Removes the chosen profile; it will use the general settings again."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Per&files por aplicación y sitio web..."
+msgstr "Application and website pro&files..."
+
+#: addon/globalPlugins/xeTranslate
+msgid "XeTranslate: perfiles por aplicación y sitio web"
+msgstr "XeTranslate: application and website profiles"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Añadir sitio &web..."
+msgstr "Add &website..."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Dirección del sitio web, por ejemplo «bbc.com»:"
+msgstr "Website address, for example “bbc.com”:"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Añadir sitio web"
+msgstr "Add website"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Eso no es la dirección de un sitio web."
+msgstr "That is not a website address."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Empezar a &hablar con la primera frase de los textos largos"
+msgstr "Start &speaking with the first sentence of long texts"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Traducir por adelantado la línea sig&uiente en modo exploración"
+msgstr "Translate the ne&xt line in advance in browse mode"
+
+#: addon/globalPlugins/xeTranslate
+msgid "{sitio}, sitio web"
+msgstr "{sitio}, website"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Copia todo el texto, para pegarlo en un mensaje."
+msgstr "Copies the whole text, to paste it into a message."
+
+#: addon/globalPlugins/xeTranslate
+msgid "&Copiar al portapapeles"
+msgstr "&Copy to clipboard"

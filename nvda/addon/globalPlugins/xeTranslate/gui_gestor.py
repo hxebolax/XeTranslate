@@ -19,7 +19,7 @@ import gui
 import wx
 from gui import guiHelper
 from . import configuracion
-from .controles import COLUMNAS_GESTOR, ListaAccesible, columnasGestor, instalarAyuda, ponerAyuda
+from .controles import COLUMNAS_GESTOR, ListaAccesible, columnasGestor, decir, instalarAyuda, ponerAyuda
 from .idiomas import DETECTORES, nombreIdioma, tamanoLegible, tiempoLegible
 from .xetranslate import XeTranslateError
 
@@ -1087,13 +1087,17 @@ class GestorModelos(wx.Dialog):
 class DialogoTexto(wx.Dialog):
 	"""Texto largo en un campo de solo lectura navegable con el cursor."""
 
-	def __init__(self, parent, titulo: str, texto: str):
+	def __init__(self, parent, titulo: str, texto: str, copiar: bool = False):
 		super().__init__(parent, title=titulo, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
 		sh = guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
 		# Translators: Label of a read-only text field.
 		self.texto = sh.addLabeledControl(_("&Detalles:"), wx.TextCtrl, value=texto,
 			style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2, size=(640, 380))
 		botones = guiHelper.ButtonHelper(wx.HORIZONTAL)
+		if copiar:
+			self.copiar = botones.addButton(self, label=_("&Copiar al portapapeles"))
+			self.copiar.Bind(wx.EVT_BUTTON, self._copiar)
+			ponerAyuda(self.copiar, _("Copia todo el texto, para pegarlo en un mensaje."))
 		cerrar = botones.addButton(self, id=wx.ID_CLOSE, label=_("Ce&rrar"))
 		cerrar.Bind(wx.EVT_BUTTON, lambda e: self.EndModal(wx.ID_CLOSE))
 		sh.addDialogDismissButtons(botones, separated=True)
@@ -1108,4 +1112,8 @@ class DialogoTexto(wx.Dialog):
 		self.CentreOnScreen()
 		self.texto.SetFocus()
 		self.texto.SetInsertionPoint(0)
+
+	def _copiar(self, evt):
+		import api
+		decir(_("Copiado al portapapeles") if api.copyToClip(self.texto.GetValue()) else _("No se pudo copiar al portapapeles."))
 

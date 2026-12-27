@@ -160,6 +160,47 @@ class PruebasNVDA(unittest.TestCase):
 		finally:
 			conf["dosSentidos"] = False
 
+	def test_04b_consejo_dos_sentidos(self):
+		from globalPlugins.xeTranslate import ordenes
+		conf["segundoIdioma"] = "en"
+		conf["dosSentidos"] = False
+		plugin.consejoSentidos = False
+		texto = "Quiero cerrar la ventana y guardar el archivo."
+		ordenes.traducirPedido(plugin, texto, "prueba")
+		self._espera("ya está en")
+		# Solo una vez por sesión, salvo en el texto de un diálogo.
+		self.assertEqual(ordenes.avisoDosSentidos(plugin, "es"), "")
+		self.assertIn("Mayús+I", ordenes.avisoDosSentidos(plugin, "es", siempre=True))
+		# Un texto que sí se traduce no da el consejo.
+		plugin.consejoSentidos = False
+		A.DICHO.clear()
+		ordenes.traducirPedido(plugin, "I want to close the window and save the file.", "prueba")
+		self._espera("ventana")
+		self.assertFalse(plugin.consejoSentidos)
+
+	def test_04c_modelo_de_vuelta(self):
+		from unittest import mock
+		conf["segundoIdioma"] = "en"
+		self.assertEqual(plugin.comprobarSegundoIdioma(), "")
+		red, conf["red"] = conf["red"], True
+		pendiente = plugin.idiomaPendiente
+		modelo = {"id": "x", "provider": "firefox", "size": 25 << 20}
+		try:
+			with mock.patch.object(plugin.nucleo, "origenesConRuta", return_value=[]):
+				with mock.patch.object(plugin, "_planIdioma", return_value=[modelo]):
+					self.assertIn("Falta el modelo", plugin.comprobarSegundoIdioma())
+					self.assertEqual(plugin.idiomaPendiente, ("es", "en"))
+					capa("shift+i")
+					self._espera("Falta el modelo")
+				with mock.patch.object(plugin, "_planIdioma", return_value=[]):
+					self.assertIn("gestor de modelos", plugin.comprobarSegundoIdioma())
+			from globalPlugins.xeTranslate import configuracion
+			with mock.patch.object(configuracion, "segundoIdioma", return_value=""):
+				self.assertIn("Falta el segundo idioma", plugin.comprobarSegundoIdioma())
+		finally:
+			conf["dosSentidos"], conf["red"] = False, red
+			plugin.idiomaPendiente = pendiente
+
 	def test_05_recientes(self):
 		import api
 		copiado = []
@@ -384,6 +425,243 @@ class PruebasNVDA(unittest.TestCase):
 	def test_13_manual_de_la_capa(self):
 		capa("h")
 		bombear(limite=0.3)
+
+	# ---- versión 1.1.6
+	def _foco(self, **atributos):
+		"""Foco simulado: una página de un navegador, con el objeto real de NVDA para lo demás."""
+		import types
+		import api
+		import controlTypes
+		real = api.getFocusObject
+		objeto = real()
+
+		class Falso(types.SimpleNamespace):
+			def __getattr__(self, nombre):
+				return getattr(objeto, nombre)
+		falso = Falso(role=controlTypes.Role.DOCUMENT, states=set(), treeInterceptor=None,
+			appModule=types.SimpleNamespace(appName="chrome", getScript=lambda g: None))
+		falso.__dict__.update(atributos)
+		api.getFocusObject = lambda: falso
+		self.addCleanup(setattr, api, "getFocusObject", real)
+		return falso
+
+	def test_20_por_frases_con_nvda(self):
+		from speech.commands import CallbackCommand, LangChangeCommand, PitchCommand, _CancellableSpeechCommand
+		it = plugin.interceptor
+		parrafo = ("The file you are trying to open is already in use. Please restart the computer to finish installing updates. "
+			"Do not turn off the device while it is updating. The connection to the server was lost a moment ago.")
+		hechos = []
+		marca = CallbackCommand(lambda: hechos.append(1), name="prueba")
+		self.assertTrue(it._admiteFrases([PitchCommand(offset=5), parrafo, marca], parrafo, conf))
+		self.assertFalse(it._admiteFrases([_CancellableSpeechCommand(lambda: True), parrafo], parrafo, conf))
+		self._foco()
+		plugin._fijarActivo(True, anunciar=False)
+		bombear(limite=1)
+		plugin.nucleo.xt.cache_clear()
+		plugin.nucleo.xt.configure(sentence_threads=1)
+		try:
+			A.DICHO.clear()
+			speech.speak([PitchCommand(offset=5), parrafo, marca])
+			self.assertTrue(bombear(lambda: any(marca in s for s in A.DICHO), 20))
+			self.assertGreater(len(A.DICHO), 1)
+			for s in A.DICHO:
+				self.assertIsInstance(s[0], LangChangeCommand)
+				self.assertIsInstance(s[1], PitchCommand)
+			todo = "".join(x for s in A.DICHO for x in s if isinstance(x, str))
+			self.assertEqual(todo, plugin.nucleo.xt.translate(parrafo, "auto", "es", 6))
+		finally:
+			plugin.nucleo.xt.configure(sentence_threads=0)
+			plugin._fijarActivo(False, anunciar=False)
+
+	def test_21_adelanto_por_lineas(self):
+		import cursorManager
+		import scriptHandler
+		from NVDAObjects import NVDAObject, NVDAObjectTextInfo
+		lineas = ["Welcome to the public library.", "The library opens at nine in the morning.",
+			"Children must be accompanied by an adult.", "The end."]
+
+		class Info(NVDAObjectTextInfo):
+			"""Como BasicTextInfo de las pruebas de NVDA: la selección se guarda en el objeto."""
+
+			def _getSelectionOffsets(self):
+				return self.obj.seleccion
+
+			def _setSelectionOffsets(self, start, end):
+				self.obj.seleccion = (start, end)
+
+			def _getCaretOffset(self):
+				return self.obj.seleccion[0]
+
+			def _setCaretOffset(self, offset):
+				self.obj.seleccion = (offset, offset)
+
+		class Documento(cursorManager.CursorManager, NVDAObject):
+			processID = 0
+			windowThreadID = 0
+			basicText = "\n".join(lineas)
+			TextInfo = Info
+			seleccion = (0, 0)
+			passThrough = False
+			isAlive = True
+
+			def _isEqual(self, otro):
+				return self is otro
+		doc = Documento()
+		self._foco(treeInterceptor=doc)
+		plugin._fijarActivo(True, anunciar=False)
+		bombear(limite=1)
+		plugin.nucleo.xt.cache_clear()
+		gesto = KG.fromName("downArrow")
+		try:
+			A.DICHO.clear()
+			scriptHandler.executeScript(doc.script_moveByLine_forward, gesto)
+			estado = repr(getattr(doc, "_speakTextInfoState", None) and doc._speakTextInfoState.controlFieldStackCache)
+			self._espera("biblioteca")
+			self.assertTrue(bombear(lambda: any("Children" in k[-1] for k in self._claves()), 15), self._claves())
+			self.assertFalse(any("niños" in d.lower() for d in dicho()), dicho())  # adelantada, no dicha
+			self.assertEqual(repr(getattr(doc, "_speakTextInfoState", None) and doc._speakTextInfoState.controlFieldStackCache), estado)
+			A.DICHO.clear()
+			scriptHandler.executeScript(doc.script_moveByLine_forward, gesto)
+			self.assertTrue(any("niños" in d.lower() for d in dicho()), dicho())  # al momento, sin aplazar
+			# Hacia atrás también, y con la opción desmarcada nada.
+			conf["adelantar"] = False
+			plugin.interceptor.limpiarCache()
+			scriptHandler.executeScript(doc.script_moveByLine_back, gesto)
+			bombear(limite=1.0)
+			self.assertFalse(any("Welcome" in k[-1] for k in self._claves()))
+		finally:
+			conf["adelantar"] = True
+			plugin._fijarActivo(False, anunciar=False)
+
+	@staticmethod
+	def _claves():
+		return list(plugin.interceptor._cache._datos)
+
+	def test_22_perfiles_de_sitios(self):
+		import types
+		from globalPlugins.xeTranslate import configuracion as C
+		self.assertEqual(C.sitioDe("https://www.BBC.com:443/news?x=1"), "bbc.com")
+		for malo in ("", None, "file:///C:/a.html", "about:blank", "C:\\a.pdf", "http://["):
+			self.assertEqual(C.sitioDe(malo), "")
+		datos = {"web:bbc.com": 1, "web:news.bbc.com": 2, "chrome": 3}
+		self.assertEqual(C.claveSitio(datos, "a.news.bbc.com"), "web:news.bbc.com")
+		self.assertEqual(C.claveSitio(datos, "sport.bbc.com"), "web:bbc.com")
+		self.assertEqual(C.claveSitio(datos, "notbbc.com"), "")
+		self.assertEqual(C.claveSitio({"web:com": 1}, "bbc.com"), "")
+		pagina = types.SimpleNamespace(documentConstantIdentifier="https://news.bbc.com/world", passThrough=False)
+		foco = self._foco(treeInterceptor=pagina)
+		try:
+			capa("shift+p")
+			self._espera("news.bbc.com: siempre traducir")
+			self.assertTrue(plugin.posibleTraducir)
+			self.assertEqual(plugin.contextoActual().app, "chrome")
+			C.guardarPerfiles({"chrome": {"activo": False, "origen": "fr", "destino": ""},
+				"web:bbc.com": {"activo": True, "origen": "", "destino": "en"}})
+			plugin.alCambiarConfiguracion()
+			ctx = plugin.contextoActual()
+			self.assertEqual((ctx.origen, ctx.destino), ("fr", "en"))
+			A.DICHO.clear()
+			capa("e")
+			self._espera("perfil de bbc.com: siempre")
+			pagina.documentConstantIdentifier = "https://example.org/"
+			self.assertIsNone(plugin.contextoActual())
+			self.assertEqual(plugin.motivoSinContexto, "nunca")
+			C.guardarPerfiles({"web:example.org": {"activo": False, "origen": "", "destino": ""}})
+			plugin.alCambiarConfiguracion()
+			self.assertIsNone(plugin.contextoActual())
+			self.assertEqual(plugin.motivoSinContexto, "nuncaSitio")
+			foco.treeInterceptor = None
+			A.DICHO.clear()
+			capa("shift+p")
+			self._espera("No está en una página web")
+		finally:
+			C.guardarPerfiles({})
+			plugin.alCambiarConfiguracion()
+
+	def test_23_dialogo_de_perfiles(self):
+		from globalPlugins.xeTranslate import configuracion as C
+		from globalPlugins.xeTranslate.gui_ajustes import DialogoPerfiles
+		C.guardarPerfiles({"winword": {"activo": True, "origen": "", "destino": ""}})
+		d = DialogoPerfiles(None, plugin)
+		try:
+			d.anadirSitio("https://www.bbc.com/news")
+			d.anadirSitio("lemonde.fr")
+			self.assertEqual(list(d.lista.GetStrings()), ["winword", "bbc.com, sitio web", "lemonde.fr, sitio web"])
+			d.modo.SetSelection(2)
+			d._guardarActual()
+			self.assertIs(d.perfiles["web:lemonde.fr"]["activo"], False)
+			d._quitar(None)
+			self.assertEqual(set(d.perfiles), {"winword", "web:bbc.com"})
+		finally:
+			d.Destroy()
+			C.guardarPerfiles({})
+			plugin.alCambiarConfiguracion()
+
+	def test_24_por_que(self):
+		self._foco()
+		speech.speakMessage("The door is open.")
+		capa("shift+q")
+		self._espera("está desactivada")
+		plugin._fijarActivo(True, anunciar=False)
+		try:
+			for texto, esperado in (("The door is open.", "Sí se traduce"), ("Проверьте настройки перед запуском программы.", "no hay ningún modelo"),
+					("El archivo ya está guardado en el equipo.", "Ya está en español"), ("botón", "ya dice en su idioma")):
+				A.DICHO.clear()
+				speech.speakMessage(texto)
+				bombear(lambda: not plugin.interceptor._pendientes, 10)
+				capa("shift+q")
+				self._espera(esperado)
+		finally:
+			plugin._fijarActivo(False, anunciar=False)
+		# Lo pedido también se explica, aunque la simultánea esté desactivada.
+		from globalPlugins.xeTranslate import ordenes
+		ordenes.traducirPedido(plugin, "El archivo ya está guardado en el equipo.", "prueba")
+		bombear(limite=1.5)
+		A.DICHO.clear()
+		capa("shift+q")
+		self._espera("Ya está en español")
+
+	def test_25_informe(self):
+		from globalPlugins.xeTranslate import configuracion as C, diagnostico
+		C.guardarPerfiles({"web:secreto.example": {"activo": True, "origen": "", "destino": ""}})
+		conf["archivoCarpeta"] = "C:\\Users\\Persona\\Documentos"
+		try:
+			texto = diagnostico.informe(plugin)
+		finally:
+			C.guardarPerfiles({})
+			conf["archivoCarpeta"] = ""
+		print("\n" + texto)
+		for x in ("XeTranslate.dll: XeTranslate 1.", "NVDA: 20", "Windows: ", "firefox:en-es@", "0 de aplicaciones, 1 de sitios web"):
+			self.assertIn(x, texto)
+		for x in ("secreto", "Persona", os.path.expanduser("~"), A.CONFIG, ": ?"):
+			self.assertNotIn(x, texto)
+		registro = ["IO - speech.speech.speak (10:00:00.000) - MainThread (1):", "Speaking ['xetranslate texto privado']",
+			"ERROR - globalPlugins.xeTranslate.nucleo.iniciar (10:00:01.000) - MainThread (1):", "XeTranslate: fallo",
+			"INFO - otro (10:00:02.000)", "nada", "ERROR - otra.cosa (10:00:03.000)", "ajeno"]
+		errores = diagnostico.erroresRegistro(registro)
+		self.assertEqual(len(errores), 1)
+		self.assertIn("fallo", errores[0])
+		limpio = diagnostico._sinDatosPersonales("C:\\Users\\Persona\\x.txt https://a.b/c yo@correo.es")
+		for x in ("Persona", "a.b", "yo@"):
+			self.assertNotIn(x, limpio)
+
+	def test_26_ocr_dos_sentidos(self):
+		from globalPlugins.xeTranslate import funciones
+		conf["segundoIdioma"] = "en"
+		try:
+			conf["dosSentidos"] = True
+			funciones._traducirOcr(plugin, "Quiero cerrar la ventana y guardar el archivo.", "", "auto", "es")
+			self._espera("window")
+			A.DICHO.clear()
+			funciones._traducirOcr(plugin, "The window is closed.", "", "auto", "es")
+			self._espera("ventana")
+			conf["dosSentidos"] = False
+			plugin.consejoSentidos = False
+			A.DICHO.clear()
+			funciones._traducirOcr(plugin, "Quiero cerrar la ventana y guardar el archivo.", "", "auto", "es")
+			self._espera("Mayús+I")
+		finally:
+			conf["dosSentidos"] = False
 
 	def test_99_sin_errores(self):
 		with open(os.path.join(A.CONFIG, "prueba.log"), encoding="utf-8") as f:

@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: xeTranslate 1.1.4\n"
+"Project-Id-Version: xeTranslate 1.1.6\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 17:13+0100\n"
 "PO-Revision-Date: 2026-12-22 12:30+0100\n"
@@ -1683,10 +1683,6 @@ msgstr ""
 msgid "Perfiles y copias"
 msgstr "Profiller ve yedek"
 
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:411
-msgid "Per&files por aplicación..."
-msgstr "Uygulamaya göre &profiller..."
-
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:412
 msgid "Términos fi&jos (glosario)..."
 msgstr "Sabit &terimler (sözlükçe)..."
@@ -1717,14 +1713,6 @@ msgid ""
 "datos)"
 msgstr ""
 "Kaldırırken XeTranslate'in tüm i&zlerini sil (ayarlar, hareketler ve veriler)"
-
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:421
-msgid ""
-"Permite que una aplicación concreta traduzca siempre, nunca o según la "
-"configuración general, con idiomas propios."
-msgstr ""
-"Belirli bir uygulamanın kendi dilleriyle her zaman, hiçbir zaman veya genel "
-"yapılandırmaya göre çeviri yapmasını sağlar."
 
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:422
 msgid ""
@@ -1838,20 +1826,10 @@ msgstr "Yapılandırma içe aktarılamadı: {e}"
 msgid "Configuración importada: {n} opciones."
 msgstr "Yapılandırma içe aktarıldı: {n} seçenek."
 
-#. Translators: Title of the per-application profiles dialog.
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:541
-msgid "XeTranslate: perfiles por aplicación"
-msgstr "XeTranslate: uygulamaya göre profiller"
-
 #. Translators: Label of the profile list.
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:546
 msgid "Perfi&les:"
 msgstr "Pro&filler:"
-
-#. Translators: Translation mode of a profile.
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:548
-msgid "&Traducción en esta aplicación:"
-msgstr "Bu uygulamada &çeviri:"
 
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:549
 msgid "Según la configuración general"
@@ -1889,14 +1867,6 @@ msgstr "&Uygulama ekle..."
 msgid "&Quitar perfil"
 msgstr "Profili ka&ldır"
 
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:564
-msgid ""
-"Aplicaciones con un comportamiento propio. Elija una para ver y cambiar su "
-"configuración."
-msgstr ""
-"Kendine özgü davranışı olan uygulamalar. Yapılandırmasını görmek ve "
-"değiştirmek için birini seçin."
-
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:565
 msgid ""
 "«Según la configuración general» sigue el atajo de activar y desactivar; "
@@ -1929,14 +1899,6 @@ msgid ""
 "última aplicación usada."
 msgstr ""
 "NVDA modül adıyla bir uygulama ekler. Son kullanılan uygulama önerilir."
-
-#: addon/globalPlugins/xeTranslate/gui_ajustes.py:570
-msgid ""
-"Quita el perfil de la aplicación elegida; volverá a usar la configuración "
-"general."
-msgstr ""
-"Seçilen uygulamanın profilini kaldırır; uygulama yeniden genel "
-"yapılandırmayı kullanır."
 
 #: addon/globalPlugins/xeTranslate/gui_ajustes.py:616
 msgid ""
@@ -5694,6 +5656,20 @@ msgid ""
 "piden"
 msgstr "İstenen metinlerin iki yönlü çevirisini açar veya kapatır"
 
+#: addon/globalPlugins/xeTranslate/ordenes.py
+#, python-brace-format
+msgid "El texto ya está en {a}. Para que estos textos se traduzcan a {b}, active la traducción en los dos sentidos: Mayús+I en la capa de órdenes, o en las opciones de XeTranslate, pestaña General."
+msgstr "Metin zaten şu dilde: {a}. Bu tür metinlerin şu dile çevrilmesi için iki yönlü çeviriyi açın: {b}. Komut katmanında Shift+I tuşunu veya XeTranslate seçeneklerindeki Genel sekmesini kullanın."
+
+#: addon/globalPlugins/xeTranslate/__init__.py
+msgid "Falta el segundo idioma: elija en las opciones de XeTranslate, pestaña General, uno distinto del de destino."
+msgstr "İkinci dil eksik: XeTranslate seçeneklerindeki Genel sekmesinde hedef dilden farklı bir dil seçin."
+
+#: addon/globalPlugins/xeTranslate/__init__.py
+#, python-brace-format
+msgid "No hay ningún modelo instalado para traducir de {a} a {b}. Búsquelo en el gestor de modelos."
+msgstr "Şu çeviri için yüklü model yok: {a} - {b}. Model yöneticisinde arayın."
+
 #. Translators: Announced when two-way translation is turned off.
 #: addon/globalPlugins/xeTranslate/__init__.py:1309
 msgid "Traducción en los dos sentidos desactivada"
@@ -6033,69 +6009,54 @@ msgstr ""
 #. Translators: What's new in this version.
 #: buildVars.py:29
 msgid ""
+"Nuevo (1.1.6): los textos largos se empiezan a decir con la primera frase, y sus frases se traducen a la vez en varios núcleos.\n"
+"Nuevo (1.1.6): en modo exploración, la línea o el párrafo siguiente se traduce por adelantado.\n"
+"Nuevo (1.1.6): perfiles por sitio web, la orden «¿Por qué no se ha traducido?» y un informe para pedir ayuda sin datos personales.\n"
+"Nuevo (1.1.6): el texto reconocido con OCR también se traduce en los dos sentidos, y NVDA avisa si falta el modelo de vuelta.\n"
+"Corregido (1.1.6): un texto ya conocido podía decirse antes que otro anterior que aún se estaba traduciendo.\n"
 "Nuevo (1.1.5): detector de idioma preciso, que se descarga en el gestor de modelos: acierta mucho más con palabras sueltas y textos cortos.\n"
 "El gestor de modelos omite, y lo dice, los marcados que no admiten la acción: al quitar, los que no están instalados; al descargar, los que ya lo están, los que se están descargando y los no compatibles.\n"
 "Corregido (1.1.4): «Usar como preferido» funciona con los modelos multilingües y de grupo, que daban «Idioma desconocido»; pregunta para\n"
 "qué idiomas usarlos y manda siempre el último que se elige.\n"
-"Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y "
-"la palabra, línea o párrafo de revisión.\n"
-"Nuevo (1.1.3): traducción en los dos sentidos, idiomas favoritos y sustituir "
-"la selección por su traducción.\n"
-"Nuevo (1.1.3): traducción de los subtítulos de vídeos y de los subtítulos en "
-"directo de Windows, de lo que se copia al\n"
+"Nuevo (1.1.3): traducir lo último que dijo NVDA, el objeto del navegador y la palabra, línea o párrafo de revisión.\n"
+"Nuevo (1.1.3): traducción en los dos sentidos, idiomas favoritos y sustituir la selección por su traducción.\n"
+"Nuevo (1.1.3): traducción de los subtítulos de vídeos y de los subtítulos en directo de Windows, de lo que se copia al\n"
 "portapapeles y del texto nuevo de un objeto.\n"
-"Nuevo (1.1.3): traducciones que se pueden corregir, por aplicación, y "
-"compartir en paquetes.\n"
-"Nuevo (1.1.3): asistente de idiomas, aviso del idioma que falta y medida de "
-"la velocidad de los modelos.\n"
-"Nuevo (1.1.3): familias SMaLL-100 y Softcatalà, y los modelos «tiny» de OPUS-"
-"MT.\n"
-"Nuevo (1.1.3): traducción fija en la línea braille y repaso de las últimas "
-"traducciones con las cifras.\n"
-"Mejorado (1.1.3): la interfaz sale en inglés si no hay traducción al idioma "
-"de NVDA.\n"
+"Nuevo (1.1.3): traducciones que se pueden corregir, por aplicación, y compartir en paquetes.\n"
+"Nuevo (1.1.3): asistente de idiomas, aviso del idioma que falta y medida de la velocidad de los modelos.\n"
+"Nuevo (1.1.3): familias SMaLL-100 y Softcatalà, y los modelos «tiny» de OPUS-MT.\n"
+"Nuevo (1.1.3): traducción fija en la línea braille y repaso de las últimas traducciones con las cifras.\n"
+"Mejorado (1.1.3): la interfaz sale en inglés si no hay traducción al idioma de NVDA.\n"
 "Nuevo (1.1.2): interfaz y manual en turco, gracias a Umut KORKMAZ.\n"
-"Nuevo (1.1.2): con Windows bloqueado no se traduce ni se guarda nada (aporte "
-"de AAyoubelbakhti).\n"
-"Mejorado (1.1.2): con la voz de NVDA desactivada o en pitidos ya no se "
-"traduce para nada, y en el modo de voz\n"
-"«a petición» las órdenes que hablan dicen la traducción en vez de quedarse "
-"mudas.\n"
-"Corregido (1.1.2): al cambiar opciones que afectan al resultado (conservar "
-"el idioma destino, idiomas mezclados,\n"
-"umbral, filtro de idiomas o idioma supuesto) se borra también la memoria de "
-"traducciones guardada en disco.\n"
-"Corregido (1.1.1): en las listas de idiomas de las opciones ya no aparece un "
-"idioma «*» (venía de los modelos de grupo\n"
+"Nuevo (1.1.2): con Windows bloqueado no se traduce ni se guarda nada (aporte de AAyoubelbakhti).\n"
+"Mejorado (1.1.2): con la voz de NVDA desactivada o en pitidos ya no se traduce para nada, y en el modo de voz\n"
+"«a petición» las órdenes que hablan dicen la traducción en vez de quedarse mudas.\n"
+"Corregido (1.1.2): al cambiar opciones que afectan al resultado (conservar el idioma destino, idiomas mezclados,\n"
+"umbral, filtro de idiomas o idioma supuesto) se borra también la memoria de traducciones guardada en disco.\n"
+"Corregido (1.1.1): en las listas de idiomas de las opciones ya no aparece un idioma «*» (venía de los modelos de grupo\n"
 "de OPUS-MT al actualizar el catálogo).\n"
-"Corregido (1.1.1): el gestor muestra NLLB-200 y M2M-100 como variantes de "
-"los pares que traducen, y el núcleo informa de\n"
+"Corregido (1.1.1): el gestor muestra NLLB-200 y M2M-100 como variantes de los pares que traducen, y el núcleo informa de\n"
 "las familias HPLT, NLLB-200 y M2M-100.\n"
-"Nuevo: familias de modelos HPLT, NLLB-200 y M2M-100 y modelos de grupo de "
-"OPUS-MT; con NLLB-200 o M2M-100 se traduce\n"
+"Nuevo: familias de modelos HPLT, NLLB-200 y M2M-100 y modelos de grupo de OPUS-MT; con NLLB-200 o M2M-100 se traduce\n"
 "directamente entre cualquier par de sus idiomas, sin pasar por el inglés.\n"
 "Nuevo: opciones ordenadas en pestañas.\n"
-"Nuevo: modo bilingüe, alternativas, volver a traducir con más calidad y "
-"aviso sonoro de traducción dudosa.\n"
-"Nuevo: reconocimiento de texto (OCR) y traducción del objeto del navegador, "
-"la ventana o la pantalla, y modo juego.\n"
-"Nuevo: diccionarios sin conexión (FreeDict), traducción de la página "
-"completa e historial de traducciones.\n"
-"Nuevo: filtro de idiomas y opción de traducir solo los mensajes y "
-"notificaciones.\n"
-"Nuevo: traducción de PDF, imágenes y carpetas completas, con comparación del "
-"original y la traducción; en los .po se\n"
+"Nuevo: modo bilingüe, alternativas, volver a traducir con más calidad y aviso sonoro de traducción dudosa.\n"
+"Nuevo: reconocimiento de texto (OCR) y traducción del objeto del navegador, la ventana o la pantalla, y modo juego.\n"
+"Nuevo: diccionarios sin conexión (FreeDict), traducción de la página completa e historial de traducciones.\n"
+"Nuevo: filtro de idiomas y opción de traducir solo los mensajes y notificaciones.\n"
+"Nuevo: traducción de PDF, imágenes y carpetas completas, con comparación del original y la traducción; en los .po se\n"
 "respetan los marcadores, las letras de acceso y las formas plurales.\n"
-"Nuevo: memoria de traducciones por aplicación entre sesiones y descarga de "
-"la memoria de los modelos sin uso.\n"
-"Nuevo: términos del glosario que se respetan dentro de las frases, exportar "
-"e importar la configuración, y opción para\n"
+"Nuevo: memoria de traducciones por aplicación entre sesiones y descarga de la memoria de los modelos sin uso.\n"
+"Nuevo: términos del glosario que se respetan dentro de las frases, exportar e importar la configuración, y opción para\n"
 "borrar todo rastro del complemento al desinstalarlo.\n"
-"Mejorado: sonidos nuevos libres de derechos para cada momento; ahora también "
-"suena al salir de la capa de órdenes.\n"
-"Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los "
-"marcadores de programación al traducir."
+"Mejorado: sonidos nuevos libres de derechos para cada momento; ahora también suena al salir de la capa de órdenes.\n"
+"Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los marcadores de programación al traducir."
 msgstr ""
+"Yeni (1.1.6): uzun metinler ilk cümleyle söylenmeye başlar ve cümleleri birkaç çekirdekte aynı anda çevrilir.\n"
+"Yeni (1.1.6): tarama kipinde sonraki satır veya paragraf önceden çevrilir.\n"
+"Yeni (1.1.6): web sitesi profilleri, «Neden çevrilmedi?» komutu ve kişisel veri içermeyen yardım raporu.\n"
+"Yeni (1.1.6): OCR ile tanınan metin de iki yönde çevrilir ve geri dönüş modeli eksikse NVDA uyarır.\n"
+"Düzeltildi (1.1.6): zaten bilinen bir metin, hâlâ çevrilmekte olan önceki bir metinden önce söylenebiliyordu.\n"
 "Yeni (1.1.5): model yöneticisinden indirilen hassas dil algılayıcısı: tek sözcüklerde ve kısa metinlerde çok daha isabetli.\n"
 "Model yöneticisi, işlemin uygulanamadığı işaretli modelleri atlar ve bunu bildirir: kaldırırken kurulu olmayanları; indirirken zaten kurulu olanları, indirilmekte olanları ve uyumlu olmayanları.\n"
 "Düzeltildi (1.1.4): «Tercih edilen olarak kullan», «Bilinmeyen dil» hatası veren çok dilli modellerde ve grup modellerinde çalışır;\n"
@@ -6165,3 +6126,275 @@ msgstr "Bu model, başka doğrudan modeli olmayan dil çiftlerini zaten İngiliz
 #, python-brace-format
 msgid "{m}: {c}"
 msgstr "{m}: {c}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "In&forme para pedir ayuda..."
+msgstr "Yardım istemek için &rapor..."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Cambia el modo de traducción para el sitio web actual: general, siempre o nunca"
+msgstr "Geçerli web sitesinin çeviri kipini değiştirir: genel, her zaman veya hiçbir zaman"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Explica por qué no se ha traducido el último texto, o con qué modelo se ha traducido"
+msgstr "Son metnin neden çevrilmediğini veya hangi modelle çevrildiğini açıklar"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Muestra un informe para pedir ayuda, sin textos ni datos personales"
+msgstr "Yardım istemek için metin ve kişisel veri içermeyen bir rapor gösterir"
+
+#: addon/globalPlugins/xeTranslate
+msgid "No está en una página web."
+msgstr "Bir web sayfasında değilsiniz."
+
+#: addon/globalPlugins/xeTranslate
+msgid "explicar por qué no se ha traducido el último texto"
+msgstr "son metnin neden çevrilmediğini açıkla"
+
+#: addon/globalPlugins/xeTranslate
+msgid "modo para el sitio web actual"
+msgstr "geçerli web sitesi için kip"
+
+#: addon/globalPlugins/xeTranslate
+msgid "informe para pedir ayuda"
+msgstr "yardım istemek için rapor"
+
+#: addon/globalPlugins/xeTranslate
+msgid "No tiene nada que traducir."
+msgstr "Çevrilecek bir şey yok."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Informe de XeTranslate"
+msgstr "XeTranslate raporu"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Tiene una traducción corregida por usted, y es la que se usa."
+msgstr "Bu metnin sizin düzelttiğiniz bir çevirisi var ve o kullanılıyor."
+
+#: addon/globalPlugins/xeTranslate
+msgid "La traducción falló o tardó más del tiempo máximo, y se dijo el original."
+msgstr "Çeviri başarısız oldu veya en uzun süreyi aştı ve özgün metin söylendi."
+
+#: addon/globalPlugins/xeTranslate
+msgid "XeTranslate: informe para pedir ayuda"
+msgstr "XeTranslate: yardım istemek için rapor"
+
+#: addon/globalPlugins/xeTranslate
+msgid "La traducción simultánea está desactivada. Se activa con la letra T de la capa de órdenes."
+msgstr "Anlık çeviri kapalı. Komut katmanındaki T harfiyle açılır."
+
+#: addon/globalPlugins/xeTranslate
+msgid "El perfil de esta aplicación dice que no se traduzca nunca."
+msgstr "Bu uygulamanın profili hiçbir zaman çevrilmemesini söylüyor."
+
+#: addon/globalPlugins/xeTranslate
+msgid "El perfil de este sitio web dice que no se traduzca nunca."
+msgstr "Bu web sitesinin profili hiçbir zaman çevrilmemesini söylüyor."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Los menús y ventanas de NVDA no se traducen."
+msgstr "NVDA menüleri ve pencereleri çevrilmez."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Era un campo protegido, como una contraseña: nunca se lee ni se traduce."
+msgstr "Parola gibi korumalı bir alandı: hiçbir zaman okunmaz ve çevrilmez."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Era lectura continua, y la opción «Traducir la lectura continua» está desmarcada."
+msgstr "Sürekli okumaydı ve «Sürekli okumayı çevir» seçeneği işaretli değil."
+
+#: addon/globalPlugins/xeTranslate
+msgid "La pantalla estaba bloqueada."
+msgstr "Ekran kilitliydi."
+
+#: addon/globalPlugins/xeTranslate
+msgid "La voz de NVDA está desactivada y no se ha pedido la traducción en braille."
+msgstr "NVDA konuşması kapalı ve çevirinin braille ekranında gösterilmesi etkin değil."
+
+#: addon/globalPlugins/xeTranslate
+msgid "La opción «Traducir solo los mensajes y notificaciones» está marcada, y ese texto no lo era."
+msgstr "«Yalnızca iletileri ve bildirimleri çevir» seçeneği işaretli ve bu metin bunlardan biri değildi."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Es un nombre de control o de estado que NVDA ya dice en su idioma."
+msgstr "NVDA’nın zaten kendi dilinizde söylediği bir denetim veya durum adı."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Está en {l}, un idioma que el filtro de idiomas no deja traducir."
+msgstr "Dili {l}; dil filtresi bu dilin çevrilmesine izin vermiyor."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Ese texto no se ha traducido."
+msgstr "Bu metin çevrilmedi."
+
+#: addon/globalPlugins/xeTranslate
+msgid "No se ha podido averiguar."
+msgstr "Nedeni bulunamadı."
+
+#: addon/globalPlugins/xeTranslate
+msgid "(elegida)"
+msgstr "(seçildi)"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Procesador: {n}, {h} hilos ({e})"
+msgstr "İşlemci: {n}, {h} iş parçacığı ({e})"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Memoria: {t} MB, libres {l} MB"
+msgstr "Bellek: {t} MB, boş {l} MB"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Sintetizador: {s}. Línea braille: {b}"
+msgstr "Sentezleyici: {s}. Braille ekranı: {b}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Idioma de NVDA: {l}"
+msgstr "NVDA dili: {l}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Traducción simultánea: {e}"
+msgstr "Anlık çeviri: {e}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Detector preciso: {e}"
+msgstr "Hassas algılayıcı: {e}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Modelos instalados: {n}"
+msgstr "Yüklü modeller: {n}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "{a} de aplicaciones, {s} de sitios web"
+msgstr "uygulamalar için {a}, web siteleri için {s}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "activada"
+msgstr "açık"
+
+#: addon/globalPlugins/xeTranslate
+msgid "desactivada"
+msgstr "kapalı"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Opciones distintas de las de fábrica: {n}"
+msgstr "Varsayılandan farklı seçenekler: {n}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Último aviso: {a}"
+msgstr "Son uyarı: {a}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Avisos y errores en el registro de NVDA: {n}"
+msgstr "NVDA günlüğündeki uyarılar ve hatalar: {n}"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Tiene menos letras que el mínimo elegido, que es {n}. Se cambia en las opciones, pestaña Detección y tiempos."
+msgstr "Seçilen en az harf sayısından ({n}) daha az harfi var. Seçeneklerde, Algılama ve süreler sekmesinden değiştirilir."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Hay una parte en {l} que sí se traduce, con {m}."
+msgstr "{l} dilindeki bir bölüm {m} ile çevriliyor."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Sí se traduce: de {o} a {d}, con {m}."
+msgstr "Çevriliyor: {o} dilinden {d} diline, {m} ile."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Ya está en {l}, el idioma de destino."
+msgstr "Zaten hedef dilde: {l}."
+
+#: addon/globalPlugins/xeTranslate
+msgid "No se ha podido saber con seguridad en qué idioma está. Puede elegir un idioma de origen fijo, o uno que suponer, en las opciones, pestaña General."
+msgstr "Dili güvenle belirlenemedi. Seçeneklerde, Genel sekmesinden sabit bir kaynak dil veya varsayılacak bir dil seçebilirsiniz."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Está en {o}, y no hay ningún modelo instalado para traducirlo a {d}. Mayús+D en la capa de órdenes lo descarga, si existe."
+msgstr "Dili {o} ve onu {d} diline çevirecek yüklü bir model yok. Varsa komut katmanında Shift+D ile indirilir."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Solo tiene números, símbolos, direcciones o nombres que no se traducen."
+msgstr "Yalnızca çevrilmeyen sayılar, simgeler, adresler veya adlar içeriyor."
+
+#: addon/globalPlugins/xeTranslate
+msgid "El modelo no ha dado una traducción válida ({m})."
+msgstr "Model geçerli bir çeviri vermedi ({m})."
+
+#: addon/globalPlugins/xeTranslate
+msgid "En un párrafo largo, NVDA dice la primera frase en cuanto está traducida y sigue con las demás, en vez de esperar a tenerlas todas. No se aplica con el modo bilingüe ni con el filtro de idiomas. Aconsejado: activado."
+msgstr "Uzun bir paragrafta NVDA hepsini beklemek yerine ilk cümleyi çevrilir çevrilmez söyler ve diğerleriyle sürdürür. İki dilli kipte ve dil filtresiyle uygulanmaz. Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Al moverse con las flechas por una página, línea a línea o párrafo a párrafo, traduce la siguiente mientras NVDA dice la actual, para que no haya espera al llegar. Gasta algo más de procesador. Aconsejado: activado."
+msgstr "Bir sayfada oklarla satır satır veya paragraf paragraf ilerlerken, NVDA geçerli olanı söylerken bir sonrakini çevirir; böylece oraya gelince beklenmez. Biraz daha fazla işlemci kullanır. Önerilen: açık."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Frases de un te&xto a la vez (0 = según el equipo):"
+msgstr "Bir metinden aynı anda çevrilen &cümleler (0 = bilgisayara göre):"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Un párrafo de varias frases se reparte entre varios núcleos del procesador y tarda bastante menos. 1 las traduce de una en una. Solo se nota con los modelos de Firefox y otros del motor Marian. Aconsejado: 0."
+msgstr "Birkaç cümlelik bir paragraf birkaç işlemci çekirdeğine dağıtılır ve çok daha kısa sürer. 1, cümleleri tek tek çevirir. Yalnızca Firefox modellerinde ve Marian motorunun diğer modellerinde fark eder. Önerilen: 0."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Permite que una aplicación o un sitio web concretos traduzcan siempre, nunca o según la configuración general, con idiomas propios."
+msgstr "Belirli bir uygulamanın veya web sitesinin kendi dilleriyle her zaman, hiçbir zaman veya genel yapılandırmaya göre çevrilmesini sağlar."
+
+#: addon/globalPlugins/xeTranslate
+msgid "&Traducción en esta aplicación o sitio:"
+msgstr "Bu uygulamada veya sitede &çeviri:"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Aplicaciones y sitios web con un comportamiento propio. Elija uno para ver y cambiar su configuración. El de un sitio web tiene prioridad sobre el del navegador."
+msgstr "Kendine özgü davranışı olan uygulamalar ve web siteleri. Yapılandırmasını görmek ve değiştirmek için birini seçin. Web sitesininki tarayıcınınkinden önceliklidir."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Añade un sitio web por su dirección, por ejemplo «bbc.com». Vale también para sus subdominios. Se propone el de la página en la que estaba."
+msgstr "Adresiyle bir web sitesi ekler, örneğin «bbc.com». Alt alan adları için de geçerlidir. Bulunduğunuz sayfanınki önerilir."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Quita el perfil elegido; volverá a usar la configuración general."
+msgstr "Seçilen profili kaldırır; yeniden genel yapılandırma kullanılır."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Per&files por aplicación y sitio web..."
+msgstr "Uygulama ve web sitesi &profilleri..."
+
+#: addon/globalPlugins/xeTranslate
+msgid "XeTranslate: perfiles por aplicación y sitio web"
+msgstr "XeTranslate: uygulama ve web sitesi profilleri"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Añadir sitio &web..."
+msgstr "&Web sitesi ekle..."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Dirección del sitio web, por ejemplo «bbc.com»:"
+msgstr "Web sitesinin adresi, örneğin «bbc.com»:"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Añadir sitio web"
+msgstr "Web sitesi ekle"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Eso no es la dirección de un sitio web."
+msgstr "Bu bir web sitesi adresi değil."
+
+#: addon/globalPlugins/xeTranslate
+msgid "Empezar a &hablar con la primera frase de los textos largos"
+msgstr "Uzun &metinlerde ilk cümleyle konuşmaya başla"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Traducir por adelantado la línea sig&uiente en modo exploración"
+msgstr "Tarama kipinde sonraki satırı önceden çe&vir"
+
+#: addon/globalPlugins/xeTranslate
+msgid "{sitio}, sitio web"
+msgstr "{sitio}, web sitesi"
+
+#: addon/globalPlugins/xeTranslate
+msgid "Copia todo el texto, para pegarlo en un mensaje."
+msgstr "Bir iletiye yapıştırmak için metnin tamamını kopyalar."
+
+#: addon/globalPlugins/xeTranslate
+msgid "&Copiar al portapapeles"
+msgstr "Panoya &kopyala"

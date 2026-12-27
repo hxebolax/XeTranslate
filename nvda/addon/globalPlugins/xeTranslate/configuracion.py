@@ -99,6 +99,10 @@ ESPECIFICACION = {
 	"subtitulosIntervalo": "integer(default=400, min=150, max=3000)",
 	"subtitulosEspera": "integer(default=900, min=0, max=5000)",
 	"subtitulosPropios": "boolean(default=False)",
+	# Novedades de la versión 1.1.6
+	"hablarPorFrases": "boolean(default=True)",
+	"adelantar": "boolean(default=True)",
+	"hilosFrases": "integer(default=0, min=0, max=8)",
 }
 
 # Puntuación (media del logaritmo de la probabilidad por token) por debajo de la cual una
@@ -241,6 +245,39 @@ def guardarPerfiles(datos: dict) -> None:
 	conf()["perfiles"] = json.dumps(datos, ensure_ascii=False)
 
 
+# Los perfiles de sitios web se guardan con los de las aplicaciones, con este prefijo: ningún módulo de NVDA se llama así.
+PREFIJO_SITIO = "web:"
+
+
+def esSitio(clave: str) -> bool:
+	return clave.startswith(PREFIJO_SITIO)
+
+
+def sitioDe(direccion) -> str:
+	"""Dominio de una dirección web («https://www.bbc.com/news» → «bbc.com»), o vacío si no es de la web."""
+	from urllib.parse import urlsplit
+	try:
+		partes = urlsplit(direccion.strip())
+		if partes.scheme.lower() not in ("http", "https"):
+			return ""
+		return (partes.hostname or "").rstrip(".").removeprefix("www.")
+	except (AttributeError, ValueError):
+		return ""
+
+
+def claveSitio(datos: dict, sitio: str) -> str:
+	"""Clave del perfil que vale para un sitio: el suyo o el del dominio al que pertenece («news.bbc.com» usa el de
+	«bbc.com»). Vacía si no hay ninguno."""
+	partes = sitio.split(".") if sitio else []
+	for i in range(len(partes)):
+		if i and i == len(partes) - 1:
+			break  # «com» no es un sitio
+		clave = PREFIJO_SITIO + ".".join(partes[i:])
+		if clave in datos:
+			return clave
+	return ""
+
+
 def preferidos() -> dict:
 	"""Modelo preferido por par: {"en>es": "opusmt:eng-spa/..."}."""
 	try:
@@ -269,6 +306,7 @@ def configNucleo() -> dict:
 		"network_enabled": bool(c["red"]),
 		"workers": int(c["trabajadores"]),
 		"inter_threads": int(c["hilosModelo"]),
+		"sentence_threads": int(c["hilosFrases"]),
 		"max_loaded_models": int(c["maxModelos"]),
 		"beam_size": int(c["haz"]),
 		"cache_entries": int(c["cache"]),

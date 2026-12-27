@@ -92,8 +92,21 @@ Las listas de frases y palabras son las que publica el autor de ELD; la interfaz
 La ventaja de partida del gallego sí se eligió mirando estos textos, de modo que su cifra es algo optimista.
 Punto débil: el gallego muy corto se sigue confundiendo con el español y el portugués (en textos de hasta 60 caracteres, ninguno de los probados pasa del 41 %).
 
+## Párrafos: frases a la vez y voz por frases (1.1.6)
+
+Párrafo de diez frases (510 caracteres), Firefox en→es, sin caché, i9-12900K con otras tareas en marcha; mediana de 8 medidas:
+
+| Frases a la vez (`sentence_threads`) | Primera frase lista | Párrafo entero |
+|---|---|---|
+| 1 (como la 1.1.5) | 53 ms | 436 ms |
+| 2 | 62 ms | 308 ms |
+| 4 (automático en este equipo) | 58 ms | 181 ms |
+| 6 | 66 ms | 130 ms |
+
+Hasta la 1.1.5 el silencio era el del párrafo entero; con la voz por frases es el de la primera. Un texto de una sola frase tarda lo mismo que antes. Las traducciones y sus puntuaciones son idénticas con cualquier número de hilos (`tests/python/test_v116_dll.py`).
+
 ## Notas
 
 * Las medidas son de traducción hasta el texto devuelto; no incluyen el tiempo del sintetizador (no se midió el inicio acústico).
-* Cuello de botella de las frases largas: decodificación secuencial en un solo hilo por réplica (sin OpenMP). Mejoras posibles: haz 1 (ya por defecto), modelos más pequeños o una compilación con un *threadpool* propio para oneDNN.
+* Cuello de botella de las frases largas: decodificación secuencial en un solo hilo por frase (sin OpenMP); desde la 1.1.6 un texto de varias frases sí se reparte entre hilos. Mejoras posibles: haz 1 (ya por defecto), modelos más pequeños o una compilación con un *threadpool* propio para oneDNN.
 * El reposo no consume CPU: los hilos esperan en variables de condición y el temporizador del complemento solo corre con traducciones pendientes.

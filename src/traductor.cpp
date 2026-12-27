@@ -450,10 +450,22 @@ std::string Instancia::corregir_salida(const std::string& o, const std::string& 
 
 // ================================================================ traducción
 
+/// Frases a la vez cuando no se elige: deja libre la mayor parte del procesador para el lector y el sintetizador.
+static size_t hilos_frases_auto() {
+	static const size_t n = [] {
+		const size_t logicos = std::thread::hardware_concurrency();
+		return logicos < 4 ? size_t{1} : std::clamp<size_t>(logicos / 4, 2, 4);
+	}();
+	return n;
+}
+
 std::vector<std::string> Instancia::ejecutar_ruta(const Ruta& r, const std::vector<std::string>& frases, const Config& c,
-	const Cancelacion* cancel, std::vector<float>* puntuaciones) {
+	const Cancelacion* cancel, std::vector<float>* puntuaciones, bool fondo,
+	const std::function<void(size_t, const std::string&)>& al_terminar) {
 	std::vector<std::string> actual = frases;
 	OpcionesDecodificacion op;
+	op.hilos_frases = c.hilos_frases ? c.hilos_frases : hilos_frases_auto();
+	op.fondo = fondo;
 	op.haz = c.haz;
 	op.max_longitud = c.max_longitud;
 	if (puntuaciones) {
@@ -462,6 +474,9 @@ std::vector<std::string> Instancia::ejecutar_ruta(const Ruta& r, const std::vect
 	for (const auto& etapa : r.etapas) {
 		comprobar_cancelacion(cancel);
 		auto modelo = modelos_.obtener(etapa);
+		if (&etapa == &r.etapas.back()) {
+			op.al_terminar = al_terminar;  // con pivote, solo vale lo que sale de la última etapa
+		}
 		op.origen = etapa.origen;  // idiomas concretos de la etapa (los multilingües los necesitan)
 		op.destino = etapa.destino;
 		std::vector<float> p;
@@ -477,7 +492,7 @@ std::vector<std::string> Instancia::ejecutar_ruta(const Ruta& r, const std::vect
 }
 
 std::string Instancia::traducir_trozos(const Ruta& r, const std::string& original,
-	const std::vector<std::tuple<size_t, size_t, std::string>>& marcas0, const Config& c, const Cancelacion* cancel) {
+	const std::vector<std::tuple<size_t, size_t, std::string>>& marcas0, const Config& c, const Cancelacion* cancel, bool fondo) {
 	auto marcas = marcas0;
 	std::sort(marcas.begin(), marcas.end());
 	std::vector<std::string> trozos;
@@ -509,7 +524,7 @@ std::string Instancia::traducir_trozos(const Ruta& r, const std::string& origina
 			}
 		}
 	}
-	const auto r2 = a_traducir.empty() ? std::vector<std::string>{} : ejecutar_ruta(r, a_traducir, c, cancel);
+	const auto r2 = a_traducir.empty() ? std::vector<std::string>{} : ejecutar_ruta(r, a_traducir, c, cancel, nullptr, fondo);
 	std::string salida;
 	size_t w = 0;
 	for (size_t z = 0; z < trozos.size(); ++z) {
@@ -587,7 +602,8 @@ std::vector<std::tuple<size_t, size_t, std::string>> Instancia::buscar_terminos(
 }
 
 std::string Instancia::traducir_uno(const std::string& texto0, const std::string& origen, const std::string& destino0,
-	uint32_t banderas, const Cancelacion* cancel, const std::string& modelo_fijo, nlohmann::json& info) {
+	uint32_t banderas, const Cancelacion* cancel, const std::string& modelo_fijo, nlohmann::json& info, bool fondo,
+	Parcial* parcial) {
 	const Config c = cfg();
 	const std::string texto = sanear_utf8(texto0);
 	info = nlohmann::json::object();
@@ -849,6 +865,47 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 		grupo.second.push_back({i, entrada, mayus, idioma, std::move(senales), std::move(marcas_limpias)});
 	}
 
+	// De la salida del modelo al texto que se entrega. ok = false si se perdió alguna señal.
+	auto acabar = [&](const Pendiente& p, const std::string& bruta, bool& ok) {
+		ok = true;
+		std::string out = p.senales.empty() || bruta.empty() ? bruta : desenmascarar(bruta, p.senales, ok);
+		if (!ok || out.empty()) {
+			return std::string();
+		}
+		if (p.mayus) {
+			out = a_mayusculas(out);
+		}
+		return corregir_salida(p.idioma, destino, out);
+	};
+
+	// Resultado parcial: se publica el principio del texto, hasta el primer tramo que aún falta.
+	std::vector<std::string> avance;
+	std::vector<char> listo;
+	size_t frontera = 0;
+	auto publicar = [&](size_t tramo, const std::string& texto_tramo) {
+		std::lock_guard<std::mutex> l(parcial->m);
+		avance[tramo] = texto_tramo;
+		listo[tramo] = 1;
+		while (frontera < listo.size() && listo[frontera]) {
+			parcial->textos.back() += avance[frontera++];
+		}
+	};
+	if (parcial) {
+		avance.resize(tramos.size());
+		listo.assign(tramos.size(), 0);
+		std::set<size_t> faltan;
+		for (const auto& [clave_ruta, grupo] : por_ruta) {
+			for (const auto& p : grupo.second) {
+				faltan.insert(p.tramo);
+			}
+		}
+		for (size_t i = 0; i < tramos.size(); ++i) {
+			if (!faltan.count(i)) {
+				publicar(i, salida[i]);
+			}
+		}
+	}
+
 	// Inferencia agrupada por ruta (un lote por modelo).
 	for (auto& [clave_ruta, grupo] : por_ruta) {
 		comprobar_cancelacion(cancel);
@@ -859,7 +916,17 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 		std::vector<std::string> res;
 		std::vector<float> puntos;
 		try {
-			res = ejecutar_ruta(grupo.first, entradas, c, cancel, &puntos);
+			std::function<void(size_t, const std::string&)> aviso;
+			if (parcial) {
+				aviso = [&, g = &grupo](size_t k, const std::string& bruta) {
+					bool ok = true;
+					const std::string out = acabar(g->second[k], bruta, ok);
+					if (!out.empty()) {
+						publicar(g->second[k].tramo, out);
+					}
+				};
+			}
+			res = ejecutar_ruta(grupo.first, entradas, c, cancel, &puntos, fondo, aviso);
 		} catch (const Error& e) {
 			if (e.codigo() == XT_E_CANCELLED) {
 				throw;
@@ -876,15 +943,16 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 		for (size_t k = 0; k < grupo.second.size(); ++k) {
 			const auto& p = grupo.second[k];
 			const std::string bruta = k < res.size() ? res[k] : "";
-			std::string out = bruta;
 			bool ok = true;
-			if (!p.senales.empty() && !bruta.empty()) {
-				out = desenmascarar(bruta, p.senales, ok);
-			}
+			std::string out = acabar(p, bruta, ok);
 			if (!ok) {
 				// El modelo perdió o repitió alguna señal: se traducen los trozos entre las marcas.
 				try {
-					out = traducir_trozos(grupo.first, tramos[p.tramo].texto, p.marcas, c, cancel);
+					out = traducir_trozos(grupo.first, tramos[p.tramo].texto, p.marcas, c, cancel, fondo);
+					if (p.mayus) {
+						out = a_mayusculas(out);
+					}
+					out = corregir_salida(p.idioma, destino, out);
 					detalle[p.tramo]["markers_retry"] = true;
 				} catch (const Error& e) {
 					if (e.codigo() == XT_E_CANCELLED) {
@@ -905,10 +973,6 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 				n_conservados_++;
 				continue;
 			}
-			if (p.mayus) {
-				out = a_mayusculas(out);
-			}
-			out = corregir_salida(p.idioma, destino, out);
 			salida[p.tramo] = out;
 			detalle[p.tramo]["status"] = "ok";
 			if (!(banderas & XT_TF_NO_CACHE) && ok) {
@@ -943,7 +1007,7 @@ std::string Instancia::traducir_uno(const std::string& texto0, const std::string
 }
 
 nlohmann::json Instancia::traducir(const std::vector<std::string>& textos, const std::string& origen, const std::string& destino,
-	uint32_t banderas, const Cancelacion* c, const std::string& modelo_fijo) {
+	uint32_t banderas, const Cancelacion* c, const std::string& modelo_fijo, bool fondo, Parcial* parcial) {
 	if (apagando_) {
 		throw Error(XT_E_SHUTDOWN, "La instancia se está cerrando.");
 	}
@@ -954,7 +1018,16 @@ nlohmann::json Instancia::traducir(const std::vector<std::string>& textos, const
 	for (const auto& t : textos) {
 		nlohmann::json info;
 		const double ti = reloj_ms();
-		std::string out = traducir_uno(t, origen, destino, banderas, c, modelo_fijo, info);
+		if (parcial) {
+			std::lock_guard<std::mutex> l(parcial->m);
+			parcial->textos.emplace_back();
+		}
+		std::string out = traducir_uno(t, origen, destino, banderas, c, modelo_fijo, info, fondo, parcial);
+		if (parcial) {
+			std::lock_guard<std::mutex> l(parcial->m);
+			parcial->textos.back() = out;
+			parcial->completos++;
+		}
 		info["text"] = out;
 		info["ms"] = std::round((reloj_ms() - ti) * 100.0) / 100.0;
 		r["items"].push_back(std::move(info));
@@ -1147,7 +1220,8 @@ void Instancia::bucle_trabajos() {
 			std::string res;
 			int fin = XT_JOB_DONE;
 			try {
-				nlohmann::json j = traducir(t->textos, t->origen, t->destino, t->banderas, &t->cancelacion, t->modelo_fijo);
+				nlohmann::json j = traducir(t->textos, t->origen, t->destino, t->banderas, &t->cancelacion, t->modelo_fijo,
+					t->prioridad == XT_PRIO_LOW, (t->banderas & XT_TF_PARTIAL) ? &t->parcial : nullptr);
 				j["queue_ms"] = std::round((t->t_inicio - t->t_creado) * 100.0) / 100.0;
 				j["job"] = t->id;
 				j["group"] = t->grupo;
@@ -1231,6 +1305,25 @@ std::string Instancia::resultado_trabajo(int64_t id) {
 		return nlohmann::json({{"schema", 1}, {"job", id}, {"error_code", XT_E_CANCELLED}, {"error", "Cancelado."}}).dump();
 	}
 	return t->resultado;
+}
+
+std::string Instancia::resultado_parcial(int64_t id) {
+	std::shared_ptr<Trabajo> t;
+	{
+		std::lock_guard<std::mutex> l(trab_m_);
+		auto it = trabajos_.find(id);
+		if (it == trabajos_.end()) {
+			throw Error(XT_E_NOT_FOUND, "Trabajo desconocido o ya liberado.");
+		}
+		t = it->second;
+	}
+	nlohmann::json j;
+	j["schema"] = 1;
+	j["job"] = id;
+	std::lock_guard<std::mutex> l(t->parcial.m);
+	j["complete"] = t->parcial.completos;
+	j["texts"] = t->parcial.textos;
+	return j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
 void Instancia::cancelar(int64_t id) {

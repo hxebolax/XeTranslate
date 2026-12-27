@@ -52,12 +52,25 @@ class Spri(enum.IntEnum):
 	NOW = 2
 
 
-class CharacterModeCommand:
+class SynthParamCommand:
+	pass
+
+
+class BaseCallbackCommand:
+	pass
+
+
+class PitchCommand(SynthParamCommand):
+	def __init__(self, offset=0):
+		self.offset = offset
+
+
+class CharacterModeCommand(SynthParamCommand):
 	def __init__(self, state):
 		self.state = state
 
 
-class LangChangeCommand:
+class LangChangeCommand(SynthParamCommand):
 	def __init__(self, lang):
 		self.lang = lang
 
@@ -65,7 +78,7 @@ class LangChangeCommand:
 		return f"LangChangeCommand({self.lang!r})"
 
 
-class CallbackCommand:
+class CallbackCommand(BaseCallbackCommand):
 	def __init__(self, nombre):
 		self.nombre = nombre
 
@@ -138,7 +151,8 @@ def _instalarSimulacion(datos):
 	sp = mod("speech", speak=speak, speech=speech_speech, filter_speechSequence=filtro)
 	sys.modules["speech.speech"] = speech_speech
 	mod("speech.extensions", filter_speechSequence=filtro, pre_speechCanceled=cancelado)
-	mod("speech.commands", CharacterModeCommand=CharacterModeCommand, LangChangeCommand=LangChangeCommand)
+	sp.commands = mod("speech.commands", CharacterModeCommand=CharacterModeCommand, LangChangeCommand=LangChangeCommand,
+		SynthParamCommand=SynthParamCommand, BaseCallbackCommand=BaseCallbackCommand, PitchCommand=PitchCommand)
 	mod("speech.priorities", Spri=Spri)
 	sp.extensions = sys.modules["speech.extensions"]
 
@@ -216,6 +230,12 @@ def tearDownModule():
 	shutil.rmtree(TMP, ignore_errors=True)
 
 
+FRASES = ["The file you are trying to open is already in use.", "Please restart the computer to finish installing updates.",
+	"Do not turn off the device while it is updating.", "The connection to the server was lost a moment ago.",
+	"This message will be deleted automatically in ten days.", "The battery level is low, please connect the charger."]
+PARRAFO = " ".join(FRASES)
+
+
 class PruebasInterceptor(unittest.TestCase):
 	def setUp(self):
 		PRONUNCIADO.clear()
@@ -247,6 +267,172 @@ class PruebasInterceptor(unittest.TestCase):
 		self.assertIsInstance(secuencia[0], LangChangeCommand)
 		self.assertEqual(secuencia[0].lang, "es")
 		self.assertIn("archivo", self._textos()[0].lower())
+
+	# ---- versión 1.1.6: voz por frases, turno y adelanto
+	def _entero(self, secuencia):
+		"""Lo que se dice sin repartir por frases, como referencia."""
+		conf["hablarPorFrases"] = False
+		try:
+			speak(list(secuencia))
+			self._esperar()
+		finally:
+			conf["hablarPorFrases"] = True
+		r = list(PRONUNCIADO)
+		PRONUNCIADO.clear()
+		self.it.limpiarCache()
+		nucleo.xt.cache_clear()
+		return r
+
+	def test_por_frases_dice_lo_mismo(self):
+		fin, cambio = CallbackCommand("fin"), CallbackCommand("mitad")
+		secuencia = [PitchCommand(10), "Settings", cambio, PARRAFO, PitchCommand(), PARRAFO + " Goodbye my friend.", fin]
+		entero = self._entero(secuencia)
+		self.assertEqual(len(entero), 1)
+		nucleo.xt.configure(sentence_threads=1)
+		interceptor_mod.LETRAS_POR_SEGUNDO, antes = 1e6, interceptor_mod.LETRAS_POR_SEGUNDO
+		try:
+			speak(list(secuencia))
+			self._esperar()
+		finally:
+			interceptor_mod.LETRAS_POR_SEGUNDO = antes
+			nucleo.xt.configure(sentence_threads=0)
+		self.assertGreater(len(PRONUNCIADO), 2)
+		unir = lambda partes: "|".join("".join(x for x in s if isinstance(x, str)) for s in partes)
+		self.assertEqual(unir([s for s, _p, _n in PRONUNCIADO]).replace("|", ""), unir([entero[0][0]]))
+		# Cada marca, una sola vez y en su sitio; el tono en vigor se repite en cada trozo.
+		todos = [x for s, _p, _n in PRONUNCIADO for x in s]
+		self.assertEqual([x for x in todos if isinstance(x, CallbackCommand)], [cambio, fin])
+		for s, _p, _n in PRONUNCIADO:
+			self.assertEqual(s[0].lang, "es")
+			self.assertEqual(sum(isinstance(x, LangChangeCommand) for x in s), 1)
+		self.assertEqual(PRONUNCIADO[0][0][1].offset, 10)
+		self.assertEqual(PRONUNCIADO[-1][0][1].offset, 0)
+		# El historial guarda la traducción entera, una vez.
+		self.assertEqual(self.it.historial.entradas()[0].traduccion, " ".join(x for x in entero[0][0] if isinstance(x, str)))
+
+	def test_por_frases_no_trocea_sin_necesidad(self):
+		"""Mientras dure la voz ya entregada no se añaden más trozos: como mucho, la primera frase y el resto."""
+		self.it.limpiarCache()
+		nucleo.xt.cache_clear()
+		speak([PARRAFO])
+		self._esperar()
+		self.assertLessEqual(len(PRONUNCIADO), 2)
+
+	def test_por_frases_desactivada(self):
+		for clave, valor in (("hablarPorFrases", False), ("modoBilingue", True), ("filtroIdiomas", "nunca")):
+			antes = conf[clave]
+			conf[clave] = valor
+			try:
+				PRONUNCIADO.clear()
+				self.it.limpiarCache()
+				nucleo.xt.cache_clear()
+				speak([PARRAFO])
+				self._esperar()
+				self.assertEqual(len(PRONUNCIADO), 1, clave)
+			finally:
+				conf[clave] = antes
+		# Un comando que NVDA necesita ver junto (voz cancelable, cambio de perfil) tampoco se reparte.
+		self.assertFalse(self.it._admiteFrases([PARRAFO, object()], PARRAFO, conf))
+
+	def test_por_frases_cancelar_a_medias(self):
+		nucleo.xt.cache_clear()
+		nucleo.xt.configure(sentence_threads=1)
+		try:
+			speak([PARRAFO + " " + PARRAFO])
+			fin = time.monotonic() + 20
+			while not PRONUNCIADO and time.monotonic() < fin:
+				self.it._procesar()
+				time.sleep(0.003)
+			self.assertTrue(self.it._pendientes, "terminó antes de poder cancelar")
+			n = len(PRONUNCIADO)
+			cancelado.notify()
+			for _i in range(60):
+				self.it._procesar()
+				time.sleep(0.01)
+			self.assertEqual(len(PRONUNCIADO), n)
+		finally:
+			nucleo.xt.configure(sentence_threads=0)
+
+	def test_por_frases_error_a_medias_no_repite(self):
+		"""Si falla después de decir una parte, sigue con el original desde el texto que quedó a medias."""
+		p = interceptor_mod.Pendiente(None, ["Uno", "Two", "Three"], [], Spri.NORMAL, None, 0, None, dicho=1, prefijo="Do")
+		self.it._hablarOriginal(p)
+		self.assertEqual(self._textos(), ["Two Three"])
+
+	def test_lo_conocido_espera_su_turno(self):
+		speak(["Settings"])
+		self._esperar()
+		PRONUNCIADO.clear()
+		nucleo.xt.cache_clear()
+		speak(["The battery level is very low today."])
+		speak(["Settings"])  # en la caché
+		speak(["botón"])  # vocabulario de NVDA
+		speak([CharacterModeCommand(True), "a"])  # deletreo
+		self.assertEqual(PRONUNCIADO, [])
+		self._esperar()
+		t = self._textos()
+		self.assertEqual(len(t), 4)
+		self.assertIn("batería", t[0])
+		self.assertEqual(t[2:], ["botón", "a"])
+		# Lo urgente se adelanta, como en NVDA.
+		PRONUNCIADO.clear()
+		speak(["The meeting starts in the afternoon."])
+		speak(["botón"], priority=Spri.NOW)
+		self.assertEqual(self._textos(), ["botón"])
+		self._esperar()
+		self.assertEqual(len(PRONUNCIADO), 2)
+
+	def test_adelanto_llena_la_cache_sin_hablar(self):
+		nucleo.xt.cache_clear()
+		self.it._adelantar([["The library opens at nine in the morning."]])
+		self.assertIsNotNone(self.it._adelanto)
+		fin = time.monotonic() + 20
+		while self.it._adelanto and time.monotonic() < fin:
+			self.it._procesar()
+			time.sleep(0.005)
+		self.assertEqual(PRONUNCIADO, [])
+		self.assertEqual(self.it.historial.entradas(), [])
+		speak(["The library opens at nine in the morning."])
+		self.assertEqual(len(PRONUNCIADO), 1)  # al momento, sin esperar
+		self.assertIn("biblioteca", self._textos()[0])
+
+	def test_adelanto_en_marcha_se_aprovecha(self):
+		nucleo.xt.cache_clear()
+		self.it._adelantar([[PARRAFO]])
+		trabajo = self.it._adelanto[0]
+		fin = time.monotonic() + 5
+		while trabajo.poll() == 0 and time.monotonic() < fin:
+			time.sleep(0.001)
+		speak([PARRAFO])
+		if self.it._pendientes:
+			self.assertIs(self.it._pendientes[0].trabajo, trabajo)
+		self._esperar()
+		self.assertIn("archivo", self._textos()[0])
+		# Si se va a otro sitio, el adelanto se cancela.
+		self.it._adelantar([["The museum is closed on Mondays and holidays."]])
+		speak(["The train leaves from platform number four."])
+		self.assertIsNone(self.it._adelanto)
+		self._esperar()
+
+	def test_motivos(self):
+		casos = ((["ab"], "corto", {"longitudMinima": 5}), (["botón"], "vocabulario", {}), (["The door is open."], "soloMensajes", {"soloMensajes": True}),
+			(["The door is open."], "", {}))
+		for secuencia, motivo, opciones in casos:
+			antes = {k: conf[k] for k in opciones}
+			conf.update(opciones)
+			try:
+				speak(secuencia)
+				self.assertEqual(self.it.ultimaVoz.motivo, motivo)
+			finally:
+				conf.update(antes)
+		self._esperar()
+		self.plugin.posibleTraducir = False
+		speak(["Anything else"])
+		self.assertEqual((self.it.ultimaVoz.texto, self.it.ultimaVoz.motivo), ("Anything else", "desactivada"))
+		self.plugin.posibleTraducir = True
+		self.plugin._ctx, self.plugin.motivoSinContexto = None, "protegido"
+		speak(["secreto"])
+		self.assertEqual((self.it.ultimaVoz.texto, self.it.ultimaVoz.motivo), ("", "protegido"))
 
 	def test_orden_de_entrega(self):
 		for t in ["First message.", "Second message.", "Third message."]:

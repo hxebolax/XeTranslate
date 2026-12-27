@@ -85,6 +85,7 @@ typedef int32_t xt_status;
 #define XT_TF_MIXED           4u   /* detectar el idioma por tramo (textos mixtos) */
 #define XT_TF_NO_PIVOT        8u   /* prohibir rutas de dos etapas */
 #define XT_TF_NO_SEGMENT     16u   /* traducir el texto entero sin segmentar en frases */
+#define XT_TF_PARTIAL        32u   /* trabajo asíncrono: permite leer con xt_job_partial lo ya traducido */
 #define XT_TF_DEFAULTS       (XT_TF_KEEP_TARGET | XT_TF_MIXED)
 
 /* --------------------------------------------------------- prioridades */
@@ -203,6 +204,9 @@ XT_API xt_status XT_CALL xt_poll(xt_handle h, int64_t job, int32_t* out_state);
 XT_API xt_status XT_CALL xt_wait(xt_handle h, int64_t job, uint32_t timeout_ms, int32_t* out_state);
 /* Resultado JSON de un trabajo terminado. */
 XT_API xt_status XT_CALL xt_job_result(xt_handle h, int64_t job, char** out_json);
+/* Lo ya traducido de un trabajo con XT_TF_PARTIAL, terminado o no: {"complete":n,"texts":[...]}. Los n primeros textos
+   están completos; el siguiente, si está, es el principio exacto de su traducción final. */
+XT_API xt_status XT_CALL xt_job_partial(xt_handle h, int64_t job, char** out_json);
 XT_API xt_status XT_CALL xt_cancel(xt_handle h, int64_t job);
 XT_API xt_status XT_CALL xt_cancel_group(xt_handle h, int64_t group);
 /* Libera el trabajo. Obligatorio tras recoger el resultado o al abandonarlo. */

@@ -24,9 +24,14 @@ archivos y carpetas completos (EPUB, Word, PDF, archivos de traducción de progr
 el texto de la pantalla con reconocimiento de texto. Incluye asistente de idiomas, traducciones corregibles, diccionarios
 sin conexión, gestor de modelos, perfiles por aplicación, glosario y ayuda Control+H en todas las opciones. El texto
 nunca sale del equipo."""),
-	addon_version="1.1.5",
+	addon_version="1.1.6",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Nuevo (1.1.5): detector de idioma preciso, que se descarga en el gestor de modelos: acierta mucho más con palabras sueltas y textos cortos.
+	addon_changelog=_("""Nuevo (1.1.6): los textos largos se empiezan a decir con la primera frase, y sus frases se traducen a la vez en varios núcleos.
+Nuevo (1.1.6): en modo exploración, la línea o el párrafo siguiente se traduce por adelantado.
+Nuevo (1.1.6): perfiles por sitio web, la orden «¿Por qué no se ha traducido?» y un informe para pedir ayuda sin datos personales.
+Nuevo (1.1.6): el texto reconocido con OCR también se traduce en los dos sentidos, y NVDA avisa si falta el modelo de vuelta.
+Corregido (1.1.6): un texto ya conocido podía decirse antes que otro anterior que aún se estaba traduciendo.
+Nuevo (1.1.5): detector de idioma preciso, que se descarga en el gestor de modelos: acierta mucho más con palabras sueltas y textos cortos.
 El gestor de modelos omite, y lo dice, los marcados que no admiten la acción: al quitar, los que no están instalados; al descargar, los que ya lo están, los que se están descargando y los no compatibles.
 Corregido (1.1.4): «Usar como preferido» funciona con los modelos multilingües y de grupo, que daban «Idioma desconocido»; pregunta para
 qué idiomas usarlos y manda siempre el último que se elige.

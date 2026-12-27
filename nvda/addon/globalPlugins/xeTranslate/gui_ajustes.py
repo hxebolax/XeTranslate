@@ -11,6 +11,7 @@ del panel, Control+AvPág y Control+RePág cambian de pestaña (además de las f
 
 from __future__ import annotations
 
+import core
 import gui
 import wx
 from gui import guiHelper, nvdaControls
@@ -93,6 +94,7 @@ class PanelAjustes(SettingsPanel):
 		("borrarTodo", "borrarAlDesinstalar"),
 		("dosSentidos", "dosSentidos"), ("braillePersistente", "braillePersistente"), ("guiones", "guionesBajos"),
 		("patrones", "patronesNumeros"), ("subPropios", "subtitulosPropios"),
+		("porFrases", "hablarPorFrases"), ("adelantar", "adelantar"),
 	)
 	# Números: (atributo, clave)
 	NUMEROS = (
@@ -101,6 +103,7 @@ class PanelAjustes(SettingsPanel):
 		("haz", "haz"), ("hilos", "hilosModelo"), ("trab", "trabajadores"), ("maxm", "maxModelos"), ("cache", "cache"),
 		("inactivos", "descargarInactivos"), ("descargas", "descargasParalelas"),
 		("subIntervalo", "subtitulosIntervalo"), ("subEspera", "subtitulosEspera"),
+		("frases", "hilosFrases"),
 	)
 	# Listas de opciones: (atributo, clave, valores)
 	LISTAS = (
@@ -211,6 +214,8 @@ class PanelAjustes(SettingsPanel):
 		self.vocab = sh.addItem(wx.CheckBox(p, label=_("No traducir &roles y estados que NVDA ya dice en su idioma")))
 		self.voz = sh.addItem(wx.CheckBox(p, label=_("Cam&biar la voz al idioma destino")))
 		self.lectura = sh.addItem(wx.CheckBox(p, label=_("Traducir la &lectura continua")))
+		self.porFrases = sh.addItem(wx.CheckBox(p, label=_("Empezar a &hablar con la primera frase de los textos largos")))
+		self.adelantar = sh.addItem(wx.CheckBox(p, label=_("Traducir por adelantado la línea sig&uiente en modo exploración")))
 		self.braille = sh.addItem(wx.CheckBox(p, label=_("Mostrar la traducción en braill&e")))
 		self.braillePersistente = sh.addItem(wx.CheckBox(p, label=_("De&jar fija la traducción en braille hasta cambiar de sitio")))
 		self.guiones = sh.addItem(wx.CheckBox(p, label=_("Separar las palabras unidas con &guiones bajos antes de traducir")))
@@ -229,6 +234,10 @@ class PanelAjustes(SettingsPanel):
 			"el sintetizador tenga una voz de ese idioma. Aconsejado: activado."))
 		A(self.lectura, _("Traduce también la lectura continua (NVDA+Flecha abajo). Desactívelo si quiere leer documentos "
 			"largos en su idioma original."))
+		A(self.porFrases, _("En un párrafo largo, NVDA dice la primera frase en cuanto está traducida y sigue con las demás, en vez de "
+			"esperar a tenerlas todas. No se aplica con el modo bilingüe ni con el filtro de idiomas. Aconsejado: activado."))
+		A(self.adelantar, _("Al moverse con las flechas por una página, línea a línea o párrafo a párrafo, traduce la siguiente mientras NVDA "
+			"dice la actual, para que no haya espera al llegar. Gasta algo más de procesador. Aconsejado: activado."))
 		A(self.braille, _("Muestra en la línea braille el texto traducido. Desactivado por defecto: el braille se queda con el original."))
 		A(self.braillePersistente, _("La traducción se queda en la línea braille mientras no se mueva, como el texto normal, en vez de "
 			"desaparecer a los pocos segundos. Necesita la opción anterior y que los mensajes en braille estén activados en NVDA. "
@@ -347,6 +356,7 @@ class PanelAjustes(SettingsPanel):
 		spin = nvdaControls.SelectOnFocusSpinCtrl
 		self.haz = sh.addLabeledControl(_("&Haz de búsqueda (1 = más rápido, más = algo mejor):"), spin, min=1, max=4)
 		self.hilos = sh.addLabeledControl(_("Hilos por &modelo:"), spin, min=1, max=4)
+		self.frases = sh.addLabeledControl(_("Frases de un te&xto a la vez (0 = según el equipo):"), spin, min=0, max=8)
 		self.trab = sh.addLabeledControl(_("Traducciones &simultáneas:"), spin, min=1, max=4)
 		self.maxm = sh.addLabeledControl(_("Modelos cargados a la ve&z:"), spin, min=1, max=4)
 		self.cache = sh.addLabeledControl(_("Entradas de la caché de &traducciones:"), spin, min=0, max=50000)
@@ -363,6 +373,8 @@ class PanelAjustes(SettingsPanel):
 			"puede mejorar un poco la calidad a costa de rapidez. Aconsejado para traducción simultánea: 1."))
 		A(self.hilos, _("Copias del modelo que traducen a la vez (comparten la memoria de los pesos). Más copias ayudan con "
 			"lectura continua en procesadores con muchos núcleos. Aconsejado: 1."))
+		A(self.frases, _("Un párrafo de varias frases se reparte entre varios núcleos del procesador y tarda bastante menos. 1 las "
+			"traduce de una en una. Solo se nota con los modelos de Firefox y otros del motor Marian. Aconsejado: 0."))
 		A(self.trab, _("Traducciones que se procesan en paralelo. Aconsejado: 2."))
 		A(self.maxm, _("Cuántos modelos se mantienen cargados en memoria. Más modelos cambian de idioma sin esperas pero "
 			"usan más memoria (unos 75 a 140 MB cada uno; los multilingües, entre 350 y 650). Aconsejado: 2."))
@@ -408,7 +420,7 @@ class PanelAjustes(SettingsPanel):
 	def _crearPerfiles(self):
 		p, sh = self._pagina(_("Perfiles y copias"))
 		botones = guiHelper.ButtonHelper(wx.VERTICAL)
-		bPerfiles = botones.addButton(p, label=_("Per&files por aplicación..."))
+		bPerfiles = botones.addButton(p, label=_("Per&files por aplicación y sitio web..."))
 		bGlosario = botones.addButton(p, label=_("Términos fi&jos (glosario)..."))
 		bCorrecciones = botones.addButton(p, label=_("Traducciones co&rregidas y paquetes..."))
 		bFavoritos = botones.addButton(p, label=_("Idiomas fa&voritos..."))
@@ -418,7 +430,7 @@ class PanelAjustes(SettingsPanel):
 		sh.addItem(botones)
 		self.borrarTodo = sh.addItem(wx.CheckBox(p, label=_("&Borrar todo rastro de XeTranslate al desinstalarlo (configuración, gestos y datos)")))
 		A = ponerAyuda
-		A(bPerfiles, _("Permite que una aplicación concreta traduzca siempre, nunca o según la configuración general, con idiomas propios."))
+		A(bPerfiles, _("Permite que una aplicación o un sitio web concretos traduzcan siempre, nunca o según la configuración general, con idiomas propios."))
 		A(bGlosario, _("Traducciones fijas que tienen prioridad, por ejemplo «Home» se dirá siempre «Inicio», o nombres que "
 			"deben respetarse dentro de cualquier frase."))
 		A(bCorrecciones, _("Corrige traducciones para todas las aplicaciones o solo para una, y las comparte o recibe en paquetes, por "
@@ -478,6 +490,7 @@ class PanelAjustes(SettingsPanel):
 
 	def onSave(self):
 		c = configuracion.conf()
+		sentidos = (c["dosSentidos"], configuracion.destino(), configuracion.segundoIdioma())
 		c["origen"] = self._codO[self.origen.GetSelection()] if self.origen.GetSelection() >= 0 else "auto"
 		c["destino"] = self._codD[self.destino.GetSelection()] if self.destino.GetSelection() >= 0 else ""
 		c["origenReserva"] = self._codR[self.reserva.GetSelection()] if self.reserva.GetSelection() >= 0 else ""
@@ -491,6 +504,9 @@ class PanelAjustes(SettingsPanel):
 		c["idiomasFiltro"] = ",".join(cod for i, cod in enumerate(self._codF) if self.idiomasFiltro.IsChecked(i))
 		c["idiomaOcr"] = self._codOcr[max(0, self.idiomaOcr.GetSelection())]
 		self.plugin.alCambiarConfiguracion()
+		if c["dosSentidos"] and sentidos != (True, configuracion.destino(), configuracion.segundoIdioma()):
+			# Con una pausa, para que no lo corte lo que dice NVDA al cerrarse las opciones.
+			core.callLater(1500, self.plugin.avisarSegundoIdioma)
 
 	# ------------------------------------------------------------ copia de la configuración
 	def _exportar(self, evt):
@@ -532,20 +548,20 @@ class PanelAjustes(SettingsPanel):
 
 
 class DialogoPerfiles(wx.Dialog):
-	"""Perfiles por aplicación: activar o desactivar la traducción e idiomas propios."""
+	"""Perfiles por aplicación y por sitio web: activar o desactivar la traducción e idiomas propios."""
 
 	MODOS = (None, True, False)
 
 	def __init__(self, parent, plugin):
 		# Translators: Title of the per-application profiles dialog.
-		super().__init__(parent, title=_("XeTranslate: perfiles por aplicación"))
+		super().__init__(parent, title=_("XeTranslate: perfiles por aplicación y sitio web"))
 		self.plugin = plugin
 		self.perfiles = configuracion.perfiles()
 		sh = guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
 		# Translators: Label of the profile list.
 		self.lista = sh.addLabeledControl(_("Perfi&les:"), wx.ListBox, choices=[], size=(360, 160))
 		# Translators: Translation mode of a profile.
-		self.modo = sh.addLabeledControl(_("&Traducción en esta aplicación:"), wx.Choice,
+		self.modo = sh.addLabeledControl(_("&Traducción en esta aplicación o sitio:"), wx.Choice,
 			choices=[_("Según la configuración general"), _("Siempre activa"), _("Nunca")])
 		self._codO, nO = listaIdiomas(plugin, incluirAuto=True, incluirVacio=_("Usar el general"))
 		self.origen = sh.addLabeledControl(_("&Origen:"), wx.Choice, choices=nO)
@@ -554,6 +570,7 @@ class DialogoPerfiles(wx.Dialog):
 		botones = guiHelper.ButtonHelper(wx.HORIZONTAL)
 		# Translators: Buttons of the profile dialog.
 		bAnadir = botones.addButton(self, label=_("Añadir apl&icación..."))
+		bSitio = botones.addButton(self, label=_("Añadir sitio &web..."))
 		bQuitar = botones.addButton(self, label=_("&Quitar perfil"))
 		sh.addItem(botones)
 		sh.addDialogDismissButtons(botonesAceptarCancelar(self), separated=True)
@@ -561,18 +578,22 @@ class DialogoPerfiles(wx.Dialog):
 		caja.Add(sh.sizer, border=guiHelper.BORDER_FOR_DIALOGS, flag=wx.ALL)
 		self.SetSizer(caja)
 		caja.Fit(self)
-		ponerAyuda(self.lista, _("Aplicaciones con un comportamiento propio. Elija una para ver y cambiar su configuración."))
+		ponerAyuda(self.lista, _("Aplicaciones y sitios web con un comportamiento propio. Elija uno para ver y cambiar su configuración. El de un "
+			"sitio web tiene prioridad sobre el del navegador."))
 		ponerAyuda(self.modo, _("«Según la configuración general» sigue el atajo de activar y desactivar; «Siempre activa» "
 			"traduce en esta aplicación aunque la traducción general esté desactivada; «Nunca» no traduce aquí."))
 		ponerAyuda(self.origen, _("Idioma de origen solo para esta aplicación. «Usar el general» toma el de las opciones."))
 		ponerAyuda(self.destino, _("Idioma de destino solo para esta aplicación. «Usar el general» toma el de las opciones."))
 		ponerAyuda(bAnadir, _("Añade una aplicación por el nombre de su módulo de NVDA. Se propone la última aplicación usada."))
-		ponerAyuda(bQuitar, _("Quita el perfil de la aplicación elegida; volverá a usar la configuración general."))
+		ponerAyuda(bSitio, _("Añade un sitio web por su dirección, por ejemplo «bbc.com». Vale también para sus subdominios. Se propone el de "
+			"la página en la que estaba."))
+		ponerAyuda(bQuitar, _("Quita el perfil elegido; volverá a usar la configuración general."))
 		instalarAyuda(self)
 		self.lista.Bind(wx.EVT_LISTBOX, lambda e: self._mostrar())
 		for ctrl in (self.modo, self.origen, self.destino):
 			ctrl.Bind(wx.EVT_CHOICE, lambda e: self._guardarActual())
 		bAnadir.Bind(wx.EVT_BUTTON, self._anadir)
+		bSitio.Bind(wx.EVT_BUTTON, self._anadirSitio)
 		bQuitar.Bind(wx.EVT_BUTTON, self._quitar)
 		self.Bind(wx.EVT_BUTTON, self._aceptar, id=wx.ID_OK)
 		self._rellenar()
@@ -580,15 +601,17 @@ class DialogoPerfiles(wx.Dialog):
 		self.lista.SetFocus()
 
 	def _rellenar(self, seleccion: str = ""):
-		apps = sorted(self.perfiles)
-		self.lista.SetItems(apps)
+		apps = self._claves = sorted(self.perfiles, key=lambda k: (configuracion.esSitio(k), k))
+		# Translators: A website in the list of profiles.
+		self.lista.SetItems([_("{sitio}, sitio web").format(sitio=k.removeprefix(configuracion.PREFIJO_SITIO))
+			if configuracion.esSitio(k) else k for k in apps])
 		if apps:
 			self.lista.SetSelection(apps.index(seleccion) if seleccion in apps else 0)
 		self._mostrar()
 
 	def _actual(self):
 		i = self.lista.GetSelection()
-		return self.lista.GetString(i) if i >= 0 else None
+		return self._claves[i] if i >= 0 else None
 
 	def _mostrar(self):
 		app = self._actual()
@@ -621,6 +644,24 @@ class DialogoPerfiles(wx.Dialog):
 		if app:
 			self.perfiles.setdefault(app, {"activo": None, "origen": "", "destino": ""})
 			self._rellenar(app)
+
+	def _anadirSitio(self, evt):
+		propuesta = self.plugin.sitioActual(getattr(gui.mainFrame, "prevFocus", None))
+		with wx.TextEntryDialog(self, _("Dirección del sitio web, por ejemplo «bbc.com»:"), _("Añadir sitio web"), value=propuesta) as d:
+			if d.ShowModal() != wx.ID_OK:
+				return
+			texto = d.GetValue().strip()
+		if texto:
+			self.anadirSitio(texto)
+
+	def anadirSitio(self, texto: str) -> None:
+		sitio = configuracion.sitioDe(texto if "://" in texto else "https://" + texto)
+		if not sitio or " " in sitio:
+			gui.messageBox(_("Eso no es la dirección de un sitio web."), _("Error"), wx.OK | wx.ICON_ERROR, self)
+			return
+		clave = configuracion.PREFIJO_SITIO + sitio
+		self.perfiles.setdefault(clave, {"activo": None, "origen": "", "destino": ""})
+		self._rellenar(clave)
 
 	def _quitar(self, evt):
 		app = self._actual()

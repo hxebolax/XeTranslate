@@ -33,6 +33,7 @@ struct Config {
 	size_t trabajadores = 2;                 // workers: hilos de trabajos de traducción
 	size_t hilos_inter = 1;                  // inter_threads: réplicas del modelo
 	size_t hilos_intra = 1;                  // intra_threads
+	size_t hilos_frases = 0;                 // sentence_threads: frases de un texto a la vez (motor Marian; 0 = según el equipo)
 	size_t max_modelos = 2;                  // max_loaded_models
 	size_t haz = 1;                          // beam_size
 	size_t max_longitud = 256;               // max_decoding_length
@@ -72,6 +73,13 @@ struct Ruta {
 	nlohmann::json a_json() const;
 };
 
+/// Lo que ya está traducido de un trabajo en curso: siempre el principio de cada texto, sin huecos.
+struct Parcial {
+	std::mutex m;
+	std::vector<std::string> textos;  // los terminados y, al final, el principio del que está en curso
+	size_t completos = 0;
+};
+
 /// Trabajo de traducción asíncrono.
 struct Trabajo {
 	int64_t id = 0;
@@ -86,6 +94,7 @@ struct Trabajo {
 	Cancelacion cancelacion{false};
 	std::atomic<bool> liberado{false};
 	std::string resultado;   // JSON
+	Parcial parcial;         // solo con XT_TF_PARTIAL
 	double t_creado = 0;
 	double t_inicio = 0;
 	double t_fin = 0;
@@ -156,12 +165,15 @@ public:
 	nlohmann::json modelo_activo(const std::string& o, const std::string& d);
 	/// Traduce varios textos de forma síncrona. Devuelve el JSON de resultado.
 	nlohmann::json traducir(const std::vector<std::string>& textos, const std::string& origen, const std::string& destino,
-		uint32_t banderas, const Cancelacion* c, const std::string& modelo_fijo = "");
+		uint32_t banderas, const Cancelacion* c, const std::string& modelo_fijo = "", bool fondo = false,
+		Parcial* parcial = nullptr);
 	int64_t traducir_async(std::vector<std::string> textos, const std::string& o, const std::string& d, uint32_t banderas,
 		int prioridad, int64_t grupo);
 	int consultar(int64_t id);
 	int esperar(int64_t id, uint32_t ms);
 	std::string resultado_trabajo(int64_t id);
+	/// Traducción ya disponible de un trabajo creado con XT_TF_PARTIAL, aunque no haya terminado.
+	std::string resultado_parcial(int64_t id);
 	void cancelar(int64_t id);
 	size_t cancelar_grupo(int64_t grupo);
 	void liberar(int64_t id);
@@ -211,13 +223,14 @@ public:
 
 	// traducción
 	std::string traducir_uno(const std::string& texto, const std::string& origen, const std::string& destino, uint32_t banderas,
-		const Cancelacion* c, const std::string& modelo_fijo, nlohmann::json& info);
+		const Cancelacion* c, const std::string& modelo_fijo, nlohmann::json& info, bool fondo, Parcial* parcial);
 	std::vector<std::string> ejecutar_ruta(const Ruta& r, const std::vector<std::string>& frases, const Config& cfg,
-		const Cancelacion* c, std::vector<float>* puntuaciones = nullptr);
+		const Cancelacion* c, std::vector<float>* puntuaciones = nullptr, bool fondo = false,
+		const std::function<void(size_t, const std::string&)>& al_terminar = {});
 	/// Traduce un texto partiéndolo por marcas que no se traducen (marcadores, términos del glosario):
 	/// se traducen los trozos de alrededor y cada marca se sustituye por su texto de salida.
 	std::string traducir_trozos(const Ruta& r, const std::string& original,
-		const std::vector<std::tuple<size_t, size_t, std::string>>& marcas, const Config& cfg, const Cancelacion* c);
+		const std::vector<std::tuple<size_t, size_t, std::string>>& marcas, const Config& cfg, const Cancelacion* c, bool fondo);
 	/// Apariciones (posición, longitud, sustituto) de los términos del glosario en modo «term».
 	std::vector<std::tuple<size_t, size_t, std::string>> buscar_terminos(const std::string& o, const std::string& d,
 		const std::string& texto);

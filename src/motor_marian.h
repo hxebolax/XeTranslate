@@ -9,6 +9,7 @@
 // src/rnn/cells.h) con GEMM int8 de oneDNN y búsqueda voraz.
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -27,12 +28,18 @@ public:
 	/// puntuaciones (opcional): log-probabilidad media por token de cada traducción (más alto = más seguro).
 	/// rango_inicial: 0 = decodificación voraz normal; k > 0 fuerza como primer token el k-ésimo más probable,
 	/// lo que da traducciones alternativas con el mismo coste que una normal.
+	/// hilos: frases que se traducen a la vez, contando el hilo que llama. Los hilos de más se toman de un cupo
+	/// común a todo el proceso, distinto para la voz y para las tareas de fondo; si no quedan, se sigue en uno.
+	/// al_terminar(i, texto) avisa de cada frase acabada, desde cualquiera de los hilos y sin orden fijo.
 	std::vector<std::string> traducir(const std::vector<std::string>& frases, size_t max_longitud, const Cancelacion* c,
-		std::vector<float>* puntuaciones = nullptr, size_t rango_inicial = 0) const;
+		std::vector<float>* puntuaciones = nullptr, size_t rango_inicial = 0, size_t hilos = 1, bool fondo = false,
+		const std::function<void(size_t, const std::string&)>& al_terminar = {}) const;
 	std::string descripcion() const;
 
 private:
 	struct Impl;
+	std::string traducir_frase(const std::string& frase, size_t max_longitud, const Cancelacion* cancel, float* puntuacion,
+		size_t rango_inicial) const;
 	std::unique_ptr<Impl> impl_;
 };
 

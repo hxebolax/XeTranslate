@@ -9,7 +9,8 @@ powershell -ExecutionPolicy Bypass -File scripts\Probar.ps1
 | Batería | Archivo | Resultado |
 |---|---|---|
 | Cliente Python + DLL + modelos reales (30 pruebas) | `tests/python/test_cliente.py` | 30 correctas |
-| Interceptor de voz con NVDA simulado + DLL real (12 pruebas) | `tests/python/test_interceptor.py` | 12 correctas |
+| Interceptor de voz con NVDA simulado + DLL real (35 pruebas) | `tests/python/test_interceptor.py` | 35 correctas |
+| Frases a la vez y resultado parcial de la DLL (9 pruebas) | `tests/python/test_v116_dll.py` | 9 correctas |
 | Conversor Marian nativo frente a `ct2-marian-converter` 4.6.0 | manual, ver abajo | `model.bin` idéntico (SHA-256 `551cefdb…48ca`) |
 | Verificación del paquete .nvda-addon | `scripts/verificar_paquete.py` | correcto: único binario `XeTranslate.dll` AMD64; importa solo `kernel32`, `winhttp`, `bcrypt` |
 | Estrés nativo (4 hilos, cancelaciones) | `build/xt_pruebas.exe <datos> estres en es 200` | ver sección de estrés |
@@ -61,5 +62,9 @@ Requisitos: NVDA 2026.1 o 2027.1 de 64 bits. Instale `dist/xeTranslate-1.0.0.nvd
 11. **Repetir original** (capa, R) y **traducción** (capa, U).
 12. **Desactivar el complemento** desde la tienda con traducciones en curso y reiniciar NVDA: debe cerrarse sin bloqueos.
 13. **Cierre de NVDA** con una descarga en curso: NVDA se cierra en pocos segundos; al volver a descargar se reanuda.
+14. **Texto largo** (1.1.6): en una página en inglés, muévase por párrafos (Control+Flecha abajo): la voz empieza enseguida y dice el párrafo entero, sin repetir ni saltarse nada. Pulse Control a mitad: se calla y no vuelve.
+15. **Adelanto** (1.1.6): baje línea a línea al ritmo de lectura: a partir de la segunda no hay espera.
+16. **Sitios web** (1.1.6): en una página, capa y Mayús+P hasta «nunca traducir»: ese sitio no se traduce y otro sí. En Firefox y en Chrome o Edge.
+17. **Motivo e informe** (1.1.6): capa y Mayús+Q tras un texto sin traducir; Mayús+R: revise que no hay datos personales.
 
 Anote para cada punto: resultado, versión de NVDA, sintetizador y cualquier anomalía del registro (NVDA+F1).

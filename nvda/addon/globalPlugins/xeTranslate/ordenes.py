@@ -64,6 +64,27 @@ def idiomasPara(plugin, texto: str, forzar: bool = False) -> tuple:
 	return origen, destino
 
 
+def avisoDosSentidos(plugin, destino: str, siempre: bool = False) -> str:
+	"""Consejo de activar los dos sentidos si el último texto pedido ya estaba entero en el idioma de destino.
+
+	Vacío si no procede. Al hablar se da una vez por sesión; siempre=True (texto de un diálogo) no la gasta."""
+	item = plugin.interceptor.ultimoItem
+	if configuracion.conf()["dosSentidos"] or not item or item.get("status") != "kept":
+		return ""
+	motivos = {s.get("reason") for s in item.get("segments", [])}
+	if "ya_en_destino" not in motivos or motivos - {"ya_en_destino", "no_traducible"}:
+		return ""
+	segundo = configuracion.segundoIdioma()
+	if not segundo or (plugin.consejoSentidos and not siempre):
+		return ""
+	if not siempre:
+		plugin.consejoSentidos = True
+	# Translators: Hint when a text the user asked to translate is already in the target language {a}; {b} is the second language.
+	return _("El texto ya está en {a}. Para que estos textos se traduzcan a {b}, active la traducción en los dos sentidos: "
+		"Mayús+I en la capa de órdenes, o en las opciones de XeTranslate, pestaña General.").format(
+		a=nombreIdioma(destino), b=nombreIdioma(segundo))
+
+
 def _hayNucleo(plugin) -> bool:
 	if plugin.nucleo.xt:
 		return True
@@ -85,8 +106,9 @@ def traducirPedido(plugin, texto: str, nombre: str) -> None:
 		plugin.interceptor.ultimoOriginal = texto
 		plugin.interceptor.ultimaTraduccion = resultado
 		plugin.interceptor.decirTraduccion(resultado, destino)
-		if error:
-			plugin.interceptor.anunciar(error)
+		aviso = error or avisoDosSentidos(plugin, destino)
+		if aviso:
+			plugin.interceptor.anunciar(aviso)
 
 	if len(texto) > LARGO:
 		if plugin.traducirTextoProtegido(nombre, texto, origen, destino, terminado):

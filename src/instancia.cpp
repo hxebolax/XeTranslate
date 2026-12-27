@@ -29,6 +29,7 @@ nlohmann::json Config::a_json() const {
 	j["workers"] = trabajadores;
 	j["inter_threads"] = hilos_inter;
 	j["intra_threads"] = hilos_intra;
+	j["sentence_threads"] = hilos_frases;
 	j["max_loaded_models"] = max_modelos;
 	j["beam_size"] = haz;
 	j["max_decoding_length"] = max_longitud;
@@ -75,6 +76,7 @@ void Config::aplicar(const nlohmann::json& j) {
 	entero("workers", n.trabajadores, 1, 8);
 	entero("inter_threads", n.hilos_inter, 1, 8);
 	entero("intra_threads", n.hilos_intra, 1, 16);
+	entero("sentence_threads", n.hilos_frases, 0, 8);
 	entero("max_loaded_models", n.max_modelos, 1, 8);
 	entero("beam_size", n.haz, 1, 8);
 	entero("max_decoding_length", n.max_longitud, 16, 1024);

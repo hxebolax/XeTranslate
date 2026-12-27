@@ -51,10 +51,20 @@ Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve kla
 * İlerleme ve iptal seçeneğiyle, biçimi koruyarak **dosyaların tamamının çevirisi**: EPUB ve FB2 kitapları, Word, OpenDocument, RTF, PowerPoint, Excel, web sayfaları, altyazılar, yerelleştirme dosyaları (programlama değişkenlerine dokunmadan) ve daha fazlası (67 uzantı), harici program olmadan. Ayrıca **PDF** (metinli veya taranmış), metin içeren **görüntüler**, **klasörlerin tamamı** ve özgün metin ile çevirinin **karşılaştırması**.
 * **Uzun metin çevirme**: bir metni yazın, yapıştırın veya açın, ilerlemeyi izleyerek çevirin ve çeviriyi biçimli kaydedin (Word, OpenDocument, RTF, HTML, EPUB, Markdown veya düz metin).
 * Her an için sesler (etkinleştirme, komut katmanı, indirmeler, hatalar, uzun çeviri, OCR yakalaması...), hepsi telifsiz (CC0).
-* Uygulamaya göre profiller, sabit terimler sözlükçesi (cümlelerin içinde korunan terimler dahil), liste yapılandırması ve yapılandırmayı dışa ve içe aktarma.
+* Uygulama ve web sitesi profilleri, sabit terimler sözlükçesi (cümlelerin içinde korunan terimler dahil), liste yapılandırması ve yapılandırmayı dışa ve içe aktarma.
 * Oturumlar arasında korunan uygulamaya göre çeviri belleği ve kullanılmayan modellerin bellekten otomatik boşaltılması.
 * Tüm seçeneklerde **Control+H** ile yardım.
 * İspanyolca, İngilizce ve Türkçe arayüz ve kılavuz; başka dillere çevrilebilir.
+
+## 1.1.6 sürümündeki yenilikler
+
+* **Uzun metinler çok daha erken söylenmeye başlar**: NVDA bir paragrafın ilk cümlesini çevrilir çevrilmez söyler ve diğerleriyle sürdürür. Ayrıca cümleler birkaç işlemci çekirdeğinde aynı anda çevrilir: on cümlelik bir paragraf yarısından daha kısa sürer.
+* **Sayfada aşağı inerken bekleme yok**: tarama kipinde NVDA bir satırı veya paragrafı söylerken bir sonraki çevrilir.
+* **Web sitesi profilleri**: diğer sayfaları etkilemeden belirli bir sitede her zaman çevirme, hiç çevirmeme veya başka diller kullanma (komut katmanında Shift+P).
+* **Neden çevrilmedi?** (Shift+Q): son metne ne olduğunu açıklar: zaten sizin dilinizdeydi, bir model eksik, bir profil engelliyor...
+* **Yardım istemek için rapor** (Shift+R veya menü): sürümler, bilgisayar, modeller, değiştirilen seçenekler ve son hatalar; metin ve kişisel veri içermez.
+* **Tanınan metin (OCR) de iki yönde.** İki yönü açtığınızda geri dönüş modeli eksikse NVDA uyarır; zaten kendi dilinizde olan bir metni çevirmesini isterseniz bu seçeneği hatırlatır.
+* **Düzeltildi**: zaten bilinen bir metin, hâlâ çevrilmekte olan önceki bir metinden önce söylenebiliyordu.
 
 ## 1.1.5 sürümündeki yenilikler
 
@@ -130,6 +140,7 @@ NVDA menüsü (NVDA+N), Araçlar, XeTranslate:
 * **Seçenekler...**: NVDA seçeneklerinde XeTranslate kategorisini açar.
 * **Tuş ata (girdi hareketleri)...**: NVDA’nın Girdi hareketleri iletişim kutusunu açar.
 * **Güncellemeleri denetle...**: eklentinin yeni bir sürümü ve yeni çeviriler veya kılavuzlar olup olmadığını denetler («Güncellemeler» bölümü).
+* **Yardım istemek için rapor...** («Sorun giderme» bölümü).
 * **Belgeler**: bu kılavuz.
 * **Çalışmamı beğendiyseniz bana bir kahve ısmarlayın**: yazarın bağış sayfasını tarayıcıda açar.
 * **XeTranslate hakkında...**: sürüm, yazar, lisans, bileşenler ve model lisansları.
@@ -189,6 +200,9 @@ Kullanılabilir komutlar (hiçbirinin varsayılan tuşu yoktur):
 * **Dil yardımcısını açar.**
 * **Braille ekranındaki sabit çeviriyi açar veya kapatır.**
 * **Yüklü modellerin hızını ölçer.**
+* **Geçerli web sitesinin çeviri kipini değiştirir.**
+* **Son metnin neden çevrilmediğini açıklar.**
+* **Yardım istemek için bir rapor gösterir.**
 * **Komut katmanının tuşlarını gösterir.**
 
 ### Komut katmanı
@@ -217,6 +231,7 @@ Katmana bir tuş atarsanız her komut için ayrı bir tuşa gerek kalmaz. Katman
 * **Shift+C**: panoya kopyalananları çevir. **Shift+V**: altyazıları çevir. **Shift+O**: nesne sunucusundaki nesneyi izle.
 * **Shift+U**: son çevirileri rakam tuşlarıyla gözden geçir. **Shift+E**: son çeviriyi düzelt.
 * **Shift+A**: dil yardımcısı. **Shift+D**: eksik dili indir. **Shift+M**: modellerin hızını ölç.
+* **Shift+P**: geçerli web sitesi için kip. **Shift+Q**: son metnin neden çevrilmediğini açıkla. **Shift+R**: yardım istemek için rapor.
 * **Shift+B**: braille ekranında sabit çeviri.
 * **H**: katman yardımı: satır başına bir tuş içeren, oklarla veya liste öğeleriyle gezilebilen bir pencere.
 
@@ -247,6 +262,8 @@ Bu komutları kullanmak için anlık çeviriyi açmanız gerekmez (katmandaki tu
 ### İki yönde
 
 **İstediğim metinleri iki yönde çevir** (Shift+I veya Genel sekmesindeki onay kutusu) ile, çevrilmesini istediğiniz ve zaten kendi dilinizde olan metin **ikinci dile** çevrilir. Örneğin hedef dil Türkçe ve ikinci dil İngilizceyken aynı komut İngilizce bir iletiyi Türkçeye, sizin yazdığınızı İngilizceye çevirir. Anlık çeviri değişmez. Seçimi değiştiren komut her zaman böyle çalışır.
+
+Okumak için zaten kullandığınız modele ek olarak, kendi dilinizden ikinci dile (örnekte Türkçeden İngilizceye) bir model gerekir. Bu model eksikse NVDA seçeneği açtığınızda bunu söyler; komut katmanında Shift+D ile indirebilirsiniz. Seçenek kapalıyken zaten kendi dilinizde olan bir metnin çevrilmesini isterseniz NVDA, oturum başına bir kez, seçeneği açabileceğinizi hatırlatır.
 
 ### Sık kullanılan diller
 
@@ -437,6 +454,8 @@ NVDA’nın metin olarak okuyamadığını (görüntüler, oyunlar, erişilemeye
 * **G**: nesne sunucusundaki nesneyi tanır ve çevirir. **V**: geçerli pencereyi. **Z**: tüm ekranı. Bir yakalama sesi çalar, ardından NVDA çeviriyi söyler (veya «Seçimin ve tanınan metnin çevirisini bir iletişim kutusunda göster» açıksa bir iletişim kutusunda gösterir). Ekran perdesi açıkken de çalışır.
 * **J**: **oyun kipi**. Pencereyi kısa aralıklarla (varsayılan olarak 1,5 saniye, ayarlanabilir) okur ve yalnızca beliren yeni metni, örneğin bir oyunun diyaloglarını, çevirir. Kapatmak için J’ye yeniden basın.
 
+**İki yönde çeviri** açıkken G, V ve Z, zaten hedef dilde olan metni ikinci dile çevirir. Oyun kipi bunu yapmaz: yalnızca sizin dilinize çevirir.
+
 Windows metin tanıma çevrimdışı olarak kullanılır. «Araçlar» sekmesindeki **Metin tanıma (OCR) dili** dili seçmenizi sağlar; varsayılan olarak, Windows’ta yüklüyse kaynak dil, değilse NVDA’da yapılandırılan dil kullanılır.
 
 ## Çevrimdışı sözlükler
@@ -537,6 +556,8 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 * **NVDA’nın kendi dilinde zaten söylediği rolleri ve durumları çevirme** («düğme», «işaretli»...).
 * **Sesi hedef dile değiştir.**
 * **Sürekli okumayı çevir.**
+* **Uzun metinlerde ilk cümleyle konuşmaya başla** (açık): paragrafın tamamını beklemez. İki dilli kipte ve dil filtresiyle uygulanmaz.
+* **Tarama kipinde sonraki satırı önceden çevir** (açık): oklarla satır veya paragraf olarak ilerlerken.
 * **Çeviriyi braille ekranında göster** (kapalıyken braille özgün metinde kalır).
 * **Yer değiştirene kadar çeviriyi braille ekranında sabit tut** (kapalı): çeviri birkaç saniye sonra kaybolmak yerine braille ekranında kalır. Önceki seçeneği ve NVDA’nın braille ayarlarında iletilerin açık olmasını gerektirir. Konuşma kapalıyken de çalışır.
 * **Alt çizgiyle birleştirilmiş sözcükleri çevirmeden önce ayır** (açık): «save_file», «save file» olarak çevrilir. Yollara, adreslere ve e-postalara dokunulmaz.
@@ -579,6 +600,7 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 
 * **Arama ışını** (1 önerilir: en hızlısı ve anında iptale izin verir).
 * **Model başına iş parçacığı** (1) ve **Eşzamanlı çeviriler** (2).
+* **Bir metinden aynı anda çevrilen cümleler** (0 = bilgisayara göre): bir paragrafın kaç cümlesinin aynı anda çevrileceği. 1, cümleleri tek tek çevirir. Firefox modellerinde fark eder.
 * **Aynı anda yüklü model sayısı** (2): daha çok model beklemeden dil değiştirir ama daha çok bellek kullanır.
 * **Çeviri ön belleği girdileri** (4000; 0 kapatır).
 * **Her uygulamanın çevirilerini oturumlar arasında sakla** (açık): zaten çevrilmiş menüler ve düğmeler, NVDA yeniden başlatıldıktan sonra da anında çevrilmiş olarak söylenir. Model, aile veya sözlükçe değiştiğinde kendiliğinden temizlenir.
@@ -601,9 +623,11 @@ NVDA menüsü, Tercihler, Seçenekler, «XeTranslate (çevirici)» kategorisi. S
 * **Düzeltilmiş çeviriler ve paketler** ve **Sık kullanılan diller** düğmeleri.
 * **Kaldırırken XeTranslate’in tüm izlerini sil** (varsayılan olarak kapalı): eklentiyi Eklenti Mağazası’ndan kaldırırken işaretliyse, NVDA yeniden başladığında XeTranslate’ten hiçbir şey kalmaz: NVDA yapılandırmasındaki bölümü (nvda.ini ve yapılandırma profilleri), Girdi hareketlerinde ona atadığınız tuşlar ve kullanıcı yapılandırmasındaki modelleri, sözlükleri, çeviri belleğini ve sözlükçeyi içeren «xeTranslate» klasörü. Eklenti güncellenirken hiçbir şey silinmez. İşaretsizse her şey korunur ve yeniden kurulum her şeyi olduğu gibi bulur.
 
-### Uygulamaya göre profiller
+### Uygulama ve web sitesi profilleri
 
 Her uygulama için (NVDA modül adıyla, örneğin “firefox” veya “winword”): kendi kaynak ve hedef diliyle, genel yapılandırmaya göre, her zaman veya hiçbir zaman çevirme. **Uygulama ekle** son kullanılan uygulamayı önerir. “Geçerli uygulamanın çeviri kipini değiştirir” komutuyla (katmanda P harfi) anında da değiştirilebilir.
+
+Bir **web sitesi** için **Web sitesi ekle** düğmesini kullanıp adresini yazın, örneğin “bbc.com” (bulunduğunuz sayfanınki önerilir), veya sayfanın içinde “Geçerli web sitesinin çeviri kipini değiştirir” komutunu (Shift+P) kullanın. Kendi profilleri yoksa alt alan adları (“news.bbc.com”) için de geçerlidir. Sitenin profili tarayıcınınkinden önceliklidir. Yalnızca sitenin adı saklanır, sayfa asla saklanmaz.
 
 ### Sabit terimler (sözlükçe)
 
@@ -622,7 +646,7 @@ Her girdi kaynak dili (veya «Herhangi biri»), hedef dili ve büyük-küçük h
 
 ## Anlık çeviri nasıl çalışır
 
-NVDA konuşacağı zaman XeTranslate metni sentezleyiciden önce alır. Çeviri zaten bellekteyse anında söylenir. Değilse, DLL arka planda çevirirken özgün konuşma birkaç milisaniye ertelenir; ardından çeviri aynı sırayla, tüm duraklamalar, ton değişiklikleri ve sürekli okuma dizinleriyle söylenir. Control’e basmak, odağı değiştirmek veya konuşmanın başka herhangi bir şekilde iptal edilmesi bekleyeni atar: iptal edilmiş bir ileti asla yeniden ortaya çıkmaz. Bir şey başarısız olursa veya çok uzun sürerse özgün metin bir kez okunur.
+NVDA konuşacağı zaman XeTranslate metni sentezleyiciden önce alır. Çeviri zaten bellekteyse anında söylenir. Değilse, DLL arka planda çevirirken özgün konuşma birkaç milisaniye ertelenir; ardından çeviri aynı sırayla, tüm duraklamalar, ton değişiklikleri ve sürekli okuma dizinleriyle söylenir. Uzun bir paragraf, hazır olan ilk cümleyle söylenmeye başlar. Control’e basmak, odağı değiştirmek veya konuşmanın başka herhangi bir şekilde iptal edilmesi bekleyeni atar: iptal edilmiş bir ileti asla yeniden ortaya çıkmaz. Bir şey başarısız olursa veya çok uzun sürerse özgün metin bir kez okunur.
 
 Parola alanları, harf harf heceleme, NVDA’nın kendi arayüzü ve eklentileri, güvenli masaüstündeki hiçbir şey ve Windows kilitliyken (kilit ekranı) hiçbir şey asla çevrilmez.
 
@@ -668,6 +692,8 @@ Yeni sesler OpenGameArt’tan, CC0 lisansıyla (kamu malı); ayrıntılar «soni
 
 * **Bir tuşa basınca hiçbir şey olmuyor**: eklentide tuş yoktur; Girdi hareketlerinde atayın («Tuş atama» bölümü) veya menüyü kullanın.
 * **Hiçbir şey çevrilmiyor**: durum komutuyla (katmanın E harfi) çevirinin etkin olduğunu ve dilleriniz için bir model olduğunu denetleyin. Otomatik kaynak ve çok kısa metinlerde hassas algılayıcıyı kurun veya «Dil algılanmazsa varsay» alanında bir dil seçin. Windows kilitliyken veya NVDA konuşması kapalıyken hiçbir şey çevrilmez.
+* **Belirli bir metin çevrilmiyor**: duyduktan hemen sonra komut katmanında **Shift+Q** tuşuna basın. NVDA nedenini, çevriliyorsa dilleri ve modeli söyler.
+* **Yardım istemeniz gerekiyor**: katmanda **Shift+R** veya menüde «Yardım istemek için rapor», sürümleri, bilgisayarı, yüklü modelleri, değiştirilen seçenekleri ve son hataları içeren bir metin gösterir. Okuduklarınızı veya çevirdiklerinizi, web adreslerini, site veya klasör adlarını içermez. Okuyun ve **Panoya kopyala** düğmesini kullanın; XeTranslate onu hiçbir yere göndermez.
 * **Çevirirken «Bekleyin: zaten süren bir çeviri var» diyor**: önceki çeviriyi bitirin veya iptal edin (Dosya çevir’de veya Uzun metin çevir’de) ve yeniden deneyin. Durum komutu (E harfi) hangisinin sürdüğünü söyler.
 * **Bir dosya çevrilemiyor**: biçiminin desteklenen biçimler listesinde olduğunu ve dosyanın bozuk olmadığını veya başka bir program tarafından kilitlenmediğini denetleyin. .doc için önce dönüştürün. Parolayla korunan bir PDF okunamaz.
 * **OCR kullanılamıyor diyor**: Windows’ta metin tanıma özellikli bir dil kurun (Ayarlar, Saat ve dil, Dil, dil seçenekleri).

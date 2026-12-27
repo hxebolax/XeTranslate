@@ -1,4 +1,4 @@
-# API C de XeTranslate.dll (ABI 1, versión 1.1.5)
+# API C de XeTranslate.dll (ABI 1, versión 1.1.6)
 
 Cabecera: `include/XeTranslate.h`. Cliente Python de referencia: `python/xetranslate.py` (ctypes, solo biblioteca estándar; cada función de la DLL tiene su método, indicado entre paréntesis en cada apartado).
 
@@ -84,6 +84,7 @@ Banderas de traducción (`XT_TF_*`, se combinan con OR):
 | 4 | XT_TF_MIXED | detecta el idioma tramo a tramo (textos que mezclan idiomas) |
 | 8 | XT_TF_NO_PIVOT | prohíbe rutas de dos etapas |
 | 16 | XT_TF_NO_SEGMENT | traduce el texto entero sin partirlo en frases |
+| 32 | XT_TF_PARTIAL | en un trabajo asíncrono, permite leer con `xt_job_partial` lo que ya está traducido (desde la 1.1.6) |
 | 6 | XT_TF_DEFAULTS | `KEEP_TARGET | MIXED` |
 
 Prioridades de `xt_translate_async`:
@@ -111,14 +112,14 @@ xt_destroy(h);               /* fase 2: espera a los hilos internos y libera */
 ```
 
 * `xt_abi_version()`: devuelve `XT_ABI_VERSION`.
-* `xt_version_string()` (Python: `version`): cadena estática, no se libera. Ejemplo: `XeTranslate 1.1.5 (CTranslate2 4.9.4 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64`.
+* `xt_version_string()` (Python: `version`): cadena estática, no se libera. Ejemplo: `XeTranslate 1.1.6 (CTranslate2 4.9.4 + oneDNN 3.7.3, SentencePiece 0.2.1, fastText) x64`.
 * `xt_create(&opciones, &h)`: rápido; no carga modelos ni usa la red. `flags` y `reserved` están reservados: déjelos a 0. Errores: `XT_E_ABI` si `struct_size` es menor que el de la estructura o `abi_version` no coincide; `XT_E_INVALID_ARG` si falta `data_dir` o no es una ruta absoluta; `XT_E_IO` si la carpeta no se puede crear.
 * `xt_shutdown(h, &inactiva)` (Python: `shutdown`) y `xt_destroy(h)` (Python: `close`): apagado en dos fases. Tras `xt_shutdown`, las funciones que aceptan trabajo devuelven `XT_E_SHUTDOWN`.
 * `xt_free_buffer(ptr)`: libera cualquier búfer de salida. Acepta `NULL`.
 * `xt_capabilities(h, &json)` (Python: `capabilities`):
 
 ```json
-{"schema":1, "version":"1.1.5", "abi_version":1, "arch":"x64", "async":true, "thread_safe":true,
+{"schema":1, "version":"1.1.6", "abi_version":1, "arch":"x64", "async":true, "thread_safe":true,
  "cpu":{"brand":"...", "logical_processors":24, "sse4_1":true, "sse4_2":true, "avx":true, "avx2":true, "fma":true,
         "avx512f":false, "avx512bw":false, "avx512_vnni":false, "avx_vnni":true},
  "cpu_supported":true, "memory_total_mb":32000, "memory_available_mb":20000, "data_dir":"...",
@@ -140,6 +141,7 @@ xt_destroy(h);               /* fase 2: espera a los hilos internos y libera */
 | workers | entero | 2 | 1-8 | hilos de trabajos de traducción asíncronos |
 | inter_threads | entero | 1 | 1-8 | réplicas de cada modelo que traducen en paralelo; comparten los pesos |
 | intra_threads | entero | 1 | 1-16 | hilos por réplica (sin efecto con la compilación secuencial actual, sin OpenMP) |
+| sentence_threads | entero | 0 | 0-8 | frases de un mismo texto que se traducen a la vez con el motor Marian (Firefox); 0 = según el equipo: un cuarto de los hilos lógicos, entre 2 y 4 (1 con menos de 4). El resultado es el mismo con cualquier valor. Los hilos de más se toman de un cupo común, distinto para las prioridades normales y para `XT_PRIO_LOW` (desde la 1.1.6) |
 | max_loaded_models | entero | 2 | 1-8 | modelos en memoria a la vez (LRU) |
 | beam_size | entero | 1 | 1-8 | haz de búsqueda; 1 = voraz, el más rápido, y permite cancelar a mitad de frase |
 | max_decoding_length | entero | 256 | 16-1024 | tokens de salida máximos por frase |
@@ -264,6 +266,7 @@ Las tareas (catálogo, descargas, instalaciones, exportaciones, importaciones) c
 * `xt_poll(h, trabajo, &estado)`: consulta sin bloquear.
 * `xt_wait(h, trabajo, ms, &estado)`: espera hasta `ms` (0 = no esperar). Si el trabajo no termina devuelve `XT_E_TIMEOUT` con el estado actual en `estado`.
 * `xt_job_result(h, trabajo, &json)`: resultado de un trabajo terminado; `XT_E_BUSY` si aún no ha terminado y `XT_E_NOT_FOUND` si no existe o ya se liberó.
+* `xt_job_partial(h, trabajo, &json)` (Python: `partial`, desde la 1.1.6): lo ya traducido de un trabajo pedido con `XT_TF_PARTIAL`, haya terminado o no: `{"schema":1,"job":12,"complete":1,"texts":["...","..."]}`. Los primeros `complete` textos están enteros; si hay uno más, es el principio exacto de su traducción final, por frases completas. Con dos modelos encadenados cuenta la última etapa; con CTranslate2 solo se adelanta la primera frase. Sin la bandera, `texts` está vacío.
 * `xt_cancel(h, trabajo)` y `xt_cancel_group(h, grupo)` (Python: `cancel_group`): cancelan; un trabajo en curso se detiene entre frases (con `beam_size` 1, también a mitad de frase).
 * `xt_release_job(h, trabajo)`: libera el trabajo. Es obligatorio tras recoger el resultado o al abandonarlo.
 

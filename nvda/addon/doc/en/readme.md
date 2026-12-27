@@ -49,10 +49,20 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 * **Translation of whole files** with progress and cancellation, keeping their formatting: EPUB and FB2 books, Word, OpenDocument, RTF, PowerPoint, Excel, web pages, subtitles, localization files (keeping programming variables) and more (67 extensions), with no external programs. Also **PDF** (with text or scanned), **images** with text, **whole folders** and a **comparison** of the original and the translation.
 * **Translate a long text**: type, paste or open a text, translate it with progress and save the translation with formatting (Word, OpenDocument, RTF, HTML, EPUB, Markdown or plain text).
 * Sounds for each moment (enabling, command layer, downloads, errors, long translation, OCR capture...), all royalty-free (CC0).
-* Per-application profiles, a glossary of custom terms (also terms kept inside sentences), list configuration, and exporting and importing the configuration.
+* Application and website profiles, a glossary of custom terms (also terms kept inside sentences), list configuration, and exporting and importing the configuration.
 * A translation memory per application kept between sessions, and automatic unloading of unused models from memory.
 * **Control+H** help on every option.
 * Interface and manual in Spanish, English and Turkish, translatable into other languages.
+
+## What's new in version 1.1.6
+
+* **Long texts start much sooner**: NVDA says the first sentence of a paragraph as soon as it is translated and goes on with the others. Also, sentences are translated at once on several processor cores: a paragraph with ten sentences takes less than half the time.
+* **No wait when moving down a page**: while NVDA says a line or paragraph in browse mode, the next one is translated.
+* **Website profiles**: always translate, never translate or use other languages on a specific website, without affecting other pages (Shift+P in the command layer).
+* **Why was it not translated?** (Shift+Q): explains what happened with the last text: it was already in your language, a model is missing, a profile prevents it...
+* **Report to get help** (Shift+R or the menu): versions, computer, models, changed options and latest errors, without texts or personal data.
+* **Recognized text (OCR) also both ways.** When you turn on both ways, NVDA warns if the model for the way back is missing, and if you ask to translate something already in your language, it reminds you of that option.
+* **Fixed**: an already known text could be spoken before an earlier one that was still being translated.
 
 ## What's new in version 1.1.5
 
@@ -128,6 +138,7 @@ NVDA menu (NVDA+N), Tools, XeTranslate:
 * **Options...**: opens the XeTranslate category in NVDA settings.
 * **Assign keys (input gestures)...**: opens NVDA's Input gestures dialog.
 * **Check for updates...**: checks whether there is a new version of the add-on and new translations or manuals (“Updates” section).
+* **Report to get help...** (“Troubleshooting” section).
 * **Documentation**: this manual.
 * **Buy me a coffee if you like my work**: opens the author's donation page in the browser.
 * **About XeTranslate...**: version, author, license, components and model licenses.
@@ -187,6 +198,9 @@ Available commands (none has a factory key):
 * **Opens the language assistant.**
 * **Turns the persistent translation on the braille display on or off.**
 * **Measures the speed of the installed models.**
+* **Changes the translation mode for the current website.**
+* **Explains why the last text was not translated.**
+* **Shows a report to get help.**
 * **Shows the keys of the command layer.**
 
 ### Command layer
@@ -215,6 +229,7 @@ If you assign a key to the layer, you do not need a key for each command. Press 
 * **Shift+C**: translate what is copied to the clipboard. **Shift+V**: translate subtitles. **Shift+O**: watch the navigator object.
 * **Shift+U**: review the latest translations with the number keys. **Shift+E**: correct the last translation.
 * **Shift+A**: language assistant. **Shift+D**: download the missing language. **Shift+M**: measure the speed of the models.
+* **Shift+P**: mode for the current website. **Shift+Q**: explain why the last text was not translated. **Shift+R**: report to get help.
 * **Shift+B**: persistent translation on the braille display.
 * **H**: layer help: a window with one key per line, which you can move through with the arrow keys or by list items.
 
@@ -245,6 +260,8 @@ You do not need to turn on simultaneous translation to use these commands (their
 ### Both ways
 
 With **Translate both ways the texts I ask for** (Shift+I, or the checkbox in the General tab), what you ask to translate that is already in your language is translated to the **second language**. For example, with Spanish as target and English as second language, the same command translates a message in English into Spanish and what you have written into English. Simultaneous translation does not change. The command that replaces the selection always works this way.
+
+It needs a model from your language to the second one (in the example, from Spanish to English), in addition to the one you already use for reading. If it is missing, NVDA says so when you turn the option on, and you can download it with Shift+D in the command layer. And if you ask to translate a text that is already in your language while the option is off, NVDA reminds you, once per session, that you can turn it on.
 
 ### Favorite languages
 
@@ -436,6 +453,8 @@ To translate what NVDA cannot read as text (images, games, inaccessible programs
 * **G**: recognizes and translates the navigator object. **V**: the current window. **Z**: the whole screen. A capture sound plays and then NVDA says the translation (or shows it in a dialog if you enabled “Show the translation of the selection and of recognized text in a dialog”). It also works with the screen curtain on.
 * **J**: **game mode**. It reads the window every short while (1.5 seconds by default, configurable) and translates only the new text that appears, for example the dialogues of a game. Press J again to turn it off.
 
+With **Translate both ways** on, G, V and Z translate into the second language the text that is already in the target one. Game mode does not: it only translates into your language.
+
 Windows text recognition is used, offline. In the “Tools” tab, **Text recognition (OCR) language** lets you choose the language; by default, the source language if it is installed in Windows and, if not, the one configured in NVDA.
 
 ## Offline dictionaries
@@ -536,6 +555,8 @@ NVDA menu, Preferences, Settings, “XeTranslate (translator)” category. The o
 * **Do not translate NVDA roles and states already spoken in its language** (“button”, “checked”...).
 * **Switch the voice to the target language.**
 * **Translate say all.**
+* **Start speaking with the first sentence of long texts** (on): it does not wait for the whole paragraph. It does not apply with bilingual mode or the language filter.
+* **Translate the next line in advance in browse mode** (on): when moving with the arrows by lines or paragraphs.
 * **Show the translation in braille** (off: braille keeps the original).
 * **Keep the translation on the braille display until I move** (off): the translation stays on the braille display instead of disappearing after a few seconds. It needs the previous option and messages turned on in NVDA's braille settings. It also works with speech off.
 * **Separate words joined with underscores before translating** (on): “save_file” is translated as “save file”. Paths, addresses and e-mails are left alone.
@@ -578,6 +599,7 @@ NVDA menu, Preferences, Settings, “XeTranslate (translator)” category. The o
 
 * **Beam size** (1 recommended: the fastest and allows instant cancellation).
 * **Threads per model** (1) and **Simultaneous translations** (2).
+* **Sentences of a text at once** (0 = depending on the computer): how many sentences of a paragraph are translated at the same time. 1 translates them one by one. It makes a difference with Firefox models.
 * **Models loaded at once** (2): more models switch language without waiting but use more memory.
 * **Translation cache entries** (4000; 0 disables it).
 * **Keep the translations of each application between sessions** (on): menus and buttons already translated are said translated instantly also after restarting NVDA. It is cleared by itself when the model, the family or the glossary changes.
@@ -600,9 +622,11 @@ NVDA menu, Preferences, Settings, “XeTranslate (translator)” category. The o
 * **Corrected translations and packs** and **Favorite languages** buttons.
 * **Remove all traces of XeTranslate when uninstalling it** (off by default): if it is checked when you remove the add-on from the Add-on Store, after restarting NVDA nothing of XeTranslate is left: its section of the NVDA configuration (nvda.ini and the configuration profiles), the keys you assigned to it in Input gestures, and the “xeTranslate” folder of the NVDA user configuration with the models, dictionaries, translation memory and glossary. If it is unchecked, all of that is kept so a later reinstall finds everything as it was.
 
-### Per-application profiles
+### Application and website profiles
 
 For each application (by the name of its NVDA module, for example “firefox” or “winword”): translate following the general setting, always or never, with its own source and target languages. **Add application** suggests the last application used. It can also be changed on the fly with the command “Changes the translation mode for the current application” (letter P in the layer).
+
+For a **website**, use **Add website** and type its address, for example “bbc.com” (the one of the page you were on is suggested), or the command “Changes the translation mode for the current website” (Shift+P) inside the page. It also applies to its subdomains (“news.bbc.com”), unless they have their own profile. The website profile has priority over the browser's. Only the name of the website is stored, never the page.
 
 ### Custom terms (glossary)
 
@@ -621,7 +645,7 @@ Each entry states the source language (or “Any”), the target language and wh
 
 ## How simultaneous translation works
 
-When NVDA is about to speak, XeTranslate receives the text before the synthesizer. If the translation is already in memory, it is spoken instantly. Otherwise the original speech is postponed for a few milliseconds while the DLL translates in the background, and then the translation is spoken in the same order, with all pauses, pitch changes and say all indexes. Pressing Control, moving the focus or any other speech cancellation discards what is pending: a cancelled message never comes back. If something fails or takes too long, the original is read once.
+When NVDA is about to speak, XeTranslate receives the text before the synthesizer. If the translation is already in memory, it is spoken instantly. Otherwise the original speech is postponed for a few milliseconds while the DLL translates in the background, and then the translation is spoken in the same order, with all pauses, pitch changes and say all indexes. A long paragraph starts being spoken with the first sentence that is ready. Pressing Control, moving the focus or any other speech cancellation discards what is pending: a cancelled message never comes back. If something fails or takes too long, the original is read once.
 
 Password fields, character-by-character spelling, NVDA's own interface and its add-ons, anything on the secure desktop and anything while Windows is locked (lock screen) are never translated.
 
@@ -667,6 +691,8 @@ The new sounds come from OpenGameArt under the CC0 license (public domain); deta
 
 * **Nothing happens when pressing a key**: the add-on has no keys; assign them in Input gestures (“Assigning keys” section) or use the menu.
 * **Nothing is translated**: with the state command (letter E in the layer) check that translation is on and that there is a model for your languages. With automatic source and very short texts, install the precise detector or choose a language in “If the language is not detected, assume”.
+* **A specific text is not translated**: right after hearing it, press **Shift+Q** in the command layer. NVDA says the reason or, if it is translated, the languages and the model.
+* **You need help**: **Shift+R** in the layer, or “Report to get help” in the menu, shows a text with the versions, the computer, the installed models, the changed options and the latest errors. It does not contain what you have read or translated, web addresses, or names of websites or folders. Read it and use **Copy to clipboard**; XeTranslate does not send it anywhere.
 * **Translating says “Wait: a translation is already in progress”**: finish or cancel the previous translation (in Translate a file or Translate a long text) and try again. The status command (letter E) says which one is running.
 * **A file cannot be translated**: check that its format is in the list of supported formats and that the file is not damaged or locked by another program. For .doc, convert it first. A password-protected PDF cannot be read.
 * **OCR says it is not available**: install a language with text recognition in Windows (Settings, Time & language, Language, language options).

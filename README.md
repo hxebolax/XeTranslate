@@ -12,6 +12,16 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 
 ---
 
+## Novedades de la versión 1.1.6
+
+* **Los textos largos empiezan a sonar mucho antes**: NVDA dice la primera frase de un párrafo en cuanto está traducida y sigue con las demás. Además, las frases se traducen a la vez en varios núcleos del procesador: un párrafo de diez frases tarda menos de la mitad.
+* **Sin espera al bajar por una página**: mientras NVDA dice una línea o un párrafo en modo exploración, se traduce el siguiente.
+* **Perfiles por sitio web**: traducir siempre, nunca o con otros idiomas en un sitio concreto, sin afectar al resto de páginas (Mayús+P en la capa de órdenes).
+* **¿Por qué no se ha traducido?** (Mayús+Q): explica qué pasó con el último texto: ya estaba en su idioma, falta un modelo, lo impide un perfil...
+* **Informe para pedir ayuda** (Mayús+R o el menú): versiones, equipo, modelos, opciones cambiadas y últimos errores, sin textos ni datos personales.
+* **El texto reconocido (OCR) también en los dos sentidos.** Al activar los dos sentidos, NVDA avisa si falta el modelo de vuelta, y si pide traducir algo que ya está en su idioma, le recuerda que existe esa opción.
+* **Corregido**: un texto ya conocido podía decirse antes que otro anterior que aún se estaba traduciendo.
+
 ## Novedades de la versión 1.1.5
 
 * **Detector de idioma preciso**: acierta mucho más con palabras sueltas, botones y textos cortos. Se descarga en el gestor de modelos (16 MB) y desde ese momento se usa solo.
