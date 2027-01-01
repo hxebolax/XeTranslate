@@ -56,6 +56,10 @@ Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve kla
 * Tüm seçeneklerde **Control+H** ile yardım.
 * İspanyolca, İngilizce ve Türkçe arayüz ve kılavuz; başka dillere çevrilebilir.
 
+## 1.1.7 sürümündeki yenilikler
+
+* **Bir kez elle kurulum**: bu sürüm yalnızca bir kez elle kurulmalıdır: güncellemeleri imzalayan anahtar değişti ve önceki sürümler onu tanımıyor. Sonraki sürümler yine güncelleyiciden gelecek. Önceki sürümün üzerine kurulur; modeller ve ayarlar korunur.
+
 ## 1.1.6 sürümündeki yenilikler
 
 * **Uzun metinler çok daha erken söylenmeye başlar**: NVDA bir paragrafın ilk cümlesini çevrilir çevrilmez söyler ve diğerleriyle sürdürür. Ayrıca cümleler birkaç işlemci çekirdeğinde aynı anda çevrilir: on cümlelik bir paragraf yarısından daha kısa sürer.

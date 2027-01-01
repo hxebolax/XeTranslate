@@ -4,7 +4,7 @@
 
 Uso:
   python scripts/firma.py generar
-      Crea el par de claves en %USERPROFILE%\\.xetranslate\\clave_firma.json (privada: NUNCA al repositorio)
+      Crea el par de claves en firma\\clave_firma.json del proyecto (privada: Git la ignora, NUNCA al repositorio)
       y muestra la clave pública para pegarla en actualizador.py (CLAVE_PUBLICA).
   python scripts/firma.py manifiesto <paquete.nvda-addon> [salida.json]
       Crea el manifiesto firmado de una versión (xeTranslate-actualizacion.json) con versión, URL,
@@ -29,7 +29,7 @@ import types
 import zipfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CARPETA_CLAVE = os.path.join(os.path.expanduser("~"), ".xetranslate")
+CARPETA_CLAVE = os.path.join(RAIZ, "firma")
 RUTA_CLAVE = os.path.join(CARPETA_CLAVE, "clave_firma.json")
 INFO_DIGEST_SHA256 = bytes.fromhex("3031300d060960864801650304020105000420")
 REPO = "hxebolax/XeTranslate"

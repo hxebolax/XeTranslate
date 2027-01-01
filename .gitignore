@@ -24,3 +24,6 @@ build.log
 build-config.log
 tests/python/__pycache__/
 *.log
+
+# Claves privadas de firma: nunca al repositorio.
+/firma/

@@ -54,6 +54,10 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 * **Control+H** help on every option.
 * Interface and manual in Spanish, English and Turkish, translatable into other languages.
 
+## What's new in version 1.1.7
+
+* **Manual installation, just once**: this version has to be installed by hand, just once: the key that signs the updates changes, and earlier versions do not recognize it. Later ones will come from the updater again. It installs over the previous version and keeps the models and the configuration.
+
 ## What's new in version 1.1.6
 
 * **Long texts start much sooner**: NVDA says the first sentence of a paragraph as soon as it is translated and goes on with the others. Also, sentences are translated at once on several processor cores: a paragraph with ten sentences takes less than half the time.

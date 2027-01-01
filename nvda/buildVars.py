@@ -24,9 +24,10 @@ archivos y carpetas completos (EPUB, Word, PDF, archivos de traducción de progr
 el texto de la pantalla con reconocimiento de texto. Incluye asistente de idiomas, traducciones corregibles, diccionarios
 sin conexión, gestor de modelos, perfiles por aplicación, glosario y ayuda Control+H en todas las opciones. El texto
 nunca sale del equipo."""),
-	addon_version="1.1.6",
+	addon_version="1.1.7",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Nuevo (1.1.6): los textos largos se empiezan a decir con la primera frase, y sus frases se traducen a la vez en varios núcleos.
+	addon_changelog=_("""Importante (1.1.7): esta versión se instala a mano, una sola vez: cambia la clave que firma las actualizaciones y las versiones anteriores no la reconocen. Las siguientes volverán a llegar desde el actualizador.
+Nuevo (1.1.6): los textos largos se empiezan a decir con la primera frase, y sus frases se traducen a la vez en varios núcleos.
 Nuevo (1.1.6): en modo exploración, la línea o el párrafo siguiente se traduce por adelantado.
 Nuevo (1.1.6): perfiles por sitio web, la orden «¿Por qué no se ha traducido?» y un informe para pedir ayuda sin datos personales.
 Nuevo (1.1.6): el texto reconocido con OCR también se traduce en los dos sentidos, y NVDA avisa si falta el modelo de vuelta.

@@ -1,4 +1,4 @@
-# Estado de XeTranslate (2026-12-27, versión 1.1.6)
+# Estado de XeTranslate (2027-01-01, versión 1.1.7)
 
 Autor: Héctor J. Benítez Corredera. Licencia: GPL-2.0-or-later.
 
@@ -27,6 +27,7 @@ Autor: Héctor J. Benítez Corredera. Licencia: GPL-2.0-or-later.
 * **Versión 1.1.4**: «Usar como preferido» con modelos multilingües y de grupo (`*` como idioma en los preferidos).
 * **Versión 1.1.5**: detector preciso `eldc:0.4.0+lid.176` (ELD-C combinado con fastText). Para volver a la 1.1.4: rama `punto-guardado-1.1.4` o etiqueta `v1.1.4`. Descargar y quitar admiten marcas mezcladas.
 * **Versión 1.1.6**: frases repartidas entre hilos y resultado parcial en la DLL, voz por frases, adelanto de la línea siguiente, perfiles por sitio web, «¿Por qué no se ha traducido?», informe para pedir ayuda y OCR en los dos sentidos. Probada con los módulos auténticos de NVDA 2026.3.2; falta el uso real con sintetizador y navegador.
+* **Versión 1.1.7**: clave nueva para firmar las actualizaciones, que se instala a mano una vez. La DLL es la misma de la 1.1.6.
 
 ## Reproducir la primera traducción offline
 
@@ -44,4 +45,4 @@ Autor: Héctor J. Benítez Corredera. Licencia: GPL-2.0-or-later.
 
 ## Siguiente acción
 
-Instalar `dist/xeTranslate-1.1.6.nvda-addon` en NVDA y seguir la guía de validación manual de `docs/Pruebas.md`.
+Instalar `dist/xeTranslate-1.1.7.nvda-addon` en NVDA y seguir la guía de validación manual de `docs/Pruebas.md`.

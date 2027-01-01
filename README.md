@@ -12,6 +12,10 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 
 ---
 
+## Novedades de la versión 1.1.7
+
+* **Instalación a mano, una sola vez**: esta versión se instala a mano, una sola vez: cambia la clave que firma las actualizaciones y las versiones anteriores no la reconocen. Las siguientes volverán a llegar desde el actualizador. Se instala encima de la anterior y conserva los modelos y la configuración.
+
 ## Novedades de la versión 1.1.6
 
 * **Los textos largos empiezan a sonar mucho antes**: NVDA dice la primera frase de un párrafo en cuanto está traducida y sigue con las demás. Además, las frases se traducen a la vez en varios núcleos del procesador: un párrafo de diez frases tarda menos de la mitad.
@@ -186,7 +190,7 @@ La DLL solo depende de `KERNEL32`, `WINHTTP` y `bcrypt`, todas incluidas en Wind
 ### Publicar una versión
 
 1. Suba la versión en `nvda/buildVars.py` (y sus novedades en `addon_changelog`) y genere el paquete con `scripts\Empaquetar.ps1`.
-2. Firme el manifiesto de actualización: `python scripts/firma.py manifiesto dist/xeTranslate-X.Y.Z.nvda-addon` crea `dist/xeTranslate-actualizacion.json` con la versión, la URL, el tamaño, el SHA-256 y las novedades en español, inglés y turco, firmado con la clave privada de `%USERPROFILE%\.xetranslate\clave_firma.json` (nunca en el repositorio; haga copia de seguridad).
+2. Firme el manifiesto de actualización: `python scripts/firma.py manifiesto dist/xeTranslate-X.Y.Z.nvda-addon` crea `dist/xeTranslate-actualizacion.json` con la versión, la URL, el tamaño, el SHA-256 y las novedades en español, inglés y turco, firmado con la clave privada de `firma\clave_firma.json` (Git la ignora: nunca en el repositorio; haga copia de seguridad).
 3. Publique la versión `vX.Y.Z` en GitHub con los dos archivos: el paquete y el manifiesto. Las versiones instaladas solo aceptan un manifiesto firmado con esa clave.
 4. Las traducciones y los manuales se publican solos: el workflow `.github/workflows/compilar_idiomas.yml` (de Actualizador-Recursos-NVDA) compila los `.po`, genera los manifiestos traducidos y el HTML, y publica la versión de recursos `recursos_X.Y` cada vez que cambian `nvda/addon/locale`, `nvda/addon/doc` o `nvda/readme.md`.
 

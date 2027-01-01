@@ -54,6 +54,10 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 * Ayuda con **Control+H** en todas las opciones.
 * Interfaz y manual en español, inglés y turco, traducible a otros idiomas.
 
+## Novedades de la versión 1.1.7
+
+* **Instalación a mano, una sola vez**: esta versión se instala a mano, una sola vez: cambia la clave que firma las actualizaciones y las versiones anteriores no la reconocen. Las siguientes volverán a llegar desde el actualizador. Se instala encima de la anterior y conserva los modelos y la configuración.
+
 ## Novedades de la versión 1.1.6
 
 * **Los textos largos empiezan a sonar mucho antes**: NVDA dice la primera frase de un párrafo en cuanto está traducida y sigue con las demás. Además, las frases se traducen a la vez en varios núcleos del procesador: un párrafo de diez frases tarda menos de la mitad.
