@@ -56,6 +56,11 @@ Konuşmanın yanı sıra seçimi, panoyu, yazdıklarınızı, dosyaların ve kla
 * Tüm seçeneklerde **Control+H** ile yardım.
 * İspanyolca, İngilizce ve Türkçe arayüz ve kılavuz; başka dillere çevrilebilir.
 
+## 1.1.8 sürümündeki yenilikler
+
+* **Düzeltildi**: yeni sürümlerin otomatik kontrolü başarısız olduğunda sonsuza dek her dakika yineleniyor ve GitHub’ın bağlantınıza tanıdığı, evdeki tüm bilgisayarların paylaştığı istek sayısını tüketebiliyordu. Artık hataya göre bir saat ile bir gün arasında bekleniyor (NVDA yeniden başlatıldığında da) ve GitHub’ın istediği süreye uyuluyor. Çeviriler ve kılavuzlar için de aynı kural geçerli.
+* Elle kontrol ederken, GitHub istekleri sınırladıysa bağlantı sorunu yerine bu durum açıklanıyor.
+
 ## 1.1.7 sürümündeki yenilikler
 
 * **Bir kez elle kurulum**: bu sürüm yalnızca bir kez elle kurulmalıdır: güncellemeleri imzalayan anahtar değişti ve önceki sürümler onu tanımıyor. Sonraki sürümler yine güncelleyiciden gelecek. Önceki sürümün üzerine kurulur; modeller ve ayarlar korunur.
@@ -429,6 +434,7 @@ XeTranslate iki şekilde güncel kalır; ikisi de Seçenekler, «İndirmeler ve 
 ### Eklentinin yeni sürümleri
 
 * **Eklenti güncellemelerini otomatik olarak kontrol et** açıkken (varsayılan olarak açıktır) XeTranslate, NVDA başladıktan birkaç saniye sonra ve ardından günde bir kez GitHub’da yeni sürüm olup olmadığını kontrol eder. Bağlantı yoksa veya yenilik yoksa hiçbir şey söylemez.
+* Otomatik kontrol başarısız olursa bir saat sonra yinelenir; başarısızlık sürerse bekleme süresi en fazla bir güne kadar uzar. GitHub bağlantınızdan gelen istekleri sınırlarsa belirttiği süre kadar, yayımlanan sürüm imza doğrulamasından geçemezse bir gün beklenir. Elle kontrol her zaman beklemeden çalışır.
 * İstediğiniz zaman Araçlar, XeTranslate, **Güncellemeleri kontrol et...** yoluyla da kontrol edebilirsiniz; bu yol sonucu her zaman bildirir.
 * Yeni bir sürüm varsa, yeni ve kurulu **sürümü**, indirme boyutunu ve o sürümün **yeniliklerini** kendi dilinizde gösteren, ok tuşlarıyla okuyabileceğiniz bir pencere açılır. Düğmeleri:
   * **İndir ve kur** (Alt+K): sürümü indirir, özgün ve eksiksiz olduğunu kontrol eder, kurar ve NVDA’yı yeniden başlatmayı önerir. Modeller ve yapılandırma korunur.

@@ -8,7 +8,7 @@ Uso:
       y muestra la clave pública para pegarla en actualizador.py (CLAVE_PUBLICA).
   python scripts/firma.py manifiesto <paquete.nvda-addon> [salida.json]
       Crea el manifiesto firmado de una versión (xeTranslate-actualizacion.json) con versión, URL,
-      tamaño, SHA-256, NVDA mínimo y novedades en español e inglés (de buildVars.py y del .po inglés).
+      tamaño, SHA-256, NVDA mínimo y novedades en todos los idiomas (de buildVars.py y de los .mo que compila SCons).
   python scripts/firma.py verificar <manifiesto.json>
       Comprueba la firma con la clave pública del complemento.
 
@@ -19,6 +19,7 @@ las versiones instaladas acepten.
 from __future__ import annotations
 
 import base64
+import gettext
 import hashlib
 import json
 import os
@@ -132,29 +133,17 @@ def _buildVars():
 
 
 def _traducciones(texto: str) -> dict:
-	"""{idioma: traducción} de un texto en todos los nvda.po del complemento que lo tengan traducido."""
+	"""{idioma: traducción} de un texto en todos los nvda.mo del complemento (los compila SCons al empaquetar)."""
 	carpeta = os.path.join(RAIZ, "nvda", "addon", "locale")
 	res = {}
 	for idioma in sorted(os.listdir(carpeta)):
-		ruta = os.path.join(carpeta, idioma, "LC_MESSAGES", "nvda.po")
+		ruta = os.path.join(carpeta, idioma, "LC_MESSAGES", "nvda.mo")
 		if os.path.isfile(ruta):
-			t = _traduccionIngles(texto, ruta)
-			if t:
+			with open(ruta, "rb") as f:
+				t = gettext.GNUTranslations(f).gettext(texto)
+			if t != texto:
 				res[idioma.replace("-", "_")] = t
 	return res
-
-
-def _traduccionIngles(texto: str, ruta: str = "") -> str:
-	ruta = ruta or os.path.join(RAIZ, "nvda", "addon", "locale", "en", "LC_MESSAGES", "nvda.po")
-	try:
-		sys.path.insert(0, os.path.join(RAIZ, "adjuntos", "herramientas", "venv", "Lib", "site-packages"))
-		import polib
-		for e in polib.pofile(ruta):
-			if e.msgid == texto and e.msgstr:
-				return e.msgstr
-	except Exception:
-		pass
-	return ""
 
 
 def crearManifiesto(paquete: str) -> dict:
@@ -171,7 +160,8 @@ def crearManifiesto(paquete: str) -> dict:
 	# (con «en» y «es» de reserva), y la firma las cubre todas.
 	novedades = {"es": novedadesEs}
 	novedades.update(_traducciones(info["addon_changelog"]))
-	novedades.setdefault("en", novedadesEs)
+	if "en" not in novedades:
+		raise SystemExit("Las novedades no están traducidas al inglés: actualice el nvda.po y empaquete antes de firmar.")
 	return {
 		"addon": nombre,
 		"version": version,

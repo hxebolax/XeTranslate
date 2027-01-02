@@ -77,6 +77,11 @@ msgstr "Check for updates"
 msgid "Buscando actualizaciones..."
 msgstr "Checking for updates..."
 
+#. Translators: Shown when GitHub refuses the check because too many requests came from this connection.
+#: addon/globalPlugins/xeTranslate/actualizador.py
+msgid "GitHub ha limitado por un tiempo las consultas que llegan desde su conexión. Inténtelo más tarde."
+msgstr "GitHub has limited the requests coming from your connection for a while. Try again later."
+
 #: addon/globalPlugins/xeTranslate/actualizador.py:263
 msgid ""
 "No se pudo conectar con GitHub. Compruebe la conexión e inténtelo más tarde."
@@ -6025,6 +6030,7 @@ msgstr ""
 #. Translators: What's new in this version.
 #: buildVars.py:29
 msgid ""
+"Corregido (1.1.8): si fallaba la búsqueda automática de actualizaciones, se repetía cada minuto y podía agotar las consultas que GitHub permite a su conexión. Ahora se espera entre una hora y un día, según el error.\n"
 "Importante (1.1.7): esta versión se instala a mano, una sola vez: cambia la clave que firma las actualizaciones y las versiones anteriores no la reconocen. Las siguientes volverán a llegar desde el actualizador.\n"
 "Nuevo (1.1.6): los textos largos se empiezan a decir con la primera frase, y sus frases se traducen a la vez en varios núcleos.\n"
 "Nuevo (1.1.6): en modo exploración, la línea o el párrafo siguiente se traduce por adelantado.\n"
@@ -6069,6 +6075,7 @@ msgid ""
 "Mejorado: sonidos nuevos libres de derechos para cada momento; ahora también suena al salir de la capa de órdenes.\n"
 "Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los marcadores de programación al traducir."
 msgstr ""
+"Fixed (1.1.8): if the automatic check for updates failed, it was repeated every minute and could use up the requests GitHub allows for your connection. It now waits between one hour and one day, depending on the error.\n"
 "Important (1.1.7): this version has to be installed by hand, just once: the key that signs the updates changes, and earlier versions do not recognize it. Later ones will come from the updater again.\n"
 "New (1.1.6): long texts start being spoken with their first sentence, and their sentences are translated at once on several cores.\n"
 "New (1.1.6): in browse mode, the next line or paragraph is translated in advance.\n"

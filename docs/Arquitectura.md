@@ -94,6 +94,7 @@ Con un solo lote en vuelo siempre queda un hilo libre para la voz. Además, el c
 * `memoria.py`: correcciones (`correcciones.json`), con generalización de números, y paquetes.
 * `ordenes.py`: órdenes a petición, dos sentidos, favoritos, repaso y sustitución de la selección. `planes.py`: qué modelos hacen falta para un idioma. `gui_asistente.py`, `gui_correcciones.py`: diálogos nuevos.
 * `idioma_ui.py`: interfaz en inglés cuando no hay traducción al idioma de NVDA.
+* `reintentos.py`: cuánto esperan los dos actualizadores antes de repetir una consulta fallida a GitHub (`tests/python/test_reintentos.py`).
 
 ## Versión 1.1
 

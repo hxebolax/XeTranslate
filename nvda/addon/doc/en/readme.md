@@ -54,6 +54,11 @@ Besides speech, it translates the selection, the clipboard, what you type, whole
 * **Control+H** help on every option.
 * Interface and manual in Spanish, English and Turkish, translatable into other languages.
 
+## What's new in version 1.1.8
+
+* **Fixed**: if the automatic check for new versions failed, it was repeated every minute endlessly and could use up the requests GitHub allows for your connection, which all the computers at home share. It now waits between one hour and one day depending on the error, also after restarting NVDA, and respects the time GitHub asks for. Translations and manuals follow the same rule.
+* When checking by hand, it explains if GitHub has limited the requests, instead of mentioning a connection problem.
+
 ## What's new in version 1.1.7
 
 * **Manual installation, just once**: this version has to be installed by hand, just once: the key that signs the updates changes, and earlier versions do not recognize it. Later ones will come from the updater again. It installs over the previous version and keeps the models and the configuration.
@@ -428,6 +433,7 @@ XeTranslate keeps itself up to date in two ways, both configurable in Options, â
 ### New versions of the add-on
 
 * With **Check for add-on updates automatically** enabled (it is by default), XeTranslate checks GitHub a few seconds after NVDA starts and then once a day for a new version. If there is no connection or nothing new, it says nothing.
+* If the automatic check fails, it is repeated after one hour, and later each time if it keeps failing, up to one day. If GitHub limits the requests from your connection, it waits as long as GitHub says, and if the published version does not pass the signature check, one day. Checking by hand always works, without waiting.
 * You can also check whenever you want with Tools, XeTranslate, **Check for updates...**, which always reports the result.
 * If there is a new version, a window opens with the new and installed **version**, the download size and the **What's new** of that version in your language, which you can read with the arrow keys. Its buttons:
   * **Download and install** (Alt+D): downloads the version, checks that it is authentic and complete, installs it and offers to restart NVDA. Models and settings are kept.

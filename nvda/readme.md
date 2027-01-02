@@ -54,6 +54,11 @@ Además de la voz, traduce la selección, el portapapeles, lo que usted escribe,
 * Ayuda con **Control+H** en todas las opciones.
 * Interfaz y manual en español, inglés y turco, traducible a otros idiomas.
 
+## Novedades de la versión 1.1.8
+
+* **Corregido**: si fallaba la búsqueda automática de versiones nuevas, se repetía cada minuto sin fin y podía agotar las consultas que GitHub permite a su conexión, que comparten todos los equipos de la casa. Ahora se espera entre una hora y un día según el error, también después de reiniciar NVDA, y se respeta el tiempo que pida GitHub. Las traducciones y los manuales siguen la misma regla.
+* Al buscar a mano, se explica si GitHub ha limitado las consultas, en lugar de hablar de un problema de conexión.
+
 ## Novedades de la versión 1.1.7
 
 * **Instalación a mano, una sola vez**: esta versión se instala a mano, una sola vez: cambia la clave que firma las actualizaciones y las versiones anteriores no la reconocen. Las siguientes volverán a llegar desde el actualizador. Se instala encima de la anterior y conserva los modelos y la configuración.
@@ -427,6 +432,7 @@ XeTranslate se mantiene al día de dos formas, las dos configurables en Opciones
 ### Versiones nuevas del complemento
 
 * Con **Buscar actualizaciones del complemento automáticamente** activado (lo está por defecto), XeTranslate comprueba en GitHub, unos segundos después de arrancar NVDA y luego una vez al día, si hay una versión nueva. Si no hay conexión o no hay novedades, no dice nada.
+* Si la búsqueda automática falla, se repite al cabo de una hora, y cada vez más tarde si sigue fallando, hasta un máximo de un día. Si GitHub limita las consultas de su conexión, se espera el tiempo que indique, y si la versión publicada no supera la comprobación de la firma, un día. La búsqueda a mano funciona siempre, sin esperas.
 * También puede comprobarlo cuando quiera con Herramientas, XeTranslate, **Buscar actualizaciones...**, que siempre informa del resultado.
 * Si hay una versión nueva, se abre una ventana con la **versión** nueva y la instalada, el tamaño de la descarga y las **novedades** de esa versión en su idioma, que puede leer con las flechas. Sus botones:
   * **Descargar e instalar** (Alt+D): descarga la versión, comprueba que es auténtica y está completa, la instala y le ofrece reiniciar NVDA. Se conservan los modelos y la configuración.

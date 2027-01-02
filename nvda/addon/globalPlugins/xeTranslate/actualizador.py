@@ -15,6 +15,7 @@ Seguridad (inspirado en el actualizador firmado de Phonon, sin copiar su código
 Comportamiento:
 - Si «Buscar actualizaciones automáticamente» está activado, comprueba 20 segundos después de arrancar
   NVDA y después una vez al día, sin molestar si no hay conexión o no hay novedades.
+- Si falla, la hora del intento siguiente también se guarda: entre una hora y un día según el error (reintentos.py).
 - «Buscar actualizaciones» del menú comprueba en el momento y siempre informa del resultado.
 - La ventana de nueva versión muestra las novedades en el idioma de NVDA y permite instalar, recordar
   más tarde u omitir esa versión (no se volverá a avisar de ella, salvo al buscar a mano).
@@ -41,6 +42,7 @@ from logHandler import log
 from . import configuracion
 from .actualizador_firma import firmaValida
 from .controles import instalarAyuda, ponerAyuda
+from .reintentos import esperaTrasError, faltan, limiteDeGitHub, numero
 
 from .idioma_ui import iniciar as iniciarTraduccion
 
@@ -155,6 +157,7 @@ class Actualizador:
 		self._ocupado = False
 		self._parado = False
 		self._temporizador = None
+		self._proxima = None  # también en memoria, por si no se puede escribir en el disco
 		self._rutaEstado = os.path.join(configuracion.carpetaDatos(), "actualizacion.json")
 
 	# ------------------------------------------------------------ estado
@@ -175,6 +178,17 @@ class Actualizador:
 				json.dump(e, f)
 		except OSError:
 			log.debugWarning("XeTranslate: no se pudo guardar el estado del actualizador", exc_info=True)
+
+	def _faltan(self) -> float:
+		"""Segundos hasta la próxima comprobación automática; 0 si ya toca."""
+		if self._proxima is not None:
+			return faltan(self._proxima)
+		e = self._estado()
+		return faltan(numero(e, "proximaComprobacion") or numero(e, "ultimaComprobacion") + INTERVALO_S)
+
+	def _aplazar(self, segundos: float, **cambios) -> None:
+		self._proxima = time.time() + segundos
+		self._guardarEstado(proximaComprobacion=self._proxima, **cambios)
 
 	@staticmethod
 	def versionInstalada() -> str:
@@ -202,8 +216,7 @@ class Actualizador:
 		if self._parado or not configuracion.conf()["buscarActualizaciones"]:
 			return
 		if retrasoMs is None:
-			ultima = float(self._estado().get("ultimaComprobacion", 0))
-			retrasoMs = int(max(60, INTERVALO_S - (time.time() - ultima)) * 1000)
+			retrasoMs = int(max(60, self._faltan()) * 1000)
 		from core import callLater
 		if self._temporizador:
 			try:
@@ -224,8 +237,7 @@ class Actualizador:
 
 	def _automatica(self) -> None:
 		self._temporizador = None
-		ultima = float(self._estado().get("ultimaComprobacion", 0))
-		if time.time() - ultima < INTERVALO_S - 60:
+		if self._faltan() > 60:
 			self._programar()
 			return
 		self.comprobar(manual=False)
@@ -258,13 +270,21 @@ class Actualizador:
 		if self._parado and not manual:
 			return
 		if error is not None:
-			log.info(f"XeTranslate: no se pudo buscar actualizaciones: {error}")
+			fallos = int(numero(self._estado(), "fallos")) + 1
+			espera = esperaTrasError(error, fallos, (ErrorActualizacion, ValueError))
+			self._aplazar(espera, fallos=fallos)
+			log.info(f"XeTranslate: no se pudo buscar actualizaciones: {error}. Próximo intento automático en {round(espera / 60)} min")
 			if manual:
-				texto = str(error) if isinstance(error, ErrorActualizacion) else _("No se pudo conectar con GitHub. "
-					"Compruebe la conexión e inténtelo más tarde.")
+				if isinstance(error, ErrorActualizacion):
+					texto = str(error)
+				elif limiteDeGitHub(error) is not None:
+					# Translators: Shown when GitHub refuses the check because too many requests came from this connection.
+					texto = _("GitHub ha limitado por un tiempo las consultas que llegan desde su conexión. Inténtelo más tarde.")
+				else:
+					texto = _("No se pudo conectar con GitHub. Compruebe la conexión e inténtelo más tarde.")
 				gui.messageBox(texto, _("Buscar actualizaciones"), wx.OK | wx.ICON_ERROR)
 		else:
-			self._guardarEstado(ultimaComprobacion=time.time())
+			self._aplazar(INTERVALO_S, ultimaComprobacion=time.time(), fallos=0)
 			instalada = self.versionInstalada()
 			hayNueva = info is not None and versionTupla(info["version"]) > versionTupla(instalada)
 			omitida = info is not None and self._estado().get("omitida") == info["version"]

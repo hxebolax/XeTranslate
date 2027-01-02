@@ -24,9 +24,10 @@ archivos y carpetas completos (EPUB, Word, PDF, archivos de traducción de progr
 el texto de la pantalla con reconocimiento de texto. Incluye asistente de idiomas, traducciones corregibles, diccionarios
 sin conexión, gestor de modelos, perfiles por aplicación, glosario y ayuda Control+H en todas las opciones. El texto
 nunca sale del equipo."""),
-	addon_version="1.1.7",
+	addon_version="1.1.8",
 	# Translators: What's new in this version.
-	addon_changelog=_("""Importante (1.1.7): esta versión se instala a mano, una sola vez: cambia la clave que firma las actualizaciones y las versiones anteriores no la reconocen. Las siguientes volverán a llegar desde el actualizador.
+	addon_changelog=_("""Corregido (1.1.8): si fallaba la búsqueda automática de actualizaciones, se repetía cada minuto y podía agotar las consultas que GitHub permite a su conexión. Ahora se espera entre una hora y un día, según el error.
+Importante (1.1.7): esta versión se instala a mano, una sola vez: cambia la clave que firma las actualizaciones y las versiones anteriores no la reconocen. Las siguientes volverán a llegar desde el actualizador.
 Nuevo (1.1.6): los textos largos se empiezan a decir con la primera frase, y sus frases se traducen a la vez en varios núcleos.
 Nuevo (1.1.6): en modo exploración, la línea o el párrafo siguiente se traduce por adelantado.
 Nuevo (1.1.6): perfiles por sitio web, la orden «¿Por qué no se ha traducido?» y un informe para pedir ayuda sin datos personales.

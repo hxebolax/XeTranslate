@@ -12,6 +12,11 @@ Además traduce la selección, el portapapeles, lo que usted escribe, archivos y
 
 ---
 
+## Novedades de la versión 1.1.8
+
+* **Corregido**: si fallaba la búsqueda automática de versiones nuevas, se repetía cada minuto sin fin y podía agotar las consultas que GitHub permite a su conexión, que comparten todos los equipos de la casa. Ahora se espera entre una hora y un día según el error, también después de reiniciar NVDA, y se respeta el tiempo que pida GitHub. Las traducciones y los manuales siguen la misma regla.
+* Al buscar a mano, se explica si GitHub ha limitado las consultas, en lugar de hablar de un problema de conexión.
+
 ## Novedades de la versión 1.1.7
 
 * **Instalación a mano, una sola vez**: esta versión se instala a mano, una sola vez: cambia la clave que firma las actualizaciones y las versiones anteriores no la reconocen. Las siguientes volverán a llegar desde el actualizador. Se instala encima de la anterior y conserva los modelos y la configuración.

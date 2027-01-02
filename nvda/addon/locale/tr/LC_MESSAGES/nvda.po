@@ -77,6 +77,11 @@ msgstr "Güncellemeleri kontrol et"
 msgid "Buscando actualizaciones..."
 msgstr "Güncellemeler kontrol ediliyor..."
 
+#. Translators: Shown when GitHub refuses the check because too many requests came from this connection.
+#: addon/globalPlugins/xeTranslate/actualizador.py
+msgid "GitHub ha limitado por un tiempo las consultas que llegan desde su conexión. Inténtelo más tarde."
+msgstr "GitHub, bağlantınızdan gelen istekleri bir süreliğine sınırladı. Daha sonra tekrar deneyin."
+
 #: addon/globalPlugins/xeTranslate/actualizador.py:263
 msgid ""
 "No se pudo conectar con GitHub. Compruebe la conexión e inténtelo más tarde."
@@ -6009,6 +6014,7 @@ msgstr ""
 #. Translators: What's new in this version.
 #: buildVars.py:29
 msgid ""
+"Corregido (1.1.8): si fallaba la búsqueda automática de actualizaciones, se repetía cada minuto y podía agotar las consultas que GitHub permite a su conexión. Ahora se espera entre una hora y un día, según el error.\n"
 "Importante (1.1.7): esta versión se instala a mano, una sola vez: cambia la clave que firma las actualizaciones y las versiones anteriores no la reconocen. Las siguientes volverán a llegar desde el actualizador.\n"
 "Nuevo (1.1.6): los textos largos se empiezan a decir con la primera frase, y sus frases se traducen a la vez en varios núcleos.\n"
 "Nuevo (1.1.6): en modo exploración, la línea o el párrafo siguiente se traduce por adelantado.\n"
@@ -6053,6 +6059,7 @@ msgid ""
 "Mejorado: sonidos nuevos libres de derechos para cada momento; ahora también suena al salir de la capa de órdenes.\n"
 "Mejorado: núcleo con CTranslate2 4.9.4, 78 idiomas más y protección de los marcadores de programación al traducir."
 msgstr ""
+"Düzeltildi (1.1.8): otomatik güncelleme kontrolü başarısız olduğunda her dakika yineleniyor ve GitHub’ın bağlantınıza tanıdığı istek sayısını tüketebiliyordu. Artık hataya göre bir saat ile bir gün arasında bekleniyor.\n"
 "Önemli (1.1.7): bu sürüm yalnızca bir kez elle kurulmalıdır: güncellemeleri imzalayan anahtar değişti ve önceki sürümler onu tanımıyor. Sonraki sürümler yine güncelleyiciden gelecek.\n"
 "Yeni (1.1.6): uzun metinler ilk cümleyle söylenmeye başlar ve cümleleri birkaç çekirdekte aynı anda çevrilir.\n"
 "Yeni (1.1.6): tarama kipinde sonraki satır veya paragraf önceden çevrilir.\n"

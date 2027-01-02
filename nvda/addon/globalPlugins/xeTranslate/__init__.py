@@ -440,7 +440,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self.actualizador.alCambiarConfiguracion()
 		c = configuracion.conf()
 		if getattr(self, "_recursos", None) and c["actualizarRecursos"] and c["red"]:
-			self._recursos.comprobarActualizacion()  # respeta el intervalo de 24 horas
+			self._recursos.comprobarActualizacion()  # respeta el intervalo de 24 horas y las esperas tras un error
 
 	def alCambiarModelos(self) -> None:
 		self._borrarCaches()

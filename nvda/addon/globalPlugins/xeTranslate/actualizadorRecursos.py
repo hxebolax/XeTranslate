@@ -20,9 +20,12 @@ import zipfile
 import shutil
 import threading
 import tempfile
+import time
 from io import BytesIO
 from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
+
+from .reintentos import DIA_S, esperaTrasError, faltan, numero
 
 try:
 	from scons_idiomas import construirEtiquetaRecursos
@@ -171,6 +174,8 @@ class ActualizadorRecursos:
 		# Control de hilos
 		self._hilo = None
 		self._timer = None
+		self._proxima = None  # también en memoria, por si no se puede escribir en el disco
+		self._forzar = False
 		self._detenido = threading.Event()
 		self._cancelado = threading.Event()
 		self._nombre_cache = None
@@ -226,9 +231,8 @@ class ActualizadorRecursos:
 	
 	def forzarActualizacion(self):
 		"""Fuerza comprobación ignorando intervalo. Ideal para botones/gestos."""
-		estado = self._cargarEstado()
-		estado["fecha_comprobacion"] = ""
-		self._guardarEstado(estado)
+		if not (self._hilo and self._hilo.is_alive()):
+			self._forzar = True
 		self.comprobarActualizacion()
 	
 	def detener(self):
@@ -261,8 +265,8 @@ class ActualizadorRecursos:
 		"""Proceso completo en hilo secundario.
 		
 		Manejo de errores de red:
-		- Si no hay conexión o la API falla, NO se actualiza fecha_comprobacion
-		  para que reintente en el próximo inicio de NVDA.
+		- Si no hay conexión o la API falla, NO se actualiza fecha_comprobacion, pero sí
+		  proxima_comprobacion: se reintenta entre una hora y un día después, según el error.
 		- Los errores de red se registran con log.info (visibles para diagnóstico).
 		- Solo los errores inesperados (no de red) se notifican al usuario.
 		"""
@@ -283,15 +287,17 @@ class ActualizadorRecursos:
 				self._guardarEstado(estado)
 			
 			# Obtener info de la release (incluye hash del body)
-			# Si falla por red, NO guardamos fecha_comprobacion → reintenta después
+			# Si falla, se guarda cuándo toca reintentar
 			try:
 				info = self._obtenerInfoRelease()
 			except (URLError, HTTPError, OSError) as e:
 				# Sin conexión o error de red → no molestar, reintentará
+				self._aplazarTrasError(e)
 				log.info(f"ActualizadorRecursos: sin conexión o error de red, reintentará: {e}")
 				self._invocarCallback("callback_finalizado", True, resultado)
 				return
 			except Exception as e:
+				self._aplazarTrasError(e)
 				log.warning(f"ActualizadorRecursos: sin release de recursos: {e}")
 				self._invocarCallback("callback_finalizado", True, resultado)
 				return
@@ -299,7 +305,8 @@ class ActualizadorRecursos:
 			# La API respondió correctamente → ahora sí guardar fecha de comprobación
 			estado = self._cargarEstado()
 			estado["fecha_comprobacion"] = datetime.now(timezone.utc).isoformat()
-			self._guardarEstado(estado)
+			estado["fallos"] = 0
+			self._aplazar(estado, self._config["intervalo_horas"] * 3600)
 			
 			# Comparar hash de la release con el local
 			hash_remoto = info.get("hash_remoto", "")
@@ -740,7 +747,7 @@ class ActualizadorRecursos:
 				break
 		
 		if not url_descarga:
-			raise Exception("Paquete de recursos no encontrado en la release")
+			raise ValueError("Paquete de recursos no encontrado en la release")
 		
 		# Extraer hash del body de la release
 		hash_remoto = ""
@@ -856,7 +863,9 @@ class ActualizadorRecursos:
 		try:
 			if os.path.exists(self._ruta_estado):
 				with open(self._ruta_estado, "r", encoding="utf-8") as f:
-					return json.load(f)
+					estado = json.load(f)
+				if isinstance(estado, dict):
+					return estado
 		except Exception:
 			pass
 		return {"hash_combinado": "", "fecha_actualizacion": "", "fecha_comprobacion": ""}
@@ -868,20 +877,35 @@ class ActualizadorRecursos:
 		except Exception as e:
 			log.error(f"Error guardando estado: {e}")
 	
-	def _debeComprobar(self) -> bool:
+	def _aplazar(self, estado: dict, segundos: float):
+		"""Guarda el estado con la hora de la próxima comprobación automática."""
+		self._proxima = estado["proxima_comprobacion"] = time.time() + segundos
+		self._guardarEstado(estado)
+
+	def _aplazarTrasError(self, error: Exception):
 		estado = self._cargarEstado()
-		ultima = estado.get("fecha_comprobacion", "")
-		if not ultima:
+		estado["fallos"] = int(numero(estado, "fallos")) + 1
+		self._aplazar(estado, esperaTrasError(error, estado["fallos"]))
+
+	def _debeComprobar(self) -> bool:
+		if self._forzar:
+			self._forzar = False
 			return True
-		try:
-			from datetime import datetime, timezone
-			dt = datetime.fromisoformat(ultima.replace("Z", "+00:00"))
-			h = (datetime.now(timezone.utc) - dt).total_seconds() / 3600
-			if h < self._config["intervalo_horas"]:
-				log.debug(f"Comprobación omitida: {h:.1f}h < {self._config['intervalo_horas']}h")
-				return False
-		except Exception:
-			pass
+		intervalo = self._config["intervalo_horas"] * 3600
+		proxima = self._proxima
+		if proxima is None:
+			estado = self._cargarEstado()
+			proxima = numero(estado, "proxima_comprobacion")
+			if not proxima:  # estado de una versión anterior
+				try:
+					from datetime import datetime
+					proxima = datetime.fromisoformat(estado["fecha_comprobacion"].replace("Z", "+00:00")).timestamp() + intervalo
+				except Exception:
+					return True
+		segundos = faltan(proxima, max(intervalo, DIA_S))
+		if segundos > 60:
+			log.debug(f"Comprobación omitida: faltan {segundos / 3600:.1f} h")
+			return False
 		return True
 	
 	def _contextoSSL(self) -> ssl.SSLContext:
