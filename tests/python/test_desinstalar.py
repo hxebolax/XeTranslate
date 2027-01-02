@@ -15,7 +15,11 @@ import tempfile
 import types
 import unittest
 
-import configobj
+try:
+	import configobj
+except ImportError:  # el que trae NVDA
+	sys.path.append(os.path.join(os.environ.get("NVDA_DIR", r"C:\Program Files\NVDA"), "library.zip"))
+	import configobj
 
 import comun
 

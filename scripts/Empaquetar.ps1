@@ -11,24 +11,8 @@ $ErrorActionPreference = "Stop"
 $Raiz = Split-Path -Parent $PSScriptRoot
 $Plugin = Join-Path $Raiz "nvda\addon\globalPlugins\xeTranslate"
 
-function Buscar-Python {
-	# El primero que arranca y tiene SCons y Markdown. No basta con que exista: el entorno puede apuntar a un
-	# Python desinstalado, y el "python" de WindowsApps solo abre la tienda.
-	$ErrorActionPreference = "Continue"  # lo que escriban en la salida de error no detiene el script
-	$candidatos = @((Join-Path $Raiz "adjuntos\herramientas\venv\Scripts\python.exe"))
-	if (Get-Command py -ErrorAction SilentlyContinue) {
-		$candidatos += @(& py -3.13 -c "import sys; print(sys.executable)" 2>$null)
-	}
-	$candidatos += @(Get-Command python -All -CommandType Application -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
-	foreach ($c in $candidatos) {
-		if (-not $c -or -not (Test-Path $c)) { continue }
-		& $c -c "import SCons, markdown" 2>$null | Out-Null
-		if ($LASTEXITCODE -eq 0) { return $c }
-	}
-	throw "Hace falta Python 3.13 con SCons y Markdown: ejecute scripts\PrepararAdjuntos.ps1 o python -m pip install scons markdown"
-}
-
-$python = Buscar-Python
+. (Join-Path $PSScriptRoot "BuscarPython.ps1")
+$python = Buscar-Python $Raiz "SCons, markdown" "scons markdown"
 Write-Host "Python: $python"
 Copy-Item (Join-Path $Raiz "build\XeTranslate.dll") $Plugin -Force
 Copy-Item (Join-Path $Raiz "python\xetranslate.py") $Plugin -Force
