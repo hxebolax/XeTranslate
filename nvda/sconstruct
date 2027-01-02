@@ -14,7 +14,7 @@ from typing import Final
 # Linters aren't aware about them.
 # To avoid PyRight `reportUndefinedVariable` errors about them they are imported explicitly.
 # When using other  Scons functions please add them to the line below.
-from SCons.Script import EnsurePythonVersion, Variables, BoolVariable, Environment, Copy
+from SCons.Script import EnsurePythonVersion, Variables, BoolVariable, Environment, DefaultEnvironment, Copy
 
 # Imports for type hints
 from SCons.Node import FS
@@ -49,6 +49,9 @@ addonDir: Final = Path("addon/")
 localeDir: Final = addonDir / "locale"
 docsDir: Final = addonDir / "doc"
 
+
+# Nothing is compiled with C++ here: without this, SCons looks for Visual Studio on every run, which can take over a minute.
+DefaultEnvironment(tools=[])
 
 vars = Variables()
 vars.Add("version", "The version of this build", buildVars.addon_info["addon_version"])
